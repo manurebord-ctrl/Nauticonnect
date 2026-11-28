@@ -216,6 +216,7 @@ var bgAt = 0;
 document.addEventListener("visibilitychange", function () {
   var i = $("ncIntro"); if (!i) return;
   if (document.hidden) { bgAt = Date.now(); i.classList.remove("out"); i.hidden = false; return; }
+  if (sb && Date.now() - bgAt > 60000) { try { loadAll(); } catch (e) {} } /* retour après plus d'une minute : on recharge les données (nouveaux membres, messages…) */
   if (Date.now() - bgAt < 10000) { i.hidden = true; return; }
   setTimeout(function () { i.classList.add("out"); setTimeout(function () { i.hidden = true; i.classList.remove("out"); }, 400); }, 1000);
 });
