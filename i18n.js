@@ -14,6 +14,17 @@
   /* textes exacts */
   var D = {
     /* ajouts nov. 2026 */
+    "Mise à l'eau": "Einwassern",
+    "Compléter ou corriger": "Ergänzen oder korrigieren",
+    "Il y en a une": "Gibt es",
+    "Il n'y en a pas": "Gibt es nicht",
+    "Grue": "Kran",
+    "Rampe": "Rampe",
+    "Détails : tonnage, prix, qui la gère…": "Details: Tonnage, Preis, wer ihn betreibt…",
+    "Merci ! Info partagée avec les plaisanciers.": "Danke! Info mit den Bootsfahrern geteilt.",
+    "Pour compléter les infos de mise à l'eau, créez votre compte gratuit.": "Um die Einwasser-Infos zu ergänzen, erstellen Sie Ihr Gratiskonto.",
+    "Équipement": "Ausstattung",
+    "Disponible": "Verfügbar",
     "Boussole": "Kompass",
     "Cap vers :": "Kurs auf:",
     "Vous y êtes, bon appétit !": "Sie sind da, en Guete!",
@@ -1543,6 +1554,25 @@
   /* morceaux de phrases construites par l'appli (remplacés à l'intérieur d'un texte) */
   var F = [
     /* ajouts nov. 2026 */
+    ["Mise à l'eau · ", "Einwassern · "],
+    ["Grue : ", "Kran: "],
+    ["Rampe : ", "Rampe: "],
+    [" · signalé par ", " · gemeldet von "],
+    ["non renseigné", "keine Angabe"],
+    ["Grue électrique du port des Eaux-Vives, sur réservation par une entreprise agréée", "Elektrokran im Hafen Eaux-Vives, Reservation über einen zugelassenen Betrieb"],
+    ["Grue électrique à Port Choiseul, sur réservation par une entreprise agréée", "Elektrokran in Port Choiseul, Reservation über einen zugelassenen Betrieb"],
+    ["Grue manuelle, gratuite", "Handkran, gratis"],
+    ["Grue 10 t, CHF 54.– par 30 min, réservation au Bureau du lac", "Kran 10 t, CHF 54.– pro 30 Min., Reservation beim Bureau du lac"],
+    ["Grue au port du Château", "Kran im Hafen du Château"],
+    ["Grue portuaire sur le quai", "Hafenkran am Quai"],
+    ["Grutage par le port", "Kranen durch den Hafen"],
+    ["Grue jusqu'à 8 t", "Kran bis 8 t"],
+    ["Cale de mise à l'eau gratuite", "Slipanlage gratis"],
+    ["Grutage par le chantier naval de Sciez", "Kranen durch die Werft von Sciez"],
+    ["Rampe avec badge de mise à l'eau (capitainerie)", "Rampe mit Einwasser-Badge (Hafenmeisterei)"],
+    ["2 rampes de mise à l'eau", "2 Slipanlagen"],
+    [" : oui", " : ja"],
+    [" : non", " : nein"],
     ["\n\nMerci de faire vérifier.\n\nCordialement", "\n\nBitte überprüfen Sie das.\n\nFreundliche Grüsse"],
     ["\n\nÀ bientôt sur l'eau !\nManu – Nauticonnect", "\n\nBis bald auf dem Wasser!\nManu – Nauticonnect"],
     [" : dès ", " : ab "],

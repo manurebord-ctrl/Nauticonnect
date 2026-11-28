@@ -37,7 +37,7 @@ var SORTIES_ON = false; /* Places à bord : mis en pause (nov. 2026), remettre �
 /* Abonnement « Nauticonnect+ » : préparé mais désactivé. Passer à true le jour du lancement (il faudra aussi le paiement Google Play). */
 var PREMIUM_ON = false;
 function isPremium() { return !PREMIUM_ON || !!(typeof P !== "undefined" && uid && P[uid] && P[uid].premium); } /* réactivé en « Place à bord » (nov. 2026) */
-var SO = [], SI = [], CK = [], LK = [], SL = [], LO = [], EV = [], FS = [], PA = [], P = {}, A = [], O = [], M = [], AV = [], VO = [], PL = [], RU = [], EP = [], AN = [], PH = [], SC = [], REG = {};
+var SO = [], SI = [], CK = [], MW = [], LK = [], SL = [], LO = [], EV = [], FS = [], PA = [], P = {}, A = [], O = [], M = [], AV = [], VO = [], PL = [], RU = [], EP = [], AN = [], PH = [], SC = [], REG = {};
 function me() { return real() && P[uid] ? P[uid] : null; }
 /* sous-titre d'un membre : son bateau, sinon « Sans bateau » / « Je loue des bateaux », sinon son port */
 function NOBOAT(t) { return t === "Sans bateau (équipier, passager)" || t === "Je loue des bateaux"; }
@@ -61,6 +61,7 @@ var Q = {
   votes: function () { return sb.from("votes").select("*").limit(5000); },
   places: function () { return sb.from("places").select("*").gte("t", iso(12 * 36e5)); },
   carnet: function () { return real() ? sb.from("carnet").select("*").order("debut", { ascending: false }).limit(120) : null; },
+  misealeau: function () { return sb.from("misealeau").select("*").order("t", { ascending: false }).limit(1000); },
   carbu: function () { return sb.from("carbu").select("*").gte("t", iso(90 * 864e5)).order("t", { ascending: false }).limit(1000); },
   restos: function () { return sb.from("restos").select("*").order("t", { ascending: false }).limit(300); },
   epaves: function () { return sb.from("epaves").select("*").limit(500); },
@@ -94,7 +95,7 @@ function store(t, rows) {
   if (t === "blocages") { BL = rows.map(function (r) { return r.bloque; }); return; }
   if (t === "profils") { var o = {}; rows.forEach(function (r) { o[r.id] = r; }); P = o; }
   else if (t === "alertes") { sosCheck(rows); A = rows; } else if (t === "ouverts") O = rows; else if (t === "messages") M = rows; else if (t === "salon") SL = rows.slice().reverse(); else if (t === "likes") LK = rows;
-  else if (t === "avis") AV = rows; else if (t === "votes") VO = rows; else if (t === "places") PL = rows; else if (t === "carbu") CB = rows; else if (t === "carnet") CK = rows;
+  else if (t === "avis") AV = rows; else if (t === "votes") VO = rows; else if (t === "places") PL = rows; else if (t === "carbu") CB = rows; else if (t === "misealeau") MW = rows; else if (t === "carnet") CK = rows;
   else if (t === "restos") RU = rows; else if (t === "epaves") EP = rows; else if (t === "annonces") AN = rows; else if (t === "locations") LO = rows;
   else if (t === "partenaires") PA = rows;
   else if (t === "sorties") SO = rows; else if (t === "sortie_inscrits") SI = rows;
@@ -1548,6 +1549,59 @@ function cbBlock(p) {
   w.appendChild(f); setTimeout(function () { try { pr.focus(); } catch (x) {} }, 50);
   return w;
 }
+/* grues et rampes de mise à l'eau : infos officielles connues (nov. 2026) + compléments des membres (table misealeau) */
+var LAUNCH = {
+  gen: { g: "Grue électrique du port des Eaux-Vives, sur réservation par une entreprise agréée" },
+  ver: { g: "Grue électrique à Port Choiseul, sur réservation par une entreprise agréée" },
+  gpa: { g: "Grue manuelle, gratuite" },
+  vid: { g: "Grue 10 t, CHF 54.– par 30 min, réservation au Bureau du lac" },
+  ouc: { g: "Grue 10 t, CHF 54.– par 30 min, réservation au Bureau du lac" },
+  mor: { g: "Grue au port du Château" },
+  cla: { g: "Grue portuaire sur le quai" },
+  tho: { g: "Grutage par le port" },
+  evi: { g: "Grue jusqu'à 8 t", r: "Cale de mise à l'eau gratuite" },
+  sci: { g: "Grutage par le chantier naval de Sciez", r: "Rampe avec badge de mise à l'eau (capitainerie)" },
+  amp: { r: "2 rampes de mise à l'eau" }
+};
+var mwForm = null;
+function mwLast(port, ty) { for (var i = 0; i < MW.length; i++) if (MW[i].port === port && MW[i].type === ty) return MW[i]; return null; }
+function mwHas(port) { var L = LAUNCH[port] || {}, g = mwLast(port, "grue"), r = mwLast(port, "rampe"); return !!((g ? g.dispo : L.g) || (r ? r.dispo : L.r)); }
+function mwTags(port) { var L = LAUNCH[port] || {}, g = mwLast(port, "grue"), r = mwLast(port, "rampe"), t = []; if (g ? g.dispo : L.g) t.push("Grue"); if (r ? r.dispo : L.r) t.push("Rampe"); return "Mise à l'eau · " + t.join(" · "); }
+function mwBlock(p) {
+  var w = el("div", "mwx"), L = LAUNCH[p.id] || {};
+  w.appendChild(el("b", "mwh", "Mise à l'eau"));
+  [["grue", "Grue", L.g], ["rampe", "Rampe", L.r]].forEach(function (o) {
+    var m = mwLast(p.id, o[0]), ln = el("div", "mwl");
+    if (m) {
+      ln.appendChild(el("span", 0, o[1] + " : " + (m.dispo ? "oui" : "non") + (m.info ? " – " + m.info : "")));
+      ln.appendChild(el("span", "mu", " · signalé par " + ((P[m.auteur] && P[m.auteur].pseudo) || "un membre") + " · " + ago(m.t)));
+      if (uid && (m.auteur === uid || isAdmin)) { var x = el("button", "cbdel", "Retirer"); x.type = "button"; x.onclick = function (e) { e.stopPropagation(); sb.from("misealeau").delete().eq("id", m.id).then(function (q) { if (q.error) toast("Action impossible."); else load("misealeau"); }); }; ln.appendChild(x); }
+    } else ln.appendChild(el("span", o[2] ? 0 : "mu", o[1] + " : " + (o[2] || "non renseigné")));
+    w.appendChild(ln);
+  });
+  if (mwForm !== p.id) {
+    var b = el("button", "btn g sm cbgo", "Compléter ou corriger"); b.type = "button";
+    b.onclick = function (e) { e.stopPropagation(); if (!memberOk(null, "Pour compléter les infos de mise à l'eau, créez votre compte gratuit.")) return; mwForm = p.id; renderPorts(); };
+    w.appendChild(b); return w;
+  }
+  var f = el("form", "cbf"), ty = el("select", "f"), dp = el("select", "f"), inf = el("input", "f"), ok = el("button", "btn sm", "Envoyer"), cx = el("button", "btn g sm", "Annuler"), msg = el("div", "err");
+  [["grue", "Grue"], ["rampe", "Rampe"]].forEach(function (t) { var o = el("option", 0, t[1]); o.value = t[0]; ty.appendChild(o); });
+  [["1", "Il y en a une"], ["0", "Il n'y en a pas"]].forEach(function (t) { var o = el("option", 0, t[1]); o.value = t[0]; dp.appendChild(o); });
+  inf.maxLength = 120; inf.placeholder = "Détails : tonnage, prix, qui la gère…";
+  ty.setAttribute("aria-label", "Équipement"); dp.setAttribute("aria-label", "Disponible"); inf.setAttribute("aria-label", "Détails");
+  cx.type = "button"; cx.onclick = function (e) { e.stopPropagation(); mwForm = null; renderPorts(); };
+  f.onclick = function (e) { e.stopPropagation(); };
+  f.onsubmit = function (e) {
+    e.preventDefault(); ok.disabled = true;
+    sb.from("misealeau").insert({ port: p.id, type: ty.value, dispo: dp.value === "1", info: inf.value.trim().slice(0, 120) || null }).then(function (r) {
+      ok.disabled = false; if (r.error) { msg.textContent = "Envoi impossible, réessayez dans quelques secondes."; return; }
+      mwForm = null; toast("Merci ! Info partagée avec les plaisanciers."); load("misealeau");
+    });
+  };
+  var r1 = el("div", "row"); r1.appendChild(ty); r1.appendChild(dp); f.appendChild(r1); f.appendChild(inf);
+  var r2 = el("div", "row"); r2.appendChild(cx); r2.appendChild(ok); f.appendChild(r2); f.appendChild(msg);
+  w.appendChild(f); return w;
+}
 /* ports avec station de carburant pour bateaux (sources : bateau-geneve.ch, ports-du-leman.ch, sites des ports) */
 var FUEL = { gen: "Essence et diesel (La Nautique, à côté de Port-Noir)", ver: "Essence", nyo: "Essence et diesel (prépaiement)", rol: "Essence",
   mor: "Essence et diesel (port de la Baie de l'Église)", ssu: "Essence (port des Pierrettes)", ouc: "Essence et diesel", cul: "Essence (port de Moratel)",
@@ -1573,7 +1627,7 @@ function poNear() {
   navigator.geolocation.getCurrentPosition(function (x) { poGpsBusy = false; poGps = [x.coords.latitude, x.coords.longitude]; renderPorts(); },
     function () { poGpsBusy = false; poZone = "Tous"; ls("nc-pzone", "Tous"); renderPorts(); toast("Activez la localisation pour voir les ports les plus proches."); }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
 }
-var PZ = ["Tous", "Près de moi", "Favoris", "Carburant", "Petit-Lac", "Côte vaudoise", "Haut-Lac", "Rive française"], poZone = ls("nc-pzone") || "Tous", poQ = "", favs = {};
+var PZ = ["Tous", "Près de moi", "Favoris", "Carburant", "Mise à l'eau", "Petit-Lac", "Côte vaudoise", "Haut-Lac", "Rive française"], poZone = ls("nc-pzone") || "Tous", poQ = "", favs = {};
 try { JSON.parse(ls("nc-favs") || "[]").forEach(function (f) { favs[f] = 1; }); } catch (e) {}
 var PZL = { "Côte vaudoise": "Côte vaudoise", "Rive française": "Rive française" }, poOpen = null;
 $("poChips").className = "pogrid";
@@ -1590,7 +1644,7 @@ function renderPorts() {
   var flat = words.length || poZone !== "Tous";
   var res = PORTS.filter(function (p) {
     if (words.length) { var h = portHay(p); return words.every(function (w) { return h.indexOf(w) >= 0; }); } /* la recherche cherche dans tous les ports */
-    return poZone === "Tous" || poZone === "Près de moi" || (poZone === "Favoris" ? favs[p.id] : poZone === "Carburant" ? FUEL[p.id] : p.z === poZone);
+    return poZone === "Tous" || poZone === "Près de moi" || (poZone === "Favoris" ? favs[p.id] : poZone === "Carburant" ? FUEL[p.id] : poZone === "Mise à l'eau" ? mwHas(p.id) : p.z === poZone);
   }).sort(function (a, b) { if (!words.length && poZone === "Carburant") { var ma = cbMin(a.id), mb = cbMin(b.id); if (ma || mb) return (ma ? ma.prix : 99) - (mb ? mb.prix : 99); } return near ? dist(a) - dist(b) : (flat ? 0 : PZ.indexOf(a.z) - PZ.indexOf(b.z)) || alpha(a.n, b.n); });
   if (near) res = res.slice(0, 8);
   if (words.length) L.appendChild(el("div", "mu", res.length ? res.length + " port" + (res.length > 1 ? "s" : "") + " trouvé" + (res.length > 1 ? "s" : "") : ""));
@@ -1601,6 +1655,7 @@ function renderPorts() {
     var top = el("div", "ptop"), d = el("div", "sdot" + (s ? " " + s.s : "")), nm = el("div", "nm"); nm.appendChild(el("b", 0, p.n));
     var sub = [p.r]; if (poGps && (near || words.length || poZone === "Près de moi") && PGPS[p.id]) sub.push(dist(p).toFixed(1).replace(".", ",") + " km");
     if (s) sub.push(LBL[s.s] + " " + ago(s.t)); nm.appendChild(el("span", 0, sub.join(" · ")));
+    if (!open && mwHas(p.id)) nm.appendChild(el("span", "pmw", mwTags(p.id)));
     if (FUEL[p.id] && !open) { var cm = cbMin(p.id); nm.appendChild(el("span", "pfuel", cm ? "Carburant · " + (cm.type === "essence" ? "essence " : "diesel ") + cbFmt(cm) : "Carburant")); }
     var fv = el("button", "fav" + (favs[p.id] ? " on" : ""), "★"); fv.setAttribute("aria-label", "Favori"); fv.onclick = function (e) { e.stopPropagation(); if (favs[p.id]) delete favs[p.id]; else favs[p.id] = 1; ls("nc-favs", JSON.stringify(Object.keys(favs))); renderPorts(); };
     var ch = el("span", "pchev", open ? "−" : "+");
@@ -1609,6 +1664,7 @@ function renderPorts() {
     c.id = "po-" + p.id; L.appendChild(c);
     if (!open) return;
     if (FUEL[p.id]) { c.appendChild(el("div", "fuel", "Carburant : " + FUEL[p.id])); c.appendChild(cbBlock(p)); }
+    c.appendChild(mwBlock(p));
     c.appendChild(el("div", "st " + (s ? s.s : "none"), s ? LBL[s.s] + " · " + ago(s.t) + (s.n > 1 ? " · " + s.n + " signalements" : "") : "Pas de signalement récent"));
     c.appendChild(thumb("port-" + p.id, p.n, "Port : " + p.n + " (ponton visiteurs, capitainerie, état du port…)"));
     var a = el("div", "act"), mine = PL.filter(function (r) { return r.port === p.id && r.auteur === uid && ts(r.t) > Date.now() - 12 * 36e5; })[0];
