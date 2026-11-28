@@ -37,7 +37,7 @@ var SORTIES_ON = false; /* Places à bord : mis en pause (nov. 2026), remettre �
 /* Abonnement « Nauticonnect+ » : préparé mais désactivé. Passer à true le jour du lancement (il faudra aussi le paiement Google Play). */
 var PREMIUM_ON = false;
 function isPremium() { return !PREMIUM_ON || !!(typeof P !== "undefined" && uid && P[uid] && P[uid].premium); } /* réactivé en « Place à bord » (nov. 2026) */
-var SO = [], SI = [], CK = [], MW = [], LK = [], SL = [], LO = [], EV = [], FS = [], PA = [], P = {}, A = [], O = [], M = [], AV = [], VO = [], PL = [], RU = [], EP = [], AN = [], PH = [], SC = [], REG = {};
+var vueLast = {}, SO = [], SI = [], CK = [], MW = [], LK = [], SL = [], LO = [], EV = [], FS = [], PA = [], P = {}, A = [], O = [], M = [], AV = [], VO = [], PL = [], RU = [], EP = [], AN = [], PH = [], SC = [], REG = {};
 function me() { return real() && P[uid] ? P[uid] : null; }
 /* sous-titre d'un membre : son bateau, sinon « Sans bateau » / « Je loue des bateaux », sinon son port */
 function NOBOAT(t) { return t === "Sans bateau (équipier, passager)" || t === "Je loue des bateaux"; }
@@ -190,6 +190,7 @@ function route() {
   renderAll(); window.scrollTo(0, 0); heroStart();
   if (h === "ponton" && waTab === "salon" && !SEL) { slBottom(true); setTimeout(function () { if (cur() === "ponton" && waTab === "salon") window.scrollTo(0, document.body.scrollHeight); }, 600); } /* le salon s'ouvre sur les derniers messages */
   if (h === "boussole") bsEnter(); else bsLeave();
+  vue(h === "ponton" ? "ponton:" + waTab : h);
 }
 /* écran d'ouverture : l'en-tête avec le chat en démo, puis bouton « Entrer » */
 function enterApp() {
@@ -321,7 +322,7 @@ function onSession(s, ev) {
   if (ev === "PASSWORD_RECOVERY") { location.hash = "compte"; setAuthMode("reset"); }
   if (uid !== was) {
     isAdmin = false; realAdmin = false;
-    if (uid) sb.from("admins").select("uid").eq("uid", uid).then(function (r) { realAdmin = !!(r.data && r.data.length); applyView(); if (realAdmin) load("photos"); renderAll(); });
+    if (uid) sb.from("admins").select("uid").eq("uid", uid).then(function (r) { realAdmin = !!(r.data && r.data.length); if (realAdmin) ls("nc-adm", "1"); applyView(); if (realAdmin) load("photos"); renderAll(); });
     subscribeAll(); loadAll().then(function () { pushRefresh();
       if (real() && cur() === "compte" && authMode !== "reset") {
         var ret = ""; try { ret = sessionStorage.getItem("nc-ret") || ""; sessionStorage.removeItem("nc-ret"); sessionStorage.removeItem("nc-why"); } catch (e) {}
@@ -967,7 +968,7 @@ function unread() { if (!uid) return 0; var T = threads(), n = 0; Object.keys(T)
 function slUnread() { var s = +ls("nc-slseen") || 0; return SL.filter(function (m) { return m.de !== uid && !isBl(m.de) && ts(m.t) > s; }).length; }
 /* onglets */
 var waTab = ls("nc-watab") || "salon"; openWith = null; ls("nc-open", ""); if (["salon", "prive", "amis", "eau"].indexOf(waTab) < 0) waTab = "salon";
-Array.prototype.forEach.call(document.querySelectorAll(".wa-tabs button"), function (b) { b.onclick = function () { waTab = b.dataset.t; ls("nc-watab", waTab); openWith = null; ls("nc-open", ""); renderPonton(); if (waTab === "salon") slBottom(true); }; });
+Array.prototype.forEach.call(document.querySelectorAll(".wa-tabs button"), function (b) { b.onclick = function () { waTab = b.dataset.t; ls("nc-watab", waTab); vue("ponton:" + waTab); openWith = null; ls("nc-open", ""); renderPonton(); if (waTab === "salon") slBottom(true); }; });
 function openThread(id, txt) {
   if (!id || id === uid) return;
   openWith = id; ls("nc-open", id); waTab = "prive"; ls("nc-watab", "prive");
@@ -1270,7 +1271,7 @@ function renderConv() {
   var Pp = $("pvPre"); Pp.textContent = ""; Pp.hidden = L.length > 0; PRESETS.forEach(function (x) { var b = el("button", "wa-chip", x); b.onclick = function () { sendMsg(k, x); }; Pp.appendChild(b); });
 }
 /* ---- onglet Amis ---- */
-function goTab(t) { selEnd(); waTab = t; ls("nc-watab", t); openWith = null; ls("nc-open", ""); renderPonton(); window.scrollTo(0, 0); }
+function goTab(t) { selEnd(); waTab = t; vue("ponton:" + t); ls("nc-watab", t); openWith = null; ls("nc-open", ""); renderPonton(); window.scrollTo(0, 0); }
 function pendingOut() { return FS.filter(function (f) { return f.statut === "attente" && f.de === uid; }).map(function (f) { return f.a; }); }
 function friendRow(id) {
   var pr = P[id] || {}, it = el("button", "wa-it"), T = threads()[id] || [], last = T[T.length - 1], p = rPos();
@@ -2395,7 +2396,7 @@ function renderAll() {
   if (v === "panne") renderPanne(); else if (v === "ponton") renderPonton();
   else if (v === "avis") renderAvis(); else if (v === "ports") renderPorts(); else if (v === "meteo") { renderMeteoFeed(); renderPhotoMod(); loadWind(); wxRender(); loadLac(); renderLac(); fcLoad(); renderVpMeteo(); }
   else if (v === "profil") { notifUI(); renderMyBadges(); }
-  else if (v === "admin") { $("dashBox").hidden = !isAdmin; $("modBox").hidden = !isAdmin; $("mbBox").hidden = !isAdmin; drawPfQueue(); renderEvAdmin(); }
+  else if (v === "admin") { $("dashBox").hidden = !isAdmin; $("rbBox").hidden = !isAdmin; $("modBox").hidden = !isAdmin; $("mbBox").hidden = !isAdmin; drawPfQueue(); renderEvAdmin(); }
   else if (v === "sorties") renderSorties(); else if (v === "carnet") renderCarnet(); else if (v === "aide") renderAide();
   else if (v === "webcams") renderWebcams(); else if (v === "restos") renderRestos(); else if (v === "epaves") renderEpaves();
   else if (v === "noeuds") renderNoeuds(); else if (v === "annonces") renderAnnonces(); else if (v === "location") renderLoc(); else if (v === "evenements") renderEvents();
@@ -2724,6 +2725,43 @@ function loadDash() {
     if (!ks.length) D.appendChild(el("p", "mu", "Pas encore de données : le compteur démarre aujourd'hui."));
     ks.forEach(function (k) { var r2 = el("div", "dsrc"); r2.appendChild(el("span", 0, SRC[k] || k)); r2.appendChild(el("b", 0, String(src[k]))); D.appendChild(r2); });
     D.appendChild(el("p", "mu", "Les visites sont comptées une fois par jour et par téléphone, sans aucune donnée personnelle."));
+  });
+}
+
+/* ================= RUBRIQUES LES PLUS UTILISÉES (admin) ================= */
+var RBN = { accueil: "Accueil", compte: "Connexion / inscription", profil: "Mon profil", panne: "SOS / signalement", "ponton:salon": "Chat · salon", "ponton:prive": "Chat · messages privés", "ponton:amis": "Chat · amis", "ponton:eau": "Chat · sur l'eau", avis: "Boîte à idées", ports: "Ports", meteo: "Météo", webcams: "Webcams", restos: "Escales gourmandes", epaves: "Épaves", vitesse: "Compteur de vitesse", noeuds: "Nœuds marins", boussole: "Boussole", carnet: "Carnet de bord", aide: "Mode d'emploi", annonces: "À vendre / recherche", location: "Location entre membres", evenements: "Événements", sorties: "Places à bord" };
+
+function vue(r) {
+  if (!sb || !r || r === "admin" || realAdmin || ls("nc-adm")) return;
+  var now = Date.now(); if (vueLast[r] && now - vueLast[r] < 30000) return; vueLast[r] = now;
+  var a = ls("nc-dev"); if (!a) { a = Math.random().toString(36).slice(2) + now.toString(36); ls("nc-dev", a); }
+  try { sb.rpc("vue", { r: r, a: a }).then(function () {}); } catch (e) {}
+}
+var rbJ = 1;
+$("rbBox").addEventListener("toggle", function () { if (this.open) loadRb(); });
+Array.prototype.forEach.call($("rbPer").querySelectorAll("button"), function (b) { b.onclick = function () { rbJ = +b.dataset.j; loadRb(); }; });
+function loadRb() {
+  Array.prototype.forEach.call($("rbPer").querySelectorAll("button"), function (b) { b.className = "btn sm" + (+b.dataset.j === rbJ ? "" : " g"); });
+  var O = $("rbOut"); O.textContent = ""; O.appendChild(el("p", "mu", "Chargement…"));
+  sb.rpc("stats_rubriques", rbJ === 2 ? { jours: 1, decal: 1 } : { jours: rbJ, decal: 0 }).then(function (r) {
+    O.textContent = "";
+    if (r.error || !r.data) { O.appendChild(el("p", "err", "Statistiques indisponibles.")); return; }
+    var J = r.data.jours || [], R = r.data.rub || [];
+    if (J.length > 1) {
+      O.appendChild(el("h3", "dh", "Membres actifs par jour"));
+      var ch = el("div", "dchart"), mx = Math.max.apply(null, J.map(function (d) { return d.m; }).concat([1])), many = J.length > 10;
+      J.forEach(function (d, i) { var c = el("div", "dcol"); c.appendChild(el("small", 0, many && d.m === 0 ? "" : String(d.m))); var bar = el("i"); bar.style.height = Math.max(3, Math.round(d.m / mx * 90)) + "px"; c.appendChild(bar); c.appendChild(el("span", 0, many && i % 5 && i !== J.length - 1 ? "" : d.d)); ch.appendChild(c); });
+      O.appendChild(ch);
+    } else if (J.length) { O.appendChild(el("p", 0, "")).innerHTML = "<b>" + J[0].m + "</b> membre" + (J[0].m > 1 ? "s" : "") + " actif" + (J[0].m > 1 ? "s" : "") + (rbJ === 2 ? " hier" : " aujourd'hui"); }
+    O.appendChild(el("h3", "dh", "Classement des rubriques"));
+    if (!R.length) { O.appendChild(el("p", "mu", "Pas encore de données sur cette période : le comptage a démarré le 28 novembre.")); return; }
+    var mm = Math.max.apply(null, R.map(function (x) { return x.m; }).concat([1]));
+    R.forEach(function (x) {
+      var it = el("div", "rb-it"), l = el("div", "rb-l");
+      l.appendChild(el("span", 0, RBN[x.r] || x.r)); l.appendChild(el("small", 0, x.m + " membre" + (x.m > 1 ? "s" : "") + " · " + x.n + " ouverture" + (x.n > 1 ? "s" : "")));
+      it.appendChild(l); var b = el("div", "rb-bar"), i = el("i"); i.style.width = Math.max(3, Math.round(x.m / mm * 100)) + "%"; b.appendChild(i); it.appendChild(b); O.appendChild(it);
+    });
+    O.appendChild(el("p", "mu", "Compté par téléphone, sans savoir qui. Vos propres visites ne sont pas comptées."));
   });
 }
 
