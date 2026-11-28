@@ -921,3 +921,7 @@ html{touch-action:pan-x pan-y}
 .mnlang{display:block;margin:14px 16px;padding:10px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--card);font:700 15px var(--fb);color:var(--tx);cursor:pointer}
 .nce-lang{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:16px;background:rgba(14,42,59,.45);color:#fff;border:1px solid rgba(255,255,255,.7);border-radius:20px;padding:8px 14px;font:700 14px var(--fb);min-height:40px;cursor:pointer}
 .mnlang{display:inline-block;min-width:56px;text-align:center}
+
+/* boussole : destination choisie */
+.bs-tgt{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#FFF3C4;color:#5a4300;border-radius:12px;padding:6px 6px 6px 14px;margin-bottom:10px;font-size:15px}
+.bs-tgt button{background:none;border:0;font-size:18px;min-width:44px;min-height:40px;color:#5a4300;cursor:pointer}

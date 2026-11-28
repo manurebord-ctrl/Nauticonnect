@@ -1870,6 +1870,7 @@ function renderRestos() {
     if (x.d) c.appendChild(el("div", 0, x.d));
     c.appendChild(thumb("resto-" + x.id, x.n, "Escale : " + x.n + " (plats, terrasse, ponton…)"));
     var A2 = el("div", "acts"), go = el("a", "p", "Y aller"); go.href = mapsSearch(x.n + " " + x.l); go.target = "_blank"; go.rel = "noopener"; A2.appendChild(go);
+    if (x.la != null) { var gb = el("button", 0, "Boussole"); gb.onclick = function () { bsGuide(x.n, x.la, x.lo); }; A2.appendChild(gb); }
     if (x.pa && x.pa.tel) { var tl = el("a", 0, "Appeler"); tl.href = "tel:" + x.pa.tel.replace(/[^0-9+]/g, ""); A2.appendChild(tl); }
     if (x.pa && /^https?:\/\//.test(x.pa.site)) { var st = el("a", 0, "Site"); st.href = x.pa.site; st.target = "_blank"; st.rel = "noopener"; A2.appendChild(st); }
     var sh = el("button", 0, "Partager"); sh.onclick = function () { shareIt(x.n + " (" + x.l + ") : une escale à découvrir sur le Léman, repérée sur Nauticonnect.", "restos", "Partager cette escale"); }; A2.appendChild(sh);
@@ -2928,15 +2929,20 @@ function bsEnter() {
   /* Android : démarre tout seul ; iPhone : il faut toucher le bouton (autorisation) */
   if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== "function") bsStart();
 }
+/* « Me guider » : la boussole pointe vers un lieu choisi (escale…) */
+function bsGuide(n, la, lo) { if (!BS) return; BS.target = { n: n, la: la, lo: lo }; location.hash = "boussole"; setTimeout(function () { bsPort(); var gp = $("bsGps"); if (gp && BS.wid == null) gp.onclick(); }, 50); }
 function bsBearing(a, b, c, d) { var r = Math.PI / 180, y = Math.sin((d - b) * r) * Math.cos(c * r), x = Math.cos(a * r) * Math.sin(c * r) - Math.sin(a * r) * Math.cos(c * r) * Math.cos((d - b) * r); return (Math.atan2(y, x) / r + 360) % 360; }
 function bsPort() {
   var t = $("bsPortTxt"), g = $("bsPort"); if (!t || !g) return;
   var p = me(), z = p && p.port ? Z.filter(function (x) { return x[0] === p.port; })[0] : null;
+  var T = BS.target; if ($("bsTgt")) { $("bsTgt").hidden = !T; if (T) $("bsTgtN").textContent = T.n; }
+  if (T) z = [T.n, T.la, T.lo];
   if (!z) { g.style.display = "none"; t.textContent = real() ? "Choisissez votre port d'attache dans Mon profil pour avoir le repère jaune vers votre port." : "Avec un compte, le repère jaune vous indique la direction de votre port d'attache."; return; }
   var nom = z[0].replace(/\s*\((F|CH)\)\s*$/, "");
   if (!BS.pos) { g.style.display = "none"; t.textContent = "Touchez « Repère vers mon port » pour voir la direction et la distance de " + nom + "."; return; }
   var b = bsBearing(BS.pos.lat, BS.pos.lon, z[1], z[2]), dk = km(BS.pos.lat, BS.pos.lon, z[1], z[2]);
   g.style.display = ""; g.setAttribute("transform", "rotate(" + b.toFixed(1) + " 150 150)");
+  if (T) { t.textContent = dk < 0.2 ? "Vous y êtes, bon appétit !" : "Repère jaune : " + nom + " · " + (dk < 10 ? dk.toFixed(1).replace(".", ",") : Math.round(dk)) + " km (" + (dk / 1.852).toFixed(1).replace(".", ",") + " NM) · cap " + Math.round(b) + "° " + BSDIR[Math.round(b / 22.5) % 16]; return; }
   t.textContent = (dk < 0.15 ? "Vous êtes à " + nom + "." : "Repère jaune : " + nom + " · " + (dk < 10 ? dk.toFixed(1).replace(".", ",") : Math.round(dk)) + " km · cap " + Math.round(b) + "° " + BSDIR[Math.round(b / 22.5) % 16]);
 }
 (function () {
@@ -2947,6 +2953,7 @@ function bsPort() {
     } else if (window.DeviceOrientationEvent) bsStart();
     else bsMsg("Ce téléphone ou ce navigateur ne fournit pas de boussole.");
   };
+  $("bsTgtX").onclick = function () { BS.target = null; bsPort(); };
   gp.onclick = function () {
     if (!navigator.geolocation) { bsMsg("GPS indisponible."); return; }
     if (BS.wid != null) return; $("bsPortTxt").textContent = "Recherche de votre position…";

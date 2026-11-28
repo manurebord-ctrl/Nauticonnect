@@ -14,6 +14,9 @@
   /* textes exacts */
   var D = {
     /* ajouts nov. 2026 */
+    "Boussole": "Kompass",
+    "Cap vers :": "Kurs auf:",
+    "Vous y êtes, bon appétit !": "Sie sind da, en Guete!",
     "Vider le chat principal": "Hauptchat leeren",
     "+ Ajouter un port": "+ Hafen hinzufügen",
     "+ Proposer": "+ Anbieten",
