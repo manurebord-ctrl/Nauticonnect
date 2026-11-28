@@ -1562,7 +1562,8 @@ var LAUNCH = {
   evi: { g: "Grue jusqu'à 8 t", r: "Cale de mise à l'eau gratuite" },
   sci: { g: "Grutage par le chantier naval de Sciez", r: "Rampe avec badge de mise à l'eau (capitainerie)" },
   amp: { r: "2 rampes de mise à l'eau" },
-  bou: { g: "Grue au port", r: "Rampe de mise à l'eau" }
+  bou: { g: "Grue au port", r: "Rampe de mise à l'eau" },
+  nov: { r: "Petite rampe de mise à l'eau" }
 };
 var mwForm = null;
 function mwLast(port, ty) { for (var i = 0; i < MW.length; i++) if (MW[i].port === port && MW[i].type === ty) return MW[i]; return null; }
