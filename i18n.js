@@ -1554,6 +1554,8 @@
   /* morceaux de phrases construites par l'appli (remplacés à l'intérieur d'un texte) */
   var F = [
     /* ajouts nov. 2026 */
+    ["Grue au port", "Kran im Hafen"],
+    ["Rampe de mise à l'eau", "Slipanlage"],
     ["Mise à l'eau · ", "Einwassern · "],
     ["Grue : ", "Kran: "],
     ["Rampe : ", "Rampe: "],
