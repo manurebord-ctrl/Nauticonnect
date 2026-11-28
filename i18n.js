@@ -14,6 +14,10 @@
   /* textes exacts */
   var D = {
     /* ajouts nov. 2026 */
+    "Envoyer une photo": "Foto senden",
+    "Envoi de la photo…": "Foto wird gesendet…",
+    "Photo non envoyée. Réessayez.": "Foto nicht gesendet. Versuchen Sie es nochmals.",
+    "Photo indisponible": "Foto nicht verfügbar",
     "Mise à l'eau": "Einwassern",
     "Compléter ou corriger": "Ergänzen oder korrigieren",
     "Il y en a une": "Gibt es",

@@ -1011,6 +1011,7 @@ function drawBubbles(box, list, group) {
     if (group && !mine && !cont) { var nm = el("b", "wa-nm", (P[m.de] && P[m.de].pseudo) || "Plaisancier"); nm.style.color = ncol(m.de); var pr = P[m.de]; if (pr && subOf(pr)) nm.appendChild(el("span", 0, " · " + subOf(pr))); b.appendChild(nm); }
     if (m.reponse) { var q = list.filter(function (x) { return x.id === m.reponse; })[0]; b.appendChild(quoteBlock(q, box)); }
     if (group && m.photo) b.appendChild(photoBlock(m));
+    else if (!group && m.photo) b.appendChild(pvPhotoBlock(m));
     if (m.txt) b.appendChild(mentionText(m));
     var rr = reactRow(m, group); if (rr) b.appendChild(rr);
     if (group && m.cites && m.cites.indexOf(uid) >= 0 && !mine) b.classList.add("cited");
@@ -1122,6 +1123,24 @@ function whoReacted(L) {
   });
   md.bx.appendChild(W);
 }
+/* photos des messages privés : espace protégé « prives », liens temporaires (seuls les deux membres de la conversation y ont accès) */
+var PVURL = {};
+function pvPhotoBlock(m) {
+  var w = el("div", "wa-ph"), im = el("img"); im.alt = "Photo"; im.loading = "lazy"; w.appendChild(im);
+  var c = PVURL[m.photo];
+  if (c && c.t > Date.now()) im.src = c.u;
+  else sb.storage.from("prives").createSignedUrl(m.photo, 3600).then(function (r) { if (r.data && r.data.signedUrl) { PVURL[m.photo] = { u: r.data.signedUrl, t: Date.now() + 50 * 60000 }; im.src = r.data.signedUrl; } else w.appendChild(el("span", "mu", "Photo indisponible")); });
+  w.onclick = function (e) { e.stopPropagation(); if (im.src) viewPhoto(im.src); };
+  return w;
+}
+$("pvPhIn").onchange = function () {
+  var f = this.files && this.files[0]; this.value = ""; if (!f || !openWith || !me()) return;
+  var to = openWith, i = $("pvIn"), cap = i.value.trim().slice(0, 200), path = uid + "/pv-" + Date.now() + ".jpg"; toast("Envoi de la photo…");
+  shrink(f, 1400).then(function (blob) { return sb.storage.from("prives").upload(path, blob, { contentType: "image/jpeg" }); })
+    .then(function (r) { if (r.error) throw r.error; return sb.from("messages").insert({ a: to, txt: cap, photo: path, reponse: replyTo.prive && replyTo.prive.de !== undefined ? replyTo.prive.id : null }); })
+    .then(function (r) { if (r.error) throw r.error; i.value = ""; setReply("prive", null); openWith = to; load("messages").then(function () { if (cur() === "ponton") { renderPonton(); slBottom(true); } }); })
+    .catch(function () { toast("Photo non envoyée. Réessayez."); });
+};
 function photoBlock(m) {
   var w = el("div", "wa-ph"), im = el("img"); im.src = photoUrl(m.photo); im.alt = "Photo de " + ((P[m.de] && P[m.de].pseudo) || "un plaisancier"); im.loading = "lazy"; w.appendChild(im);
   var last = 0; w.onclick = function (e) { e.stopPropagation(); var n = Date.now();
@@ -1215,7 +1234,7 @@ function renderThreads() {
   keys.forEach(function (k) {
     var L = T[k], last = L[L.length - 1], n = unreadOf(k, L), it = el("button", "wa-it" + (n ? " unr" : ""));
     it.appendChild(avatar(k));
-    var mid = el("span", "wa-im"), nb = el("b", 0, nameOf(k)); if (n) nb.appendChild(el("span", "wa-new", n > 1 ? n + " nouveaux" : "Nouveau")); mid.appendChild(nb); mid.appendChild(el("span", "wa-pv", (last.de === uid ? "Vous : " : "") + last.txt)); it.appendChild(mid);
+    var mid = el("span", "wa-im"), nb = el("b", 0, nameOf(k)); if (n) nb.appendChild(el("span", "wa-new", n > 1 ? n + " nouveaux" : "Nouveau")); mid.appendChild(nb); mid.appendChild(el("span", "wa-pv", (last.de === uid ? "Vous : " : "") + (last.txt || (last.photo ? "📷 Photo" : "")))); it.appendChild(mid);
     var rt = el("span", "wa-ir"); rt.appendChild(el("small", 0, listTime(last.t))); if (n) rt.appendChild(el("span", "wa-n", String(n))); it.appendChild(rt);
     it.onclick = function () { openThread(k); }; W.appendChild(it);
   });
@@ -1259,7 +1278,7 @@ function friendRow(id) {
   var mid = el("span", "wa-im"); mid.appendChild(el("b", 0, pr.pseudo + (pr.bateau ? " · " + pr.bateau : "")));
   var x = FR.filter(function (f) { return f.auteur === id; })[0];
   var info = x ? (p ? km(p.lat, p.lon, x.lat, x.lon).toFixed(1) + " km · " : "") + "position partagée " + ago(x.maj)
-    : last ? (last.de === uid ? "Vous : " : "") + last.txt
+    : last ? (last.de === uid ? "Vous : " : "") + (last.txt || (last.photo ? "📷 Photo" : ""))
     : [pr.type, pr.port].filter(Boolean).join(" · ") || "Membre Nauticonnect";
   mid.appendChild(el("span", x ? "wa-pv am-pos" : "wa-pv", info)); it.appendChild(mid);
   var rt = el("span", "wa-ir");

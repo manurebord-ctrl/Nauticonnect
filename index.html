@@ -271,7 +271,7 @@
 <div class="wa-msgs" id="pvMsgs"></div>
 <div class="wa-pre" id="pvPre"></div>
 <div class="wa-re" id="pvRe" hidden></div>
-<form class="wa-bar" id="pvBar"><input id="pvIn" maxlength="200" autocomplete="off" placeholder="Message…" aria-label="Message privé"><button class="wa-send" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></form>
+<form class="wa-bar" id="pvBar"><label class="wa-cam" aria-label="Envoyer une photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" id="pvPhIn" accept="image/jpeg,image/png,image/webp" hidden></label><input id="pvIn" maxlength="200" autocomplete="off" placeholder="Message…" aria-label="Message privé"><button class="wa-send" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></form>
 </div>
 </div>
 <div class="wa-pane" id="paneAmis" hidden>
@@ -634,11 +634,11 @@
 <a data-v="profil" href="#profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>Profil</a>
 </nav>
 
-<script src="i18n.js?v=5"></script>
+<script src="i18n.js?v=6"></script>
 <script src="config.js?v=39"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.78.0"></script>
 <script>if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.78.0/dist/umd/supabase.js"><\/script>')</script>
-<script src="app.js?v=97"></script>
+<script src="app.js?v=98"></script>
 <script src="noel.js?v=3"></script>
 </body>
 </html>
