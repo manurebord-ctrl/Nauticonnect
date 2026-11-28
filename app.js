@@ -2731,6 +2731,7 @@ function loadDash() {
 /* ================= RUBRIQUES LES PLUS UTILISÉES (admin) ================= */
 var RBN = { accueil: "Accueil", compte: "Connexion / inscription", profil: "Mon profil", panne: "SOS / signalement", "ponton:salon": "Chat · salon", "ponton:prive": "Chat · messages privés", "ponton:amis": "Chat · amis", "ponton:eau": "Chat · sur l'eau", avis: "Boîte à idées", ports: "Ports", meteo: "Météo", webcams: "Webcams", restos: "Escales gourmandes", epaves: "Épaves", vitesse: "Compteur de vitesse", noeuds: "Nœuds marins", boussole: "Boussole", carnet: "Carnet de bord", aide: "Mode d'emploi", annonces: "À vendre / recherche", location: "Location entre membres", evenements: "Événements", sorties: "Places à bord" };
 
+var RBV = { accueil: "ouvert l'accueil", compte: "ouvert la page connexion / inscription", profil: "ouvert leur profil", panne: "ouvert SOS / signalement", chat: "utilisé le chat", "ponton:salon": "lu le salon", "ponton:prive": "ouvert les messages privés", "ponton:amis": "regardé les amis et membres", "ponton:eau": "regardé qui est sur l'eau", avis: "ouvert la boîte à idées", ports: "consulté les ports", meteo: "regardé la météo", webcams: "regardé les webcams", restos: "consulté les escales gourmandes", epaves: "regardé les épaves", vitesse: "utilisé le compteur de vitesse", noeuds: "regardé les nœuds marins", boussole: "utilisé la boussole", carnet: "ouvert le carnet de bord", aide: "lu le mode d'emploi", annonces: "regardé les annonces", location: "regardé la location entre membres", evenements: "regardé les événements", sorties: "regardé les places à bord" };
 function vue(r) {
   if (!sb || !r || r === "admin" || realAdmin || ls("nc-adm")) return;
   var now = Date.now(); if (vueLast[r] && now - vueLast[r] < 30000) return; vueLast[r] = now;
@@ -2753,13 +2754,22 @@ function loadRb() {
       J.forEach(function (d, i) { var c = el("div", "dcol"); c.appendChild(el("small", 0, many && d.m === 0 ? "" : String(d.m))); var bar = el("i"); bar.style.height = Math.max(3, Math.round(d.m / mx * 90)) + "px"; c.appendChild(bar); c.appendChild(el("span", 0, many && i % 5 && i !== J.length - 1 ? "" : d.d)); ch.appendChild(c); });
       O.appendChild(ch);
     } else if (J.length) { O.appendChild(el("p", 0, "")).innerHTML = "<b>" + J[0].m + "</b> membre" + (J[0].m > 1 ? "s" : "") + " actif" + (J[0].m > 1 ? "s" : "") + (rbJ === 2 ? " hier" : " aujourd'hui"); }
-    O.appendChild(el("h3", "dh", "Classement des rubriques"));
+    var per = rbJ === 1 ? "aujourd'hui" : rbJ === 2 ? "hier" : "ces " + rbJ + " derniers jours";
+    O.appendChild(el("h3", "dh", "Ce qu'ils ont fait " + per));
     if (!R.length) { O.appendChild(el("p", "mu", "Pas encore de données sur cette période : le comptage a démarré le 28 novembre.")); return; }
-    var mm = Math.max.apply(null, R.map(function (x) { return x.m; }).concat([1]));
-    R.forEach(function (x) {
+    O.appendChild(el("p", 0, "")).innerHTML = "<b>" + (r.data.total || 0) + "</b> personne" + ((r.data.total || 0) > 1 ? "s ont" : " a") + " ouvert l'appli " + per + ".";
+    var sub = R.filter(function (x) { return x.r.indexOf("ponton:") === 0; }), L = R.filter(function (x) { return x.r.indexOf("ponton:") !== 0; });
+    if (sub.length && r.data.chat) L.push({ r: "chat", m: r.data.chat.m, n: r.data.chat.n, sub: sub });
+    L.sort(function (x, y) { return y.m - x.m || y.n - x.n; });
+    var mm = Math.max.apply(null, L.map(function (x) { return x.m; }).concat([1]));
+    function phr(m, t) { return "<b>" + m + "</b> personne" + (m > 1 ? "s ont " : " a ") + t; }
+    L.forEach(function (x) {
       var it = el("div", "rb-it"), l = el("div", "rb-l");
-      l.appendChild(el("span", 0, RBN[x.r] || x.r)); l.appendChild(el("small", 0, x.m + " membre" + (x.m > 1 ? "s" : "") + " · " + x.n + " ouverture" + (x.n > 1 ? "s" : "")));
-      it.appendChild(l); var b = el("div", "rb-bar"), i = el("i"); i.style.width = Math.max(3, Math.round(x.m / mm * 100)) + "%"; b.appendChild(i); it.appendChild(b); O.appendChild(it);
+      var t = el("span"); t.innerHTML = phr(x.m, RBV[x.r] || "ouvert « " + (RBN[x.r] || x.r) + " »"); l.appendChild(t);
+      l.appendChild(el("small", 0, x.n + " fois"));
+      it.appendChild(l); var b = el("div", "rb-bar"), i = el("i"); i.style.width = Math.max(3, Math.round(x.m / mm * 100)) + "%"; b.appendChild(i); it.appendChild(b);
+      if (x.sub) x.sub.forEach(function (y) { var d = el("div", "rb-sub"); d.innerHTML = "dont " + phr(y.m, RBV[y.r] || RBN[y.r]) + " <small>(" + y.n + " fois)</small>"; it.appendChild(d); });
+      O.appendChild(it);
     });
     O.appendChild(el("p", "mu", "Compté par téléphone, sans savoir qui. Vos propres visites ne sont pas comptées."));
   });
