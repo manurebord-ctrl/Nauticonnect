@@ -2877,13 +2877,13 @@ function lrRender() {
   var act = LRL.filter(function (l) { return LRP[l.id] && LRP[l.id].length; });
   $("lrMapBox").hidden = !act.length;
   if (act.length) leafLoad(function () {
-    LRMAP = leafMap("lrMapL", LRMAP); if (!LRMAP) return; var B = [], ports = {};
+    var LF = window.L; LRMAP = leafMap("lrMapL", LRMAP); if (!LRMAP) return; var B = [], ports = {};
     act.forEach(function (l) {
       var P = LRP[l.id], ll = P.map(function (p) { return [p.la, p.lo]; }), p = P[P.length - 1], old = Date.now() - ts(p.t) > 18e5;
-      L.polyline(ll, { color: "#1F6F78", weight: 3, opacity: .6 }).addTo(LRMAP);
-      L.circleMarker([p.la, p.lo], { radius: 9, color: "#fff", weight: 2, fillColor: l.hors_zone || old ? "#C0392B" : "#1F8A4C", fillOpacity: 1 }).addTo(LRMAP).bindTooltip(l.bateau + " · " + ago(p.t), { permanent: true, direction: "top", offset: [0, -8] });
+      LF.polyline(ll, { color: "#1F6F78", weight: 3, opacity: .6 }).addTo(LRMAP);
+      LF.circleMarker([p.la, p.lo], { radius: 9, color: "#fff", weight: 2, fillColor: l.hors_zone || old ? "#C0392B" : "#1F8A4C", fillOpacity: 1 }).addTo(LRMAP).bindTooltip(l.bateau + " · " + ago(p.t), { permanent: true, direction: "top", offset: [0, -8] });
       B = B.concat(ll);
-      if (l.port_la != null && !ports[l.port_nom]) { ports[l.port_nom] = 1; L.marker([l.port_la, l.port_lo]).addTo(LRMAP).bindTooltip("Port de retour : " + l.port_nom); B.push([l.port_la, l.port_lo]); if (l.zone_km) L.circle([l.port_la, l.port_lo], { radius: l.zone_km * 1000, color: "#E0A100", weight: 2, fill: false, dashArray: "6 6" }).addTo(LRMAP); }
+      if (l.port_la != null && !ports[l.port_nom]) { ports[l.port_nom] = 1; LF.marker([l.port_la, l.port_lo]).addTo(LRMAP).bindTooltip("Port de retour : " + l.port_nom); B.push([l.port_la, l.port_lo]); if (l.zone_km) LF.circle([l.port_la, l.port_lo], { radius: l.zone_km * 1000, color: "#E0A100", weight: 2, fill: false, dashArray: "6 6" }).addTo(LRMAP); }
     });
     if (B.length) LRMAP.fitBounds(B, { padding: [30, 30], maxZoom: 15 });
   });
