@@ -3059,7 +3059,7 @@ function lrLoad() {
 /* un membre (location entre membres) voit « Suivi de mes locations » ; un loueur pro « Espace loueur » */
 function lrTitles() {
   var b = $("lrLink"), m = LOUEUR && LOUEUR.membre, t = m ? "Suivi de mes locations" : "Espace loueur";
-  if (b) { b.hidden = !LOUEUR; b.textContent = t; } var h = $("lrH1"); if (h) h.textContent = t;
+  if (b) { b.hidden = !LOUEUR; b.textContent = t; } var jl = $("lrJoinLink"); if (jl) jl.hidden = !!LOUEUR || !uid; var h = $("lrH1"); if (h) h.textContent = t;
   var pv = $("lrPub"); if (pv) pv.hidden = !LOUEUR || m;
 }
 function lrTeamBanner() { var b = $("lrTeamBan"); if (b) { b.hidden = !lrIsTeam(); b.textContent = lrIsTeam() ? "Vous gérez la flotte de " + (LOUEUR.nom || "votre loueur") + "." : ""; } var tb = $("lrTeam"); if (tb) tb.hidden = !LOUEUR; }
@@ -3508,8 +3508,8 @@ function lrTeamDraw() {
   var inv = el("button", "btn", "Inviter un employé"); inv.type = "button"; inv.style.marginTop = "10px"; W.appendChild(inv);
   inv.onclick = function () { inv.disabled = true; sb.rpc("equipe_code").then(function (r) { inv.disabled = false; if (r.error) { toast("Invitation impossible."); return; }
     cb.textContent = ""; var c = el("div", "card lr-inv"); c.appendChild(el("div", "mu", "Code d'invitation, valable 7 jours :")); c.appendChild(el("div", "lr-code", r.data));
-    c.appendChild(el("div", "mu", "Votre employé ouvre Nauticonnect avec son compte, va dans le menu › Suivi de location ou sur nauticonnect.ch/#loueur, puis tape ce code."));
-    var t = "Rejoins l'équipe " + (LOUEUR.nom || "") + " sur Nauticonnect : ouvre https://nauticonnect.ch/#loueur avec ton compte et entre le code " + r.data;
+    c.appendChild(el("div", "mu", "Votre employé ouvre Nauticonnect avec son compte, va dans Profil › « J'ai un code d'équipe loueur », puis tape ce code."));
+    var t = "Rejoins l'équipe " + (LOUEUR.nom || "") + " sur Nauticonnect : ouvre https://nauticonnect.ch/#loueur avec ton compte (ou Profil › J'ai un code d'équipe loueur) et entre le code " + r.data;
     var sh = el("button", "btn g", "Envoyer le code"); sh.type = "button"; sh.onclick = function () { if (navigator.share) navigator.share({ text: t }).catch(function () {}); else { try { navigator.clipboard.writeText(t); toast("Message copié"); } catch (e) {} } }; c.appendChild(sh);
     cb.appendChild(c); }); };
 }

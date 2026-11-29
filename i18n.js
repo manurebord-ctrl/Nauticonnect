@@ -14,6 +14,7 @@
   /* textes exacts */
   var D = {
     /* ajouts nov. 2026 */
+    "J'ai un code d'équipe loueur": "Ich habe einen Vermieter-Team-Code",
     "Statistiques": "Statistik",
     "Occupation, heures, chiffre d'affaires, export Excel": "Auslastung, Stunden, Umsatz, Excel-Export",
     "Avis clients": "Kundenbewertungen",
@@ -46,7 +47,7 @@
     "Inviter un employé": "Mitarbeitende einladen",
     "Invitation impossible.": "Einladung nicht möglich.",
     "Code d'invitation, valable 7 jours :": "Einladungscode, 7 Tage gültig:",
-    "Votre employé ouvre Nauticonnect avec son compte, va dans le menu › Suivi de location ou sur nauticonnect.ch/#loueur, puis tape ce code.": "Ihre Mitarbeitenden öffnen Nauticonnect mit ihrem Konto, gehen auf nauticonnect.ch/#loueur und geben diesen Code ein.",
+    "Votre employé ouvre Nauticonnect avec son compte, va dans Profil › « J'ai un code d'équipe loueur », puis tape ce code.": "Ihre Mitarbeitenden öffnen Nauticonnect mit ihrem Konto, gehen auf Profil › « Ich habe einen Vermieter-Team-Code » und geben diesen Code ein.",
     "Envoyer le code": "Code senden",
     "Message copié": "Nachricht kopiert",
     "Vous avez un code d'équipe ?": "Haben Sie einen Team-Code?",
