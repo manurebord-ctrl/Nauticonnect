@@ -1809,6 +1809,8 @@ function loadWind(force) {
 }
 /* valeur d'une balise à l'échéance h (0 = maintenant, sinon +h heures) */
 function wxAt(i, h) { var s = WX.st[i]; if (!h) return s.now; var nowT = new Date(s.now.t || Date.now()).getTime(); for (var k = 0; k < s.H.length; k++) if (new Date(s.H[k].t).getTime() >= nowT + h * 36e5 - 18e5) return s.H[k]; return s.now; }
+/* verdict simple pour paddle / kayak selon le vent moyen et les rafales (nœuds) */
+function pdVerdict(v) { var s = v.s || 0, g = Math.max(v.g || 0, s); return s <= 7 && g <= 11 ? ["ok", "Paddle : idéal"] : s <= 11 && g <= 16 ? ["mid", "Paddle : prudence"] : ["no", "Paddle : déconseillé"]; }
 function wxAlertsCalc() {
   var A = []; if (!WX || !WX.st) return A;
   function scan(test) { /* première échéance (0..12 h) où la règle se déclenche */
@@ -1868,7 +1870,7 @@ function wxRender() {
     var v = wxAt(i, wxH); if (!v || v.s == null) return;
     var c = el("div", "card wxrow" + (b.id === wxSel ? " on" : "")); c.id = "bl-" + b.id;
     var s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", "-14 -14 28 28"); s.setAttribute("width", 34); s.setAttribute("height", 34); arrow(s, v.d, v.s, 12); c.appendChild(s);
-    var d = el("div"); d.appendChild(el("b", 0, b.n)); d.appendChild(el("span", "mu", "Du " + dirTxt(v.d) + " (" + Math.round(v.d) + "°)")); c.appendChild(d);
+    var d = el("div"); d.appendChild(el("b", 0, b.n)); d.appendChild(el("span", "mu", "Du " + dirTxt(v.d) + " (" + Math.round(v.d) + "°)")); var pv = pdVerdict(v); d.appendChild(el("span", "pdv " + pv[0], pv[1])); c.appendChild(d);
     var k = el("div", "kn", Math.round(v.s) + " nd"); k.style.color = knCol(v.s); k.appendChild(el("small", 0, "rafales " + Math.round(v.g) + " nd")); c.appendChild(k);
     L.appendChild(c);
   });
@@ -3358,7 +3360,7 @@ function vpOpen(keep) {
   sb.from("alertes_vent").select("*").eq("uid", uid).maybeSingle().then(function (r) {
     VP = r.data || null; var p = me();
     vpSel = VP ? (VP.ports || []).map(function (x) { return x.n; }) : (p && p.port ? [p.port] : []);
-    $("vpOn").checked = VP ? !!VP.actif : true; $("vpSeuil").value = String(VP ? VP.seuil : 15);
+    $("vpOn").checked = VP ? !!VP.actif : true; $("vpSeuil").value = String(VP ? VP.seuil : (p && SPORTS.indexOf(p.type) >= 0 ? 8 : 15));
     $("vpMatin").checked = VP ? !!VP.matin : false; $("vpHeure").value = String(VP ? VP.heure : 7);
     $("vpSum").textContent = VP && VP.actif ? "Activées · dès " + VP.seuil + " nœuds" : "Vos ports, votre seuil, bulletin du matin";
     vpDraw();
@@ -3368,7 +3370,7 @@ function vpOpen(keep) {
   var box = $("vpBox"); if (!box) return;
   var o0 = el("option", 0, "+ Ajouter un port"); o0.value = ""; $("vpAdd").appendChild(o0);
   ZA().forEach(function (z) { var o = el("option", 0, z[0]); o.value = z[0]; $("vpAdd").appendChild(o); });
-  [8, 10, 12, 15, 18, 20, 25].forEach(function (k) { var o = el("option", 0, k + " nœuds" + (k === 15 ? " (conseillé)" : "")); o.value = String(k); $("vpSeuil").appendChild(o); });
+  [8, 10, 12, 15, 18, 20, 25].forEach(function (k) { var o = el("option", 0, k + " nœuds" + (k === 8 ? " (paddle, kayak)" : k === 15 ? " (conseillé en bateau)" : "")); o.value = String(k); $("vpSeuil").appendChild(o); });
   [6, 7, 8, 9, 10].forEach(function (k) { var o = el("option", 0, "à " + k + "h00"); o.value = String(k); $("vpHeure").appendChild(o); });
   $("vpAdd").onchange = function () { var v = this.value; this.value = ""; if (v && vpSel.indexOf(v) < 0 && vpSel.length < 4) { vpSel.push(v); vpDraw(); } };
   box.addEventListener("toggle", function () { if (this.open) vpOpen(); });
@@ -3415,7 +3417,7 @@ var AIDE = [
  ["Aider un bateau en panne", "aider secours alerte entraide", ["Quand un bateau est en panne, vous recevez une notification (si elle est activée) et l'alerte s'affiche sur l'accueil.", "Ouvrez l'alerte pour voir où il se trouve et le problème.", "Touchez « Itinéraire » pour vous y rendre, ou appelez le numéro indiqué.", "La page indique aussi la section de sauvetage (SISL) la plus proche."], "panne"]
 ]],
 ["Sur l'eau", [
- ["Paddle, kayak, kite : l'appli est aussi pour vous", "paddle kayak canoe kite wing planche voile legere deriveur aviron sport", ["Nauticonnect n'est pas réservée aux bateaux : paddle, kayak, kite, wing, aviron, dériveur… tout le monde est bienvenu.", "Dans Mon profil, choisissez votre activité dans « Type ». Le nom du bateau est facultatif.", "Météo, balises vent, webcams, alertes vent, chat, amis et position partagée fonctionnent pareil pour vous.", "Le SOS aussi : emporté par le vent, matériel cassé ou fatigué loin du bord ? Touchez le bouton rouge, les membres proches sont alertés. En cas de danger, appelez d'abord le 117."], "profil"],
+ ["Paddle, kayak, kite : l'appli est aussi pour vous", "paddle kayak canoe kite wing planche voile legere deriveur aviron sport", ["Nauticonnect n'est pas réservée aux bateaux : paddle, kayak, kite, wing, aviron, dériveur… tout le monde est bienvenu.", "Dans Mon profil, choisissez votre activité dans « Type ». Le nom du bateau est facultatif.", "Météo, balises vent, webcams, alertes vent, chat, amis et position partagée fonctionnent pareil pour vous.", "Dans Météo, chaque balise affiche un verdict paddle : idéal, prudence ou déconseillé, selon le vent et les rafales.", "Alertes vent sur mesure (Mon profil) : choisissez 8 nœuds pour être prévenu avant que le vent se lève.", "Le SOS aussi : emporté par le vent, matériel cassé ou fatigué loin du bord ? Touchez le bouton rouge, les membres proches sont alertés. En cas de danger, appelez d'abord le 117."], "profil"],
  ["Météo et balises vent", "meteo vent balises rafales feux tempete", ["Ouvrez Météo (en bas de l'écran).", "« Le lac en ce moment » et les balises vent montrent le vent en direct sur la carte, et pour les 12 prochaines heures.", "Les couleurs : vert calme, bleu modéré, orange fort, rouge très fort.", "Fiez-vous toujours aux feux d'avis de tempête sur les rives."], "meteo"],
  ["Alerte vaudaire et coups de vent", "vaudaire foehn coup de vent alerte notification", ["Dans Météo, touchez « Recevoir l'alerte vaudaire » et acceptez les notifications.", "Vous êtes prévenu quand le foehn se lève sur le Haut-Lac, ou en cas de coup de vent sur le Léman, même appli fermée."], "meteo"],
  ["Alertes vent sur mesure et bulletin du matin", "alertes vent seuil bulletin matin ports", ["Dans Météo, carte « Mes alertes vent », touchez « Régler mes alertes » (ou Profil › Alertes vent sur mesure).", "Choisissez jusqu'à 4 ports et votre seuil (par exemple 15 nœuds).", "Cochez « Bulletin du matin » et l'heure si vous voulez le vent prévu chaque matin.", "Touchez « Enregistrer » : un message confirme le réglage."], "meteo"],
