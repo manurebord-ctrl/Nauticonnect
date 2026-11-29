@@ -2853,37 +2853,57 @@ $("lrSetSave").onclick = function () {
   sb.from("loueurs").update(d).eq("uid", uid).then(function (r) { if (r.error) { toast("Enregistrement impossible."); return; } Object.assign(LOUEUR, d); lrSettings(); $("lrSet").open = false;
     /* les locations en cours prennent aussi le nouveau port et la nouvelle zone */
     var en = LRL.filter(function (l) { return l.statut === "attente" || l.statut === "en_cours"; });
-    Promise.all(en.map(function (l) { return sb.from("suivi_loc").update({ port_nom: d.port_nom, port_la: d.port_la, port_lo: d.port_lo, zone_km: d.port_la != null ? (lrFleet().indexOf(l.bateau) >= 0 ? lrZoneEff(l.bateau) : d.zone_km) : null, hors_zone: false }).eq("id", l.id); })).then(function () { toast(en.length ? "Réglages enregistrés, aussi pour les locations en cours" : "Réglages enregistrés"); lrRefresh(); }); });
+    Promise.all(en.map(function (l) { var u = lrLocPZ(l.bateau); u.hors_zone = false; return sb.from("suivi_loc").update(u).eq("id", l.id); })).then(function () { toast(en.length ? "Réglages enregistrés, aussi pour les locations en cours" : "Réglages enregistrés"); lrRefresh(); }); });
 };
 /* flotte du loueur : liste de ses bateaux, menu déroulant à la création */
-/* chaque bateau : un nom (texte) ou { n: nom, z: zone en km, 0 = pas de zone } ; sans z = zone par défaut */
+/* chaque bateau : un nom (texte) ou { n: nom, z: zone en km (0 = pas de zone), p: port de retour } ; sans z ou p = réglages par défaut */
 function lrFleetRaw() { return (LOUEUR && Array.isArray(LOUEUR.bateaux)) ? LOUEUR.bateaux : []; }
 function lrFleet() { return lrFleetRaw().map(function (x) { return typeof x === "string" ? x : (x && x.n) || ""; }).filter(Boolean); }
-function lrZoneOf(n) { var e = lrFleetRaw().filter(function (x) { return x && typeof x === "object" && x.n === n; })[0]; return e && e.z != null ? e.z : undefined; }
-function lrZoneEff(n) { var z = lrZoneOf(n); return z === undefined ? (LOUEUR.zone_km || null) : (z || null); }
+function lrEntry(n) { return lrFleetRaw().filter(function (x) { return x && typeof x === "object" && x.n === n; })[0] || null; }
+function lrZoneOf(n) { var e = lrEntry(n); return e && e.z != null ? e.z : undefined; }
+function lrPortOf(n) { var e = lrEntry(n); return e && e.p ? e.p : undefined; }
+/* port de retour effectif d'un bateau (le sien, sinon celui des réglages) */
+function lrPortEff(n) {
+  var pn = n && lrFleet().indexOf(n) >= 0 ? lrPortOf(n) : undefined;
+  if (pn) { var z = Z.filter(function (x) { return x[0] === pn; })[0]; if (z) return { nom: pn, la: z[1], lo: z[2] }; }
+  return { nom: LOUEUR.port_nom || "", la: LOUEUR.port_la, lo: LOUEUR.port_lo };
+}
+function lrZoneEff(n) { if (lrPortEff(n).la == null) return null; var z = n && lrFleet().indexOf(n) >= 0 ? lrZoneOf(n) : undefined; return z === undefined ? (LOUEUR.zone_km || null) : (z || null); }
+/* champs port + zone d'une location pour ce bateau */
+function lrLocPZ(n) { var p = lrPortEff(n); return { port_nom: p.nom, port_la: p.la, port_lo: p.lo, zone_km: lrZoneEff(n) }; }
 var LR_ZONES = [1, 2, 3, 5, 8, 10, 15];
-function lrFleetSave(list, zones, cb) {
-  var raw = list.map(function (n) { var z = zones && Object.prototype.hasOwnProperty.call(zones, n) ? zones[n] : lrZoneOf(n); return z === undefined ? n : { n: n, z: z }; });
+/* patch : { "nom": { z: …, p: … } } ; une valeur undefined remet le réglage par défaut */
+function lrFleetSave(list, patch, cb) {
+  var raw = list.map(function (n) {
+    var e = { n: n, z: lrZoneOf(n), p: lrPortOf(n) }, pt = patch && patch[n];
+    if (pt) { if ("z" in pt) e.z = pt.z; if ("p" in pt) e.p = pt.p; }
+    if (e.z === undefined && !e.p) return n; var o = { n: n }; if (e.z !== undefined) o.z = e.z; if (e.p) o.p = e.p; return o;
+  });
   sb.from("loueurs").update({ bateaux: raw }).eq("uid", uid).then(function (r) { if (r.error) { toast("Enregistrement impossible."); return; } LOUEUR.bateaux = raw; lrFleetDraw(); if (cb) cb(); });
 }
-/* applique la zone d'un bateau à sa location en cours */
-function lrZoneApply(n) {
-  if (LOUEUR.port_la == null) return;
-  sb.from("suivi_loc").update({ zone_km: lrZoneEff(n), hors_zone: false }).eq("loueur", uid).eq("bateau", n).in("statut", ["attente", "en_cours"]).then(function () { lrRefresh(); });
+/* applique le port et la zone d'un bateau à sa location en cours */
+function lrBoatApply(n) {
+  var d = lrLocPZ(n); d.hors_zone = false;
+  sb.from("suivi_loc").update(d).eq("loueur", uid).eq("bateau", n).in("statut", ["attente", "en_cours"]).then(function () { lrRefresh(); });
 }
 function lrFleetDraw() {
   var F = $("lrFleet"); if (!F) return; F.textContent = ""; var list = lrFleet();
   if (!list.length) F.appendChild(el("p", "mu", "Ajoutez vos bateaux : ils apparaîtront dans un menu déroulant pour créer vos locations."));
   list.forEach(function (n, i) {
-    var r = el("div", "lr-fl"); r.appendChild(el("span", 0, n));
-    var zs = el("select", "f lr-flz"); zs.setAttribute("aria-label", "Zone autorisée pour " + n);
-    var od = el("option", 0, "Par défaut" + (LOUEUR.zone_km ? " (" + LOUEUR.zone_km + " km)" : "")); od.value = "d"; zs.appendChild(od);
+    var r = el("div", "lr-fl"), top = el("div", "lr-flt"); top.appendChild(el("b", 0, n));
+    var x = el("button", "linkb", "Retirer"); x.type = "button"; x.onclick = function () { var l2 = list.slice(); l2.splice(i, 1); lrFleetSave(l2); }; top.appendChild(x); r.appendChild(top);
+    var g = el("div", "lr-flg");
+    var ps = el("select", "f"); ps.setAttribute("aria-label", "Port de retour pour " + n);
+    var opd = el("option", 0, "Port par défaut"); opd.value = ""; ps.appendChild(opd);
+    ZA().forEach(function (z) { var o = el("option", 0, z[0]); o.value = z[0]; ps.appendChild(o); }); ps.value = lrPortOf(n) || "";
+    ps.onchange = function () { var pt = {}; pt[n] = { p: this.value || undefined }; lrFleetSave(list, pt, function () { lrBoatApply(n); toast("Port de " + n + " enregistré"); }); };
+    var zs = el("select", "f"); zs.setAttribute("aria-label", "Zone autorisée pour " + n);
+    var od = el("option", 0, "Zone par défaut"); od.value = "d"; zs.appendChild(od);
     var o0 = el("option", 0, "Pas de zone"); o0.value = "0"; zs.appendChild(o0);
-    LR_ZONES.forEach(function (k) { var o = el("option", 0, k + " km"); o.value = String(k); zs.appendChild(o); });
+    LR_ZONES.forEach(function (k) { var o = el("option", 0, "Zone " + k + " km"); o.value = String(k); zs.appendChild(o); });
     var cz = lrZoneOf(n); zs.value = cz === undefined ? "d" : String(cz);
-    zs.onchange = function () { var zz = {}; zz[n] = this.value === "d" ? undefined : +this.value; lrFleetSave(list, zz, function () { lrZoneApply(n); toast("Zone de " + n + " enregistrée"); }); };
-    r.appendChild(zs);
-    var x = el("button", "linkb", "Retirer"); x.type = "button"; x.onclick = function () { var l2 = list.slice(); l2.splice(i, 1); lrFleetSave(l2); }; r.appendChild(x); F.appendChild(r);
+    zs.onchange = function () { var pt = {}; pt[n] = { z: this.value === "d" ? undefined : +this.value }; lrFleetSave(list, pt, function () { lrBoatApply(n); toast("Zone de " + n + " enregistrée"); }); };
+    g.appendChild(ps); g.appendChild(zs); r.appendChild(g); F.appendChild(r);
   });
   lrBatOpts();
 }
@@ -2899,8 +2919,8 @@ function lrBatOpts() {
 }
 function lrZoneInfo() {
   var I = $("lrZoneInfo"); if (!I || !LOUEUR) return; var n = $("lrBatSel").value || $("lrBat").value.trim();
-  var z = n && lrFleet().indexOf(n) >= 0 ? lrZoneEff(n) : (LOUEUR.zone_km || null);
-  I.textContent = LOUEUR.port_la == null ? "Pas de zone : choisissez d'abord un port de retour dans vos réglages." : z ? "Zone autorisée : " + z + " km autour de " + LOUEUR.port_nom + "." : "Pas de zone autorisée pour ce bateau.";
+  var p = lrPortEff(n), z = lrZoneEff(n);
+  I.textContent = p.la == null ? "Pas de port de retour : choisissez-en un dans vos réglages pour activer la zone." : "Retour à " + p.nom + (z ? " · zone autorisée " + z + " km." : " · pas de zone.");
 }
 $("lrBatSel").onchange = function () { $("lrBat").hidden = this.value !== ""; if (!this.value) $("lrBat").focus(); lrZoneInfo(); };
 $("lrBat").addEventListener("input", lrZoneInfo);
@@ -2948,7 +2968,7 @@ function lrRender() {
       LF.polyline(ll, { color: "#1F6F78", weight: 3, opacity: .6 }).addTo(LRMAP);
       LF.circleMarker([p.la, p.lo], { radius: 9, color: "#fff", weight: 2, fillColor: l.hors_zone || old ? "#C0392B" : "#1F8A4C", fillOpacity: 1 }).addTo(LRMAP).bindTooltip(l.bateau + " · " + ago(p.t), { permanent: true, direction: "top", offset: [0, -8] });
       B = B.concat(ll);
-      if (l.port_la != null && !ports[l.port_nom]) { ports[l.port_nom] = 1; LF.marker([l.port_la, l.port_lo]).addTo(LRMAP).bindTooltip("Port de retour : " + l.port_nom); B.push([l.port_la, l.port_lo]); if (l.zone_km) LF.circle([l.port_la, l.port_lo], { radius: l.zone_km * 1000, color: "#E0A100", weight: 2, fill: false, dashArray: "6 6" }).addTo(LRMAP); }
+      if (l.port_la != null) { if (!ports[l.port_nom]) { ports[l.port_nom] = 1; LF.marker([l.port_la, l.port_lo]).addTo(LRMAP).bindTooltip("Port de retour : " + l.port_nom); B.push([l.port_la, l.port_lo]); } var zk = l.port_nom + "|" + l.zone_km; if (l.zone_km && !ports[zk]) { ports[zk] = 1; LF.circle([l.port_la, l.port_lo], { radius: l.zone_km * 1000, color: "#E0A100", weight: 2, fill: false, dashArray: "6 6" }).addTo(LRMAP); } }
     });
     if (B.length) LRMAP.fitBounds(B, { padding: [30, 30], maxZoom: 15 });
   });
@@ -2982,7 +3002,8 @@ $("lrAdd").onclick = function () {
   if (isNaN(d) || isNaN(f) || f <= d) { m.textContent = "Vérifiez les heures : le retour doit être après le départ."; return; }
   var btn = $("lrAdd"); btn.disabled = true;
   (function go(n) {
-    var row = { loueur: uid, bateau: b, debut: d.toISOString(), fin: f.toISOString(), code: lrCode(), port_nom: LOUEUR.port_nom || "", port_la: LOUEUR.port_la, port_lo: LOUEUR.port_lo, zone_km: LOUEUR.port_la != null ? (lrFleet().indexOf(b) >= 0 ? lrZoneEff(b) : LOUEUR.zone_km) : null };
+    var row = { loueur: uid, bateau: b, debut: d.toISOString(), fin: f.toISOString(), code: lrCode(), port_nom: "" };
+    Object.assign(row, lrLocPZ(b));
     sb.from("suivi_loc").insert(row).select().single().then(function (r) {
       if (r.error && n < 3) return go(n + 1);
       btn.disabled = false; if (r.error) { m.textContent = "Création impossible, réessayez."; return; }

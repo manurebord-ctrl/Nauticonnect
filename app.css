@@ -964,5 +964,6 @@ details.pfmini>summary{align-items:center;text-align:center;padding:10px 16px}
 details.pfmini>summary::after{display:none}
 details.pfmini>summary b{font-size:14px;color:var(--mu);font-weight:600}
 details.acc[open]>input.f,details.acc[open]>select.f,details.acc[open]>textarea.f{width:calc(100% - 32px)}
-.lr-fl{gap:8px}.lr-fl>span{flex:1;min-width:0}.lr-fl .lr-flz{width:auto;max-width:48%;margin:0;padding:6px 8px;font-size:14px;height:auto}
+.lr-fl{flex-direction:column;align-items:stretch;gap:6px}.lr-flt{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lr-flg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}.lr-flg .f{width:100%;margin:0;padding:8px;font-size:14px;height:auto}
 details.acc[open]>.btn{width:calc(100% - 32px)}
