@@ -3242,6 +3242,8 @@ function lrBoard() {
     var b = el("div", "lr-stat " + k[2]); b.appendChild(el("b", 0, String(k[1]))); b.appendChild(el("span", 0, k[0])); st.appendChild(b);
   });
   W.appendChild(st);
+  if (act.length) { var nn = {}; act.forEach(function (l) { var ps = lrPos(l); if (ps) lrNear(ps[0], ps[1]).forEach(function (o) { nn[o.id] = 1; }); }); var k = Object.keys(nn).length;
+    W.appendChild(el("div", "lr-filet" + (k ? " ok" : ""), k ? "Filet de sécurité : " + k + (k > 1 ? " membres Nauticonnect sur l'eau" : " membre Nauticonnect sur l'eau") + " près de votre flotte" : "Filet de sécurité : aucun membre sur l'eau près de votre flotte pour l'instant")); }
   var li = el("div", "card lr-board");
   act.concat(wait).sort(function (a, b) { return ts(a.fin) - ts(b.fin); }).forEach(function (l) {
     var r = el("button", "lr-brow"); r.type = "button";
@@ -3441,6 +3443,26 @@ function lrEdlView(l) {
 /* ===== volet 3 loueur : statistiques, avis, briefing, équipe ===== */
 var LRUID = null, LRAV = [];
 function lrIsTeam() { return LRUID && uid && LRUID !== uid; }
+/* --- filet de sécurité du lac : membres sur l'eau (pavillon hissé) près d'un bateau loué --- */
+function lrNear(la, lo, r) { if (la == null || typeof O === "undefined") return []; var lim = Date.now() - 2 * 36e5; return (O || []).filter(function (o) { return o.lat != null && o.id !== uid && ts(o.maj) > lim && km(la, lo, o.lat, o.lon) <= (r || 5); }); }
+function lrPos(l) { var P = LRP[l.id] || [], p = P[P.length - 1]; return p ? [p.la, p.lo] : l.port_la != null ? [l.port_la, l.port_lo] : null; }
+var LR_AIDE = ["Ne répond plus", "Semble en panne", "Hors zone et injoignable", "Autre urgence"], LRAIDE = null;
+function lrAideUI(c, l) {
+  var ps = lrPos(l), n = ps ? lrNear(ps[0], ps[1]).length : 0;
+  c.appendChild(el("div", "lr-filet" + (n ? " ok" : ""), n ? "Filet de sécurité : " + n + (n > 1 ? " plaisanciers Nauticonnect sur l'eau" : " plaisancier Nauticonnect sur l'eau") + " à moins de 5 km" : "Filet de sécurité : aucun membre sur l'eau à proximité pour l'instant"));
+  var b = el("button", "btn g lr-aide", LRAIDE === l.id ? "Choisir la raison de l'alerte" : "Alerter les plaisanciers proches"); b.type = "button";
+  b.onclick = function () { LRAIDE = LRAIDE === l.id ? null : l.id; lrRender(); }; c.appendChild(b);
+  if (LRAIDE !== l.id) return;
+  var g = el("div", "lr-rapg");
+  LR_AIDE.forEach(function (m) { var x = el("button", "btn g", m); x.type = "button"; x.onclick = function () {
+    if (!x.dataset.ok) { x.dataset.ok = "1"; x.textContent = "Toucher encore : envoyer « " + m + " »"; setTimeout(function () { if (x.isConnected) { delete x.dataset.ok; x.textContent = m; } }, 4000); return; }
+    x.disabled = true;
+    sb.rpc("lr_aide", { l: l.id, motif: m }).then(function (r) { x.disabled = false; if (r.error) { toast(/aucune position/.test(r.error.message) ? "Pas de position connue pour ce bateau." : "Alerte impossible, réessayez."); return; }
+      LRAIDE = null; toast(n ? "Alerte envoyée : " + n + (n > 1 ? " plaisanciers proches prévenus en premier, puis tous les membres." : " plaisancier proche prévenu en premier, puis tous les membres.") : "Alerte envoyée à tous les membres Nauticonnect.", 6000); lrRender(); });
+  }; g.appendChild(x); });
+  g.appendChild(el("div", "mu", "L'alerte apparaît dans SOS avec la dernière position du bateau. Les membres sur l'eau à moins de 5 km reçoivent une notification avec leur distance, puis tous les membres qui ont activé les alertes SOS. En cas de danger pour des personnes, appelez aussi le 112."));
+  c.appendChild(g);
+}
 /* --- consignes par défaut (briefing du locataire) --- */
 var LR_CONS0 = ["Un gilet de sauvetage à bord pour chaque personne.", "Restez dans la zone autorisée par le loueur.", "Ralentissez près des rives, des ports et des baigneurs.", "Pas d'alcool pour la personne qui conduit.", "Vent qui se lève ou orage : rentrez au port sans attendre.", "Rentrez à l'heure prévue."];
 function lrConsList(t) { var x = String(t || "").split(/\n+/).map(function (s) { return s.replace(/^[-•*\s]+/, "").trim(); }).filter(Boolean); return x.length ? x : LR_CONS0; }
@@ -3585,6 +3607,7 @@ function lrRender() {
       if (l.port_nom) bd.appendChild(el("div", "mu", "Retour : " + l.port_nom + (l.zone_km ? " · zone " + l.zone_km + " km" : "")));
       if (l.rappel_t) bd.appendChild(el("div", l.rappel_vu ? "okm" : "err", "Rappel envoyé à " + hhmm(l.rappel_t) + (l.rappel_vu ? " · vu par le locataire à " + hhmm(l.rappel_vu) : " · pas encore vu par le locataire")));
       if (l.statut === "en_cours") lrRapUI(bd, l);
+      lrAideUI(bd, l);
     }
     var ed = LREDL[l.id] || {};
     if (l.prix != null || l.briefing_t) bd.appendChild(el("div", "mu", [l.prix != null ? "Prix : " + chf(l.prix) : "", l.briefing_t ? "Consignes lues à " + hhmm(l.briefing_t) : ""].filter(Boolean).join(" · ")));
@@ -3669,7 +3692,7 @@ function svEnter() {
     var bf = el("div", "sv-brief"); bf.appendChild(el("b", 0, "Consignes de " + a.loueur));
     var ol = el("ol"); lrConsList(a.consignes).forEach(function (t) { ol.appendChild(el("li", 0, t)); }); bf.appendChild(ol);
     if (a.zone_km && a.port_nom) bf.appendChild(el("div", 0, "Zone autorisée : " + a.zone_km + " km autour de " + a.port_nom + "."));
-    bf.appendChild(el("div", 0, "En cas d'urgence : bouton SOS de l'appli" + (a.tel ? ", le loueur au " + a.tel : "") + ", ou le 112."));
+    bf.appendChild(el("div", 0, "En cas d'urgence : bouton SOS de l'appli (le loueur et les plaisanciers Nauticonnect proches sont prévenus)" + (a.tel ? ", le loueur au " + a.tel : "") + ", ou le 112."));
     var okl = el("label", "chk"), okc = el("input"); okc.type = "checkbox"; okl.appendChild(okc); okl.appendChild(document.createTextNode(" J'ai lu et je respecterai ces consignes")); bf.appendChild(okl);
     c.appendChild(bf);
     var go = el("button", "btn", "J'accepte et je démarre le partage"); go.type = "button"; go.style.marginTop = "10px";

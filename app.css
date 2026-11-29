@@ -1091,3 +1091,4 @@ details.lrit>summary{padding-right:40px}
 #lrStatsB .lr-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#lrStatsB .lr-stat b{font-size:22px}
 .lr-phd .lr-ph:last-child{transform:translateX(-100%)}
 .lr-joinlink{display:block;margin:14px auto 0;font-size:14px;color:var(--mu)}.lr-joinlink[hidden]{display:none}
+.lr-filet{font-size:13px;font-weight:700;color:var(--mu);margin:8px 2px}.lr-filet.ok{color:#1F8A4C}.lr-aide{margin-top:8px;border-color:#C0392B!important;color:#C0392B!important}
