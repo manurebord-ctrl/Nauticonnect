@@ -1092,3 +1092,10 @@ details.lrit>summary{padding-right:40px}
 .lr-phd .lr-ph:last-child{transform:translateX(-100%)}
 .lr-joinlink{display:block;margin:14px auto 0;font-size:14px;color:var(--mu)}.lr-joinlink[hidden]{display:none}
 .lr-filet{font-size:13px;font-weight:700;color:var(--mu);margin:8px 2px}.lr-filet.ok{color:#1F8A4C}.lr-aide{margin-top:8px;border-color:#C0392B!important;color:#C0392B!important}
+/* météo vécue et retour prédit (nov. 2026) */
+.mo-go{margin:0 0 10px}.mo-it{margin:8px 0;border-left:5px solid var(--bd)}.mo-it.mo-vent{border-left-color:#D08A00}.mo-it.mo-vagues{border-left-color:#0b6fa4}.mo-it.mo-orage{border-left-color:#C0392B}.mo-it.mo-brouillard{border-left-color:#8A9BA8}.mo-it.mo-calme{border-left-color:#1F8A4C}
+.mo-it p{margin:6px 0 0}.mo-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}.mo-h b{font-size:16px}
+.mo-ph{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-top:8px}
+.mo-by{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:14px}
+.mo-tg{display:grid;gap:6px;margin:10px 0}.mo-tg .btn{margin:0;text-align:left}
+.lr-obs{font-size:14px;font-weight:700;margin-top:6px}

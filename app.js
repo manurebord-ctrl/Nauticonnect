@@ -66,6 +66,7 @@ var Q = {
   carbu: function () { return sb.from("carbu").select("*").gte("t", iso(90 * 864e5)).order("t", { ascending: false }).limit(1000); },
   restos: function () { return sb.from("restos").select("*").order("t", { ascending: false }).limit(300); },
   epaves: function () { return sb.from("epaves").select("*").limit(500); },
+  meteo_obs: function () { return sb.from("meteo_obs").select("*").gte("t", iso(3 * 36e5)).order("t", { ascending: false }).limit(150); },
   locations: function () { sb.rpc("loueur_notes").then(function (r) { LONOTE = {}; (r.data || []).forEach(function (x) { LONOTE[x.uid] = x; }); if (cur() === "location") renderLoc(); }); sb.rpc("lo_pros").then(function (r) { LOPRO = {}; (r.data || []).forEach(function (x) { LOPRO[typeof x === "string" ? x : x.lo_pros] = 1; }); if (cur() === "location") renderLoc(); }); return sb.from("locations").select("*").order("maj", { ascending: false }).limit(300); },
   annonces: function () { return sb.from("annonces").select("*").gte("maj", iso(90 * 864e5)).order("maj", { ascending: false }).limit(300); },
   photos: function () { return sb.from("photos").select("*").order("t", { ascending: false }).limit(400); },
@@ -97,6 +98,7 @@ function store(t, rows) {
   if (t === "profils") { var o = {}; rows.forEach(function (r) { o[r.id] = r; }); P = o; }
   else if (t === "alertes") { sosCheck(rows); A = rows; } else if (t === "ouverts") O = rows; else if (t === "messages") M = rows; else if (t === "salon") SL = rows.slice().reverse(); else if (t === "likes") LK = rows;
   else if (t === "avis") AV = rows; else if (t === "votes") VO = rows; else if (t === "places") PL = rows; else if (t === "carbu") CB = rows; else if (t === "misealeau") MW = rows; else if (t === "carnet") CK = rows;
+  else if (t === "meteo_obs") { MO = rows; if (cur() === "loueur" && typeof lrWxDraw === "function") lrWxDraw(); }
   else if (t === "restos") RU = rows; else if (t === "epaves") EP = rows; else if (t === "annonces") AN = rows; else if (t === "locations") LO = rows;
   else if (t === "partenaires") PA = rows;
   else if (t === "sorties") SO = rows; else if (t === "sortie_inscrits") SI = rows;
@@ -2561,12 +2563,59 @@ function renderFeed() {
     F.appendChild(a);
   });
 }
+/* ================= MÉTÉO VÉCUE : ce que les membres vivent sur l'eau ================= */
+var MO = [], MO_T = [["vent", "Plus de vent que prévu"], ["vagues", "Vagues, clapot"], ["orage", "Orage ou grain"], ["brouillard", "Brouillard"], ["calme", "Calme plat"]];
+function moLab(t) { for (var i = 0; i < MO_T.length; i++) if (MO_T[i][0] === t) return MO_T[i][1]; return t; }
+function moDraw() {
+  var W = $("moBox"); if (!W) return; W.textContent = "";
+  var go = el("button", "btn mo-go", "Signaler ce que je vis sur l'eau"); go.type = "button"; go.onclick = moForm; W.appendChild(go);
+  var L = MO.filter(function (o) { return Date.now() - ts(o.t) < 3 * 36e5; });
+  if (!L.length) { W.appendChild(el("p", "mu", "Aucun signalement depuis 3 heures. Vous êtes sur l'eau ? Dites aux autres ce que vous vivez : ça vaut toutes les prévisions.")); return; }
+  L.slice(0, 20).forEach(function (o) {
+    var c = el("div", "card mo-it mo-" + o.type), h = el("div", "mo-h");
+    h.appendChild(el("b", 0, moLab(o.type))); h.appendChild(el("span", "mu", (o.zone ? o.zone + " · " : "") + ago(o.t))); c.appendChild(h);
+    if (o.note) c.appendChild(el("p", 0, o.note));
+    if (o.photo) { var im = el("img", "mo-ph"); im.alt = ""; im.loading = "lazy"; im.src = photoUrl(o.photo); im.onclick = function () { window.open(im.src, "_blank"); }; c.appendChild(im); }
+    var by = el("div", "mo-by"); by.appendChild(badge(o.auteur));
+    if (o.auteur === uid || isAdmin) { var d = el("button", "linkb", "Retirer"); d.type = "button"; d.onclick = function () { sb.from("meteo_obs").delete().eq("id", o.id).then(function () { if (o.photo) sb.storage.from("photos").remove([o.photo]); load("meteo_obs"); }); }; by.appendChild(d); }
+    c.appendChild(by); W.appendChild(c);
+  });
+}
+function moForm() {
+  if (!requireProfile(null, "Pour signaler la météo sur le lac, créez votre compte gratuit.")) return;
+  var md = modal("Ce que je vis sur l'eau"), bx = md.bx, ty = null;
+  bx.appendChild(el("div", "mu", "Votre position est arrondie et le signalement disparaît après 3 heures."));
+  var g = el("div", "mo-tg");
+  MO_T.forEach(function (t) { var b = el("button", "btn g", t[1]); b.type = "button"; b.onclick = function () { ty = t[0]; Array.prototype.forEach.call(g.children, function (x) { x.className = "btn " + (x === b ? "" : "g"); }); }; g.appendChild(b); });
+  bx.appendChild(g);
+  var nt = el("input", "f"); nt.maxLength = 120; nt.placeholder = "Un détail ? ex. rafales à 25 nœuds devant Saint-Gingolph"; bx.appendChild(nt);
+  var pl = el("label", "btn g", "Ajouter une photo"), pi = el("input"); pi.type = "file"; pi.accept = "image/*"; pi.setAttribute("capture", "environment"); pi.hidden = true; pl.appendChild(pi); pl.style.marginTop = "8px"; bx.appendChild(pl);
+  var pv = el("img", "mo-ph"); pv.alt = ""; pv.hidden = true; bx.appendChild(pv);
+  pi.onchange = function () { var f = pi.files && pi.files[0]; if (f) { pv.src = URL.createObjectURL(f); pv.hidden = false; } };
+  var msg = el("div", "err"); bx.appendChild(msg);
+  var ok = el("button", "btn", "Envoyer"); ok.type = "button"; ok.style.marginTop = "10px"; bx.appendChild(ok);
+  ok.onclick = function () {
+    if (!ty) { msg.textContent = "Choisissez ce que vous vivez."; return; }
+    if (!navigator.geolocation) { msg.textContent = "Position indisponible sur ce téléphone."; return; }
+    ok.disabled = true; msg.className = "mu"; msg.textContent = "Recherche de votre position…";
+    navigator.geolocation.getCurrentPosition(function (p) {
+      var la = Math.round(p.coords.latitude * 1000) / 1000, lo = Math.round(p.coords.longitude * 1000) / 1000, f = pi.files && pi.files[0];
+      var up = f ? shrink(f, 1400).then(function (bl) { var path = uid + "/meteo-" + Date.now() + ".jpg"; return sb.storage.from("photos").upload(path, bl, { contentType: "image/jpeg" }).then(function (r) { return r.error ? null : path; }); }).catch(function () { return null; }) : Promise.resolve(null);
+      up.then(function (ph) { return sb.from("meteo_obs").insert({ lat: la, lon: lo, zone: nearPort(la, lo), type: ty, note: nt.value.trim().slice(0, 120), photo: ph }); }).then(function (r) {
+        ok.disabled = false; if (r.error) { msg.className = "err"; msg.textContent = "Envoi impossible, réessayez."; return; }
+        md.close(); toast("Merci ! Les plaisanciers voient votre signalement."); load("meteo_obs");
+      });
+    }, function () { ok.disabled = false; msg.className = "err"; msg.textContent = "Autorisez la position pour signaler où vous êtes."; }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+  };
+}
+/* signalements récents près d'une position (pour les loueurs) */
+function moNear(la, lo, r, h) { return MO.filter(function (o) { return o.type !== "calme" && Date.now() - ts(o.t) < (h || 1) * 36e5 && km(la, lo, o.lat, o.lon) <= (r || 5); }); }
 function renderAll() {
   var al = $("admLink"); if (al) al.hidden = !realAdmin;
   renderHome(); renderFeed(); renderHomeSorties(); renderVd();
   var v = cur();
   if (v === "panne") renderPanne(); else if (v === "ponton") renderPonton();
-  else if (v === "avis") renderAvis(); else if (v === "ports") renderPorts(); else if (v === "meteo") { renderMeteoFeed(); renderPhotoMod(); loadWind(); wxRender(); loadLac(); renderLac(); fcLoad(); renderVpMeteo(); }
+  else if (v === "avis") renderAvis(); else if (v === "ports") renderPorts(); else if (v === "meteo") { moDraw(); renderMeteoFeed(); renderPhotoMod(); loadWind(); wxRender(); loadLac(); renderLac(); fcLoad(); renderVpMeteo(); }
   else if (v === "profil") { notifUI(); renderMyBadges(); }
   else if (v === "admin") { $("dashBox").hidden = !isAdmin; $("rbBox").hidden = !isAdmin; $("modBox").hidden = !isAdmin; $("mbBox").hidden = !isAdmin; drawPfQueue(); renderEvAdmin(); }
   else if (v === "sorties") renderSorties(); else if (v === "carnet") renderCarnet(); else if (v === "aide") renderAide();
@@ -3177,7 +3226,11 @@ function lrWxDraw() {
     LRWX.P.forEach(function (p) { var s = p.s.slice(0, 4), g = p.g.slice(0, 4); if (!s.length) return; ln.appendChild(el("span", 0, p.n + " : " + Math.round(Math.min.apply(0, s)) + "–" + Math.round(Math.max.apply(0, s)) + " nœuds, rafales " + Math.round(Math.max.apply(0, g)))); });
     c.appendChild(ln);
   } else if (!sea.length) return;
-  if (sea.length) lrFleetRecall(c, !!hit);
+  var seen = {}, obs = [];
+  sea.forEach(function (l) { var ps = lrPos(l); if (ps) moNear(ps[0], ps[1], 5, 1).forEach(function (o) { if (!seen[o.id]) { seen[o.id] = 1; obs.push(o); } }); });
+  if (sea.length && obs.some(function (o) { return o.type === "orage" || o.type === "vent"; })) c.className += " alert";
+  obs.slice(0, 3).forEach(function (o) { c.appendChild(el("div", "lr-obs", "Signalé par un membre " + ago(o.t) + (o.zone ? " près de " + o.zone : "") + " : " + moLab(o.type).toLowerCase() + (o.note ? " (« " + o.note + " »)" : ""))); });
+  if (sea.length) lrFleetRecall(c, !!hit || obs.some(function (o) { return o.type === "orage" || o.type === "vent"; }));
   W.appendChild(c);
 }
 setInterval(function () { if (cur() === "loueur" && !document.hidden && LOUEUR) lrWx(); }, 5 * 6e4);
@@ -3247,10 +3300,10 @@ function lrBoard() {
   var li = el("div", "card lr-board");
   act.concat(wait).sort(function (a, b) { return ts(a.fin) - ts(b.fin); }).forEach(function (l) {
     var r = el("button", "lr-brow"); r.type = "button";
-    var bt = lrBat(l), lowB = bt != null && bt <= 15;
-    var warn = l.statut !== "attente" && (l.hors_zone || old(l) || lowB);
+    var bt = lrBat(l), lowB = bt != null && bt <= 15, eB = l.statut === "en_cours" ? lrEta(l) : null, lateB = eB && eB.late > 5 && ts(l.fin) - Date.now() < 90 * 6e4;
+    var warn = l.statut !== "attente" && (l.hors_zone || old(l) || lowB || lateB);
     r.appendChild(el("span", "lr-dot " + (warn ? "no" : l.statut === "attente" ? "wait" : "ok")));
-    var tx = el("span", "lr-bt"); tx.appendChild(el("b", 0, l.bateau)); tx.appendChild(el("small", 0, l.statut === "attente" ? "Départ à " + hhmm(l.debut) + " · en attente du locataire" : (l.locataire_nom || "Locataire") + (l.hors_zone ? " · hors zone" : old(l) ? " · sans position" : "") + (lowB ? " · batterie " + bt + " %" : "") + (l.statut === "stoppee" ? " · partage arrêté" : ""))); r.appendChild(tx);
+    var tx = el("span", "lr-bt"); tx.appendChild(el("b", 0, l.bateau)); tx.appendChild(el("small", 0, l.statut === "attente" ? "Départ à " + hhmm(l.debut) + " · en attente du locataire" : (l.locataire_nom || "Locataire") + (l.hors_zone ? " · hors zone" : old(l) ? " · sans position" : "") + (lowB ? " · batterie " + bt + " %" : "") + (lateB ? " · retour estimé " + hhmm(eB.at) : "") + (l.statut === "stoppee" ? " · partage arrêté" : ""))); r.appendChild(tx);
     if (l.statut === "attente") r.appendChild(el("span", "lr-left wait", "Retour " + hhmm(l.fin)));
     else { var x = lrLeft(l.fin), tm = el("span", "lr-left " + x.c, x.t); tm.dataset.fin = l.fin; r.appendChild(tm); }
     r.onclick = function () { LROPEN[l.id] = true; var c = $("lrc-" + l.id); if (c) { c.open = true; try { c.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} } };
@@ -3443,6 +3496,14 @@ function lrEdlView(l) {
 /* ===== volet 3 loueur : statistiques, avis, briefing, équipe ===== */
 var LRUID = null, LRAV = [];
 function lrIsTeam() { return LRUID && uid && LRUID !== uid; }
+/* --- retour prédit : au rythme actuel, à quelle heure le bateau sera-t-il au port ? --- */
+function etaCalc(P, pla, plo) {
+  if (!P || P.length < 2 || pla == null) return null; var p = P[P.length - 1]; if (Date.now() - ts(p.t) > 18e5) return null;
+  var d = km(p.la, p.lo, pla, plo); if (d < 0.3) return { at: Date.now(), d: d, v: 0 };
+  var sum = 0, tm = 0; for (var i = 1; i < P.length; i++) { var k = km(P[i - 1].la, P[i - 1].lo, P[i].la, P[i].lo), dt = (ts(P[i].t) - ts(P[i - 1].t)) / 36e5; if (dt > 0 && dt < 0.5) { var v = k / dt; if (v > 2 && v < 80) { sum += k; tm += dt; } } }
+  var vv = Math.max(4, tm > 0.05 ? sum / tm : 10); return { at: Date.now() + d / vv * 36e5, d: d, v: vv };
+}
+function lrEta(l) { var e = etaCalc(LRP[l.id], l.port_la, l.port_lo); if (e) e.late = Math.round((e.at - ts(l.fin)) / 6e4); return e; }
 /* --- filet de sécurité du lac : membres sur l'eau (pavillon hissé) près d'un bateau loué --- */
 function lrNear(la, lo, r) { if (la == null || typeof O === "undefined") return []; var lim = Date.now() - 2 * 36e5; return (O || []).filter(function (o) { return o.lat != null && o.id !== uid && ts(o.maj) > lim && km(la, lo, o.lat, o.lon) <= (r || 5); }); }
 function lrPos(l) { var P = LRP[l.id] || [], p = P[P.length - 1]; return p ? [p.la, p.lo] : l.port_la != null ? [l.port_la, l.port_lo] : null; }
@@ -3584,7 +3645,7 @@ function lrRender() {
   LRL.forEach(function (l) {
     var ended = l.statut === "terminee" || l.statut === "annulee", live = l.statut === "en_cours" || l.statut === "stoppee";
     var P = LRP[l.id] || [], p = P[P.length - 1];
-    var lb = lrBat(l), pb = live && (Date.now() > ts(l.fin) || l.hors_zone || !p || Date.now() - ts(p.t) > 18e5 || (l.rappel_t && !l.rappel_vu) || (lb != null && lb <= 15));
+    var lE = l.statut === "en_cours" ? lrEta(l) : null, lb = lrBat(l), pb = live && ((lE && lE.late > 10 && ts(l.fin) - Date.now() < 60 * 6e4) || Date.now() > ts(l.fin) || l.hors_zone || !p || Date.now() - ts(p.t) > 18e5 || (l.rappel_t && !l.rappel_vu) || (lb != null && lb <= 15));
     if (pb && !LRPB[l.id]) delete LROPEN[l.id]; LRPB[l.id] = !!pb; /* nouveau problème : le volet se rouvre */
     var c = el("details", "card acc lrit lr-" + l.statut); c.id = "lrc-" + l.id;
     c.open = LROPEN[l.id] != null ? LROPEN[l.id] : !!pb;
@@ -3605,6 +3666,8 @@ function lrRender() {
       if (lb != null && lb <= 15) bd.appendChild(el("div", "err", "Batterie faible : appelez le locataire avant de perdre le contact."));
       if (l.hors_zone) bd.appendChild(el("div", "err", "Hors de la zone autorisée (" + l.zone_km + " km autour de " + l.port_nom + ")."));
       if (l.port_nom) bd.appendChild(el("div", "mu", "Retour : " + l.port_nom + (l.zone_km ? " · zone " + l.zone_km + " km" : "")));
+      var et = l.statut === "en_cours" ? lrEta(l) : null;
+      if (et && (et.late > 0 || ts(l.fin) - Date.now() < 90 * 6e4)) bd.appendChild(el("div", et.late > 5 ? "err" : "okm", "Retour estimé vers " + hhmm(et.at) + (et.late > 5 ? " (" + et.late + " min de retard au rythme actuel)" : ", à l'heure") + " · " + (et.d < 1 ? Math.round(et.d * 1000) + " m" : et.d.toFixed(1) + " km") + " du port"));
       if (l.rappel_t) bd.appendChild(el("div", l.rappel_vu ? "okm" : "err", "Rappel envoyé à " + hhmm(l.rappel_t) + (l.rappel_vu ? " · vu par le locataire à " + hhmm(l.rappel_vu) : " · pas encore vu par le locataire")));
       if (l.statut === "en_cours") lrRapUI(bd, l);
       lrAideUI(bd, l);
@@ -3745,12 +3808,16 @@ function svMapDraw() {
   });
 }
 /* rappels au locataire : retour dans 15 min, heure dépassée, sortie de zone */
+var SVTR = [];
 function svBanner() {
   var b = $("svBan"), a = SVA; if (!b || !a) return; var f = ts(a.fin), now = Date.now(), t = "", cls = "", key = "";
   var hm = new Date(f).toLocaleTimeString("fr-CH", { hour: "2-digit", minute: "2-digit" });
   if (SVZONE) { t = "Vous êtes sorti de la zone autorisée par le loueur. Merci de vous rapprocher de " + (a.port_nom || "votre port") + "."; cls = "no"; key = "z"; }
   else if (now > f) { t = "Heure de retour dépassée (" + hm + "). Rentrez au port ou appelez le loueur."; cls = "no"; key = "f"; }
   else if (now > f - 15 * 6e4) { t = "Retour prévu à " + hm + " : il est temps de rentrer."; cls = "mid"; key = "r"; }
+  else { var e = etaCalc(SVTR, a.port_la, a.port_lo); if (e && e.d > 0.5) { var need = Math.round((e.at - now) / 6e4);
+    if (e.at > f) { t = "Au rythme actuel, vous arriverez vers " + hhmm(e.at) + ", après l'heure prévue (" + hm + "). Prenez le chemin du retour maintenant."; cls = "no"; key = "e"; }
+    else if (f - e.at < 10 * 6e4) { t = "Pour être à l'heure à " + (a.port_nom || "votre port") + " (" + hm + "), faites demi-tour maintenant : il faut environ " + need + " min."; cls = "mid"; key = "e"; } } }
   b.hidden = !t; b.className = "sv-ban " + cls; b.textContent = t;
   if (key && ls("nc-sv-vib") !== a.id + key) { ls("nc-sv-vib", a.id + key); try { navigator.vibrate && navigator.vibrate([400, 200, 400, 200, 400]); } catch (e) {} }
 }
@@ -3775,6 +3842,7 @@ function svStart(id) {
       sb.rpc("suivi_position", { l: id, la: c.latitude, lo: c.longitude, acc: c.accuracy || null, bat: bat }).then(function (r) {
         if (r.data === "stop" || r.data === "non") { svStop(); if (cur() === "suivi") svEnter(); return; }
         var rp = typeof r.data === "string" && r.data.indexOf("rappel:") === 0;
+        SVTR.push({ la: c.latitude, lo: c.longitude, t: Date.now() }); if (SVTR.length > 400) SVTR.shift();
         SVPOS = [c.latitude, c.longitude]; SVZONE = r.data === "zone" || (rp && /:z$/.test(r.data)); if (cur() === "suivi") { svMapDraw(); svBanner(); }
         if (rp) svRappel(r.data.slice(7).replace(/:z$/, ""), id); else if (SVRAP != null) svRapHide();
         svInfo = "Position envoyée à " + new Date().toLocaleTimeString("fr-CH", { hour: "2-digit", minute: "2-digit" }) + (c.accuracy ? " · précision " + Math.round(c.accuracy) + " m" : "") + (r.data === "hors" ? " · hors de la région" : r.data === "zone" ? " · hors zone" : "");
