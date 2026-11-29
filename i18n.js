@@ -14,6 +14,7 @@
   /* textes exacts */
   var D = {
     /* ajouts nov. 2026 */
+    "Location en cours. Si le locataire change de téléphone ou a fermé l'appli, il scanne à nouveau ce code puis touche « C'est moi : reprendre le suivi ici ».": "Vermietung läuft. Wechselt der Mieter das Telefon oder hat er die App geschlossen, scannt er diesen Code erneut und tippt auf « Das bin ich: Verfolgung hier fortsetzen ».",
     /* rappel au port (29 nov. 2026) */
     "Faire revenir le bateau": "Boot zurückrufen",
     "Renvoyer le rappel": "Rückruf erneut senden",

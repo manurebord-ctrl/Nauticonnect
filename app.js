@@ -2951,7 +2951,7 @@ function lrRefresh() {
 }
 function lrQr(l) {
   var md = modal("QR code · " + l.bateau), bx = md.bx;
-  bx.appendChild(el("p", "mu", "Le locataire scanne ce code avec l'appareil photo de son téléphone, puis accepte le partage de sa position."));
+  bx.appendChild(el("p", "mu", l.statut === "attente" ? "Le locataire scanne ce code avec l'appareil photo de son téléphone, puis accepte le partage de sa position." : "Location en cours. Si le locataire change de téléphone ou a fermé l'appli, il scanne à nouveau ce code puis touche « C'est moi : reprendre le suivi ici »."));
   var q = el("img", "qrimg"); q.alt = "QR code de suivi"; q.src = "https://api.qrserver.com/v1/create-qr-code/?size=480x480&margin=8&data=" + encodeURIComponent(lrUrl(l.code)); q.style.cssText = "display:block;width:240px;max-width:100%;margin:10px auto"; bx.appendChild(q);
   var c = el("div", "lr-code", l.code); bx.appendChild(c);
   bx.appendChild(el("p", "mu", "Sans appareil photo : ouvrir nauticonnect.ch, menu, « Suivi de location », et taper ce code."));
@@ -3003,7 +3003,7 @@ function lrRender() {
     }
     var row = el("div", "row"); row.style.marginTop = "8px";
     function bt(txt, cls, fn) { var b = el("button", "btn sm" + (cls ? " " + cls : ""), txt); b.type = "button"; b.onclick = fn; row.appendChild(b); return b; }
-    if (l.statut === "attente") bt("QR code", "", function () { lrQr(l); });
+    if (l.statut === "attente" || l.statut === "en_cours" || l.statut === "stoppee") bt("QR code", l.statut === "attente" ? "" : "g", function () { lrQr(l); });
     if (p) { var a = el("a", "btn g sm", "Ouvrir dans Maps"); a.href = "https://www.google.com/maps/search/?api=1&query=" + p.la + "," + p.lo; a.target = "_blank"; a.rel = "noopener"; row.appendChild(a); }
     if (l.statut === "attente" || l.statut === "en_cours" || l.statut === "stoppee") bt(l.statut === "attente" ? "Annuler" : "Terminer la location", "g", function () {
       sb.from("suivi_loc").update({ statut: l.statut === "attente" ? "annulee" : "terminee" }).eq("id", l.id).then(function (r) { if (r.error) toast("Action impossible."); lrRefresh(); });
