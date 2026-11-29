@@ -345,9 +345,18 @@ function fillProfile() {
   $("accFicheSum").textContent = pp ? [pp.pseudo, pp.bateau, pp.port].filter(Boolean).join(" · ") : "À remplir pour rejoindre le chat";
   var p = me(); $("pfTitle").textContent = p ? "Mon profil" : "Créez votre profil";
   $("pSave").textContent = p ? "Mettre à jour" : "Rejoindre l'équipage";
-  if (p) { $("pPseudo").value = p.pseudo || ""; $("pBoat").value = p.bateau || ""; $("pType").value = p.type || ""; $("pPort").value = p.port || ""; $("pImm").value = p.immat || ""; }
+  if (p) { $("pPseudo").value = p.pseudo || ""; $("pBoat").value = p.bateau || ""; $("pType").value = p.type || ""; $("pPort").value = p.port || ""; $("pImm").value = p.immat || ""; } actDraw();
   $("pEmail").textContent = session ? "Connecté avec " + session.user.email : "";
   $("pMsg").textContent = "";
+}
+/* choix de l'activité en gros boutons (remplit le champ Type) */
+var ACTS = [["Bateau à moteur", "Bateau à moteur"], ["Voilier", "Voilier"], ["Jet / semi-rigide", "Jet / semi-rigide"], ["Voile légère", "Voile légère (dériveur, catamaran)"], ["Paddle / planche", "Planche / paddle"], ["Kayak / canoë", "Kayak / canoë"], ["Kite / wing", "Kite / wing / planche à voile"], ["Aviron", "Aviron"], ["Sans bateau", "Sans bateau (équipier, passager)"], ["Je loue des bateaux", "Je loue des bateaux"], ["Autre", "Autre"]];
+var NOHULL = ["Planche / paddle", "Kayak / canoë", "Kite / wing / planche à voile", "Aviron", "Sans bateau (équipier, passager)", "Je loue des bateaux"];
+function actDraw() {
+  var G = $("pAct"); if (!G) return; var v = $("pType").value;
+  if (!G.firstChild) ACTS.forEach(function (a) { var b = el("button", 0, a[0]); b.type = "button"; b.dataset.v = a[1]; b.onclick = function () { $("pType").value = $("pType").value === a[1] ? "" : a[1]; actDraw(); }; G.appendChild(b); });
+  Array.prototype.forEach.call(G.children, function (b) { b.classList.toggle("on", b.dataset.v === v); });
+  var nh = NOHULL.indexOf(v) >= 0; $("pBoatW").hidden = nh && !$("pBoat").value; $("pImmW").hidden = nh && !$("pImm").value;
 }
 $("pSave").onclick = function () {
   var m = $("pMsg"); m.className = "err"; m.textContent = "";
