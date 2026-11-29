@@ -14,6 +14,9 @@
   /* textes exacts */
   var D = {
     /* ajouts nov. 2026 */
+    "Mettez votre restaurant en avant auprès des plaisanciers": "Machen Sie Ihr Restaurant bei den Bootsfahrern bekannt",
+    "Gérer les restos partenaires": "Partnerrestaurants verwalten",
+    "Admin · ajouter, modifier, supprimer": "Admin · hinzufügen, ändern, löschen",
     "Vous êtes restaurateur au bord du lac ?": "Sie führen ein Restaurant am See?",
     "Faites venir les plaisanciers du Léman : votre restaurant en tête de liste, avec votre offre réservée aux membres, un bouton « Appeler » et votre site.": "Holen Sie die Bootsfahrer des Genfersees zu sich: Ihr Restaurant zuoberst, mit Ihrem Mitgliederangebot, einer Anruf-Taste und Ihrer Website.",
     "Devenir partenaire": "Partner werden",

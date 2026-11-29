@@ -2072,7 +2072,7 @@ function paFill(x) {
   $("paO").value = x ? x.offre : ""; $("paD").value = x ? x.descr : ""; $("paT").value = x ? x.tel : ""; $("paS").value = x ? x.site : "";
   var d = new Date(); d.setFullYear(d.getFullYear() + 1); $("paJ").value = x ? x.jusqu : d.toISOString().slice(0, 10);
   $("paSave").textContent = x ? "Enregistrer les modifications" : "Ajouter le partenaire"; $("paDel").hidden = !x; $("paNew").hidden = !x; paMsg();
-  if (x) $("paAdmin").scrollIntoView({ behavior: "smooth" });
+  if (x) { $("paAdmin").open = true; $("paAdmin").scrollIntoView({ behavior: "smooth" }); }
 }
 $("paNew").onclick = function () { paFill(null); };
 $("paSave").onclick = function () {
