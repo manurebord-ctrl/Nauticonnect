@@ -2979,8 +2979,53 @@ function lrRapUI(c, l) {
   g.appendChild(el("div", "mu", "Le locataire reçoit une alerte sonore en plein écran, si l'appli est ouverte sur son téléphone. Sinon, il la verra dès qu'il la rouvrira."));
   c.appendChild(g);
 }
+/* décompte loueur : temps restant avant le retour prévu */
+function lrLeft(fin) {
+  var r = ts(fin) - Date.now(), late = r < 0, m = Math.floor(Math.abs(r) / 6e4), h = Math.floor(m / 60), sec = Math.floor(Math.abs(r) / 1000) % 60;
+  var t = h ? h + " h " + String(m % 60).padStart(2, "0") + " min" : (m % 60) + " min " + String(sec).padStart(2, "0") + " s";
+  return { t: late ? "En retard de " + t : t + " restantes", c: late ? "no" : r < 15 * 6e4 ? "mid" : "ok", late: late };
+}
+function lrTick() {
+  Array.prototype.forEach.call(document.querySelectorAll("#v-loueur [data-fin]"), function (e) {
+    var x = lrLeft(e.dataset.fin); e.textContent = x.t; e.className = e.className.replace(/\b(ok|mid|no)\b/g, "").trim() + " " + x.c;
+  });
+}
+setInterval(function () { if (cur() === "loueur" && !document.hidden) lrTick(); }, 1000);
+/* tableau de flotte en haut de l'Espace loueur */
+function lrBoard() {
+  var W = $("lrBoard"); if (!W || !LOUEUR) return; W.textContent = "";
+  var act = LRL.filter(function (l) { return l.statut === "en_cours" || l.statut === "stoppee"; });
+  var wait = LRL.filter(function (l) { return l.statut === "attente"; });
+  var sea = {}; act.concat(wait).forEach(function (l) { sea[l.bateau] = 1; });
+  var free = lrFleet().filter(function (n) { return !sea[n]; });
+  var old = function (l) { var P = LRP[l.id] || [], p = P[P.length - 1]; return !p || Date.now() - ts(p.t) > 18e5; };
+  var nLate = act.filter(function (l) { return Date.now() > ts(l.fin); }).length, nZone = act.filter(function (l) { return l.hors_zone; }).length;
+  if (!act.length && !wait.length && !free.length) return;
+  var st = el("div", "lr-stats");
+  [["En mer", act.length, ""], ["En retard", nLate, nLate ? "no" : ""], ["Hors zone", nZone, nZone ? "no" : ""], ["Au port", free.length, ""]].forEach(function (k) {
+    var b = el("div", "lr-stat " + k[2]); b.appendChild(el("b", 0, String(k[1]))); b.appendChild(el("span", 0, k[0])); st.appendChild(b);
+  });
+  W.appendChild(st);
+  var li = el("div", "card lr-board");
+  act.concat(wait).sort(function (a, b) { return ts(a.fin) - ts(b.fin); }).forEach(function (l) {
+    var r = el("button", "lr-brow"); r.type = "button";
+    var warn = l.statut !== "attente" && (l.hors_zone || old(l));
+    r.appendChild(el("span", "lr-dot " + (warn ? "no" : l.statut === "attente" ? "wait" : "ok")));
+    var tx = el("span", "lr-bt"); tx.appendChild(el("b", 0, l.bateau)); tx.appendChild(el("small", 0, l.statut === "attente" ? "Départ à " + hhmm(l.debut) + " · en attente du locataire" : (l.locataire_nom || "Locataire") + (l.hors_zone ? " · hors zone" : old(l) ? " · sans position" : "") + (l.statut === "stoppee" ? " · partage arrêté" : ""))); r.appendChild(tx);
+    if (l.statut === "attente") r.appendChild(el("span", "lr-left wait", "Retour " + hhmm(l.fin)));
+    else { var x = lrLeft(l.fin), tm = el("span", "lr-left " + x.c, x.t); tm.dataset.fin = l.fin; r.appendChild(tm); }
+    r.onclick = function () { var c = $("lrc-" + l.id); if (c) try { c.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} };
+    li.appendChild(r);
+  });
+  free.forEach(function (n) {
+    var r = el("div", "lr-brow free"); r.appendChild(el("span", "lr-dot"));
+    var tx = el("span", "lr-bt"); tx.appendChild(el("b", 0, n)); tx.appendChild(el("small", 0, "Disponible")); r.appendChild(tx);
+    r.appendChild(el("span", "lr-left", "Au port")); li.appendChild(r);
+  });
+  W.appendChild(li);
+}
 function lrRender() {
-  var L = $("lrList"); if (!L) return; L.textContent = "";
+  var L = $("lrList"); if (!L) return; L.textContent = ""; lrBoard();
   var act = LRL.filter(function (l) { return LRP[l.id] && LRP[l.id].length; });
   $("lrMapBox").hidden = !act.length;
   if (act.length) leafLoad(function () {
@@ -2996,13 +3041,13 @@ function lrRender() {
   });
   if (!LRL.length) { L.appendChild(el("p", "mu", "Aucune location pour l'instant. Créez-en une ci-dessus.")); return; }
   LRL.forEach(function (l) {
-    var c = el("div", "card lrit lr-" + l.statut), P = LRP[l.id] || [], p = P[P.length - 1];
+    var c = el("div", "card lrit lr-" + l.statut), P = LRP[l.id] || [], p = P[P.length - 1]; c.id = "lrc-" + l.id;
     var hd = el("div", "lr-hd"); hd.appendChild(el("b", 0, l.bateau)); hd.appendChild(el("span", "lr-st", LRST[l.statut] || l.statut)); c.appendChild(hd);
     c.appendChild(el("div", "mu", dtTxt(l.debut) + " → " + new Date(l.fin).toLocaleTimeString("fr-CH", { hour: "2-digit", minute: "2-digit" }) + (l.locataire_nom ? " · " + l.locataire_nom : "")));
     if (l.statut === "en_cours" || l.statut === "stoppee") {
+      var lx = lrLeft(l.fin), lt = el("div", "sv-tm lr-tm " + lx.c, lx.t); lt.dataset.fin = l.fin; c.appendChild(lt);
       if (p) { var late = Date.now() - ts(p.t) > 18e5; c.appendChild(el("div", late ? "err" : "okm", "Dernière position " + ago(p.t) + (p.acc ? " · précision " + Math.round(p.acc) + " m" : "") + (p.bat != null ? " · batterie " + p.bat + " %" : ""))); }
       else c.appendChild(el("div", "err", "Pas encore de position reçue."));
-      if (Date.now() > ts(l.fin)) c.appendChild(el("div", "err", "Retour prévu dépassé."));
       if (l.hors_zone) c.appendChild(el("div", "err", "Hors de la zone autorisée (" + l.zone_km + " km autour de " + l.port_nom + ")."));
       if (l.port_nom) c.appendChild(el("div", "mu", "Retour : " + l.port_nom + (l.zone_km ? " · zone " + l.zone_km + " km" : "")));
       if (l.rappel_t) c.appendChild(el("div", l.rappel_vu ? "okm" : "err", "Rappel envoyé à " + hhmm(l.rappel_t) + (l.rappel_vu ? " · vu par le locataire à " + hhmm(l.rappel_vu) : " · pas encore vu par le locataire")));

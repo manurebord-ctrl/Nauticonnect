@@ -979,3 +979,16 @@ details.acc[open]>.btn{width:calc(100% - 32px)}
 .sv-rap .btn{margin:0;padding:16px;font-size:18px}
 .sv-rapok{background:#fff!important;color:#B3261E!important}
 .sv-rapg{background:transparent!important;color:#fff!important;border:2px solid #fff!important}
+/* tableau de flotte loueur (nov. 2026) */
+.lr-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 10px}
+.lr-stat{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 4px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.lr-stat b{font:800 26px/1 var(--fd)}.lr-stat span{font-size:12px;color:var(--mu)}
+.lr-stat.no{background:#C0392B;border-color:#C0392B;color:#fff}.lr-stat.no span{color:#fff}
+.lr-board{padding:4px 12px}
+.lr-brow{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-top:1px solid var(--bd);padding:12px 0;text-align:left;color:var(--tx);font:inherit}
+.lr-brow:first-child{border-top:0}
+.lr-dot{flex:none;width:12px;height:12px;border-radius:50%;background:#B9C3CB}.lr-dot.ok{background:#1F8A4C}.lr-dot.no{background:#C0392B}.lr-dot.wait{background:#D08A00}
+.lr-bt{flex:1;min-width:0;display:flex;flex-direction:column}.lr-bt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lr-bt small{color:var(--mu);font-size:13px}
+.lr-left{flex:none;font-weight:700;font-size:14px;color:var(--mu);text-align:right}.lr-left.ok{color:#1F8A4C}.lr-left.mid{color:#D08A00}.lr-left.no{color:#C0392B}.lr-left.wait{color:#D08A00}
+.lr-brow.free .lr-bt b{color:var(--mu)}
+.lr-tm{display:block;margin:8px 0;padding:10px;font:800 20px/1.2 var(--fd);text-align:center}
