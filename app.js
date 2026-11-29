@@ -37,7 +37,7 @@ var SORTIES_ON = false; /* Places à bord : mis en pause (nov. 2026), remettre �
 /* Abonnement « Nauticonnect+ » : préparé mais désactivé. Passer à true le jour du lancement (il faudra aussi le paiement Google Play). */
 var PREMIUM_ON = false;
 function isPremium() { return !PREMIUM_ON || !!(typeof P !== "undefined" && uid && P[uid] && P[uid].premium); } /* réactivé en « Place à bord » (nov. 2026) */
-var vueLast = {}, SO = [], SI = [], CK = [], MW = [], LK = [], SL = [], LO = [], EV = [], FS = [], PA = [], P = {}, A = [], O = [], M = [], AV = [], VO = [], PL = [], RU = [], EP = [], AN = [], PH = [], SC = [], REG = {};
+var vueLast = {}, NWCUR = null, SO = [], SI = [], CK = [], MW = [], LK = [], SL = [], LO = [], EV = [], FS = [], PA = [], P = {}, A = [], O = [], M = [], AV = [], VO = [], PL = [], RU = [], EP = [], AN = [], PH = [], SC = [], REG = {};
 function me() { return real() && P[uid] ? P[uid] : null; }
 /* sous-titre d'un membre : son bateau, sinon « Sans bateau » / « Je loue des bateaux », sinon son port */
 function NOBOAT(t) { return t === "Sans bateau (équipier, passager)" || t === "Je loue des bateaux"; }
@@ -481,15 +481,33 @@ $("phReset").onclick = function () {
   sb.from("reglages").upsert({ k: "banniere", v: "" }).then(function (r) { if (r.error) { toast("Action impossible."); return; } REG.banniere = ""; applyBanner(); toast("Image par défaut remise"); if (old && old.indexOf(uid + "/") === 0) sb.storage.from("photos").remove([old]); });
 };
 /* carte « Nouveau » de l'accueil (réglée par l'admin, fermable par chacun) */
+var TIPS = [["En panne sur le lac ? Le bouton SOS prévient tout de suite les bateaux proches.", "panne"], ["Créez votre alerte vent sur mesure : votre port, la force et la direction qui vous intéressent.", "profil"], ["Lancez le carnet de bord en quittant le port : trajet, distance et vitesse sont enregistrés.", "carnet"], ["Vous avez fait le plein ? Indiquez le prix dans Ports, ça aide tous les plaisanciers.", "ports"], ["La boussole vous donne le cap et la direction du port le plus proche.", "boussole"], ["14 webcams pour regarder le lac avant de partir.", "webcams"], ["Envie d'une escale ? Les restos avec ponton sont dans Escales.", "restos"], ["Hissez le pavillon sur Le Ponton : les autres voient que vous êtes sur l'eau.", "ponton"], ["Partagez votre position avec vos amis le temps d'une sortie, puis elle s'arrête toute seule.", "ponton"], ["Ajoutez vos ports dans Météo pour voir les prévisions de vent des prochains jours.", "meteo"], ["Révisez les 12 nœuds marins essentiels, expliqués pas à pas.", "noeuds"], ["Une question sur une fonction ? Tout est expliqué dans le mode d'emploi de l'appli.", "aide"], ["Vous voyez un bateau qui coule, abîmé ou mal amarré ? Signalez-le depuis le bouton SOS, le propriétaire est prévenu.", "panne"], ["Grue ou rampe de mise à l'eau ? Filtrez « Mise à l'eau » dans Ports pour trouver où sortir ou mettre votre bateau.", "ports"], ["Envoyez une photo dans vos messages privés : seuls vous et votre contact peuvent la voir.", "ponton"], ["Touchez « Boussole » sur un port ou une escale : l'appli vous guide jusqu'à lui, même sans réseau mobile.", "ports"]];
+/* astuce de la semaine : la même que la notification du dimanche 10h03, affichée jusqu'au dimanche suivant */
+function tipNow() {
+  var d = new Date(), z = new Date(d.toLocaleString("en-US", { timeZone: "Europe/Zurich" })), back = z.getDay();
+  if (back === 0 && (z.getHours() < 10 || (z.getHours() === 10 && z.getMinutes() < 3))) back = 7;
+  var sun = d.getTime() - back * 864e5 - ((z.getHours() * 60 + z.getMinutes()) - 603) * 6e4; /* dimanche 10h03 (heure suisse) */
+  var t = TIPS[Math.floor(sun / 6048e5) % TIPS.length];
+  return { id: "tip-" + Math.floor(sun / 864e5), t: "Le saviez-vous ?", s: t[0], go: t[1], k: "Astuce de la semaine", at: sun };
+}
+function nwShow() {
+  var o = null; try { o = JSON.parse(REG.nouveau || "null"); } catch (e) {}
+  if (!(o && o.t)) o = null;
+  var tp = tipNow();
+  if (o && ls("nc-nouveau") !== String(o.id) && (+o.id || 0) > tp.at) return o; /* carte publiée par l'admin depuis dimanche : prioritaire */
+  if (ls("nc-tip") !== tp.id) return tp;
+  return null;
+}
 function nwGet() { try { var o = JSON.parse(REG.nouveau || "null"); return o && o.t ? o : null; } catch (e) { return null; } }
 function renderNw() {
-  var o = nwGet(), c = $("nwHome"); if (!c) return;
-  c.hidden = !o || ls("nc-nouveau") === String(o.id);
-  if (o) { $("nwT").textContent = o.t; $("nwS").textContent = o.s || ""; $("nwS").hidden = !o.s; $("nwGo").href = "#" + (o.go || "aide"); }
+  var c = $("nwHome"); if (!c) return;
+  var w = nwShow(); NWCUR = w; c.hidden = !w;
+  if (w) { c.querySelector(".nw-k").textContent = w.k || "Nouveau"; $("nwT").textContent = w.t; $("nwS").textContent = w.s || ""; $("nwS").hidden = !w.s; $("nwGo").href = "#" + (w.go || "aide"); }
+  var o = nwGet();
   if ($("nwInT") && document.activeElement !== $("nwInT") && document.activeElement !== $("nwInS")) { $("nwInT").value = o ? o.t : ""; $("nwInS").value = o ? o.s || "" : ""; if (o && o.go) $("nwInGo").value = o.go; }
   if ($("nwAdmSum")) $("nwAdmSum").textContent = o ? "En ligne : " + o.t : "Admin · aucune carte en ligne";
 }
-function nwClose() { var o = nwGet(); if (o) ls("nc-nouveau", String(o.id)); $("nwHome").hidden = true; }
+function nwClose() { var o = NWCUR; if (o) ls(String(o.id).indexOf("tip-") === 0 ? "nc-tip" : "nc-nouveau", String(o.id)); $("nwHome").hidden = true; renderNw(); }
 $("nwX").onclick = nwClose; $("nwGo").onclick = function () { nwClose(); };
 function nwPut(v, msg) { sb.from("reglages").upsert({ k: "nouveau", v: v }).then(function (r) { if (r.error) { toast("Action impossible."); return; } REG.nouveau = v; renderNw(); toast(msg); }); }
 $("nwSave").onclick = function () {
