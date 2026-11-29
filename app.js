@@ -3452,7 +3452,7 @@ var AIDE = [
  ["Je ne reçois pas les notifications", "notification probleme recois pas", ["Vérifiez Profil › Notifications : elles doivent être « activées ».", "Réglages du téléphone › Applications › Nauticonnect Léman › Notifications › Activer.", "Revenez dans l'appli et touchez « Réparer les notifications »."], "profil"],
  ["Une barre d'adresse s'affiche en haut", "barre adresse url haut", ["Désinstallez puis réinstallez l'appli depuis le Play Store : la vérification se refait à l'installation."], ""],
  ["Ma position n'apparaît pas", "position gps apparait pas", ["Autorisez la position pour Nauticonnect dans les réglages du téléphone.", "Le partage fonctionne seulement sur le Léman et ses rives, et quand l'appli est ouverte."], "ponton"],
- ["Un cadre rouge « Erreur » s'affiche", "erreur cadre rouge bug", ["Faites une capture d'écran et envoyez-la à nauticonnect.leman@gmail.com, puis touchez le cadre pour le fermer.", "Fermez complètement l'appli et rouvrez-la : souvent, c'est une mise à jour en cours."], ""]
+ ["Un cadre rouge « Erreur » s'affiche", "erreur cadre rouge bug", ["Faites une capture d'écran et envoyez-la à info@nauticonnect.ch, puis touchez le cadre pour le fermer.", "Fermez complètement l'appli et rouvrez-la : souvent, c'est une mise à jour en cours."], ""]
 ]]
 ];
 function renderAide() {
@@ -3471,6 +3471,6 @@ function renderAide() {
       L.appendChild(d);
     });
   });
-  if (!n) L.appendChild(el("p", "mu", "Rien trouvé. Essayez un autre mot, ou écrivez-nous à nauticonnect.leman@gmail.com."));
+  if (!n) L.appendChild(el("p", "mu", "Rien trouvé. Essayez un autre mot, ou écrivez-nous à info@nauticonnect.ch."));
 }
 (function () { var q = $("aiQ"); if (q) q.oninput = renderAide; })();
