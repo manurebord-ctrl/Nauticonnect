@@ -40,8 +40,9 @@ function isPremium() { return !PREMIUM_ON || !!(typeof P !== "undefined" && uid 
 var vueLast = {}, NWCUR = null, SO = [], SI = [], CK = [], MW = [], LK = [], SL = [], LO = [], EV = [], FS = [], PA = [], P = {}, A = [], O = [], M = [], AV = [], VO = [], PL = [], RU = [], EP = [], AN = [], PH = [], SC = [], REG = {};
 function me() { return real() && P[uid] ? P[uid] : null; }
 /* sous-titre d'un membre : son bateau, sinon « Sans bateau » / « Je loue des bateaux », sinon son port */
+var SPORTS = ["Voile légère (dériveur, catamaran)", "Planche / paddle", "Kayak / canoë", "Kite / wing / planche à voile", "Aviron"];
 function NOBOAT(t) { return t === "Sans bateau (équipier, passager)" || t === "Je loue des bateaux"; }
-function subOf(p) { p = p || {}; return p.bateau || (NOBOAT(p.type) ? (p.type === "Je loue des bateaux" ? "Loue des bateaux" : "Sans bateau") : "") || p.port || ""; }
+function subOf(p) { p = p || {}; return p.bateau || (NOBOAT(p.type) ? (p.type === "Je loue des bateaux" ? "Loue des bateaux" : "Sans bateau") : "") || (SPORTS.indexOf(p.type) >= 0 ? p.type.split(" (")[0] : "") || p.port || ""; }
 function nameOf(id, fb) { var p = P[id]; return p ? p.pseudo + (p.bateau ? " · " + p.bateau : "") : (fb || "Plaisancier"); }
 function initial(id) { var p = P[id]; return ((p && p.pseudo) || "?").charAt(0).toUpperCase(); }
 function photoOf(id) { var p = P[id]; return p && p.photo ? photoUrl(p.photo) : ""; }
@@ -593,7 +594,7 @@ function sosCheck(rows) {
   var ids = rows.map(function (a) { return a.id; });
   if (sosSeen) {
     var neuf = rows.filter(function (a) { return sosSeen.indexOf(a.id) < 0 && a.auteur !== uid && a.etat === "ouverte"; });
-    if (neuf.length && hornOn() && !document.hidden) { horn(); toast("Bateau en panne : " + (neuf[0].zone || "sur le lac"), 5000); }
+    if (neuf.length && hornOn() && !document.hidden) { horn(); toast("En difficulté : " + (neuf[0].zone || "sur le lac"), 5000); }
   }
   sosSeen = ids;
 }
@@ -602,7 +603,7 @@ $("nfCorne").onchange = function () { ls("nc-corne", this.checked ? "1" : "0"); 
 $("nfCorneTest").onclick = horn;
 
 /* ================= PANNE ================= */
-var gp = null, pbv = "", PB = ["Panne moteur", "Batterie / électricité", "Panne de carburant", "Échouement", "Hélice / safran", "Autre"];
+var gp = null, pbv = "", PB = ["Panne moteur", "Batterie / électricité", "Panne de carburant", "Échouement", "Hélice / safran", "Vent ou courant trop fort", "Matériel cassé (pagaie, aileron, mât…)", "Autre"];
 Z.map(function (z, i) { return [z, i]; }).sort(function (a, b) { return alpha(a[0][0], b[0][0]); }).forEach(function (x) { var o = el("option", 0, "Zone : " + x[0][0]); o.value = x[1]; $("pnZone").appendChild(o); });
 (function () { var p = ls("nc-zone"); if (p !== "") $("pnZone").value = p; })();
 PB.forEach(function (t) { var b = el("button", 0, t); b.onclick = function () { pbv = t; Array.prototype.forEach.call($("pnPbs").children, function (x) { x.className = ""; }); b.className = "on"; }; $("pnPbs").appendChild(b); });
@@ -2847,7 +2848,7 @@ function mbForm(m) {
   function fld(lab, val, max) { F.appendChild(el("label", "l", lab)); var i = el("input", "f"); i.value = val || ""; if (max) i.maxLength = max; F.appendChild(i); return i; }
   var ps = fld("Pseudo *", m.pseudo, 24), bt = fld("Nom du bateau", m.bateau, 30);
   F.appendChild(el("label", "l", "Type")); var ty = el("select", "f");
-  ["", "Sans bateau (équipier, passager)", "Je loue des bateaux", "Voilier", "Bateau à moteur", "Jet / semi-rigide", "Planche / paddle", "Autre"].forEach(function (x) { var o = el("option", 0, x || "— Non précisé —"); o.value = x; ty.appendChild(o); }); ty.value = m.type || ""; F.appendChild(ty);
+  ["", "Sans bateau (équipier, passager)", "Je loue des bateaux", "Voilier", "Bateau à moteur", "Jet / semi-rigide", "Voile légère (dériveur, catamaran)", "Planche / paddle", "Kayak / canoë", "Kite / wing / planche à voile", "Aviron", "Autre"].forEach(function (x) { var o = el("option", 0, x || "— Non précisé —"); o.value = x; ty.appendChild(o); }); ty.value = m.type || ""; F.appendChild(ty);
   F.appendChild(el("label", "l", "Port")); var po = el("select", "f"); var o0 = el("option", 0, "— aucun —"); o0.value = ""; po.appendChild(o0);
   ZA().forEach(function (z) { var o = el("option", 0, z[0]); o.value = z[0]; po.appendChild(o); }); if (m.port && !Z.some(function (z) { return z[0] === m.port; })) { var ox = el("option", 0, m.port); ox.value = m.port; po.appendChild(ox); } po.value = m.port || ""; F.appendChild(po);
   var im = fld("Immatriculation", m.immat, 16);
@@ -2998,14 +2999,14 @@ function clearConv() {
 };
 
 /* ================= MESSAGE DE BIENVENUE ÉPINGLÉ (salon) ================= */
-var WEL_DEF = "Bienvenue sur Le Ponton, le chat des plaisanciers du Léman !\n\n" +
+var WEL_DEF = "Bienvenue sur Le Ponton, le chat de tous ceux qui vont sur le Léman : bateau, voile, paddle, kayak…\n\n" +
   "• Écrivez ici pour discuter avec tous les membres : météo, bons plans, rendez-vous au port ou sur l'eau.\n" +
   "• Touchez un message pour y répondre, écrire en privé à son auteur ou le signaler.\n" +
   "• Appui long sur un de vos messages pour le sélectionner et le supprimer.\n" +
   "• Tapez @ suivi d'un prénom pour interpeller un membre : il reçoit une notification.\n" +
   "• L'appareil photo à gauche permet de partager une photo du lac.\n" +
   "• Onglet Privé : vos discussions personnelles. Onglet Amis : cherchez un plaisancier, ajoutez-le en ami et retrouvez vos amis. Onglet Sur l'eau : hissez le pavillon pour montrer que vous naviguez.\n" +
-  "• En panne sur le lac ? Bouton rouge SOS : les plaisanciers proches sont alertés. En cas de danger, appelez d'abord le 117.\n\n" +
+  "• En panne ou en difficulté sur le lac, en bateau comme en paddle ? Bouton rouge SOS : les membres proches sont alertés. En cas de danger, appelez d'abord le 117.\n\n" +
   "Restons courtois et bienveillants : les messages déplacés sont supprimés.\n\nBon vent ! L'équipe Nauticonnect";
 function welText() { return (REG.salon_bienvenue || "").trim() || WEL_DEF; }
 function welKey(t) { var h = 0; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return String(h); }
@@ -3414,6 +3415,7 @@ var AIDE = [
  ["Aider un bateau en panne", "aider secours alerte entraide", ["Quand un bateau est en panne, vous recevez une notification (si elle est activée) et l'alerte s'affiche sur l'accueil.", "Ouvrez l'alerte pour voir où il se trouve et le problème.", "Touchez « Itinéraire » pour vous y rendre, ou appelez le numéro indiqué.", "La page indique aussi la section de sauvetage (SISL) la plus proche."], "panne"]
 ]],
 ["Sur l'eau", [
+ ["Paddle, kayak, kite : l'appli est aussi pour vous", "paddle kayak canoe kite wing planche voile legere deriveur aviron sport", ["Nauticonnect n'est pas réservée aux bateaux : paddle, kayak, kite, wing, aviron, dériveur… tout le monde est bienvenu.", "Dans Mon profil, choisissez votre activité dans « Type ». Le nom du bateau est facultatif.", "Météo, balises vent, webcams, alertes vent, chat, amis et position partagée fonctionnent pareil pour vous.", "Le SOS aussi : emporté par le vent, matériel cassé ou fatigué loin du bord ? Touchez le bouton rouge, les membres proches sont alertés. En cas de danger, appelez d'abord le 117."], "profil"],
  ["Météo et balises vent", "meteo vent balises rafales feux tempete", ["Ouvrez Météo (en bas de l'écran).", "« Le lac en ce moment » et les balises vent montrent le vent en direct sur la carte, et pour les 12 prochaines heures.", "Les couleurs : vert calme, bleu modéré, orange fort, rouge très fort.", "Fiez-vous toujours aux feux d'avis de tempête sur les rives."], "meteo"],
  ["Alerte vaudaire et coups de vent", "vaudaire foehn coup de vent alerte notification", ["Dans Météo, touchez « Recevoir l'alerte vaudaire » et acceptez les notifications.", "Vous êtes prévenu quand le foehn se lève sur le Haut-Lac, ou en cas de coup de vent sur le Léman, même appli fermée."], "meteo"],
  ["Alertes vent sur mesure et bulletin du matin", "alertes vent seuil bulletin matin ports", ["Dans Météo, carte « Mes alertes vent », touchez « Régler mes alertes » (ou Profil › Alertes vent sur mesure).", "Choisissez jusqu'à 4 ports et votre seuil (par exemple 15 nœuds).", "Cochez « Bulletin du matin » et l'heure si vous voulez le vent prévu chaque matin.", "Touchez « Enregistrer » : un message confirme le réglage."], "meteo"],

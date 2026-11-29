@@ -38,7 +38,7 @@
 <div class="hero-top"><span class="brand">Nauti<b>connect</b></span><a id="meChip" class="me new" href="#compte">Se connecter</a></div>
 <div class="hero-coord" id="heroCoord"></div>
 <h1 class="hero-t">On se retrouve sur l'eau&nbsp;?</h1>
-<p class="hero-s">Nauticonnect, le réseau social des plaisanciers du Léman.</p>
+<p class="hero-s">Nauticonnect, le réseau social du Léman : bateau, voile, paddle, kayak…</p>
 <div class="hero-stat" id="heroStat" hidden></div>
 <div class="bubbles" aria-hidden="true">
 <div class="bb"><i style="background:#f29a5b">J</i><span><em>Julie · Voilier Mistral</em>Apéro au Bouveret ce soir&nbsp;?<small>18:02</small></span></div>
@@ -126,7 +126,7 @@
 <details class="card acc" id="accFiche"><summary><b>Mon profil</b><span class="mu" id="accFicheSum">Prénom, bateau, port d'attache</span></summary>
 <label class="l" for="pPseudo">Prénom ou pseudo *</label><input class="f" id="pPseudo" maxlength="24" placeholder="ex. Julien">
 <label class="l" for="pBoat">Nom du bateau (facultatif)</label><input class="f" id="pBoat" maxlength="30" placeholder="Pas de bateau ? Laissez vide">
-<div class="row"><div><label class="l" for="pType">Type</label><select class="f" id="pType"><option value="">— Choisir —</option><option>Sans bateau (équipier, passager)</option><option>Je loue des bateaux</option><option>Voilier</option><option>Bateau à moteur</option><option>Jet / semi-rigide</option><option>Planche / paddle</option><option>Autre</option></select></div>
+<div class="row"><div><label class="l" for="pType">Type</label><select class="f" id="pType"><option value="">— Choisir —</option><option>Sans bateau (équipier, passager)</option><option>Je loue des bateaux</option><option>Voilier</option><option>Bateau à moteur</option><option>Jet / semi-rigide</option><option>Voile légère (dériveur, catamaran)</option><option>Planche / paddle</option><option>Kayak / canoë</option><option>Kite / wing / planche à voile</option><option>Aviron</option><option>Autre</option></select></div>
 <div><label class="l" for="pPort">Port d'attache</label><select class="f" id="pPort"></select></div></div>
 <label class="l" for="pImm">Immatriculation (facultatif)</label><input class="f" id="pImm" maxlength="16" placeholder="ex. VS 1234">
 <button class="btn" id="pSave">Enregistrer</button>
@@ -137,7 +137,7 @@
 <button class="btn" id="nfOn">Activer les notifications</button>
 <div id="nfPrefs" hidden>
 <label class="chk"><input type="checkbox" id="nfMsg"> Messages reçus sur Le Ponton</label>
-<label class="chk"><input type="checkbox" id="nfSos"> Bateau en panne sur le lac (SOS)</label>
+<label class="chk"><input type="checkbox" id="nfSos"> Quelqu'un en difficulté sur le lac (SOS)</label>
 <label class="chk"><input type="checkbox" id="nfVent"> Alertes vaudaire et coups de vent</label>
 <label class="chk"><input type="checkbox" id="nfAstuce"> « Le saviez-vous ? » : une astuce par semaine</label>
 <div class="row"><button class="btn g sm" id="nfTest">Envoyer un test</button><button class="btn g sm" id="nfOff">Désactiver</button></div>
@@ -635,11 +635,11 @@
 <a data-v="profil" href="#profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>Profil</a>
 </nav>
 
-<script src="i18n.js?v=8"></script>
+<script src="i18n.js?v=9"></script>
 <script src="config.js?v=40"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.78.0"></script>
 <script>if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.78.0/dist/umd/supabase.js"><\/script>')</script>
-<script src="app.js?v=103"></script>
+<script src="app.js?v=104"></script>
 <script src="noel.js?v=3"></script>
 </body>
 </html>
