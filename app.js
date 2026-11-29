@@ -2837,6 +2837,7 @@ function lrPortOpts(sel, cur) { sel.textContent = ""; var o0 = el("option", 0, "
 function lrSettings() {
   if (!LOUEUR) return;
   $("lrNom").value = LOUEUR.nom || ""; $("lrTel").value = LOUEUR.tel || ""; lrPortOpts($("lrPort"), LOUEUR.port_nom); $("lrZone").value = LOUEUR.zone_km ? String(LOUEUR.zone_km) : "";
+  lrFleetDraw();
   $("lrSetSum").textContent = [LOUEUR.nom, LOUEUR.port_nom, LOUEUR.zone_km ? "zone " + LOUEUR.zone_km + " km" : ""].filter(Boolean).join(" · ") || "Nom, téléphone, port de retour, zone autorisée";
 }
 $("lrSetSave").onclick = function () {
@@ -2846,6 +2847,32 @@ $("lrSetSave").onclick = function () {
   sb.from("loueurs").update(d).eq("uid", uid).then(function (r) { if (r.error) { toast("Enregistrement impossible."); return; } Object.assign(LOUEUR, d); lrSettings(); $("lrSet").open = false;
     /* les locations en cours prennent aussi le nouveau port et la nouvelle zone */
     sb.from("suivi_loc").update({ port_nom: d.port_nom, port_la: d.port_la, port_lo: d.port_lo, zone_km: d.zone_km, hors_zone: false }).eq("loueur", uid).in("statut", ["attente", "en_cours"]).then(function () { toast("Réglages enregistrés, aussi pour les locations en cours"); lrRefresh(); }); });
+};
+/* flotte du loueur : liste de ses bateaux, menu déroulant à la création */
+function lrFleet() { return (LOUEUR && Array.isArray(LOUEUR.bateaux)) ? LOUEUR.bateaux : []; }
+function lrFleetSave(list) { sb.from("loueurs").update({ bateaux: list }).eq("uid", uid).then(function (r) { if (r.error) { toast("Enregistrement impossible."); return; } LOUEUR.bateaux = list; lrFleetDraw(); }); }
+function lrFleetDraw() {
+  var F = $("lrFleet"); if (!F) return; F.textContent = ""; var list = lrFleet();
+  if (!list.length) F.appendChild(el("p", "mu", "Ajoutez vos bateaux : ils apparaîtront dans un menu déroulant pour créer vos locations."));
+  list.forEach(function (n, i) { var r = el("div", "lr-fl"); r.appendChild(el("span", 0, n)); var x = el("button", "linkb", "Retirer"); x.type = "button"; x.onclick = function () { var l2 = list.slice(); l2.splice(i, 1); lrFleetSave(l2); }; r.appendChild(x); F.appendChild(r); });
+  lrBatOpts();
+}
+function lrBatOpts() {
+  var S = $("lrBatSel"); if (!S) return; var keep = S.value, list = lrFleet(), busy = {};
+  LRL.forEach(function (l) { if (l.statut === "attente" || l.statut === "en_cours" || l.statut === "stoppee") busy[l.bateau] = 1; });
+  S.textContent = "";
+  list.forEach(function (n) { var o = el("option", 0, n + (busy[n] ? " (en location)" : "")); o.value = n; S.appendChild(o); });
+  var oa = el("option", 0, list.length ? "Autre…" : "Tapez le nom ci-dessous"); oa.value = ""; S.appendChild(oa);
+  if (keep !== undefined && Array.prototype.some.call(S.options, function (o) { return o.value === keep; })) S.value = keep;
+  else { var free = list.filter(function (n) { return !busy[n]; })[0]; S.value = free != null ? free : (list[0] || ""); }
+  $("lrBat").hidden = S.value !== "";
+}
+$("lrBatSel").onchange = function () { $("lrBat").hidden = this.value !== ""; if (!this.value) $("lrBat").focus(); };
+$("lrFleetAdd").onclick = function () {
+  var v = $("lrFleetIn").value.trim().slice(0, 40); if (!v) return; var list = lrFleet().slice();
+  if (list.some(function (n) { return norm(n) === norm(v); })) { toast("Ce bateau est déjà dans la liste."); return; }
+  if (list.length >= 40) { toast("40 bateaux au maximum."); return; }
+  list.push(v); $("lrFleetIn").value = ""; lrFleetSave(list);
 };
 function lrLoad() {
   if (!sb || !uid) return;
@@ -2859,7 +2886,7 @@ function lrEnter() {
 }
 function lrRefresh() {
   sb.from("suivi_loc").select("*").eq("loueur", uid).order("debut", { ascending: false }).limit(40).then(function (r) {
-    LRL = r.data || []; var act = LRL.filter(function (l) { return l.statut === "en_cours" || l.statut === "stoppee"; }).map(function (l) { return l.id; });
+    LRL = r.data || []; lrBatOpts(); var act = LRL.filter(function (l) { return l.statut === "en_cours" || l.statut === "stoppee"; }).map(function (l) { return l.id; });
     if (!act.length) { LRP = {}; lrRender(); return; }
     sb.from("suivi_pos").select("loc,t,la,lo,acc,bat").in("loc", act).gte("t", new Date(Date.now() - 12 * 36e5).toISOString()).order("t").limit(3000).then(function (q) {
       LRP = {}; (q.data || []).forEach(function (p) { (LRP[p.loc] = LRP[p.loc] || []).push(p); }); lrRender();
@@ -2914,7 +2941,7 @@ function lrRender() {
 }
 $("lrAdd").onclick = function () {
   var m = $("lrMsg"); m.className = "err"; m.textContent = "";
-  var b = $("lrBat").value.trim(), d = new Date($("lrDeb").value), f = new Date($("lrFin").value);
+  var b = ($("lrBatSel").value || $("lrBat").value).trim(), d = new Date($("lrDeb").value), f = new Date($("lrFin").value);
   if (!b) { m.textContent = "Indiquez le nom du bateau."; return; }
   if (isNaN(d) || isNaN(f) || f <= d) { m.textContent = "Vérifiez les heures : le retour doit être après le départ."; return; }
   var btn = $("lrAdd"); btn.disabled = true;
@@ -2924,6 +2951,7 @@ $("lrAdd").onclick = function () {
       if (r.error && n < 3) return go(n + 1);
       btn.disabled = false; if (r.error) { m.textContent = "Création impossible, réessayez."; return; }
       $("lrBat").value = ""; lrRefresh(); lrQr(r.data);
+      if (!$("lrBatSel").value && b && lrFleet().indexOf(b) < 0 && lrFleet().length < 40) lrFleetSave(lrFleet().concat([b])); /* un nouveau nom tapé rejoint la flotte */
     });
   })(0);
 };
@@ -2981,6 +3009,7 @@ function svEnter() {
   });
 }
 function svActive(B) {
+  var tm = el("div", "sv-tm"); tm.id = "svTm"; B.appendChild(tm);
   var bn = el("div", "sv-ban"); bn.id = "svBan"; bn.hidden = true; B.appendChild(bn);
   var c = el("div", "card sv-live"); c.appendChild(el("b", 0, "Partage de position actif"));
   var st = el("div", "mu"); st.id = "svSt"; st.textContent = svInfo || "Recherche de votre position…"; c.appendChild(st);
@@ -2990,7 +3019,7 @@ function svActive(B) {
   x.onclick = function () { if (!x.dataset.ok) { x.dataset.ok = "1"; x.textContent = "Toucher encore pour confirmer"; setTimeout(function () { delete x.dataset.ok; x.textContent = "Arrêter le partage"; }, 4000); return; } sb.rpc("suivi_arreter", { l: ls("nc-sv-id") }).then(function () { svStop(); toast("Partage arrêté"); svEnter(); }); };
   row.appendChild(x); c.appendChild(row); B.appendChild(c);
   var mb = el("div", "card"); mb.appendChild(el("div", "mu", "")).id = "svDist"; var mp = el("div", "lfmap"); mp.id = "svMapL"; mb.appendChild(mp); B.appendChild(mb);
-  svMapDraw(); svBanner();
+  svMapDraw(); svBanner(); svTimer();
 }
 function svMapDraw() {
   if (!$("svMapL") || !SVPOS) { var dd = $("svDist"); if (dd) dd.textContent = "La carte s'affiche dès que votre position est trouvée."; return; }
@@ -3040,6 +3069,16 @@ function svStart(id) {
 function svStop() { clearInterval(svTick); if (svWatch != null) { try { navigator.geolocation.clearWatch(svWatch); } catch (e) {} } svWatch = null; if (svWake) { try { svWake.release(); } catch (e) {} } svWake = null; ls("nc-sv-id", ""); ls("nc-sv-code", ""); SVCODE = ""; svInfo = ""; }
 document.addEventListener("visibilitychange", function () { if (!document.hidden) svLock(); });
 setInterval(function () { if (cur() === "suivi") svBanner(); }, 30000);
+/* chronomètre du locataire : temps restant avant l'heure de retour */
+function svTimer() {
+  var e = $("svTm"), a = SVA; if (!e || !a) return;
+  var r = ts(a.fin) - Date.now(), late = r < 0, m = Math.floor(Math.abs(r) / 6e4), h = Math.floor(m / 60), sec = Math.floor(Math.abs(r) / 1000) % 60;
+  var t = (h ? h + " h " + String(m % 60).padStart(2, "0") + " min" : (m % 60) + " min " + String(sec).padStart(2, "0") + " s");
+  e.className = "sv-tm " + (late ? "no" : r < 15 * 6e4 ? "mid" : "ok");
+  e.textContent = ""; e.appendChild(el("small", 0, late ? "Retard" : "Temps restant")); e.appendChild(el("b", 0, t));
+  e.appendChild(el("small", 0, "Retour prévu à " + new Date(ts(a.fin)).toLocaleTimeString("fr-CH", { hour: "2-digit", minute: "2-digit" })));
+}
+setInterval(function () { if (cur() === "suivi") svTimer(); }, 1000);
 /* un locataire qui rouvre l'appli retrouve directement son suivi */
 if (ls("nc-sv-id") && !location.hash) { location.hash = "suivi"; }
 
