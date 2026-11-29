@@ -1038,3 +1038,5 @@ details.lrit>summary{padding-right:40px}
 .lo-nav{margin-top:14px}
 .lo-ck{margin:14px 0 10px;background:var(--sky);border:0}.lo-ck .chk{margin:6px 0}
 #loPrev .lo-card{cursor:default}
+.pill.lo-pro{background:var(--navy);border-color:var(--navy);color:#fff}
+.lr-pub{margin-bottom:12px}

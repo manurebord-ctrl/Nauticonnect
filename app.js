@@ -66,7 +66,7 @@ var Q = {
   carbu: function () { return sb.from("carbu").select("*").gte("t", iso(90 * 864e5)).order("t", { ascending: false }).limit(1000); },
   restos: function () { return sb.from("restos").select("*").order("t", { ascending: false }).limit(300); },
   epaves: function () { return sb.from("epaves").select("*").limit(500); },
-  locations: function () { return sb.from("locations").select("*").order("maj", { ascending: false }).limit(300); },
+  locations: function () { sb.rpc("lo_pros").then(function (r) { LOPRO = {}; (r.data || []).forEach(function (x) { LOPRO[typeof x === "string" ? x : x.lo_pros] = 1; }); if (cur() === "location") renderLoc(); }); return sb.from("locations").select("*").order("maj", { ascending: false }).limit(300); },
   annonces: function () { return sb.from("annonces").select("*").gte("maj", iso(90 * 864e5)).order("maj", { ascending: false }).limit(300); },
   photos: function () { return sb.from("photos").select("*").order("t", { ascending: false }).limit(400); },
   reglages: function () { return sb.from("reglages").select("*"); },
@@ -2164,8 +2164,8 @@ $("anSv").onclick = function () {
 /* ================= LOCATION ENTRE MEMBRES ================= */
 var LTYPES = ["Bateau à moteur", "Voilier", "Pneumatique / semi-rigide", "Wakeboard / ski", "Bateau sans permis", "Paddle / kayak", "Autre"];
 LTYPES.forEach(function (t) { $("loTy").appendChild(el("option", 0, t)); });
-var loEd = null, loStep = 1, loFiles = [], LOF = "";
-var LOCHIPS = [["", "Tous"], ["t:Bateau à moteur", "Moteur"], ["t:Voilier", "Voilier"], ["np", "Sans permis"], ["sk", "Avec skipper"]];
+var loEd = null, loStep = 1, loFiles = [], LOF = "", LOPRO = {};
+var LOCHIPS = [["", "Tous"], ["t:Bateau à moteur", "Moteur"], ["t:Voilier", "Voilier"], ["np", "Sans permis"], ["sk", "Avec skipper"], ["pro", "Loueurs pros"]];
 function loMsg(t) { $("loMsg").textContent = t || ""; }
 function chf(n) { return (+n || 0).toLocaleString("fr-CH") + " CHF"; }
 function loPorts(cur) {
@@ -2190,7 +2190,7 @@ function loCard(x, prevImg) {
   c.appendChild(ph);
   var b = el("div", "lo-cb"); b.appendChild(el("b", "lo-nm", x.nom));
   b.appendChild(el("div", "mu", [x.port, x.places + " pers. max."].filter(Boolean).join(" · ")));
-  var tg = el("div", "lo-tags"); tg.appendChild(el("span", "pill", x.permis ? "Permis requis" : "Sans permis")); if (x.skipper) tg.appendChild(el("span", "pill", "Skipper possible")); b.appendChild(tg);
+  var tg = el("div", "lo-tags"); if (LOPRO[x.auteur]) tg.appendChild(el("span", "pill lo-pro", "Loueur pro")); tg.appendChild(el("span", "pill", x.permis ? "Permis requis" : "Sans permis")); if (x.skipper) tg.appendChild(el("span", "pill", "Skipper possible")); b.appendChild(tg);
   var f = loFrom(x), pr = el("div", "lo-pr"); pr.appendChild(el("b", 0, f.p)); if (f.u) pr.appendChild(el("span", 0, " " + f.u)); b.appendChild(pr);
   c.appendChild(b);
   if (!prevImg) c.onclick = function () { loDetail(x); };
@@ -2204,13 +2204,13 @@ function loDetail(x) {
   else st.appendChild(loBoatIc());
   bx.appendChild(st);
   bx.appendChild(el("div", "mu", [x.type, x.port, x.places + " personnes max."].filter(Boolean).join(" · ")));
-  var tg = el("div", "lo-tags"); tg.appendChild(el("span", "pill", x.permis ? "Permis requis" : "Sans permis")); if (x.skipper) tg.appendChild(el("span", "pill", "Skipper possible")); bx.appendChild(tg);
+  var tg = el("div", "lo-tags"); if (LOPRO[x.auteur]) tg.appendChild(el("span", "pill lo-pro", "Loueur pro")); tg.appendChild(el("span", "pill", x.permis ? "Permis requis" : "Sans permis")); if (x.skipper) tg.appendChild(el("span", "pill", "Skipper possible")); bx.appendChild(tg);
   var t = el("div", "lo-prices");
   [["½ journée", +x.prix_demi ? chf(x.prix_demi) : "—"], ["Journée", +x.prix_jour ? chf(x.prix_jour) : "—"], ["Caution", +x.caution ? chf(x.caution) : "Aucune"]].forEach(function (r) { var d = el("div"); d.appendChild(el("span", 0, r[0])); d.appendChild(el("b", 0, r[1])); t.appendChild(d); });
   bx.appendChild(t);
   if (!+x.prix_demi && !+x.prix_jour) bx.appendChild(el("div", "mu", "Prix sur demande auprès du propriétaire."));
   if (x.descr) { bx.appendChild(el("h3", "dh", "Description")); bx.appendChild(el("p", "lo-ds", x.descr)); }
-  var by = el("div", "lo-by"); by.appendChild(document.createTextNode("Proposé par ")); by.appendChild(badge(x.auteur)); by.appendChild(document.createTextNode(" · mis à jour " + ago(x.maj))); bx.appendChild(by);
+  var by = el("div", "lo-by"); by.appendChild(document.createTextNode(LOPRO[x.auteur] ? "Loueur professionnel : " : "Proposé par ")); by.appendChild(badge(x.auteur)); by.appendChild(document.createTextNode(" · mis à jour " + ago(x.maj))); bx.appendChild(by);
   var A = el("div", "lo-acts");
   function bt(txt, cls, fn) { var b = el("button", "btn" + (cls ? " " + cls : ""), txt); b.type = "button"; b.onclick = fn; A.appendChild(b); return b; }
   if (x.signale && isAdmin) bt("Rétablir l'annonce", "", function () { sb.from("locations").update({ signale: false }).eq("id", x.id).then(function () { md.close(); load("locations"); toast("Annonce rétablie"); }); });
@@ -2233,7 +2233,7 @@ function loChips() {
 }
 function loMatch(x) {
   if (!LOF) return true; if (LOF.indexOf("t:") === 0) return x.type === LOF.slice(2);
-  return LOF === "np" ? !x.permis : LOF === "sk" ? x.skipper : true;
+  return LOF === "np" ? !x.permis : LOF === "sk" ? x.skipper : LOF === "pro" ? !!LOPRO[x.auteur] : true;
 }
 function renderLoc() {
   var q = norm($("loQ").value), L = $("loList"), M2 = $("loMod"); L.textContent = ""; M2.textContent = ""; loChips(); $("loAdd").style.display = "";
@@ -2242,6 +2242,7 @@ function renderLoc() {
   var mine = LO.filter(function (x) { return x.auteur === uid; });
   if (mine.length) { L.appendChild(el("h2", 0, "Mes bateaux en location")); var g1 = el("div", "lo-grid"); mine.forEach(function (x) { g1.appendChild(loCard(x)); }); L.appendChild(g1); }
   var res = LO.filter(function (x) { return x.actif && !x.signale && x.auteur !== uid && loMatch(x) && norm([x.nom, x.type, x.port, x.descr].join(" ")).indexOf(q) > -1; });
+  res.sort(function (a, b) { return (LOPRO[b.auteur] ? 1 : 0) - (LOPRO[a.auteur] ? 1 : 0); }); /* loueurs pros en premier, puis les plus récents */
   if (mine.length || res.length) L.appendChild(el("h2", 0, "Bateaux à louer"));
   if (res.length) { var g = el("div", "lo-grid"); res.forEach(function (x) { g.appendChild(loCard(x)); }); L.appendChild(g); return; }
   var others = LO.filter(function (x) { return x.actif && !x.signale && x.auteur !== uid; }).length;
@@ -3051,6 +3052,7 @@ function lrLoad() {
 function lrTitles() {
   var b = $("lrLink"), m = LOUEUR && LOUEUR.membre, t = m ? "Suivi de mes locations" : "Espace loueur";
   if (b) { b.hidden = !LOUEUR; b.textContent = t; } var h = $("lrH1"); if (h) h.textContent = t;
+  var pv = $("lrPub"); if (pv) pv.hidden = !LOUEUR || m;
 }
 function lrEnter() {
   lrTitles();

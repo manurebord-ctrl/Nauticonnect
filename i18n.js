@@ -14,6 +14,12 @@
   /* textes exacts */
   var D = {
     /* ajouts nov. 2026 */
+    "Loueurs pros": "Profi-Vermieter",
+    "Loueur pro": "Profi-Vermieter",
+    "Loueur professionnel :": "Professioneller Vermieter:",
+    "Soyez trouvé par les plaisanciers": "Werden Sie von Bootsfahrern gefunden",
+    "Publiez vos bateaux dans la rubrique Location : ils apparaissent en premier, avec le badge « Loueur pro ».": "Veröffentlichen Sie Ihre Boote in der Rubrik Vermietung: Sie erscheinen zuerst, mit dem Abzeichen « Profi-Vermieter ».",
+    "Publier mes bateaux": "Meine Boote veröffentlichen",
     "Proposer mon bateau": "Mein Boot anbieten",
     "Rechercher : port, modèle, wakeboard…": "Suchen: Hafen, Modell, Wakeboard…",
     "Moteur": "Motor",
