@@ -1694,6 +1694,7 @@ function renderPorts() {
       b.onclick = function () { if (!memberOk(null, "Pour indiquer les places libres au port, créez votre compte gratuit.")) return; b.disabled = true; (mine && mine.s === k ? sb.from("places").delete().eq("port", p.id).eq("auteur", uid) : sb.from("places").upsert({ port: p.id, auteur: uid, s: k, t: nowIso() }, { onConflict: "port,auteur" })).then(function () { load("places"); toast("Merci pour le signalement !"); }); };
       a.appendChild(b); });
     var m = el("a", 0, "Carte"); m.href = mapsSearch(p.id === "nov" ? "Chantier Naval du Vieux-Rhône, Noville" : "port " + p.n.replace(" – ", " ")); m.target = "_blank"; m.rel = "noopener"; a.appendChild(m);
+    if (PGPS[p.id]) { var gb = el("button", 0, "Boussole"); gb.type = "button"; gb.onclick = function (e) { e.stopPropagation(); bsGuide(p.n, PGPS[p.id][0], PGPS[p.id][1]); }; a.appendChild(gb); }
     var wc = el("a", 0, "Webcam"); wc.href = "#webcams"; wc.onclick = function () { wcPort = p.id; }; a.appendChild(wc);
     c.appendChild(a);
   });
