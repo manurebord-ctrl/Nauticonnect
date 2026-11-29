@@ -2939,7 +2939,14 @@ function lrEnter() {
   var no = $("lrNo"), yes = $("lrYes"); no.hidden = !!LOUEUR; yes.hidden = !LOUEUR; if (!LOUEUR) return; lrSettings();
   if (!$("lrDeb").value) { var d = new Date(); d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15, 0, 0); $("lrDeb").value = dtLocal(d); $("lrFin").value = dtLocal(new Date(d.getTime() + 3 * 36e5)); }
   lrRefresh(); lrTimer = setInterval(function () { if (cur() === "loueur" && !document.hidden) lrRefresh(); }, 30000);
+  /* temps réel : confirmation du locataire, sortie de zone… affichées tout de suite */
+  if (!lrChan && sb && uid) lrChan = sb.channel("lr-" + uid).on("postgres_changes", { event: "*", schema: "public", table: "suivi_loc", filter: "loueur=eq." + uid }, function () {
+    clearTimeout(lrDeb); lrDeb = setTimeout(function () { if (cur() === "loueur") lrRefresh(); }, 600);
+  }).subscribe();
 }
+var lrChan = null, lrDeb = null;
+/* retour sur l'appli : mise à jour immédiate */
+document.addEventListener("visibilitychange", function () { if (!document.hidden && cur() === "loueur" && LOUEUR) lrRefresh(); });
 function lrRefresh() {
   sb.from("suivi_loc").select("*").eq("loueur", uid).order("debut", { ascending: false }).limit(40).then(function (r) {
     LRL = r.data || []; lrBatOpts(); var act = LRL.filter(function (l) { return l.statut === "en_cours" || l.statut === "stoppee"; }).map(function (l) { return l.id; });
@@ -3117,7 +3124,17 @@ function svBanner() {
   if (key && ls("nc-sv-vib") !== a.id + key) { ls("nc-sv-vib", a.id + key); try { navigator.vibrate && navigator.vibrate([400, 200, 400, 200, 400]); } catch (e) {} }
 }
 function svLock() { try { if (navigator.wakeLock && !svWake && !document.hidden && svWatch != null) navigator.wakeLock.request("screen").then(function (w) { svWake = w; w.addEventListener("release", function () { svWake = null; }); }).catch(function () {}); } catch (e) {} }
+var svChan = null;
+function svListen(id) {
+  if (svChan || !sb) return;
+  svChan = sb.channel("sv-" + id).on("postgres_changes", { event: "UPDATE", schema: "public", table: "suivi_loc", filter: "id=eq." + id }, function (pl) {
+    var n = pl.new || {};
+    if (n.statut && n.statut !== "en_cours") { svStop(); if (cur() === "suivi") svEnter(); return; }
+    if (n.rappel_t && !n.rappel_vu) svRappel(n.rappel_motif || "", id); else if (SVRAP != null && n.rappel_vu) svRapHide();
+  }).subscribe();
+}
 function svStart(id) {
+  svListen(id);
   if (svWatch != null || !navigator.geolocation) { svLock(); return; }
   var last = 0, lp = null;
   var onPos = function (pos) {
@@ -3167,8 +3184,8 @@ function svRapAck(id) {
   svRapHide(); sb.rpc("suivi_rappel_vu", { l: id || ls("nc-sv-id") }).then(function (r) { toast(r.error ? "Confirmation non envoyée, réessayez." : "Le loueur est prévenu que vous rentrez."); });
 }
 function svRapHide() { SVRAP = null; svRapLast = 0; var o = $("svRap"); if (o) o.hidden = true; }
-function svStop() { svRapHide(); clearInterval(svTick); if (svWatch != null) { try { navigator.geolocation.clearWatch(svWatch); } catch (e) {} } svWatch = null; if (svWake) { try { svWake.release(); } catch (e) {} } svWake = null; ls("nc-sv-id", ""); ls("nc-sv-code", ""); SVCODE = ""; svInfo = ""; }
-document.addEventListener("visibilitychange", function () { if (!document.hidden) svLock(); });
+function svStop() { svRapHide(); if (svChan) { try { sb.removeChannel(svChan); } catch (e) {} svChan = null; } clearInterval(svTick); if (svWatch != null) { try { navigator.geolocation.clearWatch(svWatch); } catch (e) {} } svWatch = null; if (svWake) { try { svWake.release(); } catch (e) {} } svWake = null; ls("nc-sv-id", ""); ls("nc-sv-code", ""); SVCODE = ""; svInfo = ""; }
+document.addEventListener("visibilitychange", function () { if (!document.hidden) { svLock(); var sid = ls("nc-sv-id"); if (sid && sb) sb.from("suivi_loc").select("statut,rappel_t,rappel_vu,rappel_motif").eq("id", sid).maybeSingle().then(function (r) { var n = r.data; if (n && n.statut === "en_cours" && n.rappel_t && !n.rappel_vu) svRappel(n.rappel_motif || "", sid); }); } });
 setInterval(function () { if (cur() === "suivi") svBanner(); }, 30000);
 /* chronomètre du locataire : temps restant avant l'heure de retour */
 function svTimer() {
