@@ -37,7 +37,7 @@ var SORTIES_ON = false; /* Places à bord : mis en pause (nov. 2026), remettre �
 /* Abonnement « Nauticonnect+ » : préparé mais désactivé. Passer à true le jour du lancement (il faudra aussi le paiement Google Play). */
 var PREMIUM_ON = false;
 function isPremium() { return !PREMIUM_ON || !!(typeof P !== "undefined" && uid && P[uid] && P[uid].premium); } /* réactivé en « Place à bord » (nov. 2026) */
-var vueLast = {}, NWCUR = null, LOUEUR = null, LRL = [], LRP = {}, lrTimer = null, SVCODE = "", svWatch = null, svTick = null, svWake = null, svInfo = "", LRS = {}, SO = [], SI = [], CK = [], MW = [], LK = [], SL = [], LO = [], EV = [], FS = [], PA = [], P = {}, A = [], O = [], M = [], AV = [], VO = [], PL = [], RU = [], EP = [], AN = [], PH = [], SC = [], REG = {};
+var vueLast = {}, NWCUR = null, LOUEUR = null, LRL = [], LRP = {}, lrTimer = null, SVCODE = "", svWatch = null, svTick = null, svWake = null, svInfo = "", LRS = {}, LRMAP = null, SVMAP = null, SVA = null, SVPOS = null, SVZONE = false, SO = [], SI = [], CK = [], MW = [], LK = [], SL = [], LO = [], EV = [], FS = [], PA = [], P = {}, A = [], O = [], M = [], AV = [], VO = [], PL = [], RU = [], EP = [], AN = [], PH = [], SC = [], REG = {};
 function me() { return real() && P[uid] ? P[uid] : null; }
 /* sous-titre d'un membre : son bateau, sinon « Sans bateau » / « Je loue des bateaux », sinon son port */
 var SPORTS = ["Voile légère (dériveur, catamaran)", "Planche / paddle", "Kayak / canoë", "Kite / wing / planche à voile", "Aviron"];
@@ -2818,13 +2818,40 @@ function dtLocal(d) { var z = new Date(d.getTime() - d.getTimezoneOffset() * 6e4
 function dtTxt(t) { var d = new Date(t); return d.toLocaleDateString("fr-CH", { weekday: "short", day: "numeric", month: "short" }) + " à " + d.toLocaleTimeString("fr-CH", { hour: "2-digit", minute: "2-digit" }); }
 function lrCode() { var A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s = ""; for (var i = 0; i < 6; i++) s += A[Math.floor(Math.random() * A.length)]; return s; }
 function lrUrl(c) { return "https://nauticonnect.ch/#suivi=" + c; }
+/* carte détaillée (Leaflet + OpenStreetMap), chargée seulement quand on en a besoin */
+function leafLoad(cb) {
+  if (window.L && window.L.map) { cb(); return; }
+  if (!document.getElementById("lfCss")) { var c = document.createElement("link"); c.id = "lfCss"; c.rel = "stylesheet"; c.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"; document.head.appendChild(c); }
+  var sc = document.getElementById("lfJs"); if (sc) { sc.addEventListener("load", cb); return; }
+  sc = document.createElement("script"); sc.id = "lfJs"; sc.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"; sc.onload = cb; sc.onerror = function () { toast("Carte indisponible (pas de connexion ?)"); }; document.head.appendChild(sc);
+}
+function leafMap(id, keep) {
+  var box = $(id); if (!box) return null;
+  if (keep && keep._container === box) { keep.invalidateSize(); keep.eachLayer(function (ly) { if (!ly._url) keep.removeLayer(ly); }); return keep; }
+  if (keep) { try { keep.remove(); } catch (e) {} }
+  var m = L.map(box, { zoomControl: true, attributionControl: true }).setView([46.43, 6.55], 10);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap" }).addTo(m);
+  return m;
+}
+function lrPortOpts(sel, cur) { sel.textContent = ""; var o0 = el("option", 0, "— Aucun —"); o0.value = ""; sel.appendChild(o0); ZA().forEach(function (z) { var o = el("option", 0, z[0]); o.value = z[0]; sel.appendChild(o); }); sel.value = cur || ""; }
+function lrSettings() {
+  if (!LOUEUR) return;
+  $("lrNom").value = LOUEUR.nom || ""; $("lrTel").value = LOUEUR.tel || ""; lrPortOpts($("lrPort"), LOUEUR.port_nom); $("lrZone").value = LOUEUR.zone_km ? String(LOUEUR.zone_km) : "";
+  $("lrSetSum").textContent = [LOUEUR.nom, LOUEUR.port_nom, LOUEUR.zone_km ? "zone " + LOUEUR.zone_km + " km" : ""].filter(Boolean).join(" · ") || "Nom, téléphone, port de retour, zone autorisée";
+}
+$("lrSetSave").onclick = function () {
+  var pn = $("lrPort").value, z = Z.filter(function (x) { return x[0] === pn; })[0], zk = +$("lrZone").value || null;
+  var d = { nom: $("lrNom").value.trim().slice(0, 40), tel: $("lrTel").value.trim().slice(0, 20), port_nom: pn, port_la: z ? z[1] : null, port_lo: z ? z[2] : null, zone_km: z ? zk : null };
+  if (d.tel && !/^[+0-9 ().\/-]{7,20}$/.test(d.tel)) { toast("Numéro de téléphone invalide."); return; }
+  sb.from("loueurs").update(d).eq("uid", uid).then(function (r) { if (r.error) { toast("Enregistrement impossible."); return; } Object.assign(LOUEUR, d); lrSettings(); toast("Réglages enregistrés"); $("lrSet").open = false; });
+};
 function lrLoad() {
   if (!sb || !uid) return;
-  sb.from("loueurs").select("uid,nom").eq("uid", uid).maybeSingle().then(function (r) { LOUEUR = r.data || null; var b = $("lrLink"); if (b) b.hidden = !LOUEUR; if (cur() === "loueur") lrEnter(); });
+  sb.from("loueurs").select("*").eq("uid", uid).maybeSingle().then(function (r) { LOUEUR = r.data || null; var b = $("lrLink"); if (b) b.hidden = !LOUEUR; if (cur() === "loueur") lrEnter(); });
 }
 function lrEnter() {
   clearInterval(lrTimer);
-  var no = $("lrNo"), yes = $("lrYes"); no.hidden = !!LOUEUR; yes.hidden = !LOUEUR; if (!LOUEUR) return;
+  var no = $("lrNo"), yes = $("lrYes"); no.hidden = !!LOUEUR; yes.hidden = !LOUEUR; if (!LOUEUR) return; lrSettings();
   if (!$("lrDeb").value) { var d = new Date(); d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15, 0, 0); $("lrDeb").value = dtLocal(d); $("lrFin").value = dtLocal(new Date(d.getTime() + 3 * 36e5)); }
   lrRefresh(); lrTimer = setInterval(function () { if (cur() === "loueur" && !document.hidden) lrRefresh(); }, 30000);
 }
@@ -2847,18 +2874,19 @@ function lrQr(l) {
 }
 function lrRender() {
   var L = $("lrList"); if (!L) return; L.textContent = "";
-  var g = null, act = LRL.filter(function (l) { return LRP[l.id] && LRP[l.id].length; });
+  var act = LRL.filter(function (l) { return LRP[l.id] && LRP[l.id].length; });
   $("lrMapBox").hidden = !act.length;
-  if (act.length) {
-    g = detailedLake($("lrMap"));
+  if (act.length) leafLoad(function () {
+    LRMAP = leafMap("lrMapL", LRMAP); if (!LRMAP) return; var B = [], ports = {};
     act.forEach(function (l) {
-      var P = LRP[l.id], pts = P.map(function (p) { return X2(p.lo).toFixed(1) + "," + Y2(p.la).toFixed(1); }).join(" ");
-      svgEl("polyline", { points: pts, style: "fill:none;stroke:var(--ac);stroke-width:1.6;stroke-opacity:.6" }, g);
-      var p = P[P.length - 1], n = svgEl("g", { transform: "translate(" + X2(p.lo).toFixed(1) + "," + Y2(p.la).toFixed(1) + ")" }, g);
-      svgEl("circle", { r: 5.5, style: "fill:" + (Date.now() - ts(p.t) > 18e5 ? "#C0392B" : "#1F8A4C") + ";stroke:#fff;stroke-width:1.5" }, n);
-      var t = svgEl("text", { y: -8, "text-anchor": "middle", style: "font-size:9px;font-weight:700;fill:var(--tx,#0E2A3B)" }, n); t.textContent = l.bateau;
+      var P = LRP[l.id], ll = P.map(function (p) { return [p.la, p.lo]; }), p = P[P.length - 1], old = Date.now() - ts(p.t) > 18e5;
+      L.polyline(ll, { color: "#1F6F78", weight: 3, opacity: .6 }).addTo(LRMAP);
+      L.circleMarker([p.la, p.lo], { radius: 9, color: "#fff", weight: 2, fillColor: l.hors_zone || old ? "#C0392B" : "#1F8A4C", fillOpacity: 1 }).addTo(LRMAP).bindTooltip(l.bateau + " · " + ago(p.t), { permanent: true, direction: "top", offset: [0, -8] });
+      B = B.concat(ll);
+      if (l.port_la != null && !ports[l.port_nom]) { ports[l.port_nom] = 1; L.marker([l.port_la, l.port_lo]).addTo(LRMAP).bindTooltip("Port de retour : " + l.port_nom); B.push([l.port_la, l.port_lo]); if (l.zone_km) L.circle([l.port_la, l.port_lo], { radius: l.zone_km * 1000, color: "#E0A100", weight: 2, fill: false, dashArray: "6 6" }).addTo(LRMAP); }
     });
-  }
+    if (B.length) LRMAP.fitBounds(B, { padding: [30, 30], maxZoom: 15 });
+  });
   if (!LRL.length) { L.appendChild(el("p", "mu", "Aucune location pour l'instant. Créez-en une ci-dessus.")); return; }
   LRL.forEach(function (l) {
     var c = el("div", "card lrit lr-" + l.statut), P = LRP[l.id] || [], p = P[P.length - 1];
@@ -2868,6 +2896,8 @@ function lrRender() {
       if (p) { var late = Date.now() - ts(p.t) > 18e5; c.appendChild(el("div", late ? "err" : "okm", "Dernière position " + ago(p.t) + (p.acc ? " · précision " + Math.round(p.acc) + " m" : "") + (p.bat != null ? " · batterie " + p.bat + " %" : ""))); }
       else c.appendChild(el("div", "err", "Pas encore de position reçue."));
       if (Date.now() > ts(l.fin)) c.appendChild(el("div", "err", "Retour prévu dépassé."));
+      if (l.hors_zone) c.appendChild(el("div", "err", "Hors de la zone autorisée (" + l.zone_km + " km autour de " + l.port_nom + ")."));
+      if (l.port_nom) c.appendChild(el("div", "mu", "Retour : " + l.port_nom + (l.zone_km ? " · zone " + l.zone_km + " km" : "")));
     }
     var row = el("div", "row"); row.style.marginTop = "8px";
     function bt(txt, cls, fn) { var b = el("button", "btn sm" + (cls ? " " + cls : ""), txt); b.type = "button"; b.onclick = fn; row.appendChild(b); return b; }
@@ -2887,7 +2917,7 @@ $("lrAdd").onclick = function () {
   if (isNaN(d) || isNaN(f) || f <= d) { m.textContent = "Vérifiez les heures : le retour doit être après le départ."; return; }
   var btn = $("lrAdd"); btn.disabled = true;
   (function go(n) {
-    var row = { loueur: uid, bateau: b, debut: d.toISOString(), fin: f.toISOString(), code: lrCode() };
+    var row = { loueur: uid, bateau: b, debut: d.toISOString(), fin: f.toISOString(), code: lrCode(), port_nom: LOUEUR.port_nom || "", port_la: LOUEUR.port_la, port_lo: LOUEUR.port_lo, zone_km: LOUEUR.port_la != null ? LOUEUR.zone_km : null };
     sb.from("suivi_loc").insert(row).select().single().then(function (r) {
       if (r.error && n < 3) return go(n + 1);
       btn.disabled = false; if (r.error) { m.textContent = "Création impossible, réessayez."; return; }
@@ -2922,7 +2952,12 @@ function svEnter() {
       }); };
       pc.appendChild(rp); B.appendChild(pc); return;
     }
-    var hd = el("div", "card"); hd.appendChild(el("b", 0, a.bateau + " · " + a.loueur)); hd.appendChild(el("div", "mu", dtTxt(a.debut) + " → retour prévu " + dtTxt(a.fin))); B.appendChild(hd);
+    SVA = a;
+    var hd = el("div", "card"); hd.appendChild(el("b", 0, a.bateau + " · " + a.loueur)); hd.appendChild(el("div", "mu", dtTxt(a.debut) + " → retour prévu " + dtTxt(a.fin) + (a.port_nom ? " · " + a.port_nom : "")));
+    var hr = el("div", "row"); hr.style.cssText = "margin-top:8px;flex-wrap:wrap;gap:6px";
+    if (a.tel) { var tl = el("a", "btn g sm", "Appeler le loueur"); tl.href = "tel:" + a.tel.replace(/[^0-9+]/g, ""); hr.appendChild(tl); }
+    if (a.port_la != null) { var gp = el("button", "btn g sm", "Me guider au port"); gp.type = "button"; gp.onclick = function () { bsGuide(a.port_nom, a.port_la, a.port_lo); }; hr.appendChild(gp); }
+    if (hr.firstChild) hd.appendChild(hr); B.appendChild(hd);
     if (a.moi && a.statut === "en_cours") { ls("nc-sv-code", code); ls("nc-sv-id", a.id); svStart(a.id); svActive(B); return; }
     if (a.moi && a.statut === "stoppee") { B.appendChild(el("div", "card", "Vous avez arrêté le partage de votre position pour cette location.")); return; }
     var c = el("div", "card sv-ok");
@@ -2944,6 +2979,7 @@ function svEnter() {
   });
 }
 function svActive(B) {
+  var bn = el("div", "sv-ban"); bn.id = "svBan"; bn.hidden = true; B.appendChild(bn);
   var c = el("div", "card sv-live"); c.appendChild(el("b", 0, "Partage de position actif"));
   var st = el("div", "mu"); st.id = "svSt"; st.textContent = svInfo || "Recherche de votre position…"; c.appendChild(st);
   c.appendChild(el("p", 0, "Gardez l'appli Nauticonnect ouverte pendant votre sortie : l'écran reste allumé tant que vous êtes sur cette page. Si vous la fermez, le loueur voit votre dernière position."));
@@ -2951,6 +2987,29 @@ function svActive(B) {
   var x = el("button", "btn g", "Arrêter le partage"); x.type = "button";
   x.onclick = function () { if (!x.dataset.ok) { x.dataset.ok = "1"; x.textContent = "Toucher encore pour confirmer"; setTimeout(function () { delete x.dataset.ok; x.textContent = "Arrêter le partage"; }, 4000); return; } sb.rpc("suivi_arreter", { l: ls("nc-sv-id") }).then(function () { svStop(); toast("Partage arrêté"); svEnter(); }); };
   row.appendChild(x); c.appendChild(row); B.appendChild(c);
+  var mb = el("div", "card"); mb.appendChild(el("div", "mu", "")).id = "svDist"; var mp = el("div", "lfmap"); mp.id = "svMapL"; mb.appendChild(mp); B.appendChild(mb);
+  svMapDraw(); svBanner();
+}
+function svMapDraw() {
+  if (!$("svMapL") || !SVPOS) { var dd = $("svDist"); if (dd) dd.textContent = "La carte s'affiche dès que votre position est trouvée."; return; }
+  var a = SVA || {}, d = a.port_la != null ? km(SVPOS[0], SVPOS[1], a.port_la, a.port_lo) : null, dd = $("svDist");
+  if (dd) dd.textContent = d != null ? "Vous êtes à " + (d < 1 ? Math.round(d * 1000) + " m" : d.toFixed(1) + " km") + " de " + a.port_nom + (a.zone_km ? " (zone autorisée : " + a.zone_km + " km)" : "") : "Votre position";
+  leafLoad(function () {
+    SVMAP = leafMap("svMapL", SVMAP); if (!SVMAP) return; var B = [[SVPOS[0], SVPOS[1]]];
+    L.circleMarker(B[0], { radius: 9, color: "#fff", weight: 2, fillColor: "#1F6F78", fillOpacity: 1 }).addTo(SVMAP).bindTooltip("Vous", { permanent: true, direction: "top", offset: [0, -8] });
+    if (a.port_la != null) { L.marker([a.port_la, a.port_lo]).addTo(SVMAP).bindTooltip("Retour : " + a.port_nom); B.push([a.port_la, a.port_lo]); if (a.zone_km) L.circle([a.port_la, a.port_lo], { radius: a.zone_km * 1000, color: "#E0A100", weight: 2, fill: false, dashArray: "6 6" }).addTo(SVMAP); }
+    if (B.length > 1) SVMAP.fitBounds(B, { padding: [30, 30], maxZoom: 15 }); else SVMAP.setView(B[0], 13);
+  });
+}
+/* rappels au locataire : retour dans 15 min, heure dépassée, sortie de zone */
+function svBanner() {
+  var b = $("svBan"), a = SVA; if (!b || !a) return; var f = ts(a.fin), now = Date.now(), t = "", cls = "", key = "";
+  var hm = new Date(f).toLocaleTimeString("fr-CH", { hour: "2-digit", minute: "2-digit" });
+  if (SVZONE) { t = "Vous êtes sorti de la zone autorisée par le loueur. Merci de vous rapprocher de " + (a.port_nom || "votre port") + "."; cls = "no"; key = "z"; }
+  else if (now > f) { t = "Heure de retour dépassée (" + hm + "). Rentrez au port ou appelez le loueur."; cls = "no"; key = "f"; }
+  else if (now > f - 15 * 6e4) { t = "Retour prévu à " + hm + " : il est temps de rentrer."; cls = "mid"; key = "r"; }
+  b.hidden = !t; b.className = "sv-ban " + cls; b.textContent = t;
+  if (key && ls("nc-sv-vib") !== a.id + key) { ls("nc-sv-vib", a.id + key); try { navigator.vibrate && navigator.vibrate([400, 200, 400, 200, 400]); } catch (e) {} }
 }
 function svLock() { try { if (navigator.wakeLock && !svWake && !document.hidden && svWatch != null) navigator.wakeLock.request("screen").then(function (w) { svWake = w; w.addEventListener("release", function () { svWake = null; }); }).catch(function () {}); } catch (e) {} }
 function svStart(id) {
@@ -2962,7 +3021,8 @@ function svStart(id) {
     var send = function (bat) {
       sb.rpc("suivi_position", { l: id, la: c.latitude, lo: c.longitude, acc: c.accuracy || null, bat: bat }).then(function (r) {
         if (r.data === "stop" || r.data === "non") { svStop(); if (cur() === "suivi") svEnter(); return; }
-        svInfo = "Position envoyée à " + new Date().toLocaleTimeString("fr-CH", { hour: "2-digit", minute: "2-digit" }) + (c.accuracy ? " · précision " + Math.round(c.accuracy) + " m" : "") + (r.data === "hors" ? " · hors du Léman" : "");
+        SVPOS = [c.latitude, c.longitude]; SVZONE = r.data === "zone"; if (cur() === "suivi") { svMapDraw(); svBanner(); }
+        svInfo = "Position envoyée à " + new Date().toLocaleTimeString("fr-CH", { hour: "2-digit", minute: "2-digit" }) + (c.accuracy ? " · précision " + Math.round(c.accuracy) + " m" : "") + (r.data === "hors" ? " · hors de la région" : r.data === "zone" ? " · hors zone" : "");
         var e = $("svSt"); if (e) e.textContent = svInfo;
       });
     };
@@ -2977,6 +3037,7 @@ function svStart(id) {
 }
 function svStop() { clearInterval(svTick); if (svWatch != null) { try { navigator.geolocation.clearWatch(svWatch); } catch (e) {} } svWatch = null; if (svWake) { try { svWake.release(); } catch (e) {} } svWake = null; ls("nc-sv-id", ""); ls("nc-sv-code", ""); SVCODE = ""; svInfo = ""; }
 document.addEventListener("visibilitychange", function () { if (!document.hidden) svLock(); });
+setInterval(function () { if (cur() === "suivi") svBanner(); }, 30000);
 /* un locataire qui rouvre l'appli retrouve directement son suivi */
 if (ls("nc-sv-id") && !location.hash) { location.hash = "suivi"; }
 
