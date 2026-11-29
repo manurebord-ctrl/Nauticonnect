@@ -14,6 +14,17 @@
   /* textes exacts */
   var D = {
     /* ajouts nov. 2026 */
+    "Vent prochaines 3 h": "Wind nächste 3 Std.",
+    "Rappel envoyé à toute la flotte": "Rückruf an die ganze Flotte gesendet",
+    "Chargement du trajet…": "Strecke wird geladen…",
+    "Les positions sont conservées 48 h après la fin de la location.": "Die Positionen werden 48 Std. nach Ende der Vermietung gespeichert.",
+    "Aucune position enregistrée pour cette location.": "Keine Position für diese Vermietung gespeichert.",
+    "Distance": "Distanz",
+    "Durée suivie": "Verfolgte Dauer",
+    "Vitesse max.": "Max. Geschwindigkeit",
+    "Sorties de zone": "Zonenverlassen",
+    "Éloignement max.": "Max. Entfernung",
+    "Batterie faible : appelez le locataire avant de perdre le contact.": "Akku schwach: Rufen Sie den Mieter an, bevor der Kontakt abbricht.",
     "Loueurs pros": "Profi-Vermieter",
     "Loueur pro": "Profi-Vermieter",
     "Loueur professionnel :": "Professioneller Vermieter:",
@@ -2559,7 +2570,7 @@
   var R = [
     [/^vor (\d+) min$/, "vor $1 Min."], [/^vor (\d+) h$/, "vor $1 Std."], [/^vor (\d+) j$/, "vor $1 T."],
     [/vor (\d+) min\b/g, "vor $1 Min."], [/vor (\d+) h\b/g, "vor $1 Std."], [/vor (\d+) j\b/g, "vor $1 T."],
-    [/^Zone autorisée : (\d+) km autour de (.+)\.$/, "Erlaubte Zone: $1 km um $2."], [/^Zone par défaut \((\d+) km\)$/, "Standardzone ($1 km)"], [/^Zone (\d+) km$/, "Zone $1 km"], [/^Port par défaut \((.+)\)$/, "Standardhafen ($1)"], [/^Port de (.+) enregistré$/, "Hafen für $1 gespeichert"], [/^Retour à (.+) · zone autorisée (\d+) km\.$/, "Rückgabe in $1 · erlaubte Zone $2 km."], [/^Retour à (.+) · pas de zone\.$/, "Rückgabe in $1 · keine Zone."], [/^Rappel envoyé à (\d\d:\d\d) · vu par le locataire à (\d\d:\d\d)$/, "Rückruf gesendet um $1 · vom Mieter gesehen um $2"], [/^Rappel envoyé à (\d\d:\d\d) · pas encore vu par le locataire$/, "Rückruf gesendet um $1 · vom Mieter noch nicht gesehen"], [/^Port de retour : (.+)\.$/, "Rückgabehafen: $1."], [/^Rappel envoyé à (.+)$/, "Rückruf gesendet an $1"], [/^En retard de (.+)$/, "Verspätet um $1"], [/^(.+) restantes$/, "noch $1"], [/^Départ à (\d\d:\d\d) · en attente du locataire$/, "Abfahrt um $1 · wartet auf den Mieter"], [/^Départ à (\d\d:\d\d) · en attente$/, "Abfahrt um $1 · wartet"], [/^Retour (\d\d:\d\d)$/, "Rückgabe $1"], [/^dès (.+) CHF$/, "ab $1 CHF"], [/^(\d+) photos$/, "$1 Fotos"], [/^(\d+) personnes max\.$/, "max. $1 Personen"], [/(\d+) pers\. max\./g, "max. $1 Pers."], [/^ · mis à jour (.+)$/, " · aktualisiert $1"], [/^Zone de (.+) enregistrée$/, "Zone für $1 gespeichert"]
+    [/^Zone autorisée : (\d+) km autour de (.+)\.$/, "Erlaubte Zone: $1 km um $2."], [/^Zone par défaut \((\d+) km\)$/, "Standardzone ($1 km)"], [/^Zone (\d+) km$/, "Zone $1 km"], [/^Port par défaut \((.+)\)$/, "Standardhafen ($1)"], [/^Port de (.+) enregistré$/, "Hafen für $1 gespeichert"], [/^Retour à (.+) · zone autorisée (\d+) km\.$/, "Rückgabe in $1 · erlaubte Zone $2 km."], [/^Retour à (.+) · pas de zone\.$/, "Rückgabe in $1 · keine Zone."], [/^Rappel envoyé à (\d\d:\d\d) · vu par le locataire à (\d\d:\d\d)$/, "Rückruf gesendet um $1 · vom Mieter gesehen um $2"], [/^Rappel envoyé à (\d\d:\d\d) · pas encore vu par le locataire$/, "Rückruf gesendet um $1 · vom Mieter noch nicht gesehen"], [/^Port de retour : (.+)\.$/, "Rückgabehafen: $1."], [/^Rappel envoyé à (.+)$/, "Rückruf gesendet an $1"], [/^En retard de (.+)$/, "Verspätet um $1"], [/^(.+) restantes$/, "noch $1"], [/^Départ à (\d\d:\d\d) · en attente du locataire$/, "Abfahrt um $1 · wartet auf den Mieter"], [/^Départ à (\d\d:\d\d) · en attente$/, "Abfahrt um $1 · wartet"], [/^Retour (\d\d:\d\d)$/, "Rückgabe $1"], [/^dès (.+) CHF$/, "ab $1 CHF"], [/^Vent fort prévu vers (\d+)h00 · (\d+) bateaux? en mer$/, "Starker Wind gegen $1 Uhr erwartet · $2 Boot(e) auf dem See"], [/^Vent fort prévu maintenant · (\d+) bateaux? en mer$/, "Starker Wind jetzt · $1 Boot(e) auf dem See"], [/^Rafales jusqu'à (\d+) nœuds du (\S+) vers (.+)\.$/, "Böen bis $1 Knoten aus $2 bei $3."], [/^(.+) : (\d+)–(\d+) nœuds, rafales (\d+)$/, "$1: $2–$3 Knoten, Böen $4"], [/^Rappeler toute la flotte \((\d+)\)$/, "Ganze Flotte zurückrufen ($1)"], [/^Toucher encore pour rappeler (\d+) bateaux?$/, "Nochmals tippen, um $1 Boot(e) zurückzurufen"], [/^Rappel de la flotte envoyé à (\d\d:\d\d) · (\d+) sur (\d+) (?:ont|a) confirmé(.*)$/, "Flottenrückruf um $1 gesendet · $2 von $3 bestätigt$4"], [/^Trajet · (.+)$/, "Strecke · $1"], [/^(\d+) nœuds$/, "$1 Knoten"], [/^(\d+) photos$/, "$1 Fotos"], [/^(\d+) personnes max\.$/, "max. $1 Personen"], [/(\d+) pers\. max\./g, "max. $1 Pers."], [/^ · mis à jour (.+)$/, " · aktualisiert $1"], [/^Zone de (.+) enregistrée$/, "Zone für $1 gespeichert"]
   ];
   F.sort(function (a, b) { return b[0].length - a[0].length; });
 

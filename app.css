@@ -1040,3 +1040,10 @@ details.lrit>summary{padding-right:40px}
 #loPrev .lo-card{cursor:default}
 .pill.lo-pro{background:var(--navy);border-color:var(--navy);color:#fff}
 .lr-pub{margin-bottom:12px}
+/* volet 1 loueur : météo flotte, rappel groupé, trajet (nov. 2026) */
+.lr-wx{margin-bottom:10px}.lr-wx .btn{margin-top:10px}
+.lr-wx.alert{background:#FCEBEB;border-color:#C0392B;color:#7a1f1f}
+.lr-wxt{display:block;font:800 18px/1.25 var(--fd);color:#B3261E;margin-bottom:4px}
+.lr-wxl{display:flex;flex-direction:column;gap:2px;font-size:14px}.lr-wxl span{color:var(--mu)}
+.lr-trs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px}
+.lr-trs .lr-stat b{font-size:22px}
