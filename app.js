@@ -2911,7 +2911,17 @@ function svEnter() {
     B.textContent = ""; var a = r.data;
     if (r.error || !a) { B.appendChild(el("div", "card err", "Code inconnu. Vérifiez-le auprès du loueur.")); SVCODE = ""; ls("nc-sv-code", ""); return; }
     if (a.statut === "terminee" || a.statut === "annulee") { svStop(); B.appendChild(el("div", "card", "Cette location est terminée. Merci et bon vent !")); return; }
-    if (a.pris) { B.appendChild(el("div", "card err", "Ce code est déjà utilisé sur un autre téléphone.")); return; }
+    if (a.pris) {
+      var pc = el("div", "card"); pc.appendChild(el("b", 0, "Ce suivi est ouvert sur un autre téléphone ou dans le navigateur."));
+      pc.appendChild(el("div", "mu", "C'est vous ? Reprenez le suivi ici. Il faut que l'autre écran n'envoie plus de position depuis 3 minutes."));
+      var rp = el("button", "btn", "C'est moi : reprendre le suivi ici"); rp.type = "button"; rp.style.marginTop = "10px";
+      rp.onclick = function () { rp.disabled = true; sb.rpc("suivi_accepter", { c: code, nom: (me() && me().pseudo) || "", reprendre: true }).then(function (q) {
+        rp.disabled = false;
+        if (q.error) { toast(/actif/.test(q.error.message) ? "Le suivi est encore actif sur l'autre écran. Fermez-le ou attendez 3 minutes." : /finie/.test(q.error.message) ? "Cette location est terminée." : "Reprise impossible, réessayez."); return; }
+        ls("nc-sv-code", code); ls("nc-sv-id", q.data.id); svStart(q.data.id); svEnter();
+      }); };
+      pc.appendChild(rp); B.appendChild(pc); return;
+    }
     var hd = el("div", "card"); hd.appendChild(el("b", 0, a.bateau + " · " + a.loueur)); hd.appendChild(el("div", "mu", dtTxt(a.debut) + " → retour prévu " + dtTxt(a.fin))); B.appendChild(hd);
     if (a.moi && a.statut === "en_cours") { ls("nc-sv-code", code); ls("nc-sv-id", a.id); svStart(a.id); svActive(B); return; }
     if (a.moi && a.statut === "stoppee") { B.appendChild(el("div", "card", "Vous avez arrêté le partage de votre position pour cette location.")); return; }
