@@ -14,6 +14,12 @@
   /* textes exacts */
   var D = {
     /* ajouts nov. 2026 */
+    /* zone par bateau (29 nov. 2026) */
+    "Zone par défaut autour du port": "Standardzone um den Hafen",
+    "Par défaut": "Standard",
+    "Vous êtes prévenu si un bateau sort de sa zone. Choisissez d'abord le port de retour. Chaque bateau de « Mes bateaux » peut avoir sa propre zone ; sinon, c'est celle-ci qui s'applique.": "Sie werden benachrichtigt, wenn ein Boot seine Zone verlässt. Wählen Sie zuerst den Rückgabehafen. Jedes Boot unter « Meine Boote » kann eine eigene Zone haben; sonst gilt diese.",
+    "Pas de zone autorisée pour ce bateau.": "Keine erlaubte Zone für dieses Boot.",
+    "Pas de zone : choisissez d'abord un port de retour dans vos réglages.": "Keine Zone: Wählen Sie zuerst einen Rückgabehafen in Ihren Einstellungen.",
     /* profil simplifié (29 nov. 2026) */
     "Nouveau membre": "Neues Mitglied",
     "Profil à compléter": "Profil vervollständigen",
@@ -2469,7 +2475,8 @@
     ["janv.", "Jan."], ["févr.", "Feb."], ["mars", "März"], ["avr.", "Apr."], ["mai", "Mai"], ["juin", "Juni"], ["juil.", "Juli"], ["août", "Aug."], ["sept.", "Sept."], ["oct.", "Okt."], ["nov.", "Nov."], ["déc.", "Dez."]];
   var R = [
     [/^vor (\d+) min$/, "vor $1 Min."], [/^vor (\d+) h$/, "vor $1 Std."], [/^vor (\d+) j$/, "vor $1 T."],
-    [/vor (\d+) min\b/g, "vor $1 Min."], [/vor (\d+) h\b/g, "vor $1 Std."], [/vor (\d+) j\b/g, "vor $1 T."]
+    [/vor (\d+) min\b/g, "vor $1 Min."], [/vor (\d+) h\b/g, "vor $1 Std."], [/vor (\d+) j\b/g, "vor $1 T."],
+    [/^Zone autorisée : (\d+) km autour de (.+)\.$/, "Erlaubte Zone: $1 km um $2."], [/^Par défaut \((\d+) km\)$/, "Standard ($1 km)"], [/^Zone de (.+) enregistrée$/, "Zone für $1 gespeichert"]
   ];
   F.sort(function (a, b) { return b[0].length - a[0].length; });
 

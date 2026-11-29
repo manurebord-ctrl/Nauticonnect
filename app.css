@@ -964,3 +964,5 @@ details.pfmini>summary{align-items:center;text-align:center;padding:10px 16px}
 details.pfmini>summary::after{display:none}
 details.pfmini>summary b{font-size:14px;color:var(--mu);font-weight:600}
 details.acc[open]>input.f,details.acc[open]>select.f,details.acc[open]>textarea.f{width:calc(100% - 32px)}
+.lr-fl{gap:8px}.lr-fl>span{flex:1;min-width:0}.lr-fl .lr-flz{width:auto;max-width:48%;margin:0;padding:6px 8px;font-size:14px;height:auto}
+details.acc[open]>.btn{width:calc(100% - 32px)}
