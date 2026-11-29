@@ -14,6 +14,23 @@
   /* textes exacts */
   var D = {
     /* ajouts nov. 2026 */
+    /* rappel au port (29 nov. 2026) */
+    "Faire revenir le bateau": "Boot zurückrufen",
+    "Renvoyer le rappel": "Rückruf erneut senden",
+    "Choisir le motif du rappel": "Grund des Rückrufs wählen",
+    "Météo, vent qui se lève": "Wetter, Wind kommt auf",
+    "Hors de la zone": "Ausserhalb der Zone",
+    "Heure de retour dépassée": "Rückgabezeit überschritten",
+    "Retour immédiat": "Sofortige Rückkehr",
+    "Le locataire reçoit une alerte sonore en plein écran, si l'appli est ouverte sur son téléphone. Sinon, il la verra dès qu'il la rouvrira.": "Der Mieter erhält einen Vollbild-Alarm mit Ton, wenn die App auf seinem Telefon geöffnet ist. Sonst sieht er ihn, sobald er sie wieder öffnet.",
+    "Rappel impossible, réessayez.": "Rückruf nicht möglich, bitte erneut versuchen.",
+    "Le loueur vous demande de rentrer au port": "Der Vermieter bittet Sie, zum Hafen zurückzukehren",
+    "Raison : la météo change, le vent se lève.": "Grund: Das Wetter ändert sich, Wind kommt auf.",
+    "Raison : vous êtes sorti de la zone autorisée.": "Grund: Sie haben die erlaubte Zone verlassen.",
+    "Raison : l'heure de retour est dépassée.": "Grund: Die Rückgabezeit ist überschritten.",
+    "J'ai compris, je rentre": "Verstanden, ich kehre zurück",
+    "Le loueur est prévenu que vous rentrez.": "Der Vermieter weiss, dass Sie zurückkehren.",
+    "Confirmation non envoyée, réessayez.": "Bestätigung nicht gesendet, bitte erneut versuchen.",
     /* zone par bateau (29 nov. 2026) */
     "Zone par défaut autour du port": "Standardzone um den Hafen",
     "Zone par défaut": "Standardzone",
@@ -2479,7 +2496,7 @@
   var R = [
     [/^vor (\d+) min$/, "vor $1 Min."], [/^vor (\d+) h$/, "vor $1 Std."], [/^vor (\d+) j$/, "vor $1 T."],
     [/vor (\d+) min\b/g, "vor $1 Min."], [/vor (\d+) h\b/g, "vor $1 Std."], [/vor (\d+) j\b/g, "vor $1 T."],
-    [/^Zone autorisée : (\d+) km autour de (.+)\.$/, "Erlaubte Zone: $1 km um $2."], [/^Zone par défaut \((\d+) km\)$/, "Standardzone ($1 km)"], [/^Zone (\d+) km$/, "Zone $1 km"], [/^Port par défaut \((.+)\)$/, "Standardhafen ($1)"], [/^Port de (.+) enregistré$/, "Hafen für $1 gespeichert"], [/^Retour à (.+) · zone autorisée (\d+) km\.$/, "Rückgabe in $1 · erlaubte Zone $2 km."], [/^Retour à (.+) · pas de zone\.$/, "Rückgabe in $1 · keine Zone."], [/^Zone de (.+) enregistrée$/, "Zone für $1 gespeichert"]
+    [/^Zone autorisée : (\d+) km autour de (.+)\.$/, "Erlaubte Zone: $1 km um $2."], [/^Zone par défaut \((\d+) km\)$/, "Standardzone ($1 km)"], [/^Zone (\d+) km$/, "Zone $1 km"], [/^Port par défaut \((.+)\)$/, "Standardhafen ($1)"], [/^Port de (.+) enregistré$/, "Hafen für $1 gespeichert"], [/^Retour à (.+) · zone autorisée (\d+) km\.$/, "Rückgabe in $1 · erlaubte Zone $2 km."], [/^Retour à (.+) · pas de zone\.$/, "Rückgabe in $1 · keine Zone."], [/^Rappel envoyé à (\d\d:\d\d) · vu par le locataire à (\d\d:\d\d)$/, "Rückruf gesendet um $1 · vom Mieter gesehen um $2"], [/^Rappel envoyé à (\d\d:\d\d) · pas encore vu par le locataire$/, "Rückruf gesendet um $1 · vom Mieter noch nicht gesehen"], [/^Port de retour : (.+)\.$/, "Rückgabehafen: $1."], [/^Rappel envoyé à (.+)$/, "Rückruf gesendet an $1"], [/^Zone de (.+) enregistrée$/, "Zone für $1 gespeichert"]
   ];
   F.sort(function (a, b) { return b[0].length - a[0].length; });
 

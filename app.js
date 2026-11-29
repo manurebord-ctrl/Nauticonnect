@@ -2957,6 +2957,21 @@ function lrQr(l) {
   bx.appendChild(el("p", "mu", "Sans appareil photo : ouvrir nauticonnect.ch, menu, « Suivi de location », et taper ce code."));
   var sh = el("button", "btn g", "Envoyer le lien au locataire"); sh.type = "button"; sh.onclick = function () { var t = "Location " + l.bateau + " : ouvrez ce lien pour activer le suivi de sécurité pendant votre sortie : " + lrUrl(l.code); if (navigator.share) navigator.share({ text: t }).catch(function () {}); else { try { navigator.clipboard.writeText(t); toast("Lien copié"); } catch (e) {} } }; bx.appendChild(sh);
 }
+/* rappel au port : le loueur demande au locataire de rentrer */
+var LRRAP = null, LR_MOTIFS = [["meteo", "Météo, vent qui se lève"], ["zone", "Hors de la zone"], ["heure", "Heure de retour dépassée"], ["", "Retour immédiat"]];
+function lrRapUI(c, l) {
+  var b = el("button", "btn lr-rap", LRRAP === l.id ? "Choisir le motif du rappel" : l.rappel_t && !l.rappel_vu ? "Renvoyer le rappel" : "Faire revenir le bateau"); b.type = "button";
+  b.onclick = function () { LRRAP = LRRAP === l.id ? null : l.id; lrRender(); }; c.appendChild(b);
+  if (LRRAP !== l.id) return;
+  var g = el("div", "lr-rapg");
+  LR_MOTIFS.forEach(function (m) { var x = el("button", "btn g", m[1]); x.type = "button"; x.onclick = function () {
+    x.disabled = true;
+    sb.rpc("suivi_rappeler", { l: l.id, motif: m[0] }).then(function (r) { x.disabled = false; if (r.error) { toast("Rappel impossible, réessayez."); return; }
+      LRRAP = null; toast("Rappel envoyé à " + (l.locataire_nom || "votre locataire")); lrRefresh(); });
+  }; g.appendChild(x); });
+  g.appendChild(el("div", "mu", "Le locataire reçoit une alerte sonore en plein écran, si l'appli est ouverte sur son téléphone. Sinon, il la verra dès qu'il la rouvrira."));
+  c.appendChild(g);
+}
 function lrRender() {
   var L = $("lrList"); if (!L) return; L.textContent = "";
   var act = LRL.filter(function (l) { return LRP[l.id] && LRP[l.id].length; });
@@ -2983,6 +2998,8 @@ function lrRender() {
       if (Date.now() > ts(l.fin)) c.appendChild(el("div", "err", "Retour prévu dépassé."));
       if (l.hors_zone) c.appendChild(el("div", "err", "Hors de la zone autorisée (" + l.zone_km + " km autour de " + l.port_nom + ")."));
       if (l.port_nom) c.appendChild(el("div", "mu", "Retour : " + l.port_nom + (l.zone_km ? " · zone " + l.zone_km + " km" : "")));
+      if (l.rappel_t) c.appendChild(el("div", l.rappel_vu ? "okm" : "err", "Rappel envoyé à " + hhmm(l.rappel_t) + (l.rappel_vu ? " · vu par le locataire à " + hhmm(l.rappel_vu) : " · pas encore vu par le locataire")));
+      if (l.statut === "en_cours") lrRapUI(c, l);
     }
     var row = el("div", "row"); row.style.marginTop = "8px";
     function bt(txt, cls, fn) { var b = el("button", "btn sm" + (cls ? " " + cls : ""), txt); b.type = "button"; b.onclick = fn; row.appendChild(b); return b; }
@@ -3045,7 +3062,7 @@ function svEnter() {
     if (a.tel) { var tl = el("a", "btn g sm", "Appeler le loueur"); tl.href = "tel:" + a.tel.replace(/[^0-9+]/g, ""); hr.appendChild(tl); }
     if (a.port_la != null) { var gp = el("button", "btn g sm", "Me guider au port"); gp.type = "button"; gp.onclick = function () { bsGuide(a.port_nom, a.port_la, a.port_lo); }; hr.appendChild(gp); }
     if (hr.firstChild) hd.appendChild(hr); B.appendChild(hd);
-    if (a.moi && a.statut === "en_cours") { ls("nc-sv-code", code); ls("nc-sv-id", a.id); svStart(a.id); svActive(B); return; }
+    if (a.moi && a.statut === "en_cours") { ls("nc-sv-code", code); ls("nc-sv-id", a.id); svStart(a.id); svActive(B); if (a.rappel != null) svRappel(a.rappel, a.id); return; }
     if (a.moi && a.statut === "stoppee") { B.appendChild(el("div", "card", "Vous avez arrêté le partage de votre position pour cette location.")); return; }
     var c = el("div", "card sv-ok");
     c.appendChild(el("b", 0, "Suivi de sécurité pendant votre location"));
@@ -3109,7 +3126,9 @@ function svStart(id) {
     var send = function (bat) {
       sb.rpc("suivi_position", { l: id, la: c.latitude, lo: c.longitude, acc: c.accuracy || null, bat: bat }).then(function (r) {
         if (r.data === "stop" || r.data === "non") { svStop(); if (cur() === "suivi") svEnter(); return; }
-        SVPOS = [c.latitude, c.longitude]; SVZONE = r.data === "zone"; if (cur() === "suivi") { svMapDraw(); svBanner(); }
+        var rp = typeof r.data === "string" && r.data.indexOf("rappel:") === 0;
+        SVPOS = [c.latitude, c.longitude]; SVZONE = r.data === "zone" || (rp && /:z$/.test(r.data)); if (cur() === "suivi") { svMapDraw(); svBanner(); }
+        if (rp) svRappel(r.data.slice(7).replace(/:z$/, ""), id); else if (SVRAP != null) svRapHide();
         svInfo = "Position envoyée à " + new Date().toLocaleTimeString("fr-CH", { hour: "2-digit", minute: "2-digit" }) + (c.accuracy ? " · précision " + Math.round(c.accuracy) + " m" : "") + (r.data === "hors" ? " · hors de la région" : r.data === "zone" ? " · hors zone" : "");
         var e = $("svSt"); if (e) e.textContent = svInfo;
       });
@@ -3123,7 +3142,32 @@ function svStart(id) {
   svTick = setInterval(function () { if (svWatch != null) navigator.geolocation.getCurrentPosition(function (p) { last = 0; onPos(p); }, onErr, opt); }, 60000);
   svLock();
 }
-function svStop() { clearInterval(svTick); if (svWatch != null) { try { navigator.geolocation.clearWatch(svWatch); } catch (e) {} } svWatch = null; if (svWake) { try { svWake.release(); } catch (e) {} } svWake = null; ls("nc-sv-id", ""); ls("nc-sv-code", ""); SVCODE = ""; svInfo = ""; }
+/* rappel du loueur côté locataire : plein écran rouge, corne et vibration, répété toutes les 2 min */
+var SVRAP = null, svRapLast = 0, SV_MOTIFS = { meteo: "Raison : la météo change, le vent se lève.", zone: "Raison : vous êtes sorti de la zone autorisée.", heure: "Raison : l'heure de retour est dépassée." };
+function svRappel(m, id) {
+  SVRAP = m; var a = SVA || {}, o = $("svRap");
+  if (!o) {
+    o = el("div", "sv-rap"); o.id = "svRap"; o.setAttribute("role", "alertdialog");
+    var bx = el("div", "sv-rapb"); o.appendChild(bx);
+    bx.appendChild(el("div", "sv-rapt", "Le loueur vous demande de rentrer au port"));
+    var mo = el("div", "sv-rapm"); mo.id = "svRapM"; bx.appendChild(mo);
+    var po = el("div", "sv-rapm"); po.id = "svRapP"; bx.appendChild(po);
+    var ok = el("button", "btn sv-rapok", "J'ai compris, je rentre"); ok.type = "button"; bx.appendChild(ok);
+    ok.onclick = function () { svRapAck(id); };
+    if (a.port_la != null) { var gd = el("button", "btn sv-rapg", "Me guider au port"); gd.type = "button"; gd.onclick = function () { svRapAck(id); bsGuide(a.port_nom, a.port_la, a.port_lo); }; bx.appendChild(gd); }
+    if (a.tel) { var tl = el("a", "btn sv-rapg", "Appeler le loueur"); tl.href = "tel:" + a.tel.replace(/[^0-9+]/g, ""); bx.appendChild(tl); }
+    document.body.appendChild(o);
+  }
+  $("svRapM").textContent = SV_MOTIFS[m] || "";
+  $("svRapP").textContent = a.port_nom ? "Port de retour : " + a.port_nom + "." : "";
+  o.hidden = false;
+  if (Date.now() - svRapLast > 115000) { svRapLast = Date.now(); horn(); try { navigator.vibrate && navigator.vibrate([800, 300, 800, 300, 800]); } catch (e) {} }
+}
+function svRapAck(id) {
+  svRapHide(); sb.rpc("suivi_rappel_vu", { l: id || ls("nc-sv-id") }).then(function (r) { toast(r.error ? "Confirmation non envoyée, réessayez." : "Le loueur est prévenu que vous rentrez."); });
+}
+function svRapHide() { SVRAP = null; svRapLast = 0; var o = $("svRap"); if (o) o.hidden = true; }
+function svStop() { svRapHide(); clearInterval(svTick); if (svWatch != null) { try { navigator.geolocation.clearWatch(svWatch); } catch (e) {} } svWatch = null; if (svWake) { try { svWake.release(); } catch (e) {} } svWake = null; ls("nc-sv-id", ""); ls("nc-sv-code", ""); SVCODE = ""; svInfo = ""; }
 document.addEventListener("visibilitychange", function () { if (!document.hidden) svLock(); });
 setInterval(function () { if (cur() === "suivi") svBanner(); }, 30000);
 /* chronomètre du locataire : temps restant avant l'heure de retour */
