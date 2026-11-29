@@ -1076,3 +1076,16 @@ details.lrit>summary{padding-right:40px}
 .lr-edl{margin:10px 0}.lr-edlt{font:800 18px var(--fd)}
 .lr-kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0;font-size:14px}.lr-kv span{color:var(--mu)}
 .lr-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px}.lr-acts .btn{margin:0;width:100%}.lr-acts .btn.main{order:-1;grid-column:1/-1;padding:14px;font-size:16px}
+/* volet 3 loueur : stats, avis, briefing, équipe (nov. 2026) */
+.stars{display:inline-flex;gap:2px;vertical-align:-2px}.stars i{width:14px;height:14px;background:#d6dde3;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}.stars i.on{background:#E0A100}
+.lo-note .stars{margin-right:2px}.lo-note .stars i{width:12px;height:12px}
+.stars.big{gap:8px;margin:10px 0}.stars.big button{width:40px;height:40px;border:0;background:#d6dde3;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);cursor:pointer}.stars.big button.on{background:#E0A100}
+.lr-av{border-top:1px solid var(--bd);padding:10px 0}.lr-av p{margin:4px 0 0}.lr-avh,.lo-avh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.lo-avh b{font:800 20px var(--fd)}
+.lr-sttab{display:grid;grid-template-columns:minmax(0,1.4fr) .6fr .7fr 1.2fr .8fr;gap:6px 8px;align-items:center;font-size:13px;margin-top:10px}
+.lr-sttab .h{font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase}.lr-sttab .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lr-occ{position:relative;height:18px;background:var(--sky);border-radius:9px;overflow:hidden}.lr-occ i{position:absolute;left:0;top:0;bottom:0;background:#1F8A4C;opacity:.35}.lr-occ em{position:relative;font-style:normal;font-size:11px;font-weight:700;padding-left:6px;line-height:18px}
+.lr-stn{font-size:12px;margin-top:8px}
+.lr-teamban{margin:0 0 10px}.lr-join{margin-top:14px;padding-top:12px;border-top:1px solid var(--bd);display:grid;gap:8px}.lr-inv{background:var(--sky);border:0;margin-top:10px}
+.sv-brief{background:var(--sky);border-radius:12px;padding:12px;margin:12px 0 0;display:grid;gap:6px;font-size:14px}.sv-brief ol{margin:0;padding-left:20px;display:grid;gap:4px}.sv-brief .chk{font-weight:700}.sv-brief .chk.need{color:var(--red)}
+.sv-avis{margin-top:10px}
+#lrStatsB .lr-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#lrStatsB .lr-stat b{font-size:22px}
