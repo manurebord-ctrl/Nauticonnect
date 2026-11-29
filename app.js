@@ -2163,84 +2163,196 @@ $("anSv").onclick = function () {
 
 /* ================= LOCATION ENTRE MEMBRES ================= */
 var LTYPES = ["Bateau à moteur", "Voilier", "Pneumatique / semi-rigide", "Wakeboard / ski", "Bateau sans permis", "Paddle / kayak", "Autre"];
-LTYPES.forEach(function (t) { $("loFt").appendChild(el("option", 0, t)); $("loTy").appendChild(el("option", 0, t)); });
-var loEd = null;
+LTYPES.forEach(function (t) { $("loTy").appendChild(el("option", 0, t)); });
+var loEd = null, loStep = 1, loFiles = [], LOF = "";
+var LOCHIPS = [["", "Tous"], ["t:Bateau à moteur", "Moteur"], ["t:Voilier", "Voilier"], ["np", "Sans permis"], ["sk", "Avec skipper"]];
 function loMsg(t) { $("loMsg").textContent = t || ""; }
 function chf(n) { return (+n || 0).toLocaleString("fr-CH") + " CHF"; }
-function loCard(x, mod) {
-  var c = el("div", "card loc" + (!x.actif || x.signale ? " off" : ""));
-  c.appendChild(el("b", 0, x.nom)); c.lastChild.style.cssText = "font-size:18px;display:block";
-  c.appendChild(el("div", "mu", x.type + (x.port ? " · " + x.port : "") + " · " + x.places + " pers. max."));
-  var tg = el("div", "tags"); tg.appendChild(el("span", "pill", x.permis ? "Permis requis" : "Sans permis")); if (x.skipper) tg.appendChild(el("span", "pill", "Skipper possible")); if (+x.caution) tg.appendChild(el("span", "pill", "Caution " + chf(x.caution)));
-  if (x.signale) tg.appendChild(el("span", "pill", "Signalée, en vérification")); else if (!x.actif) tg.appendChild(el("span", "pill", "En pause")); c.appendChild(tg);
-  var pr = [+x.prix_demi ? "½ journée " + chf(x.prix_demi) : "", +x.prix_jour ? "journée " + chf(x.prix_jour) : ""].filter(Boolean).join(" · ");
-  c.appendChild(el("div", "price", pr || "Prix à discuter"));
-  if (x.descr) c.appendChild(el("div", 0, x.descr));
-  c.appendChild(thumb("loc-" + x.id, x.nom, "Photos du bateau " + x.nom));
-  var by = el("div", "mu"); by.style.marginTop = "6px"; by.appendChild(document.createTextNode("Proposé par ")); by.appendChild(badge(x.auteur)); by.appendChild(document.createTextNode(" · " + ago(x.maj))); c.appendChild(by);
-  var A = el("div", "lacts");
-  if (mod) {
-    var ok = el("button", "btn sm", "✓ Rétablir"); ok.onclick = function () { sb.from("locations").update({ signale: false }).eq("id", x.id).then(function () { load("locations"); toast("Annonce rétablie"); }); }; A.appendChild(ok);
+function loPorts(cur) {
+  var S = $("loPo"); S.textContent = ""; var o0 = el("option", 0, "— Choisir le port —"); o0.value = ""; S.appendChild(o0);
+  var names = ZA().map(function (z) { return z[0]; }); if (cur && names.indexOf(cur) < 0) names.unshift(cur);
+  names.forEach(function (n) { var o = el("option", 0, n); o.value = n; S.appendChild(o); }); S.value = cur || "";
+}
+/* prix affiché en grand : le moins cher */
+function loFrom(x) {
+  var d = +x.prix_demi, j = +x.prix_jour;
+  if (d) return { p: "dès " + chf(d), u: "la ½ journée" }; if (j) return { p: chf(j), u: "la journée" }; return { p: "Prix sur demande", u: "" };
+}
+function loPhotos(x) { return x && x.id ? photosOf("loc-" + x.id) : []; }
+function loBoatIc() { var w = el("span", "lo-noph"); w.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0"/><path d="M5 14l1-5h12l1 5"/><path d="M12 9V4l4 3"/></svg>'; return w; }
+/* carte courte de la liste */
+function loCard(x, prevImg) {
+  var c = el("button", "card lo-card" + (!x.actif || x.signale ? " off" : "")); c.type = "button";
+  var ph = el("div", "lo-ph"), ps = loPhotos(x), src = prevImg || (ps[0] && photoUrl(ps[0].chemin));
+  if (src) { var i = el("img"); i.alt = ""; i.loading = "lazy"; i.src = src; ph.appendChild(i); } else ph.appendChild(loBoatIc());
+  if (ps.length > 1) ph.appendChild(el("span", "lo-nph", ps.length + " photos"));
+  if (x.signale) ph.appendChild(el("span", "lo-st", "Signalée")); else if (!x.actif) ph.appendChild(el("span", "lo-st", "En pause"));
+  c.appendChild(ph);
+  var b = el("div", "lo-cb"); b.appendChild(el("b", "lo-nm", x.nom));
+  b.appendChild(el("div", "mu", [x.port, x.places + " pers. max."].filter(Boolean).join(" · ")));
+  var tg = el("div", "lo-tags"); tg.appendChild(el("span", "pill", x.permis ? "Permis requis" : "Sans permis")); if (x.skipper) tg.appendChild(el("span", "pill", "Skipper possible")); b.appendChild(tg);
+  var f = loFrom(x), pr = el("div", "lo-pr"); pr.appendChild(el("b", 0, f.p)); if (f.u) pr.appendChild(el("span", 0, " " + f.u)); b.appendChild(pr);
+  c.appendChild(b);
+  if (!prevImg) c.onclick = function () { loDetail(x); };
+  return c;
+}
+/* fiche détaillée */
+function loDetail(x) {
+  var md = modal(x.nom), bx = md.bx, mine = x.auteur === uid, ps = loPhotos(x);
+  var st = el("div", "lo-strip");
+  if (ps.length) ps.forEach(function (p) { var i = el("img"); i.alt = x.nom; i.loading = "lazy"; i.src = photoUrl(p.chemin); i.onclick = function () { gallery(x.nom, "loc-" + x.id, "Photos du bateau " + x.nom); }; st.appendChild(i); });
+  else st.appendChild(loBoatIc());
+  bx.appendChild(st);
+  bx.appendChild(el("div", "mu", [x.type, x.port, x.places + " personnes max."].filter(Boolean).join(" · ")));
+  var tg = el("div", "lo-tags"); tg.appendChild(el("span", "pill", x.permis ? "Permis requis" : "Sans permis")); if (x.skipper) tg.appendChild(el("span", "pill", "Skipper possible")); bx.appendChild(tg);
+  var t = el("div", "lo-prices");
+  [["½ journée", +x.prix_demi ? chf(x.prix_demi) : "—"], ["Journée", +x.prix_jour ? chf(x.prix_jour) : "—"], ["Caution", +x.caution ? chf(x.caution) : "Aucune"]].forEach(function (r) { var d = el("div"); d.appendChild(el("span", 0, r[0])); d.appendChild(el("b", 0, r[1])); t.appendChild(d); });
+  bx.appendChild(t);
+  if (!+x.prix_demi && !+x.prix_jour) bx.appendChild(el("div", "mu", "Prix sur demande auprès du propriétaire."));
+  if (x.descr) { bx.appendChild(el("h3", "dh", "Description")); bx.appendChild(el("p", "lo-ds", x.descr)); }
+  var by = el("div", "lo-by"); by.appendChild(document.createTextNode("Proposé par ")); by.appendChild(badge(x.auteur)); by.appendChild(document.createTextNode(" · mis à jour " + ago(x.maj))); bx.appendChild(by);
+  var A = el("div", "lo-acts");
+  function bt(txt, cls, fn) { var b = el("button", "btn" + (cls ? " " + cls : ""), txt); b.type = "button"; b.onclick = fn; A.appendChild(b); return b; }
+  if (x.signale && isAdmin) bt("Rétablir l'annonce", "", function () { sb.from("locations").update({ signale: false }).eq("id", x.id).then(function () { md.close(); load("locations"); toast("Annonce rétablie"); }); });
+  if (mine) {
+    bt("Suivre une location (QR code)", "", function () { md.close(); loSuivi(x); });
+    bt("Modifier l'annonce", "g", function () { md.close(); loOpen(x); });
+    bt(x.actif ? "Mettre en pause" : "Réactiver l'annonce", "g", function () { sb.from("locations").update({ actif: !x.actif }).eq("id", x.id).then(function () { md.close(); load("locations"); toast(x.actif ? "Annonce en pause" : "Annonce réactivée"); }); });
+  } else if (!x.signale) bt("Demander une location", "", function () { md.close(); loAsk(x); });
+  bx.appendChild(A);
+  if (mine || isAdmin) { var d = el("button", "linkb lo-del", "Supprimer l'annonce"); d.type = "button"; d.onclick = function () { if (confirm("Supprimer cette annonce de location ?")) sb.from("locations").delete().eq("id", x.id).then(function () { md.close(); load("locations"); toast("Annonce supprimée"); }); }; bx.appendChild(d); }
+  if (!mine) {
+    var r = el("button", "linkb lo-sig", "Signaler cette annonce"); r.type = "button";
+    r.onclick = function () { if (!confirm("Signaler cette annonce ? Elle sera masquée et vérifiée.")) return; if (!guestOk(function () { r.onclick(); })) return; sb.from("signalements").insert({ quoi: "location", ref: String(x.id) }).then(function () { LO = LO.filter(function (y) { return y.id !== x.id; }); md.close(); renderLoc(); toast("Annonce signalée, merci."); }); };
+    bx.appendChild(r);
   }
-  if (x.auteur === uid || isAdmin) {
-    if (x.auteur === uid) { var e = el("button", "btn g sm", "Modifier"); e.onclick = function () { loOpen(x); }; A.appendChild(e);
-      var pa = el("button", "btn g sm", x.actif ? "Mettre en pause" : "Réactiver"); pa.onclick = function () { sb.from("locations").update({ actif: !x.actif }).eq("id", x.id).then(function () { load("locations"); }); }; A.appendChild(pa); }
-    var d = el("button", "btn g sm", "Supprimer"); d.onclick = function () { if (confirm("Supprimer cette annonce de location ?")) sb.from("locations").delete().eq("id", x.id).then(function () { load("locations"); toast("Annonce supprimée"); }); }; A.appendChild(d);
-  } else {
-    var k = el("button", "btn sm", "Demander une location"); k.onclick = function () { loAsk(x); }; A.appendChild(k);
-    var r = el("button", "btn g sm", "Signaler"); r.onclick = function () { if (!confirm("Signaler cette annonce ? Elle sera masquée et vérifiée.")) return; if (!guestOk(function () { r.onclick(); })) return; sb.from("signalements").insert({ quoi: "location", ref: String(x.id) }).then(function () { LO = LO.filter(function (y) { return y.id !== x.id; }); renderLoc(); toast("Annonce signalée. Merci !"); }); }; A.appendChild(r);
-  }
-  c.appendChild(A); return c;
+}
+function loChips() {
+  var C = $("loChips"); if (!C) return; C.textContent = "";
+  LOCHIPS.forEach(function (k) { var b = el("button", LOF === k[0] ? "on" : "", k[1]); b.type = "button"; b.onclick = function () { LOF = k[0]; renderLoc(); }; C.appendChild(b); });
+}
+function loMatch(x) {
+  if (!LOF) return true; if (LOF.indexOf("t:") === 0) return x.type === LOF.slice(2);
+  return LOF === "np" ? !x.permis : LOF === "sk" ? x.skipper : true;
 }
 function renderLoc() {
-  var q = norm($("loQ").value), ft = $("loFt").value, fp = $("loFp").value, L = $("loList"), M2 = $("loMod"); L.textContent = ""; M2.textContent = "";
+  var q = norm($("loQ").value), L = $("loList"), M2 = $("loMod"); L.textContent = ""; M2.textContent = ""; loChips(); $("loAdd").style.display = "";
   var rep = LO.filter(function (x) { return x.signale; });
-  if (isAdmin && rep.length) { M2.appendChild(el("h2", 0, "Annonces signalées (" + rep.length + ")")); rep.forEach(function (x) { M2.appendChild(loCard(x, true)); }); }
+  if (isAdmin && rep.length) { M2.appendChild(el("h2", 0, "Annonces signalées (" + rep.length + ")")); var g0 = el("div", "lo-grid"); rep.forEach(function (x) { g0.appendChild(loCard(x)); }); M2.appendChild(g0); }
   var mine = LO.filter(function (x) { return x.auteur === uid; });
-  if (mine.length) { L.appendChild(el("h2", 0, "Mes bateaux en location")); mine.forEach(function (x) { L.appendChild(loCard(x)); }); L.appendChild(el("h2", 0, "Bateaux à louer")); }
-  var n = 0;
-  LO.filter(function (x) { return x.actif && !x.signale && x.auteur !== uid && (!ft || x.type === ft) && (!fp || (fp === "non" ? !x.permis : x.skipper)) && norm([x.nom, x.type, x.port, x.descr].join(" ")).indexOf(q) > -1; })
-    .forEach(function (x) { L.appendChild(loCard(x)); n++; });
-  if (!n) L.appendChild(el("p", "mu", LO.length ? "Aucun bateau ne correspond à votre recherche." : "Pas encore de bateau à louer. Proposez le vôtre !"));
+  if (mine.length) { L.appendChild(el("h2", 0, "Mes bateaux en location")); var g1 = el("div", "lo-grid"); mine.forEach(function (x) { g1.appendChild(loCard(x)); }); L.appendChild(g1); }
+  var res = LO.filter(function (x) { return x.actif && !x.signale && x.auteur !== uid && loMatch(x) && norm([x.nom, x.type, x.port, x.descr].join(" ")).indexOf(q) > -1; });
+  if (mine.length || res.length) L.appendChild(el("h2", 0, "Bateaux à louer"));
+  if (res.length) { var g = el("div", "lo-grid"); res.forEach(function (x) { g.appendChild(loCard(x)); }); L.appendChild(g); return; }
+  var others = LO.filter(function (x) { return x.actif && !x.signale && x.auteur !== uid; }).length;
+  if (others) { L.appendChild(el("p", "mu", "Aucun bateau ne correspond à votre recherche.")); return; }
+  /* page vide : comment ça marche */
+  var e = el("div", "card lo-empty"); e.appendChild(el("b", "lo-et", "Pas encore de bateau à louer près de vous"));
+  var ol = el("ol", "lo-how");
+  ["Publiez votre bateau avec des photos et vos prix. C'est gratuit.", "Les membres vous écrivent directement dans l'appli pour réserver.", "Le jour J, le suivi de sécurité vous montre où est votre bateau pendant la location."].forEach(function (t) { ol.appendChild(el("li", 0, t)); });
+  e.appendChild(ol);
+  var go = el("button", "btn", "Proposer mon bateau"); go.type = "button"; go.onclick = function () { $("loAdd").onclick(); }; e.appendChild(go);
+  L.appendChild(e); if (!mine.length) $("loAdd").style.display = "none";
+}
+/* formulaire en 3 étapes */
+function loGo(n) {
+  loStep = n; [1, 2, 3].forEach(function (i) { $("loS" + i).hidden = i !== n; $("loSteps").children[i - 1].className = i === n ? "on" : i < n ? "done" : ""; });
+  $("loNx").textContent = n === 3 ? (loEd ? "Enregistrer" : "Publier l'annonce") : "Suivant";
+  $("loCx").textContent = n === 1 ? "Annuler" : "Retour"; loMsg();
+  if (n === 3) loPreview();
+  try { $("loForm").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+}
+function loData() {
+  return { nom: $("loNo").value.trim(), type: $("loTy").value, port: $("loPo").value, places: Math.min(30, Math.max(1, +$("loPl").value || 1)), caution: Math.max(0, +$("loCa").value || 0),
+    prix_demi: Math.max(0, +$("loPd").value || 0), prix_jour: Math.max(0, +$("loPj").value || 0), permis: $("loPe").checked, skipper: $("loSk").checked, descr: $("loDs").value.trim() };
+}
+function loPhDraw() {
+  var W = $("loPhs"); W.textContent = ""; var old = loEd ? photosOf("loc-" + loEd) : [];
+  old.forEach(function (p) { var t = el("div", "lo-pht"); var i = el("img"); i.alt = ""; i.src = photoUrl(p.chemin); t.appendChild(i); W.appendChild(t); });
+  loFiles.forEach(function (f, k) { var t = el("div", "lo-pht"); var i = el("img"); i.alt = ""; i.src = f.u; t.appendChild(i); var x = el("button", "lo-phx", "✕"); x.type = "button"; x.setAttribute("aria-label", "Retirer cette photo"); x.onclick = function () { loFiles.splice(k, 1); loPhDraw(); }; t.appendChild(x); W.appendChild(t); });
+  var n = old.length + loFiles.length;
+  $("loPhSt").textContent = n ? n + " photo" + (n > 1 ? "s" : "") + (old.length ? " (dont " + old.length + " déjà publiée" + (old.length > 1 ? "s" : "") + ", gérables depuis la fiche)" : "") + ". La première est la photo principale." : "Au moins une photo. La première sera la photo principale.";
+}
+$("loPhIn").onchange = function () {
+  Array.prototype.forEach.call(this.files || [], function (f) { if (loFiles.length < 8) loFiles.push({ f: f, u: URL.createObjectURL(f) }); });
+  this.value = ""; loPhDraw();
+};
+function loPreview() {
+  var W = $("loPrev"); W.textContent = ""; var d = loData(); d.actif = true; d.id = loEd;
+  var img = loFiles[0] ? loFiles[0].u : null; W.appendChild(loCard(d, img || (loPhotos(d)[0] && photoUrl(loPhotos(d)[0].chemin)) || null));
 }
 function loOpen(x) {
-  loEd = x ? x.id : null; $("loNo").value = x ? x.nom : ""; $("loTy").value = x ? x.type : LTYPES[0]; $("loPo").value = x ? x.port : ((me() && me().port) || "");
+  loEd = x ? x.id : null; loFiles = [];
+  $("loNo").value = x ? x.nom : ""; $("loTy").value = x ? x.type : LTYPES[0]; loPorts(x ? x.port : ((me() && me().port) || ""));
   $("loPl").value = x ? x.places : 6; $("loCa").value = x && +x.caution ? x.caution : ""; $("loPd").value = x && +x.prix_demi ? x.prix_demi : ""; $("loPj").value = x && +x.prix_jour ? x.prix_jour : "";
   $("loPe").checked = x ? x.permis : true; $("loSk").checked = x ? x.skipper : false; $("loDs").value = x ? x.descr : "";
-  $("loSv").textContent = x ? "Enregistrer" : "Publier"; $("loForm").hidden = false; $("loForm").scrollIntoView({ behavior: "smooth" });
+  $("loForm").hidden = false; $("loAdd").hidden = true; loPhDraw(); loGo(1);
 }
-$("loAdd").onclick = function () { loMsg(); if (!requireProfile($("loMsg"), "Pour proposer votre bateau en location, créez votre compte gratuit.")) return; loOpen(null); };
-$("loCx").onclick = function () { $("loForm").hidden = true; loEd = null; };
+function loClose() { $("loForm").hidden = true; $("loAdd").hidden = false; loEd = null; loFiles = []; }
+$("loAdd").onclick = function () { if (!requireProfile(null, "Pour proposer votre bateau en location, créez votre compte gratuit.")) return; loOpen(null); };
+$("loCx").onclick = function () { if (loStep > 1) loGo(loStep - 1); else loClose(); };
 $("loTy").onchange = function () { if (this.value === "Bateau sans permis" || this.value === "Paddle / kayak") $("loPe").checked = false; };
-$("loSv").onclick = function () {
-  loMsg(); var nm = $("loNo").value.trim(); if (nm.length < 2) { loMsg("Indiquez le nom ou le modèle du bateau."); return; }
-  if (!$("loPo").value.trim()) { loMsg("Indiquez le port."); return; }
-  var o = { nom: nm, type: $("loTy").value, port: $("loPo").value.trim(), places: Math.min(30, Math.max(1, +$("loPl").value || 1)), caution: Math.max(0, +$("loCa").value || 0),
-    prix_demi: Math.max(0, +$("loPd").value || 0), prix_jour: Math.max(0, +$("loPj").value || 0), permis: $("loPe").checked, skipper: $("loSk").checked, descr: $("loDs").value.trim() };
-  $("loSv").disabled = true;
-  (loEd ? sb.from("locations").update(o).eq("id", loEd) : sb.from("locations").insert(o)).then(function (r) {
-    if (r.error) { loMsg("Publication impossible. Réessayez."); return; }
-    $("loForm").hidden = true; toast(loEd ? "Annonce mise à jour" : "Bateau publié ! Ajoutez des photos pour donner envie."); loEd = null; load("locations");
-  }).then(function () { $("loSv").disabled = false; });
+$("loNx").onclick = function () {
+  var d = loData();
+  if (loStep === 1) {
+    if (d.nom.length < 2) { loMsg("Indiquez le nom ou le modèle du bateau."); return; }
+    if (!d.port) { loMsg("Choisissez le port."); return; }
+    if (!loFiles.length && !(loEd && photosOf("loc-" + loEd).length)) { loMsg("Ajoutez au moins une photo du bateau : c'est ce qui donne envie de louer."); return; }
+    loGo(2); return;
+  }
+  if (loStep === 2) { loGo(3); return; }
+  var btn = $("loNx"); btn.disabled = true; loMsg();
+  var q = loEd ? sb.from("locations").update(d).eq("id", loEd).select().single() : sb.from("locations").insert(d).select().single();
+  q.then(function (r) {
+    if (r.error || !r.data) { btn.disabled = false; loMsg("Publication impossible. Réessayez."); return; }
+    var id = r.data.id, files = loFiles.slice(), n = 0, wasEd = !!loEd;
+    var up = files.reduce(function (pr, f) {
+      return pr.then(function () { var path = uid + "/" + Date.now() + "-" + (n++) + ".jpg";
+        return shrink(f.f, 1600).then(function (blob) { return sb.storage.from("photos").upload(path, blob, { contentType: "image/jpeg" }); })
+          .then(function (u) { if (u.error) throw u.error; return sb.from("photos").insert({ k: "loc-" + id, chemin: path, c: "" }); })
+          .catch(function () { n = -99; }); });
+    }, Promise.resolve());
+    if (files.length) loMsg("Envoi des photos…");
+    up.then(function () {
+      btn.disabled = false; loClose(); load("locations"); load("photos");
+      toast(n < 0 ? "Annonce publiée, mais une photo n'a pas pu être envoyée. Ajoutez-la depuis la fiche." : wasEd ? "Annonce mise à jour" : "Votre bateau est en ligne !");
+    });
+  });
 };
+/* demande de location : message pré-rempli + rappel des vérifications du jour J */
 function loAsk(x) {
   if (!requireProfile()) return;
   var md = modal("Demander « " + x.nom + " »"), bx = md.bx;
   var d = el("input", "f"); d.type = "date"; d.min = new Date().toISOString().slice(0, 10); d.value = d.min;
   var du = el("select", "f"); ["½ journée (matin)", "½ journée (après-midi)", "Journée", "Plusieurs jours"].forEach(function (t) { du.appendChild(el("option", 0, t)); });
   var pe = el("input", "f"); pe.type = "number"; pe.min = 1; pe.max = x.places; pe.value = Math.min(2, x.places);
-  var sk = el("label", "chk"), skc = el("input"); skc.type = "checkbox"; sk.appendChild(skc); sk.appendChild(document.createTextNode(" Avec le propriétaire comme skipper")); 
+  var sk = el("label", "chk"), skc = el("input"); skc.type = "checkbox"; sk.appendChild(skc); sk.appendChild(document.createTextNode(" Avec le propriétaire comme skipper"));
   [["Date", d], ["Durée", du], ["Nombre de personnes (max. " + x.places + ")", pe]].forEach(function (f) { var l = el("label", "l", f[0]); bx.appendChild(l); bx.appendChild(f[1]); });
   if (x.skipper) bx.appendChild(sk);
-  if (x.permis) bx.appendChild(el("div", "note", "Ce bateau demande un permis : le propriétaire voudra le voir le jour de la location."));
-  var go = el("button", "btn", "Préparer le message"); bx.appendChild(go);
+  var ck = el("div", "card lo-ck"); ck.appendChild(el("b", 0, "Le jour de la location, vérifiez ensemble :"));
+  (x.permis ? ["Le permis bateau et une pièce d'identité"] : ["Une pièce d'identité"]).concat(["L'état du bateau, avec photos", "Le niveau de carburant", "Le prix et la caution, par écrit", "Le suivi de sécurité activé (QR code du propriétaire)"]).forEach(function (t) { var l = el("label", "chk"), c = el("input"); c.type = "checkbox"; l.appendChild(c); l.appendChild(document.createTextNode(" " + t)); ck.appendChild(l); });
+  ck.appendChild(el("div", "mu", "Ne payez jamais d'avance quelqu'un que vous n'avez pas rencontré."));
+  bx.appendChild(ck);
+  var go = el("button", "btn", "Écrire au propriétaire"); go.type = "button"; bx.appendChild(go);
   go.onclick = function () {
     var dt = d.value ? new Date(d.value + "T12:00").toLocaleDateString("fr-CH", { weekday: "short", day: "numeric", month: "short" }) : "?";
     var t = "Location « " + x.nom.slice(0, 30) + " » : " + dt + ", " + du.value + ", " + (+pe.value || 1) + " pers." + (skc.checked ? ", avec skipper" : "") + ". Dispo ? ";
     md.close(); openThread(x.auteur, t.slice(0, 190));
   };
 }
-["loQ", "loFt", "loFp"].forEach(function (i) { $(i).oninput = renderLoc; $(i).onchange = renderLoc; });
+/* suivi de sécurité entre membres : ouvre l'Espace loueur (mode membre) avec ce bateau */
+var LRPRE = null;
+function loSuivi(x) {
+  sb.rpc("lo_suivi_activer").then(function (r) {
+    if (r.error || !r.data) { toast("Suivi indisponible, réessayez."); return; }
+    LOUEUR = r.data; lrTitles();
+    var go = function () { LRPRE = x.nom; if (cur() === "loueur") lrEnter(); else location.hash = "loueur"; };
+    if (lrFleet().indexOf(x.nom) >= 0) { go(); return; }
+    var z = Z.filter(function (q) { return q[0] === x.port; })[0], pt = {}; if (z) pt[x.nom] = { p: x.port };
+    lrFleetSave(lrFleet().concat([x.nom]), pt, go);
+  });
+}
+$("loQ").oninput = renderLoc;
 
 /* ================= NOTIFICATIONS PUSH ================= */
 var pushOk = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && !!CFG.vapid;
@@ -2908,7 +3020,7 @@ function lrFleetDraw() {
   lrBatOpts();
 }
 function lrBatOpts() {
-  var S = $("lrBatSel"); if (!S) return; var keep = S.value, list = lrFleet(), busy = {};
+  var S = $("lrBatSel"); if (!S) return; var keep = LRPRE != null ? LRPRE : S.value, pre = LRPRE != null, list = lrFleet(), busy = {}; LRPRE = null;
   LRL.forEach(function (l) { if (l.statut === "attente" || l.statut === "en_cours" || l.statut === "stoppee") busy[l.bateau] = 1; });
   S.textContent = "";
   list.forEach(function (n) { var o = el("option", 0, n + (busy[n] ? " (en location)" : "")); o.value = n; S.appendChild(o); });
@@ -2916,6 +3028,7 @@ function lrBatOpts() {
   if (keep !== undefined && Array.prototype.some.call(S.options, function (o) { return o.value === keep; })) S.value = keep;
   else { var free = list.filter(function (n) { return !busy[n]; })[0]; S.value = free != null ? free : (list[0] || ""); }
   $("lrBat").hidden = S.value !== ""; lrZoneInfo();
+  if (pre) setTimeout(function () { try { S.closest(".card").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }, 300);
 }
 function lrZoneInfo() {
   var I = $("lrZoneInfo"); if (!I || !LOUEUR) return; var n = $("lrBatSel").value || $("lrBat").value.trim();
@@ -2932,9 +3045,15 @@ $("lrFleetAdd").onclick = function () {
 };
 function lrLoad() {
   if (!sb || !uid) return;
-  sb.from("loueurs").select("*").eq("uid", uid).maybeSingle().then(function (r) { LOUEUR = r.data || null; var b = $("lrLink"); if (b) b.hidden = !LOUEUR; if (cur() === "loueur") lrEnter(); });
+  sb.from("loueurs").select("*").eq("uid", uid).maybeSingle().then(function (r) { LOUEUR = r.data || null; lrTitles(); if (cur() === "loueur") lrEnter(); });
+}
+/* un membre (location entre membres) voit « Suivi de mes locations » ; un loueur pro « Espace loueur » */
+function lrTitles() {
+  var b = $("lrLink"), m = LOUEUR && LOUEUR.membre, t = m ? "Suivi de mes locations" : "Espace loueur";
+  if (b) { b.hidden = !LOUEUR; b.textContent = t; } var h = $("lrH1"); if (h) h.textContent = t;
 }
 function lrEnter() {
+  lrTitles();
   clearInterval(lrTimer);
   var no = $("lrNo"), yes = $("lrYes"); no.hidden = !!LOUEUR; yes.hidden = !LOUEUR; if (!LOUEUR) return; lrSettings();
   if (!$("lrDeb").value) { var d = new Date(); d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15, 0, 0); $("lrDeb").value = dtLocal(d); $("lrFin").value = dtLocal(new Date(d.getTime() + 3 * 36e5)); }

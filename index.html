@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;600;700&family=IBM+Plex+Mono:wght@500&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=93">
+<link rel="stylesheet" href="app.css?v=94">
 </head>
 <body>
 <div id="ncIntro" class="nci" hidden aria-hidden="true"><div class="nci-w"><svg class="nci-wheel" viewBox="0 0 260 260" aria-hidden="true"><g stroke="#B07A3E" stroke-width="9" stroke-linecap="round"><line x1="130.0" y1="64.0" x2="130.0" y2="18.0"/><line x1="176.7" y1="83.3" x2="209.2" y2="50.8"/><line x1="196.0" y1="130.0" x2="242.0" y2="130.0"/><line x1="176.7" y1="176.7" x2="209.2" y2="209.2"/><line x1="130.0" y1="196.0" x2="130.0" y2="242.0"/><line x1="83.3" y1="176.7" x2="50.8" y2="209.2"/><line x1="64.0" y1="130.0" x2="18.0" y2="130.0"/><line x1="83.3" y1="83.3" x2="50.8" y2="50.8"/></g><g fill="#C9934F" stroke="#7A4E22" stroke-width="2"><ellipse cx="130.0" cy="9.0" rx="7" ry="10" transform="rotate(0 130.0 9.0)"/><ellipse cx="215.6" cy="44.4" rx="7" ry="10" transform="rotate(45 215.6 44.4)"/><ellipse cx="251.0" cy="130.0" rx="7" ry="10" transform="rotate(90 251.0 130.0)"/><ellipse cx="215.6" cy="215.6" rx="7" ry="10" transform="rotate(135 215.6 215.6)"/><ellipse cx="130.0" cy="251.0" rx="7" ry="10" transform="rotate(180 130.0 251.0)"/><ellipse cx="44.4" cy="215.6" rx="7" ry="10" transform="rotate(225 44.4 215.6)"/><ellipse cx="9.0" cy="130.0" rx="7" ry="10" transform="rotate(270 9.0 130.0)"/><ellipse cx="44.4" cy="44.4" rx="7" ry="10" transform="rotate(315 44.4 44.4)"/></g><circle cx="130" cy="130" r="94" fill="none" stroke="#7A4E22" stroke-width="16"/><circle cx="130" cy="130" r="94" fill="none" stroke="#C9934F" stroke-width="10"/><circle cx="130" cy="130" r="94" fill="none" stroke="#E2B878" stroke-width="2" stroke-dasharray="4 10"/><circle cx="130" cy="130" r="68" fill="none" stroke="#C9934F" stroke-width="6"/></svg><img src="icon-512.png" alt=""></div><b>Nauticonnect Léman</b><span>46°24′N 6°51′E · LE LÉMAN</span></div>
@@ -480,7 +480,7 @@
 <!-- ===================== NŒUDS ===================== -->
 <section id="v-loueur" hidden>
 <div class="hd"><a class="back" href="#profil">← Mon profil</a></div>
-<h1 class="ph1">Espace loueur</h1>
+<h1 class="ph1" id="lrH1">Espace loueur</h1>
 <div id="lrNo" class="card" hidden><b>Réservé aux loueurs de bateaux</b><div class="mu" style="margin-top:6px">Vous louez des bateaux sur le Léman et souhaitez suivre vos locations ? Écrivez à info@nauticonnect.ch pour activer votre Espace loueur.</div></div>
 <div id="lrYes" hidden>
 <p class="lead">Suivez vos bateaux loués pendant la location. Le locataire accepte le partage de sa position en scannant votre QR code.</p>
@@ -613,24 +613,36 @@
 <div class="hd"><a class="back" href="#">← Accueil</a></div>
 <h1 class="ph1">Location entre membres</h1>
 <p class="lead">Louez le bateau d'un plaisancier du Léman, ou rentabilisez le vôtre quand il reste au port.</p>
-<input class="f" id="loQ" type="search" placeholder="Rechercher (port, voilier, wakeboard…)" aria-label="Rechercher un bateau">
-<div class="row"><select class="f" id="loFt" aria-label="Type"><option value="">Tous les bateaux</option></select><select class="f" id="loFp" aria-label="Permis"><option value="">Avec ou sans permis</option><option value="non">Sans permis</option><option value="skip">Avec skipper</option></select></div>
+<button class="btn g" id="loAdd">Proposer mon bateau</button>
+<input class="f" id="loQ" type="search" placeholder="Rechercher : port, modèle, wakeboard…" aria-label="Rechercher un bateau" style="margin-top:12px">
+<div class="chips" id="loChips"></div>
 <div id="loMod"></div>
-<div id="loList" style="margin-top:12px"></div>
-<h2>Vous louez votre bateau ?</h2>
-<button class="btn" id="loAdd">+ Proposer mon bateau</button>
-<div id="loForm" class="card" hidden style="margin-top:10px">
-<label class="l" for="loNo">Nom du bateau et modèle</label><input class="f" id="loNo" maxlength="60" placeholder="Ex. Shaydane – Quicksilver 605">
-<div class="row"><div><label class="l" for="loTy">Type</label><select class="f" id="loTy"></select></div><div><label class="l" for="loPo">Port</label><input class="f" id="loPo" maxlength="40" placeholder="Ex. Le Bouveret"></div></div>
-<div class="row"><div><label class="l" for="loPl">Personnes max.</label><input class="f" id="loPl" type="number" inputmode="numeric" min="1" max="30" value="6"></div><div><label class="l" for="loCa">Caution (CHF)</label><input class="f" id="loCa" type="number" inputmode="decimal" min="0" placeholder="0"></div></div>
-<div class="row"><div><label class="l" for="loPd">Prix ½ journée (CHF)</label><input class="f" id="loPd" type="number" inputmode="decimal" min="0"></div><div><label class="l" for="loPj">Prix journée (CHF)</label><input class="f" id="loPj" type="number" inputmode="decimal" min="0"></div></div>
+<div id="loList"></div>
+<div id="loForm" class="card lo-form" hidden>
+<div class="lo-steps" id="loSteps"><span class="on">1. Le bateau</span><span>2. Prix</span><span>3. Annonce</span></div>
+<div id="loS1">
+<label class="l" for="loNo">Nom du bateau et modèle</label><input class="f" id="loNo" maxlength="60" placeholder="ex. Shaydane – Quicksilver 605">
+<label class="l" for="loTy">Type</label><select class="f" id="loTy"></select>
+<div class="row"><div><label class="l" for="loPo">Port</label><select class="f" id="loPo"></select></div><div><label class="l" for="loPl">Personnes max.</label><input class="f" id="loPl" type="number" inputmode="numeric" min="1" max="30" value="6"></div></div>
+<label class="l">Photos du bateau *</label>
+<div class="mu" id="loPhSt">Au moins une photo. La première sera la photo principale.</div>
+<div class="lo-phs" id="loPhs"></div>
+<label class="btn g" style="margin-top:8px">Ajouter des photos<input type="file" id="loPhIn" accept="image/jpeg,image/png,image/webp" multiple hidden></label>
+</div>
+<div id="loS2" hidden>
+<div class="row"><div><label class="l" for="loPd">Prix ½ journée (CHF)</label><input class="f" id="loPd" type="number" inputmode="decimal" min="0" placeholder="ex. 250"></div><div><label class="l" for="loPj">Prix journée (CHF)</label><input class="f" id="loPj" type="number" inputmode="decimal" min="0" placeholder="ex. 420"></div></div>
+<label class="l" for="loCa">Caution (CHF)</label><input class="f" id="loCa" type="number" inputmode="decimal" min="0" placeholder="0 si aucune">
 <label class="chk"><input type="checkbox" id="loPe" checked> Permis bateau obligatoire</label>
 <label class="chk"><input type="checkbox" id="loSk"> Possible avec moi comme skipper</label>
-<label class="l" for="loDs">Description (équipement, carburant compris ou non, disponibilités…)</label><textarea class="f" id="loDs" rows="4" maxlength="800"></textarea>
 <div class="note">Vérifiez avec votre assurance que la location à des tiers est couverte. Vous restez responsable de vérifier le permis de la personne qui loue.</div>
-<div class="row"><button class="btn g" id="loCx">Annuler</button><button class="btn" id="loSv">Publier</button></div></div>
+</div>
+<div id="loS3" hidden>
+<label class="l" for="loDs">Description</label><textarea class="f" id="loDs" rows="5" maxlength="800" placeholder="Équipement (bimini, échelle, glacière…), carburant compris ou non, disponibilités…"></textarea>
+<label class="l">Aperçu de votre annonce</label><div id="loPrev"></div>
+</div>
 <div class="err" id="loMsg"></div>
-<div class="card warn" style="margin-top:14px"><b>Avant de partir</b><br>Contrôlez ensemble le permis et une pièce d'identité, faites un état des lieux avec photos et le niveau de carburant, et mettez-vous d'accord par écrit sur le prix et la caution. Ne payez jamais d'avance à quelqu'un que vous n'avez pas rencontré.</div>
+<div class="row lo-nav"><button class="btn g" id="loCx" type="button">Annuler</button><button class="btn" id="loNx" type="button">Suivant</button></div>
+</div>
 </section>
 
 <!-- ===================== ÉVÉNEMENTS ===================== -->
@@ -675,11 +687,11 @@
 <a data-v="profil" href="#profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>Profil</a>
 </nav>
 
-<script src="i18n.js?v=26"></script>
+<script src="i18n.js?v=27"></script>
 <script src="config.js?v=40"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.78.0"></script>
 <script>if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.78.0/dist/umd/supabase.js"><\/script>')</script>
-<script src="app.js?v=122"></script>
+<script src="app.js?v=123"></script>
 <script src="noel.js?v=3"></script>
 </body>
 </html>
