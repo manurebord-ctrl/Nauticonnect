@@ -2017,6 +2017,52 @@ function renderRestos() {
   });
   $("paAdmin").hidden = !isAdmin;
 }
+/* ---- demande de partenariat par un restaurateur (sans compte) ---- */
+var PD_ACC = [["ponton", "Ponton du restaurant pour les bateaux"], ["port", "Au port, à pied depuis les places visiteurs"], ["non", "Pas d'accès en bateau"]];
+$("pdGo").onclick = function () {
+  var md = modal("Devenir restaurant partenaire"), bx = md.bx, F = {};
+  bx.appendChild(el("div", "mu", "Remplissez ce formulaire : l'équipe Nauticonnect vous recontacte pour les conditions. Rien n'est publié avant notre accord."));
+  [["nom", "Nom du restaurant *", "ex. Restaurant du Port", 60], ["lieu", "Lieu *", "ex. Le Bouveret", 50]].forEach(function (x) { bx.appendChild(el("label", "l", x[1])); var i = el("input", "f"); i.maxLength = x[3]; i.placeholder = x[2]; bx.appendChild(i); F[x[0]] = i; });
+  bx.appendChild(el("label", "l", "Accès en bateau")); var ac = el("select", "f"); PD_ACC.forEach(function (a) { var o = el("option", 0, a[1]); o.value = a[0]; ac.appendChild(o); }); bx.appendChild(ac); F.acces = ac;
+  [["descr", "Description", "Spécialités, vue, terrasse…", 200], ["offre", "Offre réservée aux membres Nauticonnect", "ex. apéritif offert sur présentation de l'appli", 160], ["tel", "Téléphone pour les réservations", "ex. 024 123 45 67", 20], ["site", "Site web", "ex. www.monrestaurant.ch", 200], ["contact", "Votre e-mail ou téléphone pour vous recontacter *", "ex. info@monrestaurant.ch", 120]].forEach(function (x) { bx.appendChild(el("label", "l", x[1])); var i = el("input", "f"); i.maxLength = x[3]; i.placeholder = x[2]; bx.appendChild(i); F[x[0]] = i; });
+  var msg = el("div", "err"); bx.appendChild(msg);
+  var ok = el("button", "btn", "Envoyer ma demande"); ok.type = "button"; ok.style.marginTop = "10px"; bx.appendChild(ok);
+  ok.onclick = function () {
+    var d = {}; Object.keys(F).forEach(function (k) { d[k] = F[k].value.trim(); });
+    if (d.nom.length < 2 || d.lieu.length < 2) { msg.textContent = "Indiquez le nom et le lieu du restaurant."; return; }
+    if (d.contact.length < 5) { msg.textContent = "Indiquez un e-mail ou un téléphone pour vous recontacter."; return; }
+    if (d.tel && !/^[+0-9 ().\/-]{7,20}$/.test(d.tel)) { msg.textContent = "Numéro de téléphone invalide."; return; }
+    if (d.site && !/^https?:\/\//.test(d.site)) d.site = "https://" + d.site;
+    ok.disabled = true;
+    sb.from("partenaire_demandes").insert(d).then(function (r) {
+      ok.disabled = false; if (r.error) { msg.textContent = "Envoi impossible, réessayez ou écrivez à " + ((window.NC_CONFIG || {}).contact || "info@nauticonnect.ch") + "."; return; }
+      bx.textContent = ""; bx.appendChild(el("b", 0, "Merci, votre demande est envoyée !")); bx.appendChild(el("p", "mu", "Nous vous recontactons rapidement au " + d.contact + "."));
+    });
+  };
+};
+/* ---- demandes de partenariat : traitement par l'admin (Espace modérateur) ---- */
+function pdLoad() {
+  var B = $("pdBox"); if (!B) return; B.hidden = !isAdmin; if (!isAdmin) return;
+  sb.from("partenaire_demandes").select("*").order("t", { ascending: false }).limit(50).then(function (r) {
+    var L = $("pdList"), D = r.data || [], nv = D.filter(function (x) { return x.statut === "nouvelle"; }); L.textContent = "";
+    $("pdSum").textContent = nv.length ? nv.length + (nv.length > 1 ? " nouvelles demandes" : " nouvelle demande") : "Aucune demande en attente";
+    if (!D.length) { L.appendChild(el("p", "mu", "Aucune demande pour l'instant.")); return; }
+    D.forEach(function (x) {
+      var c = el("div", "pd-it" + (x.statut !== "nouvelle" ? " done" : "")); c.appendChild(el("b", 0, x.nom + " · " + x.lieu));
+      c.appendChild(el("div", "mu", ago(x.t) + " · " + (x.statut === "nouvelle" ? "à traiter" : x.statut === "acceptee" ? "acceptée" : "refusée")));
+      var dl = el("div", "lr-kv"); [["Accès", (PD_ACC.filter(function (a) { return a[0] === x.acces; })[0] || ["", x.acces])[1]], ["Offre", x.offre || "—"], ["Description", x.descr || "—"], ["Téléphone", x.tel || "—"], ["Site", x.site || "—"]].forEach(function (k) { dl.appendChild(el("span", 0, k[0])); dl.appendChild(el("b", 0, k[1])); }); c.appendChild(dl);
+      var ct = el("a", "btn g sm", "Contacter : " + x.contact); ct.href = /@/.test(x.contact) ? "mailto:" + x.contact + "?subject=" + encodeURIComponent("Partenariat Nauticonnect · " + x.nom) : "tel:" + x.contact.replace(/[^0-9+]/g, ""); c.appendChild(ct);
+      if (x.statut === "nouvelle") {
+        var row = el("div", "pd-acc"), j = el("input", "f"); j.type = "date"; var dd = new Date(); dd.setFullYear(dd.getFullYear() + 1); j.value = dd.toISOString().slice(0, 10); j.setAttribute("aria-label", "Partenaire jusqu'au");
+        var ok = el("button", "btn sm", "Accepter (jusqu'à la date)"), no = el("button", "btn g sm", "Refuser"); ok.type = no.type = "button";
+        ok.onclick = function () { ok.disabled = true; sb.from("partenaires").insert({ nom: x.nom, lieu: x.lieu, acces: x.acces, offre: x.offre, descr: x.descr, tel: x.tel, site: x.site, jusqu: j.value }).then(function (r) { if (r.error) { ok.disabled = false; toast("Ajout impossible : " + r.error.message); return; } return sb.from("partenaire_demandes").update({ statut: "acceptee" }).eq("id", x.id).then(function () { toast(x.nom + " est maintenant partenaire."); load("partenaires"); pdLoad(); }); }); };
+        no.onclick = function () { if (!no.dataset.ok) { no.dataset.ok = "1"; no.textContent = "Confirmer le refus"; return; } sb.from("partenaire_demandes").update({ statut: "refusee" }).eq("id", x.id).then(function () { pdLoad(); }); };
+        row.appendChild(el("label", "l", "Partenaire jusqu'au")); row.appendChild(j); var bt = el("div", "row"); bt.appendChild(ok); bt.appendChild(no); row.appendChild(bt); c.appendChild(row);
+      } else { var del = el("button", "linkb", "Effacer la demande"); del.type = "button"; del.onclick = function () { sb.from("partenaire_demandes").delete().eq("id", x.id).then(function () { pdLoad(); }); }; c.appendChild(del); }
+      L.appendChild(c);
+    });
+  });
+}
 /* ---- restos partenaires : gestion par l'admin ---- */
 var paEdit = null;
 function paMsg(t, ok) { $("paMsg").className = ok ? "okm" : "err"; $("paMsg").textContent = t || ""; }
@@ -2617,7 +2663,7 @@ function renderAll() {
   if (v === "panne") renderPanne(); else if (v === "ponton") renderPonton();
   else if (v === "avis") renderAvis(); else if (v === "ports") renderPorts(); else if (v === "meteo") { moDraw(); renderMeteoFeed(); renderPhotoMod(); loadWind(); wxRender(); loadLac(); renderLac(); fcLoad(); renderVpMeteo(); }
   else if (v === "profil") { notifUI(); renderMyBadges(); }
-  else if (v === "admin") { $("dashBox").hidden = !isAdmin; $("rbBox").hidden = !isAdmin; $("modBox").hidden = !isAdmin; $("mbBox").hidden = !isAdmin; drawPfQueue(); renderEvAdmin(); }
+  else if (v === "admin") { $("dashBox").hidden = !isAdmin; $("rbBox").hidden = !isAdmin; $("modBox").hidden = !isAdmin; $("mbBox").hidden = !isAdmin; drawPfQueue(); renderEvAdmin(); pdLoad(); }
   else if (v === "sorties") renderSorties(); else if (v === "carnet") renderCarnet(); else if (v === "aide") renderAide();
   else if (v === "webcams") renderWebcams(); else if (v === "restos") renderRestos(); else if (v === "epaves") renderEpaves();
   else if (v === "noeuds") renderNoeuds(); else if (v === "annonces") renderAnnonces(); else if (v === "location") renderLoc(); else if (v === "evenements") renderEvents();

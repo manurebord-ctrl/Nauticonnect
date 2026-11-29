@@ -1110,3 +1110,4 @@ details.lrit>summary{padding-right:40px}
 .lr-flac{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.lr-flac .btn{margin:0;width:100%}.lr-flx{color:var(--red)!important}
 .lr-fladd{gap:6px;margin-top:10px}.lr-fladd .btn{flex:none;width:auto;margin:0}
 #lrNew[open]>.row{margin-left:16px;margin-right:16px}#lrNew #lrAdd{width:calc(100% - 32px)}
+.pd-cta{margin-top:14px}.pd-it{border-top:1px solid var(--bd);padding:12px 0;display:grid;gap:6px}.pd-it.done{opacity:.6}.pd-it .btn{margin:0}.pd-acc{display:grid;gap:6px}.pd-acc .row{gap:6px}
