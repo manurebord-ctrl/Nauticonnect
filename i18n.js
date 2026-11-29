@@ -14,6 +14,7 @@
   /* textes exacts */
   var D = {
     /* ajouts nov. 2026 */
+    "Votre fiche, vos messages, alertes, avis, annonces, photos et, si vous êtes loueur, vos locations et états des lieux seront effacés. Touchez encore pour confirmer.": "Ihr Profil, Ihre Nachrichten, Meldungen, Bewertungen, Anzeigen, Fotos und, falls Sie Vermieter sind, Ihre Vermietungen und Protokolle werden gelöscht. Tippen Sie nochmals, um zu bestätigen.",
     "J'ai un code d'équipe loueur": "Ich habe einen Vermieter-Team-Code",
     "Statistiques": "Statistik",
     "Occupation, heures, chiffre d'affaires, export Excel": "Auslastung, Stunden, Umsatz, Excel-Export",

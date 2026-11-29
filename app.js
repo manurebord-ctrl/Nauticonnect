@@ -389,14 +389,30 @@ $("pSave").onclick = function () {
 };
 $("pLogout").onclick = function () { (mySub ? sb.from("push_abos").delete().eq("endpoint", mySub.endpoint).then(function () { mySub = null; myAbo = null; }) : Promise.resolve()).catch(function () {}).then(function () { return sb.auth.signOut(); }).then(function () { location.hash = ""; toast("Déconnecté. À bientôt sur l'eau !"); }); };
 var delStep = 0;
+/* efface tous les fichiers d'un dossier privé (états des lieux), page par page */
+function prvPurge(dir) {
+  return sb.storage.from("prives").list(dir, { limit: 1000 }).then(function (r) {
+    var f = (r.data || []).filter(function (x) { return x.id; }).map(function (x) { return dir + "/" + x.name; });
+    return f.length ? sb.storage.from("prives").remove(f).then(function () { return f.length === 1000 ? prvPurge(dir) : null; }) : null;
+  }).catch(function () {});
+}
+/* efface les photos et la signature des états des lieux d'une location */
+function edlPurge(locId) {
+  return sb.from("suivi_edl").select("photos,signature").eq("loc", locId).then(function (r) {
+    var f = []; (r.data || []).forEach(function (e) { (e.photos || []).forEach(function (p) { f.push(p.p); }); if (e.signature) f.push(e.signature); });
+    return f.length ? sb.storage.from("prives").remove(f) : null;
+  }).catch(function () {});
+}
 $("pDelete").onclick = function () {
   var m = $("pDelMsg");
-  if (!delStep) { delStep = 1; $("pDelete").textContent = "Confirmer : tout supprimer définitivement"; m.textContent = "Votre fiche, vos messages, alertes, avis, annonces et photos seront effacés. Touchez encore pour confirmer."; return; }
+  if (!delStep) { delStep = 1; $("pDelete").textContent = "Confirmer : tout supprimer définitivement"; m.textContent = "Votre fiche, vos messages, alertes, avis, annonces, photos et, si vous êtes loueur, vos locations et états des lieux seront effacés. Touchez encore pour confirmer."; return; }
   $("pDelete").disabled = true; m.textContent = "Suppression…";
   sb.storage.from("photos").list(uid, { limit: 1000 }).then(function (r) {
     var files = (r.data || []).map(function (f) { return uid + "/" + f.name; });
     return files.length ? sb.storage.from("photos").remove(files) : null;
-  }).then(function () { return sb.rpc("supprimer_mon_compte"); }).then(function (r) {
+  }).then(function () { return LOUEUR && LRUID === uid ? prvPurge("edl/" + uid) : null; })
+    .then(function () { return prvPurge(uid + "/edl"); })
+    .then(function () { return sb.rpc("supprimer_mon_compte"); }).then(function (r) {
     if (r && r.error) throw r.error;
     return sb.auth.signOut();
   }).then(function () { location.hash = ""; toast("Compte supprimé."); })
@@ -3584,7 +3600,7 @@ function lrRender() {
     if (!ended) bt(l.statut === "attente" ? "Annuler" : "Terminer la location", "g", function () {
       sb.from("suivi_loc").update({ statut: l.statut === "attente" ? "annulee" : "terminee" }).eq("id", l.id).then(function (r) { if (r.error) toast("Action impossible."); lrRefresh(); if (!r.error && l.statut !== "attente" && ed.depart && !ed.retour) lrEdl(l, "retour"); });
     });
-    if (ended) bt("Supprimer", "g", function () { sb.from("suivi_loc").delete().eq("id", l.id).then(function () { lrRefresh(); }); });
+    if (ended) bt("Supprimer", "g", function () { edlPurge(l.id).then(function () { return sb.from("suivi_loc").delete().eq("id", l.id); }).then(function () { lrRefresh(); }); });
     bd.appendChild(row); c.appendChild(bd);
     if (ended) HB.appendChild(c); else L.appendChild(c);
   });
