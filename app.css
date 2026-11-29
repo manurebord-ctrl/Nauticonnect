@@ -1099,3 +1099,13 @@ details.lrit>summary{padding-right:40px}
 .mo-by{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:14px}
 .mo-tg{display:grid;gap:6px;margin:10px 0}.mo-tg .btn{margin:0;text-align:left}
 .lr-obs{font-size:14px;font-weight:700;margin-top:6px}
+/* Mes bateaux en volets (nov. 2026) */
+#lrFleet details.lr-fl{display:block;border-top:1px solid var(--bd);padding:0}
+#lrFleet details.lr-fl>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:12px 28px 12px 0;cursor:pointer;position:relative}
+#lrFleet details.lr-fl>summary::-webkit-details-marker{display:none}
+#lrFleet details.lr-fl>summary::after{content:"";position:absolute;right:6px;top:50%;width:8px;height:8px;border-right:2px solid var(--mu);border-bottom:2px solid var(--mu);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+#lrFleet details.lr-fl[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
+.lr-flsub{font-size:12px}.lr-flsub.mid{color:var(--or)!important}.lr-flsub.no{color:var(--red)!important}
+.lr-flb{padding:0 0 12px}.lr-flb .lr-flg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lr-flb .l{margin-top:0}
+.lr-flac{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.lr-flac .btn{margin:0;width:100%}.lr-flx{color:var(--red)!important}
+.lr-fladd{gap:6px;margin-top:10px}.lr-fladd .btn{flex:none;width:auto;margin:0}

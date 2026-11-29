@@ -3068,26 +3068,34 @@ function lrBoatApply(n) {
   var d = lrLocPZ(n); d.hors_zone = false;
   sb.from("suivi_loc").update(d).eq("loueur", LRUID).eq("bateau", n).in("statut", ["attente", "en_cours"]).then(function () { lrRefresh(); });
 }
+var LRFO = {};
 function lrFleetDraw() {
   var F = $("lrFleet"); if (!F) return; F.textContent = ""; var list = lrFleet();
+  var fs = $("lrFleetSum"); if (fs) fs.textContent = list.length ? list.length + (list.length > 1 ? " bateaux" : " bateau") + " · port, zone et entretien" : "Ajoutez vos bateaux";
   if (!list.length) F.appendChild(el("p", "mu", "Ajoutez vos bateaux : ils apparaîtront dans un menu déroulant pour créer vos locations."));
   list.forEach(function (n, i) {
-    var r = el("div", "lr-fl"), top = el("div", "lr-flt"); top.appendChild(el("b", 0, n));
-    var x = el("button", "linkb", "Retirer"); x.type = "button"; x.onclick = function () { var l2 = list.slice(); l2.splice(i, 1); lrFleetSave(l2); }; top.appendChild(x); r.appendChild(top);
-    var g = el("div", "lr-flg");
-    var ps = el("select", "f"); ps.setAttribute("aria-label", "Port de retour pour " + n);
+    var mt = lrMaint(n), pz = lrPortOf(n), zz = lrZoneOf(n);
+    var r = el("details", "lr-fl"); r.open = !!LRFO[n]; r.addEventListener("toggle", function () { LRFO[n] = r.open; });
+    var sm = el("summary"), tx = el("span", "lr-bt"); tx.appendChild(el("b", 0, n));
+    tx.appendChild(el("small", "lr-flsub " + mt.c, [pz || "Port par défaut", zz === undefined ? "zone par défaut" : zz ? "zone " + zz + " km" : "pas de zone", mt.txt].join(" · ")));
+    sm.appendChild(tx); r.appendChild(sm);
+    var bd = el("div", "lr-flb"), g = el("div", "lr-flg");
+    var lp = el("label", "l", "Port de retour"), ps = el("select", "f"); ps.setAttribute("aria-label", "Port de retour pour " + n);
     var opd = el("option", 0, "Port par défaut"); opd.value = ""; ps.appendChild(opd);
-    ZA().forEach(function (z) { var o = el("option", 0, z[0]); o.value = z[0]; ps.appendChild(o); }); ps.value = lrPortOf(n) || "";
+    ZA().forEach(function (z) { var o = el("option", 0, z[0]); o.value = z[0]; ps.appendChild(o); }); ps.value = pz || "";
     ps.onchange = function () { var pt = {}; pt[n] = { p: this.value || undefined }; lrFleetSave(list, pt, function () { lrBoatApply(n); toast("Port de " + n + " enregistré"); }); };
-    var zs = el("select", "f"); zs.setAttribute("aria-label", "Zone autorisée pour " + n);
+    var lz = el("label", "l", "Zone autorisée"), zs = el("select", "f"); zs.setAttribute("aria-label", "Zone autorisée pour " + n);
     var od = el("option", 0, "Zone par défaut"); od.value = "d"; zs.appendChild(od);
     var o0 = el("option", 0, "Pas de zone"); o0.value = "0"; zs.appendChild(o0);
     LR_ZONES.forEach(function (k) { var o = el("option", 0, "Zone " + k + " km"); o.value = String(k); zs.appendChild(o); });
-    var cz = lrZoneOf(n); zs.value = cz === undefined ? "d" : String(cz);
+    zs.value = zz === undefined ? "d" : String(zz);
     zs.onchange = function () { var pt = {}; pt[n] = { z: this.value === "d" ? undefined : +this.value }; lrFleetSave(list, pt, function () { lrBoatApply(n); toast("Zone de " + n + " enregistrée"); }); };
-    g.appendChild(ps); g.appendChild(zs); r.appendChild(g);
-    var mt = lrMaint(n), ml = el("div", "lr-mt " + mt.c); ml.appendChild(el("span", 0, mt.txt)); var mb = el("button", "linkb", "Entretien"); mb.type = "button"; mb.onclick = function () { lrMaintEdit(n); }; ml.appendChild(mb); r.appendChild(ml);
-    F.appendChild(r);
+    var c1 = el("div"), c2 = el("div"); c1.appendChild(lp); c1.appendChild(ps); c2.appendChild(lz); c2.appendChild(zs); g.appendChild(c1); g.appendChild(c2); bd.appendChild(g);
+    var ml = el("div", "lr-mt " + mt.c); ml.appendChild(el("span", 0, mt.txt)); bd.appendChild(ml);
+    var ac = el("div", "lr-flac");
+    var mb = el("button", "btn g sm", "Entretien"); mb.type = "button"; mb.onclick = function () { lrMaintEdit(n); }; ac.appendChild(mb);
+    var x = el("button", "btn g sm lr-flx", "Retirer ce bateau"); x.type = "button"; x.onclick = function () { if (!x.dataset.ok) { x.dataset.ok = "1"; x.textContent = "Toucher encore pour retirer"; setTimeout(function () { if (x.isConnected) { delete x.dataset.ok; x.textContent = "Retirer ce bateau"; } }, 4000); return; } var l2 = list.slice(); l2.splice(i, 1); delete LRFO[n]; lrFleetSave(l2); }; ac.appendChild(x);
+    bd.appendChild(ac); r.appendChild(bd); F.appendChild(r);
   });
   lrBatOpts();
 }
