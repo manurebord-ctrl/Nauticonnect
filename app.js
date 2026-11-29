@@ -3278,7 +3278,7 @@ function lrMaintEdit(n) {
   };
 }
 /* --- planning : vue jour, bateau par bateau --- */
-var LRDAY = null, LR_H0 = 7, LR_H1 = 21;
+var LRDAY = null, LR_H0 = 7, LR_H1 = 24;
 function lrDay0(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
 function lrPlanDraw() {
   var W = $("lrPlanB"); if (!W || !LOUEUR) return; W.textContent = ""; if (!LRDAY) LRDAY = lrDay0(Date.now());
@@ -3293,11 +3293,11 @@ function lrPlanDraw() {
   var boats = lrFleet().slice(); day.forEach(function (l) { if (boats.indexOf(l.bateau) < 0) boats.push(l.bateau); });
   if (!boats.length) { W.appendChild(el("p", "mu", "Ajoutez vos bateaux dans « Mes réglages de loueur » pour voir le planning.")); return; }
   var g = el("div", "lr-pg"), hd = el("div", "lr-prow lr-phd"); hd.appendChild(el("span", "lr-pn", ""));
-  var sc = el("div", "lr-ptr"); for (var h = LR_H0; h <= LR_H1; h += 2) { var t = el("span", "lr-ph", h + "h"); t.style.left = ((h - LR_H0) / (LR_H1 - LR_H0) * 100) + "%"; sc.appendChild(t); } hd.appendChild(sc); g.appendChild(hd);
+  var sc = el("div", "lr-ptr"); for (var h = LR_H0 + 1; h <= LR_H1; h += 3) { var t = el("span", "lr-ph", h === 24 ? "0h" : h + "h"); t.style.left = ((h - LR_H0) / (LR_H1 - LR_H0) * 100) + "%"; sc.appendChild(t); } hd.appendChild(sc); g.appendChild(hd);
   boats.forEach(function (n) {
     var m = lrMaint(n), row = el("div", "lr-prow"), nm = el("span", "lr-pn", n); row.appendChild(nm);
     var tr = el("div", "lr-ptr" + (m.rep ? " rep" : ""));
-    for (var h = LR_H0 + 2; h < LR_H1; h += 2) { var gl = el("i", "lr-pgl"); gl.style.left = ((h - LR_H0) / (LR_H1 - LR_H0) * 100) + "%"; tr.appendChild(gl); }
+    for (var h = LR_H0 + 1; h < LR_H1; h += 3) { var gl = el("i", "lr-pgl"); gl.style.left = ((h - LR_H0) / (LR_H1 - LR_H0) * 100) + "%"; tr.appendChild(gl); }
     if (m.rep) tr.appendChild(el("span", "lr-prep", "En réparation"));
     day.filter(function (l) { return l.bateau === n; }).forEach(function (l) {
       var s = Math.max(a, ts(l.debut)), f = Math.min(b, ts(l.fin)); if (f <= a || s >= b) return;
