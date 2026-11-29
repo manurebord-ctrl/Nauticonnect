@@ -956,6 +956,8 @@
     "Enregistrement impossible, réessayez.": "Speichern nicht möglich, nochmals versuchen.",
     "Pas encore de discussion privée. Touchez un membre juste en dessous pour lui écrire.": "Noch kein privates Gespräch. Tippen Sie unten auf ein Mitglied, um ihm zu schreiben.",
     "Nouveau": "Neu",
+    "Vous êtes prévenu si le bateau sort de cette zone. Choisissez d'abord le port de retour. Les locations en cours sont aussi mises à jour.": "Sie werden gewarnt, wenn das Boot diese Zone verlässt. Wählen Sie zuerst den Rückkehrhafen. Laufende Vermietungen werden ebenfalls aktualisiert.",
+    "Réglages enregistrés, aussi pour les locations en cours": "Einstellungen gespeichert, auch für laufende Vermietungen",
     "Mes réglages de loueur": "Meine Vermieter-Einstellungen",
     "Nom, téléphone, port de retour, zone autorisée": "Name, Telefon, Rückkehrhafen, erlaubte Zone",
     "Nom affiché aux locataires": "Für Mieter angezeigter Name",

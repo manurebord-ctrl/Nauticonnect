@@ -2843,7 +2843,9 @@ $("lrSetSave").onclick = function () {
   var pn = $("lrPort").value, z = Z.filter(function (x) { return x[0] === pn; })[0], zk = +$("lrZone").value || null;
   var d = { nom: $("lrNom").value.trim().slice(0, 40), tel: $("lrTel").value.trim().slice(0, 20), port_nom: pn, port_la: z ? z[1] : null, port_lo: z ? z[2] : null, zone_km: z ? zk : null };
   if (d.tel && !/^[+0-9 ().\/-]{7,20}$/.test(d.tel)) { toast("Numéro de téléphone invalide."); return; }
-  sb.from("loueurs").update(d).eq("uid", uid).then(function (r) { if (r.error) { toast("Enregistrement impossible."); return; } Object.assign(LOUEUR, d); lrSettings(); toast("Réglages enregistrés"); $("lrSet").open = false; });
+  sb.from("loueurs").update(d).eq("uid", uid).then(function (r) { if (r.error) { toast("Enregistrement impossible."); return; } Object.assign(LOUEUR, d); lrSettings(); $("lrSet").open = false;
+    /* les locations en cours prennent aussi le nouveau port et la nouvelle zone */
+    sb.from("suivi_loc").update({ port_nom: d.port_nom, port_la: d.port_la, port_lo: d.port_lo, zone_km: d.zone_km, hors_zone: false }).eq("loueur", uid).in("statut", ["attente", "en_cours"]).then(function () { toast("Réglages enregistrés, aussi pour les locations en cours"); lrRefresh(); }); });
 };
 function lrLoad() {
   if (!sb || !uid) return;

@@ -485,7 +485,7 @@
 <label class="l" for="lrTel">Téléphone (bouton « Appeler le loueur »)</label><input class="f" id="lrTel" maxlength="20" inputmode="tel" placeholder="ex. 079 123 45 67">
 <label class="l" for="lrPort">Port de retour</label><select class="f" id="lrPort"></select>
 <label class="l" for="lrZone">Zone autorisée autour du port</label><select class="f" id="lrZone"><option value="">Pas de zone</option><option value="1">1 km</option><option value="2">2 km</option><option value="3">3 km</option><option value="5">5 km</option><option value="8">8 km</option><option value="10">10 km</option><option value="15">15 km</option></select>
-<div class="mu" style="margin:6px 0">Vous êtes prévenu si le bateau sort de cette zone. Ces réglages s'appliquent aux nouvelles locations.</div>
+<div class="mu" style="margin:6px 0">Vous êtes prévenu si le bateau sort de cette zone. Choisissez d'abord le port de retour. Les locations en cours sont aussi mises à jour.</div>
 <button class="btn" id="lrSetSave" type="button">Enregistrer</button></details>
 <div class="card"><h2 style="margin-top:0">Nouvelle location</h2>
 <label class="l" for="lrBat">Bateau</label><input class="f" id="lrBat" maxlength="40" placeholder="ex. Bateau 3 (sans permis)">
@@ -666,11 +666,11 @@
 <a data-v="profil" href="#profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>Profil</a>
 </nav>
 
-<script src="i18n.js?v=16"></script>
+<script src="i18n.js?v=17"></script>
 <script src="config.js?v=40"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.78.0"></script>
 <script>if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.78.0/dist/umd/supabase.js"><\/script>')</script>
-<script src="app.js?v=112"></script>
+<script src="app.js?v=113"></script>
 <script src="noel.js?v=3"></script>
 </body>
 </html>
