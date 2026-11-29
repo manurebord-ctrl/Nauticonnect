@@ -342,16 +342,22 @@ ZA().forEach(function (z) { var o = el("option", 0, z[0]); o.value = z[0]; $("pP
 function pfClose() { if (prevView && prevView !== "profil" && prevView !== "compte") location.hash = prevView === "accueil" ? "" : prevView; else location.hash = ""; }
 $("pfClose").onclick = pfClose;
 function fillProfile() {
-  drawPfPhoto(); var vb = $("vpBox"); if (vb) { vb.hidden = !me(); if (vpGo && me()) { vpGo = false; vb.open = true; vpOpen(); setTimeout(function () { try { vb.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }, 250); } }
-  var pp = me(); $("accFiche").open = !pp; $("pfLead").hidden = !!pp;
-  $("accFicheSum").textContent = pp ? [pp.pseudo, pp.bateau, pp.port].filter(Boolean).join(" · ") : "À remplir pour rejoindre le chat";
+  drawPfPhoto(); var vb = $("vpBox"); if (vb) { vb.hidden = !me(); if (vpGo && me()) { vpGo = false; $("notifCard").open = true; vpOpen(); setTimeout(function () { try { vb.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }, 250); } }
+  var pp = me(); $("accFiche").open = !pp; $("pfLead").hidden = !!pp; pfIdDraw();
   var p = me(); $("pfTitle").textContent = p ? "Mon profil" : "Créez votre profil";
   $("pSave").textContent = p ? "Mettre à jour" : "Rejoindre l'équipage";
   if (p) { $("pPseudo").value = p.pseudo || ""; $("pBoat").value = p.bateau || ""; $("pType").value = p.type || ""; $("pPort").value = p.port || ""; $("pImm").value = p.immat || ""; } actDraw();
-  var svl = $("svLink"); if (svl) { var on = !!ls("nc-sv-id"); svl.textContent = on ? "Ma location en cours : partage actif" : "Suivi de location (j'ai un code)"; svl.className = on ? "btn pfinv sv-on" : "btn g pfinv"; }
+  var svl = $("svLink"); if (svl) svl.hidden = !ls("nc-sv-id");
   $("pEmail").textContent = session ? "Connecté avec " + session.user.email : "";
   $("pMsg").textContent = "";
 }
+/* carte d'identité en haut du profil */
+function pfIdDraw() {
+  var p = me(); $("pfName").textContent = p ? p.pseudo || "Membre" : "Nouveau membre";
+  $("accFicheSum").textContent = p ? [p.type, p.bateau, p.port].filter(Boolean).join(" · ") || "Profil à compléter" : "À remplir pour rejoindre le chat";
+  $("pfEdit").hidden = !p; $("pfEdit").textContent = $("accFiche").open ? "Fermer" : "Modifier";
+}
+$("pfEdit").onclick = function () { var d = $("accFiche"); d.open = !d.open; pfIdDraw(); if (d.open) setTimeout(function () { try { d.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }, 100); };
 /* choix de l'activité en gros boutons (remplit le champ Type) */
 var ACTS = [["Bateau à moteur", "Bateau à moteur"], ["Voilier", "Voilier"], ["Jet / semi-rigide", "Jet / semi-rigide"], ["Voile légère", "Voile légère (dériveur, catamaran)"], ["Paddle / planche", "Planche / paddle"], ["Kayak / canoë", "Kayak / canoë"], ["Kite / wing", "Kite / wing / planche à voile"], ["Aviron", "Aviron"], ["Sans bateau", "Sans bateau (équipier, passager)"], ["Je loue des bateaux", "Je loue des bateaux"], ["Autre", "Autre"]];
 var NOHULL = ["Planche / paddle", "Kayak / canoë", "Kite / wing / planche à voile", "Aviron", "Sans bateau (équipier, passager)", "Je loue des bateaux"];
@@ -378,7 +384,7 @@ $("pSave").onclick = function () {
     var ret = ""; try { ret = sessionStorage.getItem("nc-ret") || ""; sessionStorage.removeItem("nc-ret"); sessionStorage.removeItem("nc-why"); } catch (e) {}
     if (first) setTimeout(function () { welcome(ret); }, 600);
     else if (ret) setTimeout(function () { location.hash = ret !== "profil" ? ret : "ponton"; }, 900);
-    else { toast("Fiche mise à jour"); $("accFiche").open = false; $("accFicheSum").textContent = [ps, bt, d.port].filter(Boolean).join(" · "); }
+    else { toast("Fiche mise à jour"); $("accFiche").open = false; setTimeout(pfIdDraw, 0); }
   }).then(function () { $("pSave").disabled = false; });
 };
 $("pLogout").onclick = function () { (mySub ? sb.from("push_abos").delete().eq("endpoint", mySub.endpoint).then(function () { mySub = null; myAbo = null; }) : Promise.resolve()).catch(function () {}).then(function () { return sb.auth.signOut(); }).then(function () { location.hash = ""; toast("Déconnecté. À bientôt sur l'eau !"); }); };
@@ -3659,7 +3665,7 @@ function vpOpen(keep) {
   [8, 10, 12, 15, 18, 20, 25].forEach(function (k) { var o = el("option", 0, k + " nœuds" + (k === 8 ? " (paddle, kayak)" : k === 15 ? " (conseillé en bateau)" : "")); o.value = String(k); $("vpSeuil").appendChild(o); });
   [6, 7, 8, 9, 10].forEach(function (k) { var o = el("option", 0, "à " + k + "h00"); o.value = String(k); $("vpHeure").appendChild(o); });
   $("vpAdd").onchange = function () { var v = this.value; this.value = ""; if (v && vpSel.indexOf(v) < 0 && vpSel.length < 4) { vpSel.push(v); vpDraw(); } };
-  box.addEventListener("toggle", function () { if (this.open) vpOpen(); });
+  $("notifCard").addEventListener("toggle", function () { if (this.open && !box.hidden) vpOpen(); });
   $("vpSave").onclick = function () {
     var m = $("vpMsg"); m.className = "err"; m.textContent = "";
     if (!real()) { m.textContent = "Connectez-vous d'abord."; return; }
@@ -3718,7 +3724,7 @@ var AIDE = [
 ]],
 ["Entre membres", [
  ["Espace loueur : suivre ses bateaux loués", "loueur location suivi locataire position qr code", ["Réservé aux loueurs de bateaux, activé sur demande : écrivez à info@nauticonnect.ch.", "Mon profil › Espace loueur : créez une location (bateau, départ, retour prévu) et montrez le QR code au locataire.", "Le locataire le scanne et accepte le partage de sa position. Il peut l'arrêter à tout moment.", "Vous voyez vos bateaux sur la carte, avec la dernière position, l'heure et la batterie. Vous êtes prévenu en cas de SOS, de retard ou si plus aucune position n'arrive.", "La position vient du téléphone du locataire quand l'appli est ouverte : ce n'est pas une balise antivol. Tout est effacé 48 h après la location."], "loueur"],
- ["Suivi de location (locataire)", "location suivi code qr loueur partage position", ["Scannez le QR code du loueur, ou ouvrez Mon profil › Suivi de location et tapez le code.", "Acceptez le partage : votre position est envoyée au loueur pendant la location, tant que l'appli est ouverte.", "En cas de problème, touchez SOS : le loueur et les membres proches sont prévenus.", "Vous pouvez arrêter le partage à tout moment."], "suivi"],
+ ["Suivi de location (locataire)", "location suivi code qr loueur partage position", ["Scannez le QR code du loueur, ou ouvrez le menu › Suivi de location et tapez le code.", "Acceptez le partage : votre position est envoyée au loueur pendant la location, tant que l'appli est ouverte.", "En cas de problème, touchez SOS : le loueur et les membres proches sont prévenus.", "Vous pouvez arrêter le partage à tout moment."], "suivi"],
  ["Le salon (chat de tous les membres)", "chat salon ponton message photo mention", ["Ouvrez Chat, onglet « Salon ».", "Écrivez en bas ; ajoutez une photo avec l'appareil photo.", "Tapez @ et un prénom pour citer quelqu'un : il reçoit une notification.", "Les bandeaux en bas du salon montrent les pavillons hissés, les places à bord et les sorties partagées."], "ponton"],
  ["Réagir, répondre, supprimer, signaler", "reaction smiley repondre supprimer signaler appui long", ["Faites un appui long sur un message.", "Touchez un smiley pour réagir (un seul par personne, retouchez pour l'enlever).", "« Répondre » cite le message ; « Sélectionner » permet d'en effacer plusieurs.", "« Signaler » prévient la modération ; « Bloquer ce membre » cache ses messages."], "ponton"],
  ["Messages privés", "prive message ecrire nouveau message", ["Chat › onglet « Privé » › « Nouveau message ».", "Cherchez un prénom, un bateau ou un port, puis touchez le membre.", "Dans une discussion, le bouton ⋮ en haut à droite permet d'ajouter en ami, d'effacer la discussion ou de bloquer."], "ponton"],

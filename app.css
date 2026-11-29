@@ -942,3 +942,25 @@ html{touch-action:pan-x pan-y}
 .sv-on{background:#1F8A4C!important;border-color:#1F8A4C!important;color:#fff!important}
 .lfmap{height:260px;border-radius:12px;overflow:hidden;margin-top:8px;z-index:0}.sv-ban{padding:12px 14px;border-radius:12px;font-weight:700;margin:0 0 10px}.sv-ban.mid{background:#FFF3D6;color:#8A5A00}.sv-ban.no{background:#FDE4E1;color:#A2281A}.leaflet-tooltip{font-weight:700;font-size:12px}
 .sv-tm{text-align:center;border-radius:16px;padding:12px;margin:0 0 10px;color:#fff;display:flex;flex-direction:column;gap:2px}.sv-tm b{font:700 34px/1.1 "IBM Plex Mono",monospace}.sv-tm small{font-size:13px;opacity:.9}.sv-tm.ok{background:#1F8A4C}.sv-tm.mid{background:#D08A00}.sv-tm.no{background:#C0392B}.lr-fl{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--bd)}
+/* Profil simplifié (nov. 2026) */
+.pfid{display:flex;gap:14px;align-items:center}
+.pfid .pfav{width:64px;height:64px;font-size:26px}
+.pfidt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pfidt b{font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfidt .mu{font-size:13px}
+.pfid #pfEdit{flex:none;width:auto;margin:0;padding:8px 14px}
+.pfid #pfEdit[hidden]{display:none}
+#accFiche>summary{display:none}
+#accFiche:not([open]){display:none}
+#accFiche[open]{padding-top:6px}
+#accFiche .linkb{margin-top:6px}
+.pfbig{font-size:17px;padding:16px}
+.pfinv[hidden]{display:none}
+.pfgt{margin:22px 2px 8px}
+.pfsub{margin-top:16px;padding-top:12px;border-top:1px solid var(--bd)}
+.pfsub[hidden]{display:none}
+details.pfmini{background:none;border:none;box-shadow:none;margin-top:18px}
+details.pfmini>summary{align-items:center;text-align:center;padding:10px 16px}
+details.pfmini>summary::after{display:none}
+details.pfmini>summary b{font-size:14px;color:var(--mu);font-weight:600}
+details.acc[open]>input.f,details.acc[open]>select.f,details.acc[open]>textarea.f{width:calc(100% - 32px)}

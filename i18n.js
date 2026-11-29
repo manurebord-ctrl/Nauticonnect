@@ -14,6 +14,16 @@
   /* textes exacts */
   var D = {
     /* ajouts nov. 2026 */
+    /* profil simplifié (29 nov. 2026) */
+    "Nouveau membre": "Neues Mitglied",
+    "Profil à compléter": "Profil vervollständigen",
+    "Modifier mon profil": "Mein Profil ändern",
+    "Réglages": "Einstellungen",
+    "Notifications et alertes vent": "Benachrichtigungen und Windwarnungen",
+    "Autres réglages": "Weitere Einstellungen",
+    "Inviter et affiche QR": "Einladen und QR-Plakat",
+    "Faire connaître Nauticonnect": "Nauticonnect bekannt machen",
+    "Scannez le QR code du loueur, ou ouvrez le menu › Suivi de location et tapez le code.": "Scannen Sie den QR-Code des Vermieters oder öffnen Sie das Menü › Mietverfolgung und geben Sie den Code ein.",
     "Envoyer une photo": "Foto senden",
     "Envoi de la photo…": "Foto wird gesendet…",
     "Photo non envoyée. Réessayez.": "Foto nicht gesendet. Versuchen Sie es nochmals.",
