@@ -956,6 +956,7 @@
     "Enregistrement impossible, réessayez.": "Speichern nicht möglich, nochmals versuchen.",
     "Pas encore de discussion privée. Touchez un membre juste en dessous pour lui écrire.": "Noch kein privates Gespräch. Tippen Sie unten auf ein Mitglied, um ihm zu schreiben.",
     "Nouveau": "Neu",
+    "Ma location en cours : partage actif": "Meine laufende Miete: Freigabe aktiv",
     "Espace loueur": "Vermieter-Bereich",
     "Suivi de location (j'ai un code)": "Mietverfolgung (ich habe einen Code)",
     "Suivi de location": "Mietverfolgung",

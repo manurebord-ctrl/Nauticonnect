@@ -348,6 +348,7 @@ function fillProfile() {
   var p = me(); $("pfTitle").textContent = p ? "Mon profil" : "Créez votre profil";
   $("pSave").textContent = p ? "Mettre à jour" : "Rejoindre l'équipage";
   if (p) { $("pPseudo").value = p.pseudo || ""; $("pBoat").value = p.bateau || ""; $("pType").value = p.type || ""; $("pPort").value = p.port || ""; $("pImm").value = p.immat || ""; } actDraw();
+  var svl = $("svLink"); if (svl) { var on = !!ls("nc-sv-id"); svl.textContent = on ? "Ma location en cours : partage actif" : "Suivi de location (j'ai un code)"; svl.className = on ? "btn pfinv sv-on" : "btn g pfinv"; }
   $("pEmail").textContent = session ? "Connecté avec " + session.user.email : "";
   $("pMsg").textContent = "";
 }
