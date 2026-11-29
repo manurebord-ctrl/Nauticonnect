@@ -37,7 +37,7 @@ var SORTIES_ON = false; /* Places à bord : mis en pause (nov. 2026), remettre �
 /* Abonnement « Nauticonnect+ » : préparé mais désactivé. Passer à true le jour du lancement (il faudra aussi le paiement Google Play). */
 var PREMIUM_ON = false;
 function isPremium() { return !PREMIUM_ON || !!(typeof P !== "undefined" && uid && P[uid] && P[uid].premium); } /* réactivé en « Place à bord » (nov. 2026) */
-var vueLast = {}, NWCUR = null, SO = [], SI = [], CK = [], MW = [], LK = [], SL = [], LO = [], EV = [], FS = [], PA = [], P = {}, A = [], O = [], M = [], AV = [], VO = [], PL = [], RU = [], EP = [], AN = [], PH = [], SC = [], REG = {};
+var vueLast = {}, NWCUR = null, LOUEUR = null, LRL = [], LRP = {}, lrTimer = null, SVCODE = "", svWatch = null, svWake = null, svInfo = "", LRS = {}, SO = [], SI = [], CK = [], MW = [], LK = [], SL = [], LO = [], EV = [], FS = [], PA = [], P = {}, A = [], O = [], M = [], AV = [], VO = [], PL = [], RU = [], EP = [], AN = [], PH = [], SC = [], REG = {};
 function me() { return real() && P[uid] ? P[uid] : null; }
 /* sous-titre d'un membre : son bateau, sinon « Sans bateau » / « Je loue des bateaux », sinon son port */
 var SPORTS = ["Voile légère (dériveur, catamaran)", "Planche / paddle", "Kayak / canoë", "Kite / wing / planche à voile", "Aviron"];
@@ -139,8 +139,8 @@ function loadAll() { loadBadges(); return Promise.all(Object.keys(Q).map(load));
 setInterval(function () { if (sb && !document.hidden) { load("ouverts"); load("places"); load("alertes"); } }, 120000);
 
 /* ---------------- navigation ---------------- */
-var VIEWS = ["accueil", "compte", "profil", "panne", "ponton", "avis", "ports", "meteo", "webcams", "restos", "epaves", "vitesse", "noeuds", "boussole", "carnet", "aide", "annonces", "location", "evenements", "admin"].concat(SORTIES_ON ? ["sorties"] : []);
-var NEEDS_AUTH = { profil: 1, admin: 1, location: 1, annonces: 1, vitesse: 1, epaves: 1, noeuds: 1 };
+var VIEWS = ["accueil", "compte", "profil", "panne", "ponton", "avis", "ports", "meteo", "webcams", "restos", "epaves", "vitesse", "noeuds", "boussole", "carnet", "aide", "annonces", "location", "evenements", "admin", "loueur", "suivi"].concat(SORTIES_ON ? ["sorties"] : []);
+var NEEDS_AUTH = { loueur: 1, profil: 1, admin: 1, location: 1, annonces: 1, vitesse: 1, epaves: 1, noeuds: 1 };
 var WHYV = {
   location: "La location de bateaux entre plaisanciers est réservée aux membres. Créez votre compte gratuit pour voir les bateaux disponibles.",
   annonces: "Les petites annonces (vente, troc, dons) sont réservées aux membres. Créez votre compte gratuit pour les voir.",
@@ -148,7 +148,7 @@ var WHYV = {
   epaves: "La carte des épaves du Léman est réservée aux membres. Créez votre compte gratuit pour la découvrir.",
   noeuds: "Le guide des nœuds marins est réservé aux membres. Créez votre compte gratuit pour y accéder."
 };
-function cur() { var h = location.hash.slice(1); return VIEWS.indexOf(h) < 0 ? "accueil" : h; }
+function cur() { var h = location.hash.slice(1); if (h.indexOf("suivi=") === 0) { SVCODE = decodeURIComponent(h.slice(6)).toUpperCase(); return "suivi"; } return VIEWS.indexOf(h) < 0 ? "accueil" : h; }
 function goAuth(ret, why) { try { sessionStorage.setItem("nc-ret", ret || cur()); sessionStorage.setItem("nc-why", why || ""); } catch (e) {} location.hash = "compte"; }
 /* Consulter = libre. Participer (publier, voter, aider, notifications) = compte gratuit */
 function memberOk(msgEl, why) {
@@ -191,6 +191,8 @@ function route() {
   renderAll(); window.scrollTo(0, 0); heroStart();
   if (h === "ponton" && waTab === "salon" && !SEL) { slBottom(true); setTimeout(function () { if (cur() === "ponton" && waTab === "salon") window.scrollTo(0, document.body.scrollHeight); }, 600); } /* le salon s'ouvre sur les derniers messages */
   if (h === "boussole") bsEnter(); else bsLeave();
+  if (h === "loueur") lrEnter(); else clearInterval(lrTimer);
+  if (h === "suivi") svEnter();
   vue(h === "ponton" ? "ponton:" + waTab : h);
 }
 /* écran d'ouverture : l'en-tête avec le chat en démo, puis bouton « Entrer » */
@@ -323,7 +325,7 @@ function onSession(s, ev) {
   if (ev === "PASSWORD_RECOVERY") { location.hash = "compte"; setAuthMode("reset"); }
   if (uid !== was) {
     isAdmin = false; realAdmin = false;
-    if (uid) sb.from("admins").select("uid").eq("uid", uid).then(function (r) { realAdmin = !!(r.data && r.data.length); if (realAdmin) ls("nc-adm", "1"); applyView(); if (realAdmin) load("photos"); renderAll(); });
+    LOUEUR = null; if (uid) lrLoad(); if (uid) sb.from("admins").select("uid").eq("uid", uid).then(function (r) { realAdmin = !!(r.data && r.data.length); if (realAdmin) ls("nc-adm", "1"); applyView(); if (realAdmin) load("photos"); renderAll(); });
     subscribeAll(); loadAll().then(function () { pushRefresh();
       if (real() && cur() === "compte" && authMode !== "reset") {
         var ret = ""; try { ret = sessionStorage.getItem("nc-ret") || ""; sessionStorage.removeItem("nc-ret"); sessionStorage.removeItem("nc-why"); } catch (e) {}
@@ -2806,6 +2808,162 @@ function loadRb() {
   });
 }
 
+
+/* ================= ESPACE LOUEUR : suivi des bateaux loués ================= */
+/* Le loueur crée une location et montre un QR code ; le locataire l'ouvre, accepte, et son téléphone envoie sa position
+   tant que l'appli est ouverte. Positions visibles par le loueur seulement, effacées 48 h après la fin. */
+var LRST = { attente: "En attente du locataire", en_cours: "Partage actif", stoppee: "Partage arrêté par le locataire", terminee: "Terminée", annulee: "Annulée" };
+function dtLocal(d) { var z = new Date(d.getTime() - d.getTimezoneOffset() * 6e4); return z.toISOString().slice(0, 16); }
+function dtTxt(t) { var d = new Date(t); return d.toLocaleDateString("fr-CH", { weekday: "short", day: "numeric", month: "short" }) + " à " + d.toLocaleTimeString("fr-CH", { hour: "2-digit", minute: "2-digit" }); }
+function lrCode() { var A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s = ""; for (var i = 0; i < 6; i++) s += A[Math.floor(Math.random() * A.length)]; return s; }
+function lrUrl(c) { return "https://nauticonnect.ch/#suivi=" + c; }
+function lrLoad() {
+  if (!sb || !uid) return;
+  sb.from("loueurs").select("uid,nom").eq("uid", uid).maybeSingle().then(function (r) { LOUEUR = r.data || null; var b = $("lrLink"); if (b) b.hidden = !LOUEUR; if (cur() === "loueur") lrEnter(); });
+}
+function lrEnter() {
+  clearInterval(lrTimer);
+  var no = $("lrNo"), yes = $("lrYes"); no.hidden = !!LOUEUR; yes.hidden = !LOUEUR; if (!LOUEUR) return;
+  if (!$("lrDeb").value) { var d = new Date(); d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15, 0, 0); $("lrDeb").value = dtLocal(d); $("lrFin").value = dtLocal(new Date(d.getTime() + 3 * 36e5)); }
+  lrRefresh(); lrTimer = setInterval(function () { if (cur() === "loueur" && !document.hidden) lrRefresh(); }, 30000);
+}
+function lrRefresh() {
+  sb.from("suivi_loc").select("*").eq("loueur", uid).order("debut", { ascending: false }).limit(40).then(function (r) {
+    LRL = r.data || []; var act = LRL.filter(function (l) { return l.statut === "en_cours" || l.statut === "stoppee"; }).map(function (l) { return l.id; });
+    if (!act.length) { LRP = {}; lrRender(); return; }
+    sb.from("suivi_pos").select("loc,t,la,lo,acc,bat").in("loc", act).gte("t", new Date(Date.now() - 12 * 36e5).toISOString()).order("t").limit(3000).then(function (q) {
+      LRP = {}; (q.data || []).forEach(function (p) { (LRP[p.loc] = LRP[p.loc] || []).push(p); }); lrRender();
+    });
+  });
+}
+function lrQr(l) {
+  var md = modal("QR code · " + l.bateau), bx = md.bx;
+  bx.appendChild(el("p", "mu", "Le locataire scanne ce code avec l'appareil photo de son téléphone, puis accepte le partage de sa position."));
+  var q = el("img", "qrimg"); q.alt = "QR code de suivi"; q.src = "https://api.qrserver.com/v1/create-qr-code/?size=480x480&margin=8&data=" + encodeURIComponent(lrUrl(l.code)); q.style.cssText = "display:block;width:240px;max-width:100%;margin:10px auto"; bx.appendChild(q);
+  var c = el("div", "lr-code", l.code); bx.appendChild(c);
+  bx.appendChild(el("p", "mu", "Sans appareil photo : ouvrir nauticonnect.ch, menu, « Suivi de location », et taper ce code."));
+  var sh = el("button", "btn g", "Envoyer le lien au locataire"); sh.type = "button"; sh.onclick = function () { var t = "Location " + l.bateau + " : ouvrez ce lien pour activer le suivi de sécurité pendant votre sortie : " + lrUrl(l.code); if (navigator.share) navigator.share({ text: t }).catch(function () {}); else { try { navigator.clipboard.writeText(t); toast("Lien copié"); } catch (e) {} } }; bx.appendChild(sh);
+}
+function lrRender() {
+  var L = $("lrList"); if (!L) return; L.textContent = "";
+  var g = null, act = LRL.filter(function (l) { return LRP[l.id] && LRP[l.id].length; });
+  $("lrMapBox").hidden = !act.length;
+  if (act.length) {
+    g = detailedLake($("lrMap"));
+    act.forEach(function (l) {
+      var P = LRP[l.id], pts = P.map(function (p) { return X2(p.lo).toFixed(1) + "," + Y2(p.la).toFixed(1); }).join(" ");
+      svgEl("polyline", { points: pts, style: "fill:none;stroke:var(--ac);stroke-width:1.6;stroke-opacity:.6" }, g);
+      var p = P[P.length - 1], n = svgEl("g", { transform: "translate(" + X2(p.lo).toFixed(1) + "," + Y2(p.la).toFixed(1) + ")" }, g);
+      svgEl("circle", { r: 5.5, style: "fill:" + (Date.now() - ts(p.t) > 18e5 ? "#C0392B" : "#1F8A4C") + ";stroke:#fff;stroke-width:1.5" }, n);
+      var t = svgEl("text", { y: -8, "text-anchor": "middle", style: "font-size:9px;font-weight:700;fill:var(--tx,#0E2A3B)" }, n); t.textContent = l.bateau;
+    });
+  }
+  if (!LRL.length) { L.appendChild(el("p", "mu", "Aucune location pour l'instant. Créez-en une ci-dessus.")); return; }
+  LRL.forEach(function (l) {
+    var c = el("div", "card lrit lr-" + l.statut), P = LRP[l.id] || [], p = P[P.length - 1];
+    var hd = el("div", "lr-hd"); hd.appendChild(el("b", 0, l.bateau)); hd.appendChild(el("span", "lr-st", LRST[l.statut] || l.statut)); c.appendChild(hd);
+    c.appendChild(el("div", "mu", dtTxt(l.debut) + " → " + new Date(l.fin).toLocaleTimeString("fr-CH", { hour: "2-digit", minute: "2-digit" }) + (l.locataire_nom ? " · " + l.locataire_nom : "")));
+    if (l.statut === "en_cours" || l.statut === "stoppee") {
+      if (p) { var late = Date.now() - ts(p.t) > 18e5; c.appendChild(el("div", late ? "err" : "okm", "Dernière position " + ago(p.t) + (p.acc ? " · précision " + Math.round(p.acc) + " m" : "") + (p.bat != null ? " · batterie " + p.bat + " %" : ""))); }
+      else c.appendChild(el("div", "err", "Pas encore de position reçue."));
+      if (Date.now() > ts(l.fin)) c.appendChild(el("div", "err", "Retour prévu dépassé."));
+    }
+    var row = el("div", "row"); row.style.marginTop = "8px";
+    function bt(txt, cls, fn) { var b = el("button", "btn sm" + (cls ? " " + cls : ""), txt); b.type = "button"; b.onclick = fn; row.appendChild(b); return b; }
+    if (l.statut === "attente") bt("QR code", "", function () { lrQr(l); });
+    if (p) { var a = el("a", "btn g sm", "Ouvrir dans Maps"); a.href = "https://www.google.com/maps/search/?api=1&query=" + p.la + "," + p.lo; a.target = "_blank"; a.rel = "noopener"; row.appendChild(a); }
+    if (l.statut === "attente" || l.statut === "en_cours" || l.statut === "stoppee") bt(l.statut === "attente" ? "Annuler" : "Terminer la location", "g", function () {
+      sb.from("suivi_loc").update({ statut: l.statut === "attente" ? "annulee" : "terminee" }).eq("id", l.id).then(function (r) { if (r.error) toast("Action impossible."); lrRefresh(); });
+    });
+    if (l.statut === "terminee" || l.statut === "annulee") bt("Supprimer", "g", function () { sb.from("suivi_loc").delete().eq("id", l.id).then(function () { lrRefresh(); }); });
+    c.appendChild(row); L.appendChild(c);
+  });
+}
+$("lrAdd").onclick = function () {
+  var m = $("lrMsg"); m.className = "err"; m.textContent = "";
+  var b = $("lrBat").value.trim(), d = new Date($("lrDeb").value), f = new Date($("lrFin").value);
+  if (!b) { m.textContent = "Indiquez le nom du bateau."; return; }
+  if (isNaN(d) || isNaN(f) || f <= d) { m.textContent = "Vérifiez les heures : le retour doit être après le départ."; return; }
+  var btn = $("lrAdd"); btn.disabled = true;
+  (function go(n) {
+    var row = { loueur: uid, bateau: b, debut: d.toISOString(), fin: f.toISOString(), code: lrCode() };
+    sb.from("suivi_loc").insert(row).select().single().then(function (r) {
+      if (r.error && n < 3) return go(n + 1);
+      btn.disabled = false; if (r.error) { m.textContent = "Création impossible, réessayez."; return; }
+      $("lrBat").value = ""; lrRefresh(); lrQr(r.data);
+    });
+  })(0);
+};
+
+/* ----- côté locataire ----- */
+function svEnter() {
+  var B = $("svBox"); if (!B) return; B.textContent = "";
+  var code = (SVCODE || ls("nc-sv-code") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (!code) {
+    B.appendChild(el("p", "lead", "Vous louez un bateau ? Tapez le code donné par le loueur pour activer le suivi de sécurité pendant votre sortie."));
+    var c = el("div", "card"), i = el("input", "f"); i.placeholder = "Code à 6 caractères"; i.maxLength = 6; i.style.textTransform = "uppercase"; c.appendChild(i);
+    var ok = el("button", "btn", "Continuer"); ok.type = "button"; ok.style.marginTop = "8px"; ok.onclick = function () { var v = i.value.trim().toUpperCase(); if (v.length === 6) { SVCODE = v; svEnter(); } else toast("Le code fait 6 caractères."); }; c.appendChild(ok); B.appendChild(c); return;
+  }
+  if (!uid) { B.appendChild(el("p", "mu", "Chargement…")); guestOk(svEnter); return; }
+  B.appendChild(el("p", "mu", "Chargement…"));
+  sb.rpc("suivi_apercu", { c: code }).then(function (r) {
+    B.textContent = ""; var a = r.data;
+    if (r.error || !a) { B.appendChild(el("div", "card err", "Code inconnu. Vérifiez-le auprès du loueur.")); SVCODE = ""; ls("nc-sv-code", ""); return; }
+    if (a.statut === "terminee" || a.statut === "annulee") { svStop(); B.appendChild(el("div", "card", "Cette location est terminée. Merci et bon vent !")); return; }
+    if (a.pris) { B.appendChild(el("div", "card err", "Ce code est déjà utilisé sur un autre téléphone.")); return; }
+    var hd = el("div", "card"); hd.appendChild(el("b", 0, a.bateau + " · " + a.loueur)); hd.appendChild(el("div", "mu", dtTxt(a.debut) + " → retour prévu " + dtTxt(a.fin))); B.appendChild(hd);
+    if (a.moi && a.statut === "en_cours") { ls("nc-sv-code", code); ls("nc-sv-id", a.id); svStart(a.id); svActive(B); return; }
+    if (a.moi && a.statut === "stoppee") { B.appendChild(el("div", "card", "Vous avez arrêté le partage de votre position pour cette location.")); return; }
+    var c = el("div", "card sv-ok");
+    c.appendChild(el("b", 0, "Suivi de sécurité pendant votre location"));
+    var ul = el("ul", "sv-ul");
+    ["Votre position est envoyée au loueur uniquement pendant la location, quand l'appli est ouverte.", "Elle sert à vous retrouver en cas de panne, de retard ou de problème sur l'eau.", "Seul le loueur la voit. Elle est effacée 48 h après la fin de la location.", "Vous pouvez arrêter le partage à tout moment."].forEach(function (t) { ul.appendChild(el("li", 0, t)); });
+    c.appendChild(ul);
+    c.appendChild(el("label", "l", "Votre prénom (pour le loueur)")); var nm = el("input", "f"); nm.maxLength = 30; nm.value = (me() && me().pseudo) || ""; c.appendChild(nm);
+    var go = el("button", "btn", "J'accepte et je démarre le partage"); go.type = "button"; go.style.marginTop = "10px";
+    go.onclick = function () {
+      go.disabled = true;
+      sb.rpc("suivi_accepter", { c: code, nom: nm.value.trim() }).then(function (q) {
+        go.disabled = false;
+        if (q.error) { toast(/pris/.test(q.error.message) ? "Code déjà utilisé sur un autre téléphone." : /finie/.test(q.error.message) ? "Cette location est terminée." : "Activation impossible, réessayez."); return; }
+        ls("nc-sv-code", code); ls("nc-sv-id", q.data.id); svStart(q.data.id); svEnter();
+      });
+    };
+    c.appendChild(go); B.appendChild(c);
+  });
+}
+function svActive(B) {
+  var c = el("div", "card sv-live"); c.appendChild(el("b", 0, "Partage de position actif"));
+  var st = el("div", "mu"); st.id = "svSt"; st.textContent = svInfo || "Recherche de votre position…"; c.appendChild(st);
+  c.appendChild(el("p", 0, "Gardez l'appli Nauticonnect ouverte pendant votre sortie : l'écran reste allumé tant que vous êtes sur cette page. Si vous la fermez, le loueur voit votre dernière position."));
+  var row = el("div", "row"), s = el("a", "btn", "SOS"); s.href = "#panne"; s.style.background = "#E23B22"; row.appendChild(s);
+  var x = el("button", "btn g", "Arrêter le partage"); x.type = "button";
+  x.onclick = function () { if (!x.dataset.ok) { x.dataset.ok = "1"; x.textContent = "Toucher encore pour confirmer"; setTimeout(function () { delete x.dataset.ok; x.textContent = "Arrêter le partage"; }, 4000); return; } sb.rpc("suivi_arreter", { l: ls("nc-sv-id") }).then(function () { svStop(); toast("Partage arrêté"); svEnter(); }); };
+  row.appendChild(x); c.appendChild(row); B.appendChild(c);
+}
+function svLock() { try { if (navigator.wakeLock && !svWake && !document.hidden && svWatch != null) navigator.wakeLock.request("screen").then(function (w) { svWake = w; w.addEventListener("release", function () { svWake = null; }); }).catch(function () {}); } catch (e) {} }
+function svStart(id) {
+  if (svWatch != null || !navigator.geolocation) { svLock(); return; }
+  var last = 0, lp = null;
+  svWatch = navigator.geolocation.watchPosition(function (pos) {
+    var c = pos.coords, now = Date.now(), mv = lp ? km(lp[0], lp[1], c.latitude, c.longitude) * 1000 : 1e9;
+    if (now - last < 30000 && mv < 50) return; last = now; lp = [c.latitude, c.longitude];
+    var send = function (bat) {
+      sb.rpc("suivi_position", { l: id, la: c.latitude, lo: c.longitude, acc: c.accuracy || null, bat: bat }).then(function (r) {
+        if (r.data === "stop" || r.data === "non") { svStop(); if (cur() === "suivi") svEnter(); return; }
+        svInfo = "Position envoyée à " + new Date().toLocaleTimeString("fr-CH", { hour: "2-digit", minute: "2-digit" }) + (c.accuracy ? " · précision " + Math.round(c.accuracy) + " m" : "") + (r.data === "hors" ? " · hors du Léman" : "");
+        var e = $("svSt"); if (e) e.textContent = svInfo;
+      });
+    };
+    if (navigator.getBattery) navigator.getBattery().then(function (b) { send(Math.round(b.level * 100)); }).catch(function () { send(null); }); else send(null);
+  }, function (e) { svInfo = e.code === 1 ? "Localisation refusée : autorisez la position pour Nauticonnect dans les réglages du téléphone." : "Position introuvable pour le moment…"; var x = $("svSt"); if (x) x.textContent = svInfo; }, { enableHighAccuracy: true, maximumAge: 15000, timeout: 60000 });
+  svLock();
+}
+function svStop() { if (svWatch != null) { try { navigator.geolocation.clearWatch(svWatch); } catch (e) {} } svWatch = null; if (svWake) { try { svWake.release(); } catch (e) {} } svWake = null; ls("nc-sv-id", ""); ls("nc-sv-code", ""); SVCODE = ""; svInfo = ""; }
+document.addEventListener("visibilitychange", function () { if (!document.hidden) svLock(); });
+/* un locataire qui rouvre l'appli retrouve directement son suivi */
+if (ls("nc-sv-id") && !location.hash) { location.hash = "suivi"; }
+
 /* ================= GESTION DES MEMBRES (admin) ================= */
 var MB = null, mbOpen = null, mbDel = null;
 $("mbBox").addEventListener("toggle", function () { if (this.open) loadMb(); });
@@ -2814,7 +2972,7 @@ function loadMb() {
   var L = $("admList"); L.textContent = ""; L.appendChild(el("p", "mu", "Chargement…"));
   sb.rpc("admin_membres").then(function (r) {
     if (r.error) { L.textContent = ""; L.appendChild(el("p", "err", "Liste indisponible : " + r.error.message)); return; }
-    MB = r.data || []; renderMb();
+    MB = r.data || []; sb.from("loueurs").select("uid").then(function (q) { LRS = {}; (q.data || []).forEach(function (x) { LRS[x.uid] = 1; }); renderMb(); });
   });
 }
 function mbDate(t) { if (!t) return "jamais"; var d = new Date(t); return d.toLocaleDateString("fr-CH", { day: "numeric", month: "short", year: "numeric" }); }
@@ -2834,6 +2992,7 @@ function renderMb() {
     var be = el("button", "btn g sm", mbOpen === m.id ? "Fermer" : "Modifier");
     be.onclick = function () { mbOpen = mbOpen === m.id ? null : m.id; mbDel = null; renderMb(); };
     row.appendChild(be);
+    if (m.pseudo) { var bl = el("button", "btn g sm", LRS[m.id] ? "Retirer l'Espace loueur" : "Activer l'Espace loueur"); bl.onclick = function () { bl.disabled = true; sb.rpc("admin_loueur", { u: m.id, actif: !LRS[m.id], nom: m.pseudo }).then(function (r) { bl.disabled = false; if (r.error) { toast("Action impossible."); return; } if (LRS[m.id]) delete LRS[m.id]; else LRS[m.id] = 1; toast(LRS[m.id] ? "Espace loueur activé pour " + m.pseudo : "Espace loueur retiré"); renderMb(); }); }; row.appendChild(bl); }
     if (!m.pseudo && m.email) {
       var bm = el("button", "btn g sm", "Envoyer un e-mail");
       bm.onclick = function () {
@@ -3440,6 +3599,8 @@ var AIDE = [
  ["Hisser le pavillon et partager sa position", "pavillon position amis partager sur l'eau carte", ["Dans Chat, onglet « Sur l'eau ».", "« Hisser le pavillon » : vous apparaissez pour tous les membres pendant 2 h (position arrondie), ouvert à la rencontre.", "« Partager avec mes amis » : position exacte, seulement pour les amis cochés, pendant la durée choisie (2 h, 4 h ou sans limite).", "Activez le GPS ou touchez la carte pour indiquer où vous êtes. Fonctionne seulement sur le Léman."], "ponton"]
 ]],
 ["Entre membres", [
+ ["Espace loueur : suivre ses bateaux loués", "loueur location suivi locataire position qr code", ["Réservé aux loueurs de bateaux, activé sur demande : écrivez à info@nauticonnect.ch.", "Mon profil › Espace loueur : créez une location (bateau, départ, retour prévu) et montrez le QR code au locataire.", "Le locataire le scanne et accepte le partage de sa position. Il peut l'arrêter à tout moment.", "Vous voyez vos bateaux sur la carte, avec la dernière position, l'heure et la batterie. Vous êtes prévenu en cas de SOS, de retard ou si plus aucune position n'arrive.", "La position vient du téléphone du locataire quand l'appli est ouverte : ce n'est pas une balise antivol. Tout est effacé 48 h après la location."], "loueur"],
+ ["Suivi de location (locataire)", "location suivi code qr loueur partage position", ["Scannez le QR code du loueur, ou ouvrez Mon profil › Suivi de location et tapez le code.", "Acceptez le partage : votre position est envoyée au loueur pendant la location, tant que l'appli est ouverte.", "En cas de problème, touchez SOS : le loueur et les membres proches sont prévenus.", "Vous pouvez arrêter le partage à tout moment."], "suivi"],
  ["Le salon (chat de tous les membres)", "chat salon ponton message photo mention", ["Ouvrez Chat, onglet « Salon ».", "Écrivez en bas ; ajoutez une photo avec l'appareil photo.", "Tapez @ et un prénom pour citer quelqu'un : il reçoit une notification.", "Les bandeaux en bas du salon montrent les pavillons hissés, les places à bord et les sorties partagées."], "ponton"],
  ["Réagir, répondre, supprimer, signaler", "reaction smiley repondre supprimer signaler appui long", ["Faites un appui long sur un message.", "Touchez un smiley pour réagir (un seul par personne, retouchez pour l'enlever).", "« Répondre » cite le message ; « Sélectionner » permet d'en effacer plusieurs.", "« Signaler » prévient la modération ; « Bloquer ce membre » cache ses messages."], "ponton"],
  ["Messages privés", "prive message ecrire nouveau message", ["Chat › onglet « Privé » › « Nouveau message ».", "Cherchez un prénom, un bateau ou un port, puis touchez le membre.", "Dans une discussion, le bouton ⋮ en haut à droite permet d'ajouter en ami, d'effacer la discussion ou de bloquer."], "ponton"],
