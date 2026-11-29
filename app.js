@@ -37,7 +37,7 @@ var SORTIES_ON = false; /* Places à bord : mis en pause (nov. 2026), remettre �
 /* Abonnement « Nauticonnect+ » : préparé mais désactivé. Passer à true le jour du lancement (il faudra aussi le paiement Google Play). */
 var PREMIUM_ON = false;
 function isPremium() { return !PREMIUM_ON || !!(typeof P !== "undefined" && uid && P[uid] && P[uid].premium); } /* réactivé en « Place à bord » (nov. 2026) */
-var vueLast = {}, NWCUR = null, LOUEUR = null, LRL = [], LRP = {}, lrTimer = null, SVCODE = "", svWatch = null, svWake = null, svInfo = "", LRS = {}, SO = [], SI = [], CK = [], MW = [], LK = [], SL = [], LO = [], EV = [], FS = [], PA = [], P = {}, A = [], O = [], M = [], AV = [], VO = [], PL = [], RU = [], EP = [], AN = [], PH = [], SC = [], REG = {};
+var vueLast = {}, NWCUR = null, LOUEUR = null, LRL = [], LRP = {}, lrTimer = null, SVCODE = "", svWatch = null, svTick = null, svWake = null, svInfo = "", LRS = {}, SO = [], SI = [], CK = [], MW = [], LK = [], SL = [], LO = [], EV = [], FS = [], PA = [], P = {}, A = [], O = [], M = [], AV = [], VO = [], PL = [], RU = [], EP = [], AN = [], PH = [], SC = [], REG = {};
 function me() { return real() && P[uid] ? P[uid] : null; }
 /* sous-titre d'un membre : son bateau, sinon « Sans bateau » / « Je loue des bateaux », sinon son port */
 var SPORTS = ["Voile légère (dériveur, catamaran)", "Planche / paddle", "Kayak / canoë", "Kite / wing / planche à voile", "Aviron"];
@@ -2945,7 +2945,7 @@ function svLock() { try { if (navigator.wakeLock && !svWake && !document.hidden 
 function svStart(id) {
   if (svWatch != null || !navigator.geolocation) { svLock(); return; }
   var last = 0, lp = null;
-  svWatch = navigator.geolocation.watchPosition(function (pos) {
+  var onPos = function (pos) {
     var c = pos.coords, now = Date.now(), mv = lp ? km(lp[0], lp[1], c.latitude, c.longitude) * 1000 : 1e9;
     if (now - last < 30000 && mv < 50) return; last = now; lp = [c.latitude, c.longitude];
     var send = function (bat) {
@@ -2956,10 +2956,15 @@ function svStart(id) {
       });
     };
     if (navigator.getBattery) navigator.getBattery().then(function (b) { send(Math.round(b.level * 100)); }).catch(function () { send(null); }); else send(null);
-  }, function (e) { svInfo = e.code === 1 ? "Localisation refusée : autorisez la position pour Nauticonnect dans les réglages du téléphone." : "Position introuvable pour le moment…"; var x = $("svSt"); if (x) x.textContent = svInfo; }, { enableHighAccuracy: true, maximumAge: 15000, timeout: 60000 });
+  };
+  var onErr = function (e) { svInfo = e.code === 1 ? "Localisation refusée : autorisez la position pour Nauticonnect dans les réglages du téléphone." : "Position introuvable pour le moment…"; var x = $("svSt"); if (x) x.textContent = svInfo; };
+  var opt = { enableHighAccuracy: true, maximumAge: 15000, timeout: 60000 };
+  svWatch = navigator.geolocation.watchPosition(onPos, onErr, opt);
+  /* téléphone immobile : le GPS ne signale rien, on redemande la position chaque minute */
+  svTick = setInterval(function () { if (svWatch != null) navigator.geolocation.getCurrentPosition(function (p) { last = 0; onPos(p); }, onErr, opt); }, 60000);
   svLock();
 }
-function svStop() { if (svWatch != null) { try { navigator.geolocation.clearWatch(svWatch); } catch (e) {} } svWatch = null; if (svWake) { try { svWake.release(); } catch (e) {} } svWake = null; ls("nc-sv-id", ""); ls("nc-sv-code", ""); SVCODE = ""; svInfo = ""; }
+function svStop() { clearInterval(svTick); if (svWatch != null) { try { navigator.geolocation.clearWatch(svWatch); } catch (e) {} } svWatch = null; if (svWake) { try { svWake.release(); } catch (e) {} } svWake = null; ls("nc-sv-id", ""); ls("nc-sv-code", ""); SVCODE = ""; svInfo = ""; }
 document.addEventListener("visibilitychange", function () { if (!document.hidden) svLock(); });
 /* un locataire qui rouvre l'appli retrouve directement son suivi */
 if (ls("nc-sv-id") && !location.hash) { location.hash = "suivi"; }
