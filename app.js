@@ -3105,10 +3105,10 @@ function lrBatOpts() {
   S.textContent = "";
   list.forEach(function (n) { var o = el("option", 0, n + (lrMaint(n).rep ? " (en réparation)" : busy[n] ? " (en location)" : "")); o.value = n; S.appendChild(o); });
   var oa = el("option", 0, list.length ? "Autre…" : "Tapez le nom ci-dessous"); oa.value = ""; S.appendChild(oa);
-  if (keep !== undefined && Array.prototype.some.call(S.options, function (o) { return o.value === keep; })) S.value = keep;
+  if (keep && Array.prototype.some.call(S.options, function (o) { return o.value === keep; })) S.value = keep;
   else { var free = list.filter(function (n) { return !busy[n] && !lrMaint(n).rep; })[0]; S.value = free != null ? free : (list[0] || ""); }
   $("lrBat").hidden = S.value !== ""; lrZoneInfo();
-  if (pre) setTimeout(function () { try { S.closest(".card").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }, 300);
+  if (pre) { $("lrNew").open = true; setTimeout(function () { try { $("lrNew").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }, 300); }
 }
 function lrZoneInfo() {
   var I = $("lrZoneInfo"); if (!I || !LOUEUR) return; var n = $("lrBatSel").value || $("lrBat").value.trim();

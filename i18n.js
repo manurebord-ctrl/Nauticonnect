@@ -14,6 +14,7 @@
   /* textes exacts */
   var D = {
     /* ajouts nov. 2026 */
+    "Réserver un bateau, même des jours à l'avance": "Ein Boot reservieren, auch Tage im Voraus",
     "Port, zone et entretien de chaque bateau": "Hafen, Zone und Wartung jedes Boots",
     "Ajoutez vos bateaux": "Fügen Sie Ihre Boote hinzu",
     "Zone autorisée": "Erlaubte Zone",
