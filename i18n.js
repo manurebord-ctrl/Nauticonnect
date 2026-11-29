@@ -14,6 +14,8 @@
   /* textes exacts */
   var D = {
     /* ajouts nov. 2026 */
+    "Historique": "Verlauf",
+    "Locations terminées ou annulées": "Beendete oder stornierte Vermietungen",
     "Hors zone": "Ausserhalb Zone",
     "En mer": "Auf dem See",
     "En retard": "Verspätet",
@@ -2500,7 +2502,7 @@
   var R = [
     [/^vor (\d+) min$/, "vor $1 Min."], [/^vor (\d+) h$/, "vor $1 Std."], [/^vor (\d+) j$/, "vor $1 T."],
     [/vor (\d+) min\b/g, "vor $1 Min."], [/vor (\d+) h\b/g, "vor $1 Std."], [/vor (\d+) j\b/g, "vor $1 T."],
-    [/^Zone autorisée : (\d+) km autour de (.+)\.$/, "Erlaubte Zone: $1 km um $2."], [/^Zone par défaut \((\d+) km\)$/, "Standardzone ($1 km)"], [/^Zone (\d+) km$/, "Zone $1 km"], [/^Port par défaut \((.+)\)$/, "Standardhafen ($1)"], [/^Port de (.+) enregistré$/, "Hafen für $1 gespeichert"], [/^Retour à (.+) · zone autorisée (\d+) km\.$/, "Rückgabe in $1 · erlaubte Zone $2 km."], [/^Retour à (.+) · pas de zone\.$/, "Rückgabe in $1 · keine Zone."], [/^Rappel envoyé à (\d\d:\d\d) · vu par le locataire à (\d\d:\d\d)$/, "Rückruf gesendet um $1 · vom Mieter gesehen um $2"], [/^Rappel envoyé à (\d\d:\d\d) · pas encore vu par le locataire$/, "Rückruf gesendet um $1 · vom Mieter noch nicht gesehen"], [/^Port de retour : (.+)\.$/, "Rückgabehafen: $1."], [/^Rappel envoyé à (.+)$/, "Rückruf gesendet an $1"], [/^En retard de (.+)$/, "Verspätet um $1"], [/^(.+) restantes$/, "noch $1"], [/^Départ à (\d\d:\d\d) · en attente du locataire$/, "Abfahrt um $1 · wartet auf den Mieter"], [/^Retour (\d\d:\d\d)$/, "Rückgabe $1"], [/^Zone de (.+) enregistrée$/, "Zone für $1 gespeichert"]
+    [/^Zone autorisée : (\d+) km autour de (.+)\.$/, "Erlaubte Zone: $1 km um $2."], [/^Zone par défaut \((\d+) km\)$/, "Standardzone ($1 km)"], [/^Zone (\d+) km$/, "Zone $1 km"], [/^Port par défaut \((.+)\)$/, "Standardhafen ($1)"], [/^Port de (.+) enregistré$/, "Hafen für $1 gespeichert"], [/^Retour à (.+) · zone autorisée (\d+) km\.$/, "Rückgabe in $1 · erlaubte Zone $2 km."], [/^Retour à (.+) · pas de zone\.$/, "Rückgabe in $1 · keine Zone."], [/^Rappel envoyé à (\d\d:\d\d) · vu par le locataire à (\d\d:\d\d)$/, "Rückruf gesendet um $1 · vom Mieter gesehen um $2"], [/^Rappel envoyé à (\d\d:\d\d) · pas encore vu par le locataire$/, "Rückruf gesendet um $1 · vom Mieter noch nicht gesehen"], [/^Port de retour : (.+)\.$/, "Rückgabehafen: $1."], [/^Rappel envoyé à (.+)$/, "Rückruf gesendet an $1"], [/^En retard de (.+)$/, "Verspätet um $1"], [/^(.+) restantes$/, "noch $1"], [/^Départ à (\d\d:\d\d) · en attente du locataire$/, "Abfahrt um $1 · wartet auf den Mieter"], [/^Départ à (\d\d:\d\d) · en attente$/, "Abfahrt um $1 · wartet"], [/^Retour (\d\d:\d\d)$/, "Rückgabe $1"], [/^Zone de (.+) enregistrée$/, "Zone für $1 gespeichert"]
   ];
   F.sort(function (a, b) { return b[0].length - a[0].length; });
 

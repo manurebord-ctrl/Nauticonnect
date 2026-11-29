@@ -992,3 +992,10 @@ details.acc[open]>.btn{width:calc(100% - 32px)}
 .lr-left{flex:none;font-weight:700;font-size:14px;color:var(--mu);text-align:right}.lr-left.ok{color:#1F8A4C}.lr-left.mid{color:#D08A00}.lr-left.no{color:#C0392B}.lr-left.wait{color:#D08A00}
 .lr-brow.free .lr-bt b{color:var(--mu)}
 .lr-tm{display:block;margin:8px 0;padding:10px;font:800 20px/1.2 var(--fd);text-align:center}
+/* volets des locations (nov. 2026) */
+details.lrit>summary{padding-right:40px}
+.lr-sm{display:flex;align-items:center;gap:10px;width:100%}
+.lr-sm .lr-left{font-size:13px}
+.lr-body{padding-top:4px;border-top:1px solid var(--bd)}
+.lr-body .lr-hd{margin-top:10px}
+.lr-hist .lrit{box-shadow:none;margin:8px 0}
