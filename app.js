@@ -197,6 +197,7 @@ function route() {
   if (h === "boussole") bsEnter(); else bsLeave();
   if (h === "loueur") lrEnter(); else clearInterval(lrTimer);
   if (h === "suivi") svEnter();
+  if (h === "location") loSvDraw();
   vue(h === "ponton" ? "ponton:" + waTab : h);
 }
 /* écran d'ouverture : l'en-tête avec le chat en démo, puis bouton « Entrer » */
@@ -4048,6 +4049,14 @@ function qrScan(done) {
   if ("BarcodeDetector" in window) { try { det = new BarcodeDetector({ formats: ["qr_code"] }); } catch (e) { det = null; } }
   if (det) start();
   else { var sc = document.createElement("script"); sc.src = "https://unpkg.com/jsqr@1.4.0/dist/jsQR.js"; sc.onload = start; sc.onerror = function () { st.textContent = "Lecteur indisponible (pas de connexion ?). Tapez le code."; }; document.head.appendChild(sc); }
+}
+/* Louer un bateau › volet « J'ai loué un bateau » : lecteur de QR du suivi de sécurité */
+$("loSvScan").onclick = function () { if (ls("nc-sv-id")) { location.hash = "suivi"; return; } qrScan(function (v) { SVCODE = v; location.hash = "suivi"; svEnter(); }); };
+function loSvDraw() {
+  var on = !!ls("nc-sv-id"), d = $("loSv"); if (!d) return;
+  $("loSvT").textContent = on ? "Ma location en cours : partage actif" : "J'ai loué un bateau : suivi de sécurité";
+  $("loSvS").textContent = on ? "Touchez pour revenir à votre suivi" : "Scannez le QR code du loueur au départ";
+  $("loSvScan").textContent = on ? "Ouvrir mon suivi" : "Scanner le QR code du loueur"; $("loSvCode").hidden = on; d.classList.toggle("sv-live", on);
 }
 function svEnter() {
   var B = $("svBox"); if (!B) return; B.textContent = "";
