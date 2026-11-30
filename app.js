@@ -3566,19 +3566,20 @@ function lrWxDraw() {
   if (hit && sea.length) {
     c.appendChild(el("b", "lr-wxt", "Vent fort prévu " + (hit.h === 0 ? "maintenant" : "vers " + new Date(hit.t).getHours() + "h00") + " · " + sea.length + (sea.length > 1 ? " bateaux en mer" : " bateau en mer")));
     c.appendChild(el("div", 0, "Rafales jusqu'à " + Math.round(hit.g) + " nœuds du " + LR_DIRS[Math.round(hit.d / 45) % 8] + " vers " + hit.n + "."));
-  } else if (LRWX && !sea.length) {
+  } else if (LRWX) {
     var ln = el("div", "lr-wxl"); ln.appendChild(el("b", 0, "Vent prochaines 3 h"));
     LRWX.P.forEach(function (p) { var s = p.s.slice(0, 4), g = p.g.slice(0, 4); if (!s.length) return; ln.appendChild(el("span", 0, p.n + " : " + Math.round(Math.min.apply(0, s)) + "–" + Math.round(Math.max.apply(0, s)) + " nœuds, rafales " + Math.round(Math.max.apply(0, g)))); });
     c.appendChild(ln);
-  } else if (!sea.length) return;
+  } else c.appendChild(el("div", "mu", lrWxPorts().length ? "Chargement du vent…" : "Indiquez votre port de retour dans Réglages pour voir le vent prévu."));
   var seen = {}, obs = [];
   sea.forEach(function (l) { var ps = lrPos(l); if (ps) moNear(ps[0], ps[1], 5, 1).forEach(function (o) { if (!seen[o.id]) { seen[o.id] = 1; obs.push(o); } }); });
   if (sea.length && obs.some(function (o) { return o.type === "orage" || o.type === "vent"; })) c.className += " alert";
   obs.slice(0, 3).forEach(function (o) { c.appendChild(el("div", "lr-obs", "Signalé par un membre " + ago(o.t) + (o.zone ? " près de " + o.zone : "") + " : " + moLab(o.type).toLowerCase() + (o.note ? " (« " + o.note + " »)" : ""))); });
   if (sea.length) lrFleetRecall(c, !!hit || obs.some(function (o) { return o.type === "orage" || o.type === "vent"; }));
   W.appendChild(c);
-  /* alerte météo : en haut ; sinon le bouton de rappel passe sous les tuiles (le vent est déjà dans le bandeau) */
-  var B = $("lrBoard"), al = / alert/.test(c.className); if (B && B.parentNode) { if (al) B.parentNode.insertBefore(W, B); else B.parentNode.insertBefore(W, B.nextSibling); }
+  /* alerte météo avec des bateaux en mer : tout en haut, sous la carte ; sinon dans la tuile Météo */
+  var al = / alert/.test(c.className), top = $("lrTop"), pane = document.querySelector('#v-loueur .lr-pane[data-p="wx"]');
+  if (al && top) { if (W.parentNode !== top) top.insertBefore(W, $("lrList")); } else if (pane && W.parentNode !== pane) pane.appendChild(W);
 }
 setInterval(function () { if (cur() === "loueur" && !document.hidden && LOUEUR) lrWx(); }, 5 * 6e4);
 /* ----- rappeler toute la flotte ----- */
