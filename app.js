@@ -3579,7 +3579,12 @@ function lrHero() {
   var top = el("div", "lh-top"); top.appendChild(el("span", 0, D[d.getDay()] + " " + d.getDate() + " " + M[d.getMonth()] + (lrPortName() ? " · " + lrPortName() : "")));
   if (LRWX && LRWX.P[0] && LRWX.P[0].s.length) { var p0 = LRWX.P[0]; top.appendChild(el("span", "lh-wind" + (p0.g[0] >= 20 ? " no" : ""), Math.round(p0.s[0]) + " nœuds · rafales " + Math.round(p0.g[0]))); }
   H.appendChild(top);
-  H.appendChild(el("div", "lh-nom", LOUEUR.nom || (LOUEUR.membre ? "Mes locations" : "Ma flotte")));
+  var todo = LRL.filter(function (l) { return l.statut === "attente" && ts(l.debut) < lrDay0(now).getTime() + 864e5; }).length;
+  var alerts = act.filter(function (l) { var P = LRP[l.id] || [], p = P[P.length - 1]; return now > ts(l.fin) || l.hors_zone || l.statut === "stoppee" || !p || now - ts(p.t) > 18e5; }).length;
+  var hl = el("div", "lh-hl"), ht = el("div", "lh-nom", act.length + " en mer · " + todo + " à venir");
+  hl.appendChild(ht); hl.appendChild(el("span", "lh-al" + (alerts ? " no" : ""), alerts ? alerts + " alerte" + (alerts > 1 ? "s" : "") : "Tout va bien"));
+  H.appendChild(hl);
+  if (LOUEUR.nom) top.firstChild.textContent = LOUEUR.nom + " · " + top.firstChild.textContent;
   var K = el("div", "lh-kpi");
   [["En mer", act.length, ""], ["Retour < 1 h", soon, ""], ["En retard", late, late ? "no" : ""], ["Libres", free, ""]].forEach(function (k) { var b = el("div", "lh-k " + k[2]); b.appendChild(el("b", 0, String(k[1]))); b.appendChild(el("span", 0, k[0])); K.appendChild(b); });
   H.appendChild(K);
@@ -3937,7 +3942,7 @@ function lrRender() {
     act.forEach(function (l) {
       var P = LRP[l.id], ll = P.map(function (p) { return [p.la, p.lo]; }), p = P[P.length - 1], old = Date.now() - ts(p.t) > 18e5;
       LF.polyline(ll, { color: "#1F6F78", weight: 3, opacity: .6 }).addTo(LRMAP);
-      LF.circleMarker([p.la, p.lo], { radius: 9, color: "#fff", weight: 2, fillColor: l.hors_zone || old ? "#C0392B" : "#1F8A4C", fillOpacity: 1 }).addTo(LRMAP).bindTooltip(l.bateau + " · " + ago(p.t), { permanent: true, direction: "top", offset: [0, -8] });
+      LF.circleMarker([p.la, p.lo], { radius: 9, color: "#fff", weight: 2, fillColor: l.hors_zone || old || Date.now() > ts(l.fin) || l.statut === "stoppee" ? "#C0392B" : "#1F8A4C", fillOpacity: 1 }).addTo(LRMAP).bindTooltip(l.bateau + " · " + (l.hors_zone ? "hors zone" : Date.now() > ts(l.fin) ? "en retard" : old ? "sans nouvelles" : ago(p.t).replace("il y a ", "")), { permanent: true, direction: "top", offset: [0, -8], className: "lr-tip" + (l.hors_zone || old || Date.now() > ts(l.fin) ? " no" : "") });
       B = B.concat(ll);
       if (l.port_la != null) { if (!ports[l.port_nom]) { ports[l.port_nom] = 1; LF.marker([l.port_la, l.port_lo]).addTo(LRMAP).bindTooltip("Port de retour : " + l.port_nom); B.push([l.port_la, l.port_lo]); } var zk = l.port_nom + "|" + l.zone_km; if (l.zone_km && !ports[zk]) { ports[zk] = 1; LF.circle([l.port_la, l.port_lo], { radius: l.zone_km * 1000, color: "#E0A100", weight: 2, fill: false, dashArray: "6 6" }).addTo(LRMAP); } }
     });
@@ -3959,7 +3964,9 @@ function lrRender() {
     st.appendChild(el("span", "lr-dot " + (ended ? "" : l.statut === "attente" ? "wait" : pb ? "no" : "ok")));
     tx.appendChild(el("b", 0, l.bateau)); tx.appendChild(el("small", 0, l.statut === "attente" ? "Départ à " + hhmm(l.debut) + " · en attente" : ended ? dtTxt(l.debut) + (l.locataire_nom ? " · " + l.locataire_nom : "") : (l.locataire_nom || "Locataire") + (l.statut === "stoppee" ? " · partage arrêté" : "")));
     st.appendChild(tx);
-    if (live) { var lx = lrLeft(l.fin), lt = el("span", "lr-left " + lx.c, lx.t); lt.dataset.fin = l.fin; st.appendChild(lt); }
+    var pbTxt = !live ? "" : l.hors_zone ? "Hors zone" : l.statut === "stoppee" ? "Partage arrêté" : Date.now() > ts(l.fin) ? "" : !p || Date.now() - ts(p.t) > 18e5 ? "Sans nouvelles" : "";
+    if (pbTxt) st.appendChild(el("span", "lr-pill no", pbTxt));
+    else if (live) { var lx = lrLeft(l.fin), lt = el("span", "lr-left " + lx.c, lx.t); lt.dataset.fin = l.fin; st.appendChild(lt); }
     else st.appendChild(el("span", "lr-left" + (l.statut === "attente" ? " wait" : ""), l.statut === "attente" ? "Retour " + hhmm(l.fin) : LRST[l.statut] || l.statut));
     sm.appendChild(st); c.appendChild(sm);
     var bd = el("div", "lr-body");

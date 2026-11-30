@@ -1169,3 +1169,8 @@ nav a[data-v="profil"] .dot.adm{right:14%}
 .au-otp{margin-top:12px;border:2px solid var(--ac)}.au-code{font:800 24px/1 var(--fd);letter-spacing:6px;text-align:center}
 .sv-scan{width:100%;margin:4px 0 12px;padding:16px;font-size:17px}.qr-vid{width:100%;max-height:60vh;border-radius:12px;background:#000;margin:8px 0;object-fit:cover}
 #mnDr .mngrp{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--card);border:1.5px solid var(--bd);border-radius:12px;padding:10px 14px;margin:5px 0;font:inherit;font-weight:600;color:var(--tx);text-align:left}#mnDr .mngrp span{transition:transform .15s;font-size:20px;line-height:1}#mnDr .mngrp.open span{transform:rotate(90deg)}#mnDr .mnsub{margin:0 0 4px 14px;border-left:2px solid var(--bd);padding-left:8px}#mnDr .mnsub a{margin:4px 0;font-size:15px}
+.lh-hl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0 12px}.lh-hl .lh-nom{margin:0}
+.lh-al{flex:none;font-size:12px;font-weight:800;padding:4px 10px;border-radius:12px;background:#E3F4EA;color:#1F6B3A}.lh-al.no{background:#FDE4E1;color:#A2281A}
+.lr-mapc{padding:0;overflow:hidden}.lr-mapc .lfmap{margin:0;border-radius:0}
+.lr-tip{background:#fff;border:1px solid rgba(0,0,0,.12);border-radius:7px;box-shadow:0 1px 4px rgba(0,0,0,.12);color:#0E2A3B;font-weight:700;padding:2px 7px}.lr-tip.no{color:#A2281A}
+.lr-pill{flex:none;font-size:12px;font-weight:800;padding:3px 9px;border-radius:11px}.lr-pill.no{background:#FDE4E1;color:#A2281A}
