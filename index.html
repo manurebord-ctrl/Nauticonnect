@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;600;700&family=IBM+Plex+Mono:wght@500&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=112">
+<link rel="stylesheet" href="app.css?v=113">
 </head>
 <body>
 <div id="ncIntro" class="nci" hidden aria-hidden="true"><div class="nci-w"><svg class="nci-wheel" viewBox="0 0 260 260" aria-hidden="true"><g stroke="#B07A3E" stroke-width="9" stroke-linecap="round"><line x1="130.0" y1="64.0" x2="130.0" y2="18.0"/><line x1="176.7" y1="83.3" x2="209.2" y2="50.8"/><line x1="196.0" y1="130.0" x2="242.0" y2="130.0"/><line x1="176.7" y1="176.7" x2="209.2" y2="209.2"/><line x1="130.0" y1="196.0" x2="130.0" y2="242.0"/><line x1="83.3" y1="176.7" x2="50.8" y2="209.2"/><line x1="64.0" y1="130.0" x2="18.0" y2="130.0"/><line x1="83.3" y1="83.3" x2="50.8" y2="50.8"/></g><g fill="#C9934F" stroke="#7A4E22" stroke-width="2"><ellipse cx="130.0" cy="9.0" rx="7" ry="10" transform="rotate(0 130.0 9.0)"/><ellipse cx="215.6" cy="44.4" rx="7" ry="10" transform="rotate(45 215.6 44.4)"/><ellipse cx="251.0" cy="130.0" rx="7" ry="10" transform="rotate(90 251.0 130.0)"/><ellipse cx="215.6" cy="215.6" rx="7" ry="10" transform="rotate(135 215.6 215.6)"/><ellipse cx="130.0" cy="251.0" rx="7" ry="10" transform="rotate(180 130.0 251.0)"/><ellipse cx="44.4" cy="215.6" rx="7" ry="10" transform="rotate(225 44.4 215.6)"/><ellipse cx="9.0" cy="130.0" rx="7" ry="10" transform="rotate(270 9.0 130.0)"/><ellipse cx="44.4" cy="44.4" rx="7" ry="10" transform="rotate(315 44.4 44.4)"/></g><circle cx="130" cy="130" r="94" fill="none" stroke="#7A4E22" stroke-width="16"/><circle cx="130" cy="130" r="94" fill="none" stroke="#C9934F" stroke-width="10"/><circle cx="130" cy="130" r="94" fill="none" stroke="#E2B878" stroke-width="2" stroke-dasharray="4 10"/><circle cx="130" cy="130" r="68" fill="none" stroke="#C9934F" stroke-width="6"/></svg><img src="icon-512.png" alt=""></div><b>Nauticonnect Léman</b><span>46°24′N 6°51′E · LE LÉMAN</span></div>
@@ -651,11 +651,6 @@
 <div class="hd"><a class="back" href="#">← Accueil</a></div>
 <h1 class="ph1">Louer un bateau</h1>
 <p class="lead">Réservez un bateau chez les loueurs professionnels du Léman, directement dans l'appli. Le loueur confirme, vous naviguez.</p>
-<details class="card acc" id="loSv"><summary><b id="loSvT">J'ai loué un bateau : suivi de sécurité</b><span class="mu" id="loSvS">Scannez le QR code du loueur au départ</span></summary>
-<div class="mu" style="margin:4px 0 10px">Au moment de partir, le loueur vous montre un QR code. Scannez-le ici : il voit où vous êtes pendant la location et peut vous aider en cas de problème. Vous gardez la main et pouvez arrêter le partage à tout moment.</div>
-<button class="btn sv-scan" id="loSvScan" type="button">Scanner le QR code du loueur</button>
-<button class="btn g" id="loSvCode" type="button" onclick="location.hash='suivi'">Taper le code à la place</button>
-</details>
 <button class="btn g" id="loAdd">Publier un bateau</button>
 <input class="f" id="loQ" type="search" placeholder="Rechercher : port, modèle, wakeboard…" aria-label="Rechercher un bateau" style="margin-top:12px">
 <div class="chips" id="loChips"></div>
@@ -717,7 +712,7 @@
 <div class="mnhd"><b>Nauti<span>connect</span></b><button id="mnX" aria-label="Fermer">✕</button></div>
 <a href="#">Accueil</a><a href="#ponton">Chat · Le Ponton</a><a href="#panne" class="mnsos">SOS panne</a>
 <div class="mnt">Sur l'eau</div><a href="#meteo">Météo et vent</a><a href="#ports">Ports</a><a href="#webcams">Webcams</a><a href="#vitesse">Vitesse</a><a href="#boussole">Boussole</a><a href="#carnet">Carnet de bord</a>
-<div class="mnt">Entre membres</div><a href="#sorties">Places à bord</a><a href="#location">Louer un bateau</a><a href="#annonces">À vendre</a><a href="#evenements">Événements</a><a href="#restos">Escales</a>
+<div class="mnt">Entre membres</div><a href="#sorties">Places à bord</a><button type="button" class="mngrp" id="mnLoc" aria-expanded="false">Louer un bateau<span aria-hidden="true">›</span></button><div class="mnsub" id="mnLocSub" hidden><a href="#location">Voir les bateaux à louer</a><a href="#suivi" id="mnSv">J'ai loué un bateau : scanner le QR</a></div><a href="#annonces">À vendre</a><a href="#evenements">Événements</a><a href="#restos">Escales</a>
 <div class="mnt">Découvrir</div><a href="#noeuds">Nœuds</a><a href="#epaves">Épaves</a>
 <div class="mnt">Mon compte</div><a href="#profil">Mon profil</a><a href="#aide">Mode d'emploi</a><a href="#admin" id="mnAdm" hidden>Espace modérateur</a>
 <button class="mnlang" id="langBtn" type="button" data-nt>DE</button>
@@ -730,11 +725,11 @@
 <a data-v="profil" href="#profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>Profil</a>
 </nav>
 
-<script src="i18n.js?v=50"></script>
+<script src="i18n.js?v=51"></script>
 <script src="config.js?v=40"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.78.0"></script>
 <script>if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.78.0/dist/umd/supabase.js"><\/script>')</script>
-<script src="app.js?v=151"></script>
+<script src="app.js?v=152"></script>
 <script src="noel.js?v=3"></script>
 </body>
 </html>

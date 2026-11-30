@@ -1329,6 +1329,8 @@
     "Enregistrement impossible, réessayez.": "Speichern nicht möglich, nochmals versuchen.",
     "Pas encore de discussion privée. Touchez un membre juste en dessous pour lui écrire.": "Noch kein privates Gespräch. Tippen Sie unten auf ein Mitglied, um ihm zu schreiben.",
     "Nouveau": "Neu",
+    "Voir les bateaux à louer": "Mietboote ansehen",
+    "J'ai loué un bateau : scanner le QR": "Boot gemietet: QR scannen",
     "J'ai loué un bateau : suivi de sécurité": "Ich habe ein Boot gemietet: Sicherheitsverfolgung",
     "Scannez le QR code du loueur au départ": "Scannen Sie bei der Abfahrt den QR-Code des Vermieters",
     "Au moment de partir, le loueur vous montre un QR code. Scannez-le ici : il voit où vous êtes pendant la location et peut vous aider en cas de problème. Vous gardez la main et pouvez arrêter le partage à tout moment.": "Bei der Abfahrt zeigt Ihnen der Vermieter einen QR-Code. Scannen Sie ihn hier: er sieht während der Miete, wo Sie sind, und kann Ihnen bei Problemen helfen. Sie können die Freigabe jederzeit beenden.",
