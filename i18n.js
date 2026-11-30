@@ -14,6 +14,8 @@
   /* textes exacts */
   var D = {
     /* ajouts nov. 2026 */
+    "Changer mon mot de passe": "Mein Passwort ändern",
+    "Mot de passe, déconnexion, suppression": "Passwort, Abmelden, Löschen",
     "Choisissez votre nouveau mot de passe, puis validez.": "Wählen Sie Ihr neues Passwort und bestätigen Sie.",
     "Renvoyer l'e-mail": "E-Mail erneut senden",
     "Ce lien a déjà servi ou a expiré (il ne marche qu'une fois et pendant 1 heure). Tapez votre e-mail puis « Mot de passe oublié ? » pour en recevoir un nouveau.": "Dieser Link wurde bereits verwendet oder ist abgelaufen (er funktioniert nur einmal und 1 Stunde lang). Geben Sie Ihre E-Mail ein und tippen Sie auf « Passwort vergessen? », um einen neuen zu erhalten.",

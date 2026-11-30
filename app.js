@@ -310,7 +310,7 @@ $("auGo").onclick = function () {
   p.then(function (r) {
     if (r.error) { m.textContent = authErr(r.error); return; }
     if (authMode === "up" && !r.data.session) { m.className = "okm"; m.textContent = "Presque fini ! Ouvrez l'e-mail reçu et touchez le lien de confirmation, puis revenez vous connecter."; setAuthMode("in"); $("auMsg").className = "okm"; $("auMsg").textContent = "Lien de confirmation envoyé à " + em + "."; return; }
-    if (authMode === "reset") { toast("Mot de passe modifié"); authMode = "in"; }
+    if (authMode === "reset") { toast("Mot de passe modifié"); authMode = "in"; location.hash = "profil"; }
     $("auPass").value = "";
   }).catch(function () { m.textContent = "Pas de connexion internet ?"; }).then(function () { $("auGo").disabled = false; });
 };
@@ -321,6 +321,8 @@ function fgLock(sec) {
   (function tick() { var r = sec - Math.floor((Date.now() - t0) / 1000); if (r <= 0) { clearInterval(fgT); b.disabled = false; b.textContent = "Renvoyer l'e-mail"; return; } b.textContent = "Renvoyer l'e-mail dans " + r + " s"; })();
   fgT = setInterval(function () { var r = sec - Math.floor((Date.now() - t0) / 1000); if (r <= 0) { clearInterval(fgT); $("auForgot").disabled = false; $("auForgot").textContent = "Renvoyer l'e-mail"; } else $("auForgot").textContent = "Renvoyer l'e-mail dans " + r + " s"; }, 1000);
 }
+/* changer son mot de passe une fois connecté (sans e-mail) */
+$("pPass").onclick = function () { if (!real()) return; location.hash = "compte"; setTimeout(function () { setAuthMode("reset"); $("auPass").value = ""; try { $("auPass").focus(); } catch (e) {} }, 60); };
 $("auForgot").onclick = function () {
   var em = $("auEmail").value.trim(), m = $("auMsg"), b = $("auForgot");
   if (!/^\S+@\S+\.\S+$/.test(em)) { m.className = "err"; m.textContent = "Indiquez d'abord votre e-mail ci-dessus."; return; }
