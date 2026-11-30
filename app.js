@@ -3354,6 +3354,33 @@ function lrRefresh() {
     });
   });
 }
+/* modifier les horaires d'une location (client en avance, prolongation…) */
+function lrHoraire(l) {
+  var md = modal("Horaires · " + l.bateau), bx = md.bx, dur = ts(l.fin) - ts(l.debut), live = l.statut !== "attente";
+  bx.appendChild(el("div", "mu", "Actuellement : " + dtTxt(l.debut) + " → " + hhmm(l.fin)));
+  var dl = el("label", "l", "Départ"), di = el("input", "f"); di.type = "datetime-local"; di.value = dtLocal(new Date(ts(l.debut))); di.disabled = live; bx.appendChild(dl); bx.appendChild(di);
+  if (live) bx.appendChild(el("div", "mu", "La location a commencé : seul le retour peut être changé."));
+  var kp = el("label", "chk"), kc = el("input"); kc.type = "checkbox"; kc.checked = true; kp.appendChild(kc); kp.appendChild(document.createTextNode(" Garder la même durée")); if (!live) bx.appendChild(kp);
+  var nw = el("button", "btn sm", "Départ maintenant"); nw.type = "button"; if (!live) bx.appendChild(nw);
+  var fl = el("label", "l", "Retour prévu"), fi = el("input", "f"); fi.type = "datetime-local"; fi.value = dtLocal(new Date(ts(l.fin))); bx.appendChild(fl); bx.appendChild(fi);
+  var q = el("div", "row"); q.style.cssText = "flex-wrap:wrap;gap:6px;margin-top:8px";
+  [[30, "+30 min"], [60, "+1 h"], [120, "+2 h"]].forEach(function (x) { var b = el("button", "btn g sm", "Retour " + x[1]); b.type = "button"; b.onclick = function () { var f = new Date(fi.value); fi.value = dtLocal(new Date(f.getTime() + x[0] * 6e4)); }; q.appendChild(b); });
+  bx.appendChild(q);
+  di.onchange = function () { if (kc.checked) { var d = new Date(di.value); if (!isNaN(d)) fi.value = dtLocal(new Date(d.getTime() + dur)); } };
+  nw.onclick = function () { var d = new Date(); d.setSeconds(0, 0); di.value = dtLocal(d); di.onchange(); };
+  var msg = el("div", "err"); bx.appendChild(msg);
+  var sv = el("button", "btn", "Enregistrer"); sv.type = "button"; sv.style.marginTop = "10px"; bx.appendChild(sv);
+  sv.onclick = function () {
+    var d = live ? new Date(ts(l.debut)) : new Date(di.value), f = new Date(fi.value); msg.textContent = "";
+    if (isNaN(d) || isNaN(f) || f <= d) { msg.textContent = "Le retour doit être après le départ."; return; }
+    sv.disabled = true;
+    sb.rpc("suivi_horaire", { l: l.id, d: d.toISOString(), f: f.toISOString() }).then(function (r) {
+      sv.disabled = false;
+      if (r.error) { var e = r.error.message || ""; msg.textContent = /conflit/.test(e) ? "Ce bateau est déjà loué sur ce créneau (" + e.replace(/^.*conflit\s*/, "") + "). Choisissez d'autres heures." : /longue/.test(e) ? "14 jours au maximum." : /finie/.test(e) ? "Cette location est terminée." : "Modification impossible, réessayez."; return; }
+      md.close(); toast("Horaires modifiés" + (l.locataire || live ? " · le locataire est prévenu" : "")); lrRefresh();
+    });
+  };
+}
 function lrQr(l) {
   var md = modal("QR code · " + l.bateau), bx = md.bx;
   bx.appendChild(el("p", "mu", l.statut === "attente" ? "Le locataire scanne ce code avec l'appareil photo de son téléphone, puis accepte le partage de sa position." : "Location en cours. Si le locataire change de téléphone ou a fermé l'appli, il scanne à nouveau ce code puis touche « C'est moi : reprendre le suivi ici »."));
@@ -3956,6 +3983,7 @@ function lrRender() {
     var row = el("div", "lr-acts");
     function bt(txt, cls, fn) { var b = el("button", "btn sm" + (cls ? " " + cls : ""), txt); b.type = "button"; b.onclick = fn; row.appendChild(b); return b; }
     if (!ended) bt("QR code", "g", function () { lrQr(l); });
+    if (!ended) bt("Modifier les horaires", "g", function () { lrHoraire(l); });
     if (!ended && !ed.depart) bt("État des lieux départ", "main", function () { lrEdl(l, "depart"); });
     else if (ed.depart && !ed.retour && l.statut !== "attente" && l.statut !== "annulee") bt("État des lieux retour", "main", function () { lrEdl(l, "retour"); });
     if (ed.depart || ed.retour) bt("Voir l'état des lieux", "g", function () { lrEdlView(l); });
@@ -3991,11 +4019,42 @@ $("lrAdd").onclick = function () {
 };
 
 /* ----- côté locataire ----- */
+/* lecteur de QR code intégré : la caméra du téléphone, sans passer par Chrome */
+function qrParse(t) { t = String(t || "").trim(); var m = t.match(/suivi=([A-Za-z0-9]{6})/); if (m) return m[1].toUpperCase(); return /^[A-Za-z0-9]{6}$/.test(t) ? t.toUpperCase() : ""; }
+function qrScan(done) {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast("Caméra indisponible sur ce téléphone : tapez le code."); return; }
+  var md = modal("Scanner le QR code"), bx = md.bx, stream = null, stop = false, det = null, cv = document.createElement("canvas"), cx = cv.getContext("2d", { willReadFrequently: true });
+  bx.appendChild(el("p", "mu", "Visez le QR code que vous montre le loueur."));
+  var v = document.createElement("video"); v.setAttribute("playsinline", ""); v.muted = true; v.className = "qr-vid"; bx.appendChild(v);
+  var st = el("div", "mu", "Ouverture de la caméra…"); bx.appendChild(st);
+  var oldClose = md.close; md.close = function () { stop = true; if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); oldClose(); };
+  bx.parentNode.onclick = function (e) { if (e.target === bx.parentNode) md.close(); }; bx.querySelector(".ph-x").onclick = md.close;
+  function found(t) { var c = qrParse(t); if (!c) { st.textContent = "Ce QR code n'est pas un code de location Nauticonnect."; return false; } try { navigator.vibrate && navigator.vibrate(120); } catch (e) {} md.close(); done(c); return true; }
+  function loop() {
+    if (!stop && !document.body.contains(v)) { stop = true; if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); }
+    if (stop) return;
+    if (v.readyState >= 2) {
+      if (det) { det.detect(v).then(function (r) { if (r && r[0] && found(r[0].rawValue)) return; requestAnimationFrame(loop); }).catch(function () { requestAnimationFrame(loop); }); return; }
+      if (window.jsQR) { var w = v.videoWidth, h = v.videoHeight, k = Math.min(1, 640 / w); cv.width = w * k; cv.height = h * k; cx.drawImage(v, 0, 0, cv.width, cv.height); var q = jsQR(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height); if (q && found(q.data)) return; }
+    }
+    setTimeout(function () { requestAnimationFrame(loop); }, 120);
+  }
+  function start() {
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false }).then(function (s2) {
+      if (stop) { s2.getTracks().forEach(function (t) { t.stop(); }); return; }
+      stream = s2; v.srcObject = s2; v.play(); st.textContent = "Recherche du QR code…"; loop();
+    }).catch(function () { st.textContent = "Accès à la caméra refusé : autorisez la caméra pour Nauticonnect, ou tapez le code."; });
+  }
+  if ("BarcodeDetector" in window) { try { det = new BarcodeDetector({ formats: ["qr_code"] }); } catch (e) { det = null; } }
+  if (det) start();
+  else { var sc = document.createElement("script"); sc.src = "https://unpkg.com/jsqr@1.4.0/dist/jsQR.js"; sc.onload = start; sc.onerror = function () { st.textContent = "Lecteur indisponible (pas de connexion ?). Tapez le code."; }; document.head.appendChild(sc); }
+}
 function svEnter() {
   var B = $("svBox"); if (!B) return; B.textContent = "";
   var code = (SVCODE || ls("nc-sv-code") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (!code) {
-    B.appendChild(el("p", "lead", "Vous louez un bateau ? Tapez le code donné par le loueur pour activer le suivi de sécurité pendant votre sortie."));
+    B.appendChild(el("p", "lead", "Vous louez un bateau ? Scannez le QR code du loueur, ou tapez son code, pour activer le suivi de sécurité pendant votre sortie."));
+    var qs = el("button", "btn sv-scan", "Scanner le QR code du loueur"); qs.type = "button"; qs.onclick = function () { qrScan(function (v) { SVCODE = v; svEnter(); }); }; B.appendChild(qs);
     var c = el("div", "card"), i = el("input", "f"); i.placeholder = "Code à 6 caractères"; i.maxLength = 6; i.style.textTransform = "uppercase"; c.appendChild(i);
     var ok = el("button", "btn", "Continuer"); ok.type = "button"; ok.style.marginTop = "8px"; ok.onclick = function () { var v = i.value.trim().toUpperCase(); if (v.length === 6) { SVCODE = v; svEnter(); } else toast("Le code fait 6 caractères."); }; c.appendChild(ok); B.appendChild(c); return;
   }
@@ -4164,6 +4223,15 @@ function svRapHide() { SVRAP = null; svRapLast = 0; var o = $("svRap"); if (o) o
 function svStop() { svRapHide(); if (svChan) { try { sb.removeChannel(svChan); } catch (e) {} svChan = null; } clearInterval(svTick); if (svWatch != null) { try { navigator.geolocation.clearWatch(svWatch); } catch (e) {} } svWatch = null; if (svWake) { try { svWake.release(); } catch (e) {} } svWake = null; ls("nc-sv-id", ""); ls("nc-sv-code", ""); SVCODE = ""; svInfo = ""; }
 document.addEventListener("visibilitychange", function () { if (!document.hidden) { svLock(); var sid = ls("nc-sv-id"); if (sid && sb) sb.from("suivi_loc").select("statut,rappel_t,rappel_vu,rappel_motif").eq("id", sid).maybeSingle().then(function (r) { var n = r.data; if (n && n.statut === "en_cours" && n.rappel_t && !n.rappel_vu) svRappel(n.rappel_motif || "", sid); }); } });
 setInterval(function () { if (cur() === "suivi") svBanner(); }, 30000);
+/* le loueur a peut-être modifié les horaires : on revérifie chaque minute */
+setInterval(function () {
+  var c = ls("nc-sv-code"); if (!sb || !SVA || !c || cur() !== "suivi") return;
+  sb.rpc("suivi_apercu", { c: c }).then(function (r) {
+    var a = r.data; if (!a || !SVA) return;
+    if (ts(a.fin) !== ts(SVA.fin) || ts(a.debut) !== ts(SVA.debut)) { SVA = a; toast("Votre heure de retour a été modifiée : " + hhmm(a.fin), 6000); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} svEnter(); }
+    else if (a.statut === "terminee" || a.statut === "annulee") svEnter();
+  });
+}, 60000);
 /* chronomètre du locataire : temps restant avant l'heure de retour */
 function svTimer() {
   var e = $("svTm"), a = SVA; if (!e || !a) return;
