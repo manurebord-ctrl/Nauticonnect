@@ -3805,49 +3805,145 @@ function lrMaintEdit(n) {
 var LRDAY = null, LR_H0 = 7, LR_H1 = 24;
 function lrDay0(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
 /* planning en plein écran : 1 h ≈ 1 cm, défilement horizontal, noms et horaires dans les blocs */
-var LRBIG = null;
+var LRBIG = null, LRBIGV = "jour", LRBRES = [];
 function lrPlanOpen(l) { lrTab("jour"); LROPEN[l.id] = true; var c = $("lrc-" + l.id); if (c) { c.open = true; if (c.closest(".lr-hist")) c.closest(".lr-hist").open = true; setTimeout(function () { try { c.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }, 60); } }
+/* état d'une location pour la couleur : ok (en mer), wait (pas parti), pb (problème), end (terminée) */
+function lrPlState(l) {
+  if (l.statut === "terminee") return ["end", ""];
+  if (l.statut === "attente") return ["wait", "pas encore parti"];
+  var P = LRP[l.id] || [], p = P[P.length - 1];
+  if (l.hors_zone) return ["pb", "hors zone"]; if (l.statut === "stoppee") return ["pb", "partage arrêté"];
+  if (Date.now() > ts(l.fin)) return ["pb", "en retard"];
+  if (!p || Date.now() - ts(p.t) > 18e5) return ["pb", "sans nouvelles"];
+  return ["ok", ""];
+}
+function lrDurTxt(ms) { var m = Math.round(ms / 6e4), h = Math.floor(m / 60); return h ? h + " h" + (m % 60 ? " " + String(m % 60).padStart(2, "0") : "") : m + " min"; }
 function lrPlanBig() {
   if (LRBIG) LRBIG.remove();
   var ov = el("div", "lr-full"); LRBIG = ov; document.body.appendChild(ov); document.body.style.overflow = "hidden";
   function close() { ov.remove(); LRBIG = null; document.body.style.overflow = ""; }
+  function fetchRes() {
+    if (!sb || !LRUID) return;
+    var d0 = (LRDAY || lrDay0(Date.now())).getTime();
+    sb.from("reservations").select("loc,personnes,statut,client_nom,debut,fin,bateau").eq("loueur", LRUID).in("statut", ["demande", "acceptee"]).lt("debut", new Date(d0 + 8 * 864e5).toISOString()).gt("fin", new Date(d0 - 864e5).toISOString()).then(function (r) { LRBRES = r.data || []; if (LRBIG === ov) draw(false); });
+  }
+  function head(title, prev, next) {
+    var hd = el("div", "lr-fhd");
+    var pv = el("button", "btn g sm", "‹"); pv.type = "button"; pv.setAttribute("aria-label", "Précédent"); pv.onclick = prev;
+    var nx = el("button", "btn g sm", "›"); nx.type = "button"; nx.setAttribute("aria-label", "Suivant"); nx.onclick = next;
+    var sg = el("div", "lr-seg"); [["jour", "Jour"], ["sem", "Semaine"]].forEach(function (v) { var b = el("button", v[0] === LRBIGV ? "on" : "", v[1]); b.type = "button"; b.onclick = function () { LRBIGV = v[0]; draw(true); }; sg.appendChild(b); });
+    var x = el("button", "ph-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Fermer"); x.onclick = close;
+    hd.appendChild(pv); hd.appendChild(el("b", 0, title)); hd.appendChild(nx); hd.appendChild(sg); hd.appendChild(x); ov.appendChild(hd);
+  }
+  function dayLocs(d0) { return LRL.filter(function (l) { return l.statut !== "annulee" && ts(l.debut) < d0 + 864e5 && ts(l.fin) > d0; }); }
+  function boatList(day) { var B = lrFleet().slice(); day.forEach(function (l) { if (B.indexOf(l.bateau) < 0) B.push(l.bateau); }); return B; }
+  /* occupation sur 8 h – 20 h */
+  function occ(locs, d0) { var o0 = d0 + 8 * 36e5, o1 = d0 + 20 * 36e5, m = 0; locs.forEach(function (l) { m += Math.max(0, Math.min(o1, ts(l.fin)) - Math.max(o0, ts(l.debut))); }); return Math.min(100, Math.round(m / (o1 - o0) * 100)); }
   function draw(scrollNow) {
     ov.textContent = ""; if (!LRDAY) LRDAY = lrDay0(Date.now());
-    var d0 = LRDAY.getTime(), a = d0 + LR_H0 * 36e5, HW = 64, NW = 104, nh = LR_H1 - LR_H0, today = lrDay0(Date.now()).getTime() === d0;
-    var hd = el("div", "lr-fhd");
-    var pv = el("button", "btn g sm", "‹"); pv.type = "button"; pv.setAttribute("aria-label", "Jour précédent"); pv.onclick = function () { LRDAY = lrDay0(d0 - 864e5 + 2 * 36e5); draw(true); lrPlanDraw(); };
-    var nx = el("button", "btn g sm", "›"); nx.type = "button"; nx.setAttribute("aria-label", "Jour suivant"); nx.onclick = function () { LRDAY = lrDay0(d0 + 864e5 + 2 * 36e5); draw(true); lrPlanDraw(); };
-    var x = el("button", "ph-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Fermer"); x.onclick = close;
-    hd.appendChild(pv); hd.appendChild(el("b", 0, (today ? "Aujourd'hui · " : "") + LRDAY.toLocaleDateString("fr-CH", { weekday: "long", day: "numeric", month: "long" }))); hd.appendChild(nx); hd.appendChild(x);
-    ov.appendChild(hd);
+    if (LRBIGV === "sem") return drawWeek();
+    var d0 = LRDAY.getTime(), a = d0 + LR_H0 * 36e5, z = d0 + LR_H1 * 36e5, HW = 64, nh = LR_H1 - LR_H0, now = Date.now(), today = lrDay0(now).getTime() === d0;
+    head((today ? "Aujourd'hui · " : "") + LRDAY.toLocaleDateString("fr-CH", { weekday: "long", day: "numeric", month: "long" }),
+      function () { LRDAY = lrDay0(d0 - 864e5 + 2 * 36e5); draw(true); lrPlanDraw(); fetchRes(); }, function () { LRDAY = lrDay0(d0 + 864e5 + 2 * 36e5); draw(true); lrPlanDraw(); fetchRes(); });
+    var lg = el("div", "lr-leg"); [["ok", "En mer"], ["wait", "Pas encore parti"], ["pb", "Problème"], ["end", "Terminée"], ["rs", "Réservation en ligne"], ["free", "Libre · touchez pour louer"]].forEach(function (k) { var sp = el("span"); sp.appendChild(el("i", "lr-lg " + k[0])); sp.appendChild(document.createTextNode(k[1])); lg.appendChild(sp); }); ov.appendChild(lg);
     if (!today) { var td = el("button", "linkb", "Revenir à aujourd'hui"); td.type = "button"; td.style.margin = "0 14px"; td.onclick = function () { LRDAY = null; draw(true); lrPlanDraw(); }; ov.appendChild(td); }
-    var day = LRL.filter(function (l) { return l.statut !== "annulee" && ts(l.debut) < d0 + 864e5 && ts(l.fin) > d0; });
-    var boats = lrFleet().slice(); day.forEach(function (l) { if (boats.indexOf(l.bateau) < 0) boats.push(l.bateau); });
-    var sc = el("div", "lr-fsc"), g = el("div", "lr-fg"); g.style.width = (NW + nh * HW) + "px";
+    var day = dayLocs(d0), boats = boatList(day);
+    var pend = LRBRES.filter(function (r) { return r.statut === "demande" && ts(r.debut) < d0 + 864e5 && ts(r.fin) > d0; });
+    var resOf = {}; LRBRES.forEach(function (r) { if (r.loc) resOf[r.loc] = r; });
+    pend.forEach(function (r) { if (boats.indexOf(r.bateau) < 0) boats.push(r.bateau); });
+    var sc = el("div", "lr-fsc"), g = el("div", "lr-fg"); g.style.width = (128 + nh * HW + 14) + "px";
     var hr = el("div", "lr-frow lr-fhr"); hr.appendChild(el("span", "lr-fn", ""));
-    var ht = el("div", "lr-ftr"); for (var h = LR_H0; h < LR_H1; h++) { var t = el("span", "lr-fh", h + "h"); t.style.left = ((h - LR_H0) * HW) + "px"; ht.appendChild(t); } hr.appendChild(ht); g.appendChild(hr);
+    var ht = el("div", "lr-ftr"); ht.style.width = (nh * HW) + "px"; for (var h = LR_H0; h < LR_H1; h++) { var t = el("span", "lr-fh", h + "h"); t.style.left = ((h - LR_H0) * HW) + "px"; ht.appendChild(t); }
+    if (today && now > a && now < z) { var nl = el("span", "lr-nowl", hhmm(new Date(now).toISOString())); nl.style.left = ((now - a) / 36e5 * HW) + "px"; ht.appendChild(nl); }
+    hr.appendChild(ht); g.appendChild(hr);
+    var busy = 0, ca = 0;
     boats.forEach(function (n) {
-      var m = lrMaint(n), row = el("div", "lr-frow"); row.appendChild(el("span", "lr-fn", n));
+      var m = lrMaint(n), mine = day.filter(function (l) { return l.bateau === n; }).sort(function (x, y) { return ts(x.debut) - ts(y.debut); }), oc = occ(mine, d0);
+      if (mine.length) busy++; mine.forEach(function (l) { ca += +l.prix || 0; });
+      /* état du bateau maintenant */
+      var cur = mine.filter(function (l) { return (l.statut === "en_cours" || l.statut === "stoppee") && ts(l.debut) <= now + 36e5; })[0], nxt = mine.filter(function (l) { return l.statut === "attente" && ts(l.debut) > now; })[0], stc, stt;
+      if (m.rep) { stc = "end"; stt = "En réparation"; } else if (cur) { var ps = lrPlState(cur); stc = ps[0]; stt = ps[1] ? ps[1].charAt(0).toUpperCase() + ps[1].slice(1) : "En mer"; } else if (today && nxt) { stc = "wait"; stt = "Départ " + hhmm(nxt.debut); } else { stc = "free"; stt = "Libre"; }
+      var row = el("div", "lr-frow"), nm = el("span", "lr-fn"); nm.appendChild(el("b", 0, n)); var sm = el("small"); sm.appendChild(el("i", "lr-lg " + stc)); sm.appendChild(document.createTextNode(stt + (m.rep ? "" : " · " + oc + " %"))); nm.appendChild(sm); row.appendChild(nm);
       var tr = el("div", "lr-ftr" + (m.rep ? " rep" : "")); tr.style.width = (nh * HW) + "px";
+      var px = function (t2) { return (t2 - a) / 36e5 * HW; };
       for (var h = 1; h < nh; h++) { var gl = el("i", "lr-pgl"); gl.style.left = (h * HW) + "px"; tr.appendChild(gl); }
-      if (m.rep) tr.appendChild(el("span", "lr-prep", "En réparation"));
-      day.filter(function (l) { return l.bateau === n; }).forEach(function (l) {
-        var s = Math.max(a, ts(l.debut)), f = Math.min(a + nh * 36e5, ts(l.fin)); if (f <= s) return;
-        var k = el("button", "lr-pb lr-fb " + l.statut); k.type = "button";
-        k.style.left = ((s - a) / 36e5 * HW) + "px"; k.style.width = Math.max(26, (f - s) / 36e5 * HW) + "px";
-        k.appendChild(el("b", 0, l.locataire_nom || "Location")); k.appendChild(el("span", 0, hhmm(l.debut) + "–" + hhmm(l.fin)));
-        k.onclick = function () { close(); lrPlanOpen(l); };
-        tr.appendChild(k);
+      if (m.rep) { tr.appendChild(el("span", "lr-prep", "En réparation")); }
+      var occs = [];
+      mine.forEach(function (l) {
+        var s1 = Math.max(a, ts(l.debut)), f1 = Math.min(z, ts(l.fin)); if (f1 <= s1) return; occs.push([ts(l.debut), ts(l.fin)]);
+        var st = lrPlState(l), rr = resOf[l.id], k = el("button", "lr-pb lr-fb st-" + st[0]); k.type = "button";
+        k.style.left = px(s1) + "px"; k.style.width = Math.max(26, px(f1) - px(s1) - 2) + "px";
+        k.appendChild(el("b", 0, (l.locataire_nom || (rr && rr.client_nom) || "Location") + (rr && rr.personnes ? " · " + rr.personnes + " pers." : "") + (st[0] === "pb" ? " ⚠ " + st[1] : "")));
+        var sub = hhmm(l.debut) + "–" + hhmm(l.fin);
+        if (st[0] === "ok" && now < ts(l.fin)) sub += " · " + lrDurTxt(ts(l.fin) - now) + " restant"; else if (st[0] === "wait") sub += " · pas encore parti";
+        if (rr) sub += " · en ligne";
+        k.appendChild(el("span", 0, sub)); k.title = sub;
+        k.onclick = function () { close(); lrPlanOpen(l); }; tr.appendChild(k);
       });
-      if (today) { var nw = Date.now(); if (nw > a && nw < a + nh * 36e5) { var ln = el("i", "lr-pnow"); ln.style.left = ((nw - a) / 36e5 * HW) + "px"; tr.appendChild(ln); } }
+      pend.filter(function (r) { return r.bateau === n; }).forEach(function (r) {
+        var s1 = Math.max(a, ts(r.debut)), f1 = Math.min(z, ts(r.fin)); if (f1 <= s1) return; occs.push([ts(r.debut), ts(r.fin)]);
+        var k = el("button", "lr-pb lr-fb st-rs"); k.type = "button"; k.style.left = px(s1) + "px"; k.style.width = Math.max(26, px(f1) - px(s1) - 2) + "px";
+        k.appendChild(el("b", 0, (r.client_nom || "Demande") + (r.personnes ? " · " + r.personnes + " pers." : ""))); k.appendChild(el("span", 0, hhmm(r.debut) + "–" + hhmm(r.fin) + " · demande à accepter"));
+        k.onclick = function () { close(); lrTab("resa"); }; tr.appendChild(k);
+      });
+      /* créneaux libres (pas dans le passé), au moins 30 min */
+      if (!m.rep) {
+        occs.sort(function (x, y) { return x[0] - y[0]; });
+        var from = today ? Math.max(a, Math.ceil(now / 9e5) * 9e5) : a, gaps = [];
+        occs.forEach(function (o) { if (o[0] - from >= 18e5) gaps.push([from, o[0]]); from = Math.max(from, o[1]); });
+        if (z - from >= 18e5) gaps.push([from, z]);
+        gaps.forEach(function (gp) {
+          if (gp[1] <= a || gp[0] >= z) return;
+          var fb = el("button", "lr-free"); fb.type = "button"; fb.style.left = (px(gp[0]) + 2) + "px"; fb.style.width = Math.max(24, px(gp[1]) - px(gp[0]) - 4) + "px";
+          var first = gp[0] <= (today ? Math.max(a, now) + 9e5 : a), last = gp[1] >= z;
+          fb.textContent = first && last ? "Libre toute la journée" : last ? "Libre dès " + hhmm(new Date(gp[0]).toISOString()) : first ? "Libre jusqu'à " + hhmm(new Date(gp[1]).toISOString()) : "Libre " + lrDurTxt(gp[1] - gp[0]);
+          fb.onclick = function () {
+            close(); lrNewOpen(n);
+            var d1 = new Date(gp[0]), d2 = new Date(Math.min(gp[1], gp[0] + 2 * 36e5)); $("lrDeb").value = dtLocal(d1); $("lrFin").value = dtLocal(d2);
+          };
+          tr.appendChild(fb);
+        });
+      }
+      if (today && now > a && now < z) { var ln = el("i", "lr-pnow"); ln.style.left = px(now) + "px"; tr.appendChild(ln); }
       row.appendChild(tr); g.appendChild(row);
     });
+    if (!boats.length) g.appendChild(el("p", "mu", "Ajoutez vos bateaux dans « Mes bateaux » pour voir le planning."));
     sc.appendChild(g); ov.appendChild(sc);
-    ov.appendChild(el("div", "mu lr-fft", (day.length ? day.length + " location" + (day.length > 1 ? "s" : "") + " · touchez un bloc pour l'ouvrir · " : "Aucune location ce jour · ") + "tournez le téléphone pour voir plus d'heures"));
-    var h0 = today ? Math.max(0, (Date.now() - a) / 36e5 - 1) : 1;
-    if (scrollNow !== false) setTimeout(function () { sc.scrollLeft = h0 * HW; }, 30);
+    var ft = el("div", "lr-fft"), fl = el("span"), totOcc = boats.length ? Math.round(boats.reduce(function (sum, n) { return sum + occ(day.filter(function (l) { return l.bateau === n; }), d0); }, 0) / boats.length) : 0;
+    fl.appendChild(el("b", 0, day.length + " location" + (day.length > 1 ? "s" : ""))); fl.appendChild(document.createTextNode(" · " + busy + " bateau" + (busy > 1 ? "x" : "") + " occupé" + (busy > 1 ? "s" : "") + " · occupation du jour ")); fl.appendChild(el("b", 0, totOcc + " %"));
+    ft.appendChild(fl); if (ca) { var fr = el("span"); fr.appendChild(el("b", 0, "CHF " + Math.round(ca).toLocaleString("fr-CH"))); fr.appendChild(document.createTextNode(" prévus")); ft.appendChild(fr); }
+    ov.appendChild(ft);
+    if (scrollNow !== false) { var h0 = today ? Math.max(0, (now - a) / 36e5 - 1.5) : 1.5; setTimeout(function () { sc.scrollLeft = h0 * HW; }, 30); }
   }
-  draw(true);
+  function drawWeek() {
+    var w0 = LRDAY.getTime(), days = []; for (var i = 0; i < 7; i++) days.push(lrDay0(w0 + i * 864e5 + 2 * 36e5).getTime());
+    var f = function (t2, o) { return new Date(t2).toLocaleDateString("fr-CH", o); };
+    head(f(days[0], { day: "numeric", month: "short" }) + " – " + f(days[6], { day: "numeric", month: "short" }),
+      function () { LRDAY = lrDay0(w0 - 7 * 864e5 + 2 * 36e5); draw(true); fetchRes(); }, function () { LRDAY = lrDay0(w0 + 7 * 864e5 + 2 * 36e5); draw(true); fetchRes(); });
+    var all = [], seenL = {}; days.forEach(function (d) { dayLocs(d).forEach(function (l) { if (!seenL[l.id]) { seenL[l.id] = 1; all.push(l); } }); }); var boats = boatList(all), now0 = lrDay0(Date.now()).getTime();
+    var sc = el("div", "lr-fsc"), tb = el("div", "lr-wk"); tb.style.gridTemplateColumns = "112px repeat(7, minmax(64px, 1fr))";
+    tb.appendChild(el("span", ""));
+    days.forEach(function (d) { var hc = el("span", "lr-wkh" + (d === now0 ? " td" : "")); hc.appendChild(el("b", 0, f(d, { weekday: "short" }))); hc.appendChild(document.createTextNode(" " + f(d, { day: "numeric" }))); tb.appendChild(hc); });
+    boats.forEach(function (n) {
+      var m = lrMaint(n); tb.appendChild(el("span", "lr-wkn", n));
+      days.forEach(function (d) {
+        var L = dayLocs(d).filter(function (l) { return l.bateau === n; }), pd = LRBRES.filter(function (r) { return r.statut === "demande" && r.bateau === n && ts(r.debut) < d + 864e5 && ts(r.fin) > d; }), o = occ(L, d);
+        var c = el("button", "lr-wkc" + (d === now0 ? " td" : "") + (m.rep && d === now0 ? " rep" : "")); c.type = "button";
+        c.style.setProperty("--o", o + "%");
+        c.appendChild(el("b", 0, L.length ? L.length + " loc." : "—")); c.appendChild(el("span", 0, L.length ? o + " %" : "libre"));
+        if (pd.length) c.appendChild(el("i", "lr-wkd", pd.length + " dem."));
+        c.onclick = function () { LRDAY = lrDay0(d + 2 * 36e5); LRBIGV = "jour"; draw(true); lrPlanDraw(); };
+        tb.appendChild(c);
+      });
+    });
+    if (!boats.length) tb.appendChild(el("p", "mu", "Ajoutez vos bateaux dans « Mes bateaux »."));
+    sc.appendChild(tb); ov.appendChild(sc);
+    var ca = all.reduce(function (sum, l) { return sum + (+l.prix || 0); }, 0), ft = el("div", "lr-fft"), fl = el("span");
+    fl.appendChild(el("b", 0, all.length + " location" + (all.length > 1 ? "s" : "") + " sur 7 jours")); fl.appendChild(document.createTextNode(" · touchez un jour pour l'ouvrir")); ft.appendChild(fl);
+    if (ca) { var fr = el("span"); fr.appendChild(el("b", 0, "CHF " + Math.round(ca).toLocaleString("fr-CH"))); fr.appendChild(document.createTextNode(" prévus")); ft.appendChild(fr); }
+    ov.appendChild(ft);
+  }
+  draw(true); fetchRes();
 }
 function lrPlanDraw() {
   var W = $("lrPlanB"); if (!W || !LOUEUR) return; W.textContent = ""; if (!LRDAY) LRDAY = lrDay0(Date.now());
