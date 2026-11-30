@@ -312,13 +312,36 @@ $("auGo").onclick = function () {
     $("auPass").value = "";
   }).catch(function () { m.textContent = "Pas de connexion internet ?"; }).then(function () { $("auGo").disabled = false; });
 };
+/* mot de passe oublié : un seul envoi par minute, bouton bloqué avec compte à rebours */
+var fgT = null;
+function fgLock(sec) {
+  var b = $("auForgot"), t0 = Date.now(); clearInterval(fgT); b.disabled = true;
+  (function tick() { var r = sec - Math.floor((Date.now() - t0) / 1000); if (r <= 0) { clearInterval(fgT); b.disabled = false; b.textContent = "Renvoyer l'e-mail"; return; } b.textContent = "Renvoyer l'e-mail dans " + r + " s"; })();
+  fgT = setInterval(function () { var r = sec - Math.floor((Date.now() - t0) / 1000); if (r <= 0) { clearInterval(fgT); $("auForgot").disabled = false; $("auForgot").textContent = "Renvoyer l'e-mail"; } else $("auForgot").textContent = "Renvoyer l'e-mail dans " + r + " s"; }, 1000);
+}
 $("auForgot").onclick = function () {
-  var em = $("auEmail").value.trim(), m = $("auMsg");
+  var em = $("auEmail").value.trim(), m = $("auMsg"), b = $("auForgot");
   if (!/^\S+@\S+\.\S+$/.test(em)) { m.className = "err"; m.textContent = "Indiquez d'abord votre e-mail ci-dessus."; return; }
+  if (b.disabled) return; b.disabled = true;
   sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname }).then(function (r) {
-    m.className = r.error ? "err" : "okm"; m.textContent = r.error ? authErr(r.error) : "E-mail envoyé : touchez le lien pour choisir un nouveau mot de passe.";
-  });
+    var lim = r.error && (r.error.status === 429 || /rate|after \d+ seconds/i.test(r.error.message || "")), sec = lim ? (+((r.error.message || "").match(/after (\d+) seconds/) || [])[1] || 60) : 60;
+    if (r.error && !lim) { b.disabled = false; m.className = "err"; m.textContent = authErr(r.error); return; }
+    m.className = "okm"; m.textContent = lim ? "Un e-mail vient déjà d'être envoyé à " + em + ". Ouvrez-le (pensez aux spams) ou patientez avant d'en redemander un." : "E-mail envoyé à " + em + ". Ouvrez-le et touchez le lien une seule fois, puis choisissez votre nouveau mot de passe. Pas reçu ? Regardez dans les spams ou l'onglet « Promotions ».";
+    fgLock(sec);
+  }).catch(function () { b.disabled = false; m.className = "err"; m.textContent = "Pas de connexion internet ?"; });
 };
+/* lien de l'e-mail déjà utilisé ou expiré : message clair au lieu d'une page muette */
+(function () {
+  var h = location.hash + "&" + location.search; if (!/error_code=|error=access_denied/.test(h)) return;
+  var exp = /otp_expired|expired|invalid/i.test(decodeURIComponent(h));
+  try { history.replaceState(null, "", location.pathname + "#compte"); } catch (e) { location.hash = "compte"; }
+  setTimeout(function () {
+    if (location.hash !== "#compte") location.hash = "compte";
+    setAuthMode("in"); var m = $("auMsg"); m.className = "err";
+    m.textContent = exp ? "Ce lien a déjà servi ou a expiré (il ne marche qu'une fois et pendant 1 heure). Tapez votre e-mail puis « Mot de passe oublié ? » pour en recevoir un nouveau." : "Le lien n'a pas fonctionné. Tapez votre e-mail puis « Mot de passe oublié ? » pour en recevoir un nouveau.";
+    $("auForgot").hidden = false;
+  }, 600);
+})();
 function onSession(s, ev) {
   var was = uid; session = s; uid = s ? s.user.id : null; guest = !!(s && s.user && s.user.is_anonymous);
   if (ev === "PASSWORD_RECOVERY") { location.hash = "compte"; setAuthMode("reset"); }

@@ -14,6 +14,9 @@
   /* textes exacts */
   var D = {
     /* ajouts nov. 2026 */
+    "Renvoyer l'e-mail": "E-Mail erneut senden",
+    "Ce lien a déjà servi ou a expiré (il ne marche qu'une fois et pendant 1 heure). Tapez votre e-mail puis « Mot de passe oublié ? » pour en recevoir un nouveau.": "Dieser Link wurde bereits verwendet oder ist abgelaufen (er funktioniert nur einmal und 1 Stunde lang). Geben Sie Ihre E-Mail ein und tippen Sie auf « Passwort vergessen? », um einen neuen zu erhalten.",
+    "Le lien n'a pas fonctionné. Tapez votre e-mail puis « Mot de passe oublié ? » pour en recevoir un nouveau.": "Der Link hat nicht funktioniert. Geben Sie Ihre E-Mail ein und tippen Sie auf « Passwort vergessen? », um einen neuen zu erhalten.",
     "Louer un bateau": "Boot mieten",
     "Réservez chez les loueurs du lac": "Reservieren Sie bei den Vermietern am See",
     "Réservez un bateau chez les loueurs professionnels du Léman, directement dans l'appli. Le loueur confirme, vous naviguez.": "Reservieren Sie ein Boot bei den professionellen Vermietern am Genfersee, direkt in der App. Der Vermieter bestätigt, Sie fahren los.",
