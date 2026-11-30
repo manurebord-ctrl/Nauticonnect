@@ -274,7 +274,7 @@ function setAuthMode(m) {
   $("auPassL").textContent = m === "in" ? "Mot de passe" : "Mot de passe (8 caractères min.)";
   $("auPass").autocomplete = m === "in" ? "current-password" : "new-password";
   $("auEmail").parentNode.querySelector('label[for="auEmail"]').hidden = reset; $("auEmail").hidden = reset;
-  $("auForgot").hidden = m !== "in";
+  $("auForgot").hidden = m !== "in"; if (m !== "in") $("auOtp").hidden = true;
   $("auMsg").textContent = ""; $("auMsg").className = "err";
   if (real() && !reset) { $("auMsg").className = "okm"; $("auMsg").textContent = "Vous êtes connecté."; }
 }
@@ -331,8 +331,27 @@ $("auForgot").onclick = function () {
     var lim = r.error && (r.error.status === 429 || /rate|after \d+ seconds/i.test(r.error.message || "")), sec = lim ? (+((r.error.message || "").match(/after (\d+) seconds/) || [])[1] || 60) : 60;
     if (r.error && !lim) { b.disabled = false; m.className = "err"; m.textContent = authErr(r.error); return; }
     m.className = "okm"; m.textContent = lim ? "Un e-mail vient déjà d'être envoyé à " + em + ". Ouvrez-le (pensez aux spams) ou patientez avant d'en redemander un." : "E-mail envoyé à " + em + ". Ouvrez-le et touchez le lien une seule fois, puis choisissez votre nouveau mot de passe. Pas reçu ? Regardez dans les spams ou l'onglet « Promotions ».";
-    fgLock(sec);
+    fgLock(sec); $("auOtp").hidden = false; $("auCode").value = ""; $("auOtpMsg").textContent = "";
   }).catch(function () { b.disabled = false; m.className = "err"; m.textContent = "Pas de connexion internet ?"; });
+};
+/* réinitialisation par code : marche même si le lien de l'e-mail s'ouvre ailleurs que dans l'appli */
+$("auOtpGo").onclick = function () {
+  var em = $("auEmail").value.trim(), code = $("auCode").value.replace(/\D/g, ""), pw = $("auNew").value, m = $("auOtpMsg"), b = $("auOtpGo");
+  m.className = "err";
+  if (!/^\S+@\S+\.\S+$/.test(em)) { m.textContent = "Indiquez votre e-mail tout en haut."; return; }
+  if (code.length < 6) { m.textContent = "Tapez le code à 6 chiffres reçu par e-mail."; return; }
+  if (pw.length < 8) { m.textContent = "Le nouveau mot de passe doit faire au moins 8 caractères."; return; }
+  b.disabled = true; m.className = "mu"; m.textContent = "Vérification…";
+  sb.auth.verifyOtp({ email: em, token: code, type: "recovery" }).then(function (r) {
+    if (r.error) throw r.error;
+    return sb.auth.updateUser({ password: pw });
+  }).then(function (r) {
+    if (r && r.error) throw r.error;
+    $("auOtp").hidden = true; $("auNew").value = ""; $("auCode").value = ""; toast("Mot de passe modifié · vous êtes connecté"); authMode = "in"; location.hash = "";
+  }).catch(function (e) {
+    var t = (e && e.message) || "";
+    m.className = "err"; m.textContent = /expired|invalid|token/i.test(t) ? "Code incorrect ou expiré. Vérifiez-le, ou redemandez un e-mail." : /password/i.test(t) ? "Mot de passe refusé : choisissez-en un autre (8 caractères min.)." : "Ça n'a pas marché. Réessayez dans un instant.";
+  }).then(function () { b.disabled = false; });
 };
 /* lien de l'e-mail déjà utilisé ou expiré : message clair au lieu d'une page muette */
 (function () {

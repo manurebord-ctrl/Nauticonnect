@@ -14,6 +14,18 @@
   /* textes exacts */
   var D = {
     /* ajouts nov. 2026 */
+    "Entrez le code reçu par e-mail": "Geben Sie den per E-Mail erhaltenen Code ein",
+    "Le code est dans l'e-mail « Réinitialiser votre mot de passe ». Pas besoin de toucher le lien.": "Der Code steht in der E-Mail « Passwort zurücksetzen ». Sie müssen den Link nicht antippen.",
+    "Nouveau mot de passe (8 caractères min.)": "Neues Passwort (mind. 8 Zeichen)",
+    "Valider mon nouveau mot de passe": "Neues Passwort bestätigen",
+    "Indiquez votre e-mail tout en haut.": "Geben Sie oben Ihre E-Mail an.",
+    "Tapez le code à 6 chiffres reçu par e-mail.": "Geben Sie den 6-stelligen Code aus der E-Mail ein.",
+    "Le nouveau mot de passe doit faire au moins 8 caractères.": "Das neue Passwort muss mindestens 8 Zeichen haben.",
+    "Vérification…": "Überprüfung…",
+    "Mot de passe modifié · vous êtes connecté": "Passwort geändert · Sie sind angemeldet",
+    "Code incorrect ou expiré. Vérifiez-le, ou redemandez un e-mail.": "Code falsch oder abgelaufen. Prüfen Sie ihn oder fordern Sie eine neue E-Mail an.",
+    "Mot de passe refusé : choisissez-en un autre (8 caractères min.).": "Passwort abgelehnt: Wählen Sie ein anderes (mind. 8 Zeichen).",
+    "Ça n'a pas marché. Réessayez dans un instant.": "Das hat nicht geklappt. Versuchen Sie es gleich nochmal.",
     "Changer mon mot de passe": "Mein Passwort ändern",
     "Mot de passe, déconnexion, suppression": "Passwort, Abmelden, Löschen",
     "Choisissez votre nouveau mot de passe, puis validez.": "Wählen Sie Ihr neues Passwort und bestätigen Sie.",
