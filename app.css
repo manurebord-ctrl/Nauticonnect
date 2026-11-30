@@ -1174,3 +1174,14 @@ nav a[data-v="profil"] .dot.adm{right:14%}
 .lr-mapc{padding:0;overflow:hidden}.lr-mapc .lfmap{margin:0;border-radius:0}
 .lr-tip{background:#fff;border:1px solid rgba(0,0,0,.12);border-radius:7px;box-shadow:0 1px 4px rgba(0,0,0,.12);color:#0E2A3B;font-weight:700;padding:2px 7px}.lr-tip.no{color:#A2281A}
 .lr-pill{flex:none;font-size:12px;font-weight:800;padding:3px 9px;border-radius:11px}.lr-pill.no{background:#FDE4E1;color:#A2281A}
+/* Espace modérateur rangé en blocs */
+.adm-h{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);margin:22px 2px 8px}
+.adm-todo{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-left:0;background:#fff4d6}
+.adm-todo>b{width:100%}
+.adm-todo.ok{background:#e6f4ea}.adm-todo.ok b{color:var(--ok)}
+.st-tabs{display:flex;gap:6px;margin:6px 0 12px}
+.adm-grp{margin-top:22px}
+.adm-grp>summary{cursor:pointer;list-style:none;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);padding:10px 2px;font-weight:600}
+.adm-grp>summary::-webkit-details-marker{display:none}
+.adm-grp>summary::after{content:" ›";display:inline-block;transition:transform .2s}
+.adm-grp[open]>summary::after{transform:rotate(90deg)}

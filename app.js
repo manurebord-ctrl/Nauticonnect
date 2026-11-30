@@ -2792,11 +2792,22 @@ function admPoll(force) {
   if (!isAdmin || (!force && Date.now() - admT < 60000)) return; admT = Date.now();
   sb.from("partenaire_demandes").select("id", { count: "exact", head: true }).eq("statut", "nouvelle").then(function (r) { if (r.count != null && r.count !== ADM_PD) { ADM_PD = r.count; admDots(); } });
 }
+/* haut de l'Espace modérateur : ce qu'il y a à traiter */
+function admTodo(ev, pd) {
+  var B = $("admTodo"); if (!B) return; B.hidden = !isAdmin; if (!isAdmin) return; B.textContent = "";
+  if (!ev && !pd) { B.className = "card adm-todo ok"; B.appendChild(el("b", 0, "Rien à traiter ✓")); return; }
+  B.className = "card adm-todo"; B.appendChild(el("b", 0, "À traiter"));
+  [[ev, "evAdmin", ev > 1 ? " événements à valider" : " événement à valider"], [pd, "pdBox", pd > 1 ? " demandes de partenariat" : " demande de partenariat"]].forEach(function (x) {
+    if (!x[0]) return; var b = el("button", "btn sm", x[0] + x[2] + " ›"); b.type = "button";
+    b.onclick = function () { var d = $(x[1]); d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); }; B.appendChild(b);
+  });
+}
 function admDots() {
   var ev = isAdmin ? EV.filter(function (e) { return e.statut === "attente"; }).length : 0, pd = isAdmin ? ADM_PD : 0, n = ev + pd;
   function dot(host, k, v) { if (!host) return; var d = host.querySelector(".dot.adm"); if (!v) { if (d) d.remove(); return; } if (!d) { d = el("span", "dot adm"); host.appendChild(d); } d.textContent = v; }
   dot($("admLink"), 0, n); dot($("mnAdm"), 0, n); dot(document.querySelector('nav a[data-v="profil"]'), 0, n);
   dot(document.querySelector("#pdBox>summary>b"), 0, pd); dot(document.querySelector("#evAdmin>summary>b"), 0, ev);
+  admTodo(ev, pd);
 }
 document.addEventListener("visibilitychange", function () { if (!document.hidden) admPoll(true); });
 function renderAll() {
@@ -2806,7 +2817,7 @@ function renderAll() {
   if (v === "panne") renderPanne(); else if (v === "ponton") renderPonton();
   else if (v === "avis") renderAvis(); else if (v === "ports") renderPorts(); else if (v === "meteo") { moDraw(); renderMeteoFeed(); renderPhotoMod(); loadWind(); wxRender(); loadLac(); renderLac(); fcLoad(); renderVpMeteo(); }
   else if (v === "profil") { notifUI(); renderMyBadges(); }
-  else if (v === "admin") { $("dashBox").hidden = !isAdmin; $("rbBox").hidden = !isAdmin; $("bkBox").hidden = !isAdmin; $("modBox").hidden = !isAdmin; $("mbBox").hidden = !isAdmin; drawPfQueue(); renderEvAdmin(); pdLoad(); }
+  else if (v === "admin") { $("stBox").hidden = !isAdmin; $("chBox").hidden = !isAdmin; $("bkBox").hidden = !isAdmin; $("modBox").hidden = !isAdmin; $("mbBox").hidden = !isAdmin; drawPfQueue(); renderEvAdmin(); pdLoad(); }
   else if (v === "sorties") renderSorties(); else if (v === "carnet") renderCarnet(); else if (v === "aide") renderAide();
   else if (v === "webcams") renderWebcams(); else if (v === "restos") renderRestos(); else if (v === "epaves") renderEpaves();
   else if (v === "noeuds") renderNoeuds(); else if (v === "annonces") renderAnnonces(); else if (v === "location") renderLoc(); else if (v === "evenements") renderEvents();
@@ -3108,7 +3119,11 @@ function renderMyBadges() {
 })();
 
 /* ================= TABLEAU DE BORD ADMIN ================= */
-$("dashBox").addEventListener("toggle", function () { if (this.open) loadDash(); });
+/* statistiques : une seule carte, 2 onglets (tableau de bord / rubriques) */
+var stTab = "dash";
+function stShow(k) { stTab = k; $("stDash").hidden = k !== "dash"; $("stRb").hidden = k !== "rb"; Array.prototype.forEach.call($("stTabs").children, function (b) { b.classList.toggle("g", b.dataset.st !== k); }); if (k === "dash") loadDash(); else loadRb(); }
+Array.prototype.forEach.call($("stTabs").children, function (b) { b.onclick = function () { stShow(b.dataset.st); }; });
+$("stBox").addEventListener("toggle", function () { if (this.open) stShow(stTab); });
 function loadDash() {
   var D = $("dash"); D.textContent = ""; D.appendChild(el("p", "mu", "Chargement…"));
   sb.rpc("stats_admin").then(function (r) {
@@ -3169,7 +3184,6 @@ $("bkGo").onclick = function () {
   });
 };
 $("bkShare").onclick = function () { if (bkFile) navigator.share({ files: [bkFile], title: bkFile.name }).catch(function () {}); };
-$("rbBox").addEventListener("toggle", function () { if (this.open) loadRb(); });
 Array.prototype.forEach.call($("rbPer").querySelectorAll("button"), function (b) { b.onclick = function () { rbJ = +b.dataset.j; loadRb(); }; });
 function loadRb() {
   Array.prototype.forEach.call($("rbPer").querySelectorAll("button"), function (b) { b.className = "btn sm" + (+b.dataset.j === rbJ ? "" : " g"); });
