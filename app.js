@@ -3440,9 +3440,9 @@ function lrLoad() {
 function lrTitles() {
   var b = $("lrLink"), m = LOUEUR && LOUEUR.membre, t = m ? "Suivi de mes locations" : "Espace loueur";
   if (b) { b.hidden = !LOUEUR; b.textContent = t; } var jl = $("lrJoinLink"); if (jl) jl.hidden = !!LOUEUR || !uid; var h = $("lrH1"); if (h) h.textContent = t;
-  var pv = $("lrPub"); if (pv) pv.hidden = !LOUEUR || m;
+  var pv = $("lrPub"); if (pv) pv.hidden = !LOUEUR || m; lrTilesSync();
 }
-function lrTeamBanner() { var b = $("lrTeamBan"); if (b) { b.hidden = !lrIsTeam(); b.textContent = lrIsTeam() ? "Vous gérez la flotte de " + (LOUEUR.nom || "votre loueur") + "." : ""; } var tb = $("lrTeam"); if (tb) tb.hidden = !LOUEUR; }
+function lrTeamBanner() { var b = $("lrTeamBan"); if (b) { b.hidden = !lrIsTeam(); b.textContent = lrIsTeam() ? "Vous gérez la flotte de " + (LOUEUR.nom || "votre loueur") + "." : ""; } var tb = $("lrTeam"); if (tb) tb.hidden = !LOUEUR; lrTilesSync(); }
 function lrEnter() {
   lrTitles(); if (!LOUEUR) lrJoinUI(); else { lrTeamBanner(); lrTeamDraw(); }
   clearInterval(lrTimer);
@@ -3628,15 +3628,39 @@ function lrTrajet(l) {
   });
 }
 /* ===== cockpit loueur : bandeau du jour, onglets, tuiles de bateaux, nouvelle location en fenêtre ===== */
+var LRT = [
+  ["jour", "Aujourd'hui", '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'],
+  ["plan", "Planning", '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
+  ["flotte", "Mes bateaux", '<path d="M12 3v12M12 4l7 9h-7M3 17l2 4h14l2-4z"/>'],
+  ["pub", "Publier", '<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1zM17 9a4 4 0 0 1 0 6"/>', "lrPub"],
+  ["stats", "Statistiques", '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', "lrStats"],
+  ["avis", "Avis clients", '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z"/>', "lrAvis"],
+  ["team", "Équipe", '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>', "lrTeam"],
+  ["set", "Réglages", '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>', "lrSet"],
+  ["info", "Comment ça marche", '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>', "lrInfo"]
+];
 var LRTAB = ls("nc-lr-tab") || "jour", LRNEWMD = null;
+if (!LRT.some(function (x) { return x[0] === LRTAB; })) LRTAB = "jour";
+(function () {
+  var G = $("lrTabs"); if (!G) return;
+  LRT.forEach(function (x) {
+    var b = el("button", "adm-tile"); b.type = "button"; b.dataset.t = x[0];
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + x[2] + "</svg>";
+    b.appendChild(el("span", 0, x[1]));
+    b.onclick = function () { lrTab(x[0]); var w = $("lrTabs"); setTimeout(function () { try { window.scrollTo({ top: w.getBoundingClientRect().bottom + window.pageYOffset - 60, behavior: "smooth" }); } catch (e) {} }, 40); };
+    G.appendChild(b);
+  });
+})();
+function lrTilesSync() { LRT.forEach(function (x) { if (!x[3]) return; var e = $(x[3]), b = document.querySelector('#lrTabs [data-t="' + x[0] + '"]'); if (e && b) b.hidden = e.hidden; }); }
 function lrTab(t) {
-  LRTAB = t; ls("nc-lr-tab", t);
-  Array.prototype.forEach.call(document.querySelectorAll("#lrTabs button"), function (b) { var on = b.dataset.t === t; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
-  Array.prototype.forEach.call(document.querySelectorAll("#v-loueur .lr-pane"), function (p) { p.hidden = p.dataset.p !== t; });
+  LRTAB = t; ls("nc-lr-tab", t); lrTilesSync();
+  var it = LRT.filter(function (x) { return x[0] === t; })[0] || LRT[0], sub = it[3], pane = sub ? "plus" : t;
+  Array.prototype.forEach.call(document.querySelectorAll("#lrTabs .adm-tile"), function (b) { b.classList.toggle("on", b.dataset.t === t); });
+  Array.prototype.forEach.call(document.querySelectorAll("#v-loueur .lr-pane"), function (p) { p.hidden = p.dataset.p !== pane; });
+  LRT.forEach(function (x) { if (!x[3]) return; var e = $(x[3]); if (!e) return; var on = x[0] === t; e.classList.toggle("adm-off", !on); if (on && e.tagName === "DETAILS") e.open = true; });
   if (t === "jour" && LRMAP) setTimeout(function () { try { LRMAP.invalidateSize(); } catch (e) {} }, 60);
-  if (t === "plus" && $("lrStats").open) lrStatsDraw();
+  if (t === "stats") { try { lrStatsDraw(); } catch (e) {} }
 }
-Array.prototype.forEach.call(document.querySelectorAll("#lrTabs button"), function (b) { b.onclick = function () { lrTab(b.dataset.t); window.scrollTo({ top: 0, behavior: "smooth" }); }; });
 lrTab(LRTAB);
 /* fenêtre « Nouvelle location » : le formulaire existant est déplacé dans la fenêtre, puis remis en place */
 function lrNewOpen(boat) {
