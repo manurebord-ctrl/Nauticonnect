@@ -3804,6 +3804,51 @@ function lrMaintEdit(n) {
 /* --- planning : vue jour, bateau par bateau --- */
 var LRDAY = null, LR_H0 = 7, LR_H1 = 24;
 function lrDay0(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
+/* planning en plein écran : 1 h ≈ 1 cm, défilement horizontal, noms et horaires dans les blocs */
+var LRBIG = null;
+function lrPlanOpen(l) { lrTab("jour"); LROPEN[l.id] = true; var c = $("lrc-" + l.id); if (c) { c.open = true; if (c.closest(".lr-hist")) c.closest(".lr-hist").open = true; setTimeout(function () { try { c.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }, 60); } }
+function lrPlanBig() {
+  if (LRBIG) LRBIG.remove();
+  var ov = el("div", "lr-full"); LRBIG = ov; document.body.appendChild(ov); document.body.style.overflow = "hidden";
+  function close() { ov.remove(); LRBIG = null; document.body.style.overflow = ""; }
+  function draw(scrollNow) {
+    ov.textContent = ""; if (!LRDAY) LRDAY = lrDay0(Date.now());
+    var d0 = LRDAY.getTime(), a = d0 + LR_H0 * 36e5, HW = 64, NW = 104, nh = LR_H1 - LR_H0, today = lrDay0(Date.now()).getTime() === d0;
+    var hd = el("div", "lr-fhd");
+    var pv = el("button", "btn g sm", "‹"); pv.type = "button"; pv.setAttribute("aria-label", "Jour précédent"); pv.onclick = function () { LRDAY = lrDay0(d0 - 864e5 + 2 * 36e5); draw(true); lrPlanDraw(); };
+    var nx = el("button", "btn g sm", "›"); nx.type = "button"; nx.setAttribute("aria-label", "Jour suivant"); nx.onclick = function () { LRDAY = lrDay0(d0 + 864e5 + 2 * 36e5); draw(true); lrPlanDraw(); };
+    var x = el("button", "ph-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Fermer"); x.onclick = close;
+    hd.appendChild(pv); hd.appendChild(el("b", 0, (today ? "Aujourd'hui · " : "") + LRDAY.toLocaleDateString("fr-CH", { weekday: "long", day: "numeric", month: "long" }))); hd.appendChild(nx); hd.appendChild(x);
+    ov.appendChild(hd);
+    if (!today) { var td = el("button", "linkb", "Revenir à aujourd'hui"); td.type = "button"; td.style.margin = "0 14px"; td.onclick = function () { LRDAY = null; draw(true); lrPlanDraw(); }; ov.appendChild(td); }
+    var day = LRL.filter(function (l) { return l.statut !== "annulee" && ts(l.debut) < d0 + 864e5 && ts(l.fin) > d0; });
+    var boats = lrFleet().slice(); day.forEach(function (l) { if (boats.indexOf(l.bateau) < 0) boats.push(l.bateau); });
+    var sc = el("div", "lr-fsc"), g = el("div", "lr-fg"); g.style.width = (NW + nh * HW) + "px";
+    var hr = el("div", "lr-frow lr-fhr"); hr.appendChild(el("span", "lr-fn", ""));
+    var ht = el("div", "lr-ftr"); for (var h = LR_H0; h < LR_H1; h++) { var t = el("span", "lr-fh", h + "h"); t.style.left = ((h - LR_H0) * HW) + "px"; ht.appendChild(t); } hr.appendChild(ht); g.appendChild(hr);
+    boats.forEach(function (n) {
+      var m = lrMaint(n), row = el("div", "lr-frow"); row.appendChild(el("span", "lr-fn", n));
+      var tr = el("div", "lr-ftr" + (m.rep ? " rep" : "")); tr.style.width = (nh * HW) + "px";
+      for (var h = 1; h < nh; h++) { var gl = el("i", "lr-pgl"); gl.style.left = (h * HW) + "px"; tr.appendChild(gl); }
+      if (m.rep) tr.appendChild(el("span", "lr-prep", "En réparation"));
+      day.filter(function (l) { return l.bateau === n; }).forEach(function (l) {
+        var s = Math.max(a, ts(l.debut)), f = Math.min(a + nh * 36e5, ts(l.fin)); if (f <= s) return;
+        var k = el("button", "lr-pb lr-fb " + l.statut); k.type = "button";
+        k.style.left = ((s - a) / 36e5 * HW) + "px"; k.style.width = Math.max(26, (f - s) / 36e5 * HW) + "px";
+        k.appendChild(el("b", 0, l.locataire_nom || "Location")); k.appendChild(el("span", 0, hhmm(l.debut) + "–" + hhmm(l.fin)));
+        k.onclick = function () { close(); lrPlanOpen(l); };
+        tr.appendChild(k);
+      });
+      if (today) { var nw = Date.now(); if (nw > a && nw < a + nh * 36e5) { var ln = el("i", "lr-pnow"); ln.style.left = ((nw - a) / 36e5 * HW) + "px"; tr.appendChild(ln); } }
+      row.appendChild(tr); g.appendChild(row);
+    });
+    sc.appendChild(g); ov.appendChild(sc);
+    ov.appendChild(el("div", "mu lr-fft", (day.length ? day.length + " location" + (day.length > 1 ? "s" : "") + " · touchez un bloc pour l'ouvrir · " : "Aucune location ce jour · ") + "tournez le téléphone pour voir plus d'heures"));
+    var h0 = today ? Math.max(0, (Date.now() - a) / 36e5 - 1) : 1;
+    if (scrollNow !== false) setTimeout(function () { sc.scrollLeft = h0 * HW; }, 30);
+  }
+  draw(true);
+}
 function lrPlanDraw() {
   var W = $("lrPlanB"); if (!W || !LOUEUR) return; W.textContent = ""; if (!LRDAY) LRDAY = lrDay0(Date.now());
   var d0 = LRDAY.getTime(), a = d0 + LR_H0 * 36e5, b = d0 + LR_H1 * 36e5, span = b - a, today = lrDay0(Date.now()).getTime() === d0;
@@ -3812,6 +3857,7 @@ function lrPlanDraw() {
   var nx = el("button", "btn g sm", "›"); nx.type = "button"; nx.setAttribute("aria-label", "Jour suivant"); nx.onclick = function () { LRDAY = lrDay0(d0 + 864e5 + 2 * 36e5); lrPlanDraw(); };
   var lb = el("b", 0, (today ? "Aujourd'hui · " : "") + LRDAY.toLocaleDateString("fr-CH", { weekday: "long", day: "numeric", month: "long" }));
   nav.appendChild(pv); nav.appendChild(lb); nav.appendChild(nx); W.appendChild(nav);
+  var big = el("button", "btn sm lr-pbig", "Agrandir le planning"); big.type = "button"; big.onclick = lrPlanBig; W.appendChild(big);
   if (!today) { var td = el("button", "linkb", "Revenir à aujourd'hui"); td.type = "button"; td.onclick = function () { LRDAY = null; lrPlanDraw(); }; W.appendChild(td); }
   var day = LRL.filter(function (l) { return l.statut !== "annulee" && ts(l.debut) < d0 + 864e5 && ts(l.fin) > d0; });
   var boats = lrFleet().slice(); day.forEach(function (l) { if (boats.indexOf(l.bateau) < 0) boats.push(l.bateau); });
