@@ -2036,7 +2036,9 @@ $("pdGo").onclick = function () {
     ok.disabled = true;
     sb.from("partenaire_demandes").insert(d).then(function (r) {
       ok.disabled = false; if (r.error) { msg.textContent = "Envoi impossible, réessayez ou écrivez à " + ((window.NC_CONFIG || {}).contact || "info@nauticonnect.ch") + "."; return; }
-      bx.textContent = ""; bx.appendChild(el("b", 0, "Merci, votre demande est envoyée !")); bx.appendChild(el("p", "mu", "Nous vous recontactons rapidement : " + d.contact));
+      while (bx.children.length > 1) bx.removeChild(bx.lastChild); /* garde l'en-tête avec la croix */
+      bx.appendChild(el("b", 0, "Merci, votre demande est envoyée !")); bx.appendChild(el("p", "mu", "Nous vous recontactons rapidement : " + d.contact));
+      var cl = el("button", "btn", "Fermer"); cl.type = "button"; cl.onclick = md.close; bx.appendChild(cl);
     });
   };
 };
