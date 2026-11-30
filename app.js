@@ -4104,7 +4104,8 @@ function svEnter() {
       go.disabled = true;
       sb.rpc("suivi_accepter", { c: code, nom: nm.value.trim() }).then(function (q) {
         go.disabled = false;
-        if (q.error) { toast(/tot/.test(q.error.message) ? "Le suivi s'active 30 minutes avant le départ (" + dtTxt(ts(a.debut) - 18e5) + "). Revenez à ce moment-là avec ce même lien." : /pris/.test(q.error.message) ? "Code déjà utilisé sur un autre téléphone." : /finie/.test(q.error.message) ? "Cette location est terminée." : "Activation impossible, réessayez.", 6000); return; }
+        if (q.error) { if (/tot/.test(q.error.message)) { sb.rpc("suivi_attendre", { c: code }).then(function () {}); toast("Le suivi s'active 30 minutes avant le départ (" + dtTxt(ts(a.debut) - 18e5) + "). Nauticonnect vous enverra une notification 15 min avant le départ, ou revenez avec ce même lien.", 8000); return; }
+        toast( /pris/.test(q.error.message) ? "Code déjà utilisé sur un autre téléphone." : /finie/.test(q.error.message) ? "Cette location est terminée." : "Activation impossible, réessayez.", 6000); return; }
         ls("nc-sv-code", code); ls("nc-sv-id", q.data.id); svStart(q.data.id); svEnter();
       });
     };
