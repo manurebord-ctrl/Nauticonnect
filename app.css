@@ -1196,3 +1196,5 @@ nav a[data-v="profil"] .dot.adm{right:14%}
 .lr-grid{margin:12px 0 14px}
 .adm-tile .dot{position:absolute;top:6px;right:6px;margin:0}
 .adm-tile[hidden]{display:none}
+.lr-gh{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);font-weight:700;margin:18px 2px 0}
+#lrResa:empty::after{content:"Aucune demande de réservation en attente.";display:block;color:var(--mu);padding:6px 2px}
