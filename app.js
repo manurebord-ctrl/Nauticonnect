@@ -2061,7 +2061,7 @@ function pdPhotoCopy(path) {
 function pdLoad() {
   var B = $("pdBox"); if (!B) return; B.hidden = !isAdmin; if (!isAdmin) return;
   sb.from("partenaire_demandes").select("*").order("t", { ascending: false }).limit(50).then(function (r) {
-    var L = $("pdList"), D = r.data || [], nv = D.filter(function (x) { return x.statut === "nouvelle"; }); L.textContent = "";
+    var L = $("pdList"), D = r.data || [], nv = D.filter(function (x) { return x.statut === "nouvelle"; }); L.textContent = ""; ADM_PD = nv.length; admDots();
     $("pdSum").textContent = nv.length ? nv.length + (nv.length > 1 ? " nouvelles demandes" : " nouvelle demande") : "Aucune demande en attente";
     if (!D.length) { L.appendChild(el("p", "mu", "Aucune demande pour l'instant.")); return; }
     D.forEach(function (x) {
@@ -2678,8 +2678,21 @@ function moForm() {
 }
 /* signalements récents près d'une position (pour les loueurs) */
 function moNear(la, lo, r, h) { return MO.filter(function (o) { return o.type !== "calme" && Date.now() - ts(o.t) < (h || 1) * 36e5 && km(la, lo, o.lat, o.lon) <= (r || 5); }); }
+/* pastille rouge « à traiter » pour l'admin : demandes de partenariat et événements en attente */
+var ADM_PD = 0, admT = 0;
+function admPoll(force) {
+  if (!isAdmin || (!force && Date.now() - admT < 60000)) return; admT = Date.now();
+  sb.from("partenaire_demandes").select("id", { count: "exact", head: true }).eq("statut", "nouvelle").then(function (r) { if (r.count != null && r.count !== ADM_PD) { ADM_PD = r.count; admDots(); } });
+}
+function admDots() {
+  var ev = isAdmin ? EV.filter(function (e) { return e.statut === "attente"; }).length : 0, pd = isAdmin ? ADM_PD : 0, n = ev + pd;
+  function dot(host, k, v) { if (!host) return; var d = host.querySelector(".dot.adm"); if (!v) { if (d) d.remove(); return; } if (!d) { d = el("span", "dot adm"); host.appendChild(d); } d.textContent = v; }
+  dot($("admLink"), 0, n); dot($("mnAdm"), 0, n); dot(document.querySelector('nav a[data-v="profil"]'), 0, n);
+  dot(document.querySelector("#pdBox>summary>b"), 0, pd); dot(document.querySelector("#evAdmin>summary>b"), 0, ev);
+}
+document.addEventListener("visibilitychange", function () { if (!document.hidden) admPoll(true); });
 function renderAll() {
-  var al = $("admLink"); if (al) al.hidden = !realAdmin;
+  var al = $("admLink"); if (al) al.hidden = !realAdmin; admPoll(); admDots();
   renderHome(); renderFeed(); renderHomeSorties(); renderVd();
   var v = cur();
   if (v === "panne") renderPanne(); else if (v === "ponton") renderPonton();

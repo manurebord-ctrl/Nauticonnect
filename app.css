@@ -1117,3 +1117,7 @@ details.lrit>summary{padding-right:40px}
 .rcard .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.rcard .acts a,.rcard .acts button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:11px 4px;display:flex;align-items:center;justify-content:center;min-width:0}
 .rc-hero{display:block;width:calc(100% + 32px);margin:-16px -16px 12px;aspect-ratio:16/9;object-fit:cover;border-radius:16px 16px 0 0;cursor:zoom-in}
 .rcard.partner .rc-hero+.pbadge,.rcard.partner .pbadge{margin-top:0}
+/* pastille admin « à traiter » */
+nav a[data-v="profil"] .dot.adm{right:14%}
+#admLink{position:relative}#admLink .dot.adm{position:absolute;top:-7px;right:-4px;margin:0;box-shadow:0 0 0 2px var(--bg)}
+#mnAdm .dot.adm,summary b .dot.adm{margin-left:8px;vertical-align:2px}
