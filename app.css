@@ -1151,3 +1151,18 @@ nav a[data-v="profil"] .dot.adm{right:14%}
 #lrNew .btn{width:100%}
 @media (prefers-color-scheme:dark){.lr-hero{background:#0B2440}.lr-tabs button.on{background:#4aa8dc;border-color:#4aa8dc;color:#08202e}
 .lr-tile.no{background:#3A1717}.lr-tile.no,.lr-tile.no .lt-who{color:#F7C1C1}.lr-tile.sea{background:#0E2A45;color:#B5D4F4}.lr-tile.wait{background:#36260C;color:#FAC775}.lr-tile.free{background:#1C2E10;color:#C0DD97}.lr-tile.rep{background:#2C2C2A;color:#D3D1C7}}
+/* réservation en ligne (nov. 2026) */
+.lo-lr{font-size:13px;font-weight:800;color:#185FA5}
+.lo-ct{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}.lo-ct .btn{width:100%;text-align:center}
+.resa-it{display:flex;flex-direction:column;gap:4px}
+.resa-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.resa-st{font-size:12px;font-weight:800;padding:4px 10px;border-radius:20px;white-space:nowrap;background:#F1EFE8;color:#444441}
+.resa-st.wait{background:#FAEEDA;color:#854F0B}.resa-st.ok{background:#EAF3DE;color:#27500A}.resa-st.no{background:#FCEBEB;color:#A32D2D}
+.resa-a,.lr-rq-a{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.lr-rq-a .btn{flex:1}
+.resa-busy{margin-top:12px;font-size:14px;padding:10px 12px;border-radius:12px;background:var(--bg)}.resa-busy.no{background:#FCEBEB;color:#791F1F}
+.resa-pr{margin:8px 0;font-size:14px;font-weight:700}
+.lr-rh{font-size:17px;margin:4px 0 8px}
+.lr-rq{border:2px solid #BA7517;display:flex;flex-direction:column;gap:4px}.lr-rq-t{font:800 17px var(--fd)}
+.lr-tabs button .dot{margin-left:4px;vertical-align:1px}
+#lrLink{position:relative}#lrLink .dot.rs{position:absolute;top:-7px;right:-4px;margin:0;box-shadow:0 0 0 2px var(--bg)}
+.lr-tabs button{position:relative}.lr-tabs button .dot{position:absolute;top:-7px;right:-4px;margin:0;box-shadow:0 0 0 2px var(--bg)}
