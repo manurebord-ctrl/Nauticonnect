@@ -22,6 +22,8 @@ function toast(t, ms) { var d = $("toastEl"); if (!d) { d = el("div", "toast"); 
 var CFG = window.NC_CONFIG || {};
 var configured = /^https:\/\/.+/.test(CFG.url || "") && (CFG.key || "").length > 30;
 var sb = null;
+/* lien « mot de passe oublié » : on le repère AVANT que Supabase lise puis efface l'adresse (sinon l'écran « nouveau mot de passe » ne s'ouvrait pas) */
+var NC_RECOV = /type=recovery/.test(location.hash + location.search);
 if (configured && window.supabase) sb = window.supabase.createClient(CFG.url, CFG.key);
 var session = null, uid = null, isAdmin = false, guest = false;
 /* guest = visiteur sans compte (connexion anonyme Supabase, invisible pour lui) */
@@ -344,7 +346,7 @@ $("auForgot").onclick = function () {
 })();
 function onSession(s, ev) {
   var was = uid; session = s; uid = s ? s.user.id : null; guest = !!(s && s.user && s.user.is_anonymous);
-  if (ev === "PASSWORD_RECOVERY") { location.hash = "compte"; setAuthMode("reset"); }
+  if (ev === "PASSWORD_RECOVERY") { NC_RECOV = false; location.hash = "compte"; setAuthMode("reset"); }
   if (uid !== was) {
     isAdmin = false; realAdmin = false;
     LOUEUR = null; if (uid) lrLoad(); if (uid) sb.from("admins").select("uid").eq("uid", uid).then(function (r) { realAdmin = !!(r.data && r.data.length); if (realAdmin) ls("nc-adm", "1"); applyView(); if (realAdmin) load("photos"); renderAll(); });
@@ -2795,7 +2797,7 @@ if (!configured || !sb) {
 /* la connexion passe AVANT l'affichage : une erreur d'affichage ne doit jamais empêcher de se connecter */
 if (sb) {
   sb.auth.onAuthStateChange(function (ev, s) { if (ev === "INITIAL_SESSION") return; if (ev === "TOKEN_REFRESHED") { session = s; return; } try { onSession(s, ev); } catch (e) { showErr(e); } });
-  sb.auth.getSession().then(function (r) { try { onSession(r.data.session, "INITIAL"); } catch (e) { showErr(e); } if (!r.data.session) { subscribeAll(); loadAll(); } });
+  sb.auth.getSession().then(function (r) { var rec = NC_RECOV && r.data.session; NC_RECOV = false; try { onSession(r.data.session, rec ? "PASSWORD_RECOVERY" : "INITIAL"); } catch (e) { showErr(e); } if (rec) setTimeout(function () { location.hash = "compte"; setAuthMode("reset"); var m = $("auMsg"); if (m) { m.className = "okm"; m.textContent = "Choisissez votre nouveau mot de passe, puis validez."; } }, 400); if (!r.data.session) { subscribeAll(); loadAll(); } });
 }
 try { route(); } catch (e) { showErr(e); }
 
