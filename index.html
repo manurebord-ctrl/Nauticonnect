@@ -216,6 +216,7 @@
 <details class="card acc" id="mbBox" hidden><summary><b>Gestion des membres</b><span class="mu">Admin · modifier ou supprimer un compte</span></summary>
 <input class="f" id="admQ" placeholder="Rechercher : pseudo, bateau, e-mail, port" style="margin:4px 0 10px"><div id="admList"></div></details>
 <details class="card acc" id="dashBox" hidden><summary><b>Tableau de bord</b><span class="mu">Admin · membres, activité, visites</span></summary><div id="dash"></div></details>
+<details class="card acc" id="bkBox" hidden><summary><b>Sauvegarde des données</b><span class="mu" id="bkSum">Admin · copie de sécurité à garder chez vous</span></summary><div class="mu" style="margin:4px 0 10px">Télécharge un fichier avec toutes les données de l'appli (membres, messages, alertes, locations, avis…). Gardez-le sur votre téléphone ou sur Google Drive. Une fois par mois suffit. En plus, une copie automatique est faite chaque nuit sur le serveur (14 derniers jours).</div><div class="row"><button class="btn" id="bkGo" type="button">Télécharger une sauvegarde</button><button class="btn g" id="bkShare" type="button" hidden>Envoyer vers Drive…</button></div><div class="mu" id="bkMsg" style="margin-top:8px"></div></details>
 <details class="card acc" id="rbBox" hidden><summary><b>Rubriques les plus utilisées</b><span class="mu">Admin · fréquentation par jour</span></summary><div class="rb-per" id="rbPer"><button class="btn sm" data-j="1">Aujourd'hui</button><button class="btn g sm" data-j="2">Hier</button><button class="btn g sm" data-j="7">7 jours</button><button class="btn g sm" data-j="30">30 jours</button></div><div id="rbOut"></div></details>
 <details class="card acc" id="pdBox" hidden><summary><b>Demandes de partenariat</b><span class="mu" id="pdSum">Restaurateurs qui veulent être mis en avant</span></summary><div id="pdList"></div></details>
 <details class="card acc" id="pfQueueBox" hidden><summary><b>Photos de profil des membres</b><span class="mu">Admin · retirer en cas d'abus</span></summary><div id="pfQueue"></div></details>
@@ -729,7 +730,7 @@
 <script src="config.js?v=40"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.78.0"></script>
 <script>if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.78.0/dist/umd/supabase.js"><\/script>')</script>
-<script src="app.js?v=154"></script>
+<script src="app.js?v=155"></script>
 <script src="noel.js?v=3"></script>
 </body>
 </html>

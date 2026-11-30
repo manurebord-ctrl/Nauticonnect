@@ -2806,7 +2806,7 @@ function renderAll() {
   if (v === "panne") renderPanne(); else if (v === "ponton") renderPonton();
   else if (v === "avis") renderAvis(); else if (v === "ports") renderPorts(); else if (v === "meteo") { moDraw(); renderMeteoFeed(); renderPhotoMod(); loadWind(); wxRender(); loadLac(); renderLac(); fcLoad(); renderVpMeteo(); }
   else if (v === "profil") { notifUI(); renderMyBadges(); }
-  else if (v === "admin") { $("dashBox").hidden = !isAdmin; $("rbBox").hidden = !isAdmin; $("modBox").hidden = !isAdmin; $("mbBox").hidden = !isAdmin; drawPfQueue(); renderEvAdmin(); pdLoad(); }
+  else if (v === "admin") { $("dashBox").hidden = !isAdmin; $("rbBox").hidden = !isAdmin; $("bkBox").hidden = !isAdmin; $("modBox").hidden = !isAdmin; $("mbBox").hidden = !isAdmin; drawPfQueue(); renderEvAdmin(); pdLoad(); }
   else if (v === "sorties") renderSorties(); else if (v === "carnet") renderCarnet(); else if (v === "aide") renderAide();
   else if (v === "webcams") renderWebcams(); else if (v === "restos") renderRestos(); else if (v === "epaves") renderEpaves();
   else if (v === "noeuds") renderNoeuds(); else if (v === "annonces") renderAnnonces(); else if (v === "location") renderLoc(); else if (v === "evenements") renderEvents();
@@ -3149,6 +3149,26 @@ function vue(r) {
   try { sb.rpc("vue", { r: r, a: a }).then(function () {}); } catch (e) {}
 }
 var rbJ = 1;
+/* sauvegarde des données (admin) */
+var bkFile = null;
+function bkInfo() { var d = ls("nc-bk-last"); $("bkSum").textContent = d ? "Dernière sauvegarde téléchargée : " + new Date(+d).toLocaleDateString("fr-CH") : "Admin · copie de sécurité à garder chez vous"; }
+bkInfo();
+$("bkGo").onclick = function () {
+  var b = this, m = $("bkMsg"); b.disabled = true; m.className = "mu"; m.textContent = "Préparation de la sauvegarde…";
+  sb.rpc("admin_sauvegarde").then(function (r) {
+    b.disabled = false;
+    if (r.error || !r.data) { m.className = "err"; m.textContent = "Sauvegarde impossible. Réessayez."; return; }
+    var txt = JSON.stringify(r.data), d = new Date(), nom = "nauticonnect-sauvegarde-" + d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + ".json";
+    var blob = new Blob([txt], { type: "application/json" });
+    try { bkFile = new File([blob], nom, { type: "application/json" }); } catch (e) { bkFile = null; }
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nom; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    ls("nc-bk-last", String(Date.now())); bkInfo();
+    var n = (r.data.profils || []).length, k = Math.round(txt.length / 1024);
+    m.className = "okm"; m.textContent = "Fichier « " + nom + " » téléchargé (" + k + " Ko, " + n + " profils). Il est dans vos Téléchargements.";
+    $("bkShare").hidden = !(bkFile && navigator.canShare && navigator.canShare({ files: [bkFile] }));
+  });
+};
+$("bkShare").onclick = function () { if (bkFile) navigator.share({ files: [bkFile], title: bkFile.name }).catch(function () {}); };
 $("rbBox").addEventListener("toggle", function () { if (this.open) loadRb(); });
 Array.prototype.forEach.call($("rbPer").querySelectorAll("button"), function (b) { b.onclick = function () { rbJ = +b.dataset.j; loadRb(); }; });
 function loadRb() {
