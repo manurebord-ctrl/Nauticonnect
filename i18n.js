@@ -14,6 +14,11 @@
   /* textes exacts */
   var D = {
     /* ajouts nov. 2026 */
+    "Photo de votre restaurant (terrasse, salle, vue…)": "Foto Ihres Restaurants (Terrasse, Saal, Aussicht…)",
+    "Changer la photo": "Foto ändern",
+    "Envoi…": "Wird gesendet…",
+    "Photo du restaurant": "Foto des Restaurants",
+    "Retirer la photo": "Foto entfernen",
     "Mettez votre restaurant en avant auprès des plaisanciers": "Machen Sie Ihr Restaurant bei den Bootsfahrern bekannt",
     "Gérer les restos partenaires": "Partnerrestaurants verwalten",
     "Admin · ajouter, modifier, supprimer": "Admin · hinzufügen, ändern, löschen",

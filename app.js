@@ -1994,6 +1994,7 @@ function renderRestos() {
   if (!S.length) L.appendChild(el("p", "mu", reFilt === "offres" ? "Pas encore d'offre membres. Les restos partenaires arrivent bientôt !" : reFilt === "user" ? "Aucune adresse ajoutée pour l'instant. Soyez le premier !" : "Aucune adresse."));
   S.forEach(function (x) {
     var c = el("div", "card rcard" + (x.pa ? " partner" : "") + (x.id === reCur ? " on" : "")); c.id = "r-" + x.id;
+    if (x.pa && x.pa.photo) { var hp = el("img", "rc-hero"); hp.alt = x.n; hp.loading = "lazy"; hp.src = photoUrl(x.pa.photo); hp.onclick = function (e) { e.stopPropagation(); window.open(hp.src, "_blank"); }; c.appendChild(hp); }
     if (x.pa) c.appendChild(el("div", "pbadge", paActive(x.pa) ? "Partenaire Nauticonnect" : "Partenariat expiré (visible par l'admin seulement)"));
     c.appendChild(el("h3", 0, x.n)); c.appendChild(el("div", "where", x.l + (x.r ? " · " + (x.r === "CH" ? "Suisse" : "France") : "")));
     var T = el("div", "tags"), ac = ACC[x.a]; if (ac) T.appendChild(el("span", "tag " + ac[1], ac[0])); if (x.u) T.appendChild(el("span", "tag us", "Ajouté par " + ((P[x.u] && P[x.u].pseudo) || "un membre"))); c.appendChild(T);
@@ -2004,7 +2005,7 @@ function renderRestos() {
       of.appendChild(ob); c.appendChild(of);
     } else if (x.pa && x.pa.offre) c.appendChild(el("div", "poffre", x.pa.offre));
     if (x.d) c.appendChild(el("div", 0, x.d));
-    c.appendChild(thumb("resto-" + x.id, x.n, "Escale : " + x.n + " (plats, terrasse, ponton…)"));
+    if (!(x.pa && x.pa.photo)) c.appendChild(thumb("resto-" + x.id, x.n, "Escale : " + x.n + " (plats, terrasse, ponton…)"));
     var A2 = el("div", "acts"), go = el("a", "p", "Y aller"); go.href = mapsSearch(x.n + " " + x.l); go.target = "_blank"; go.rel = "noopener"; A2.appendChild(go);
     if (x.la != null) { var gb = el("button", 0, "Boussole"); gb.onclick = function () { bsGuide(x.n, x.la, x.lo); }; A2.appendChild(gb); }
     if (x.pa && x.pa.tel) { var tl = el("a", 0, "Appeler"); tl.href = "tel:" + x.pa.tel.replace(/[^0-9+]/g, ""); A2.appendChild(tl); }
@@ -2025,6 +2026,10 @@ $("pdGo").onclick = function () {
   [["nom", "Nom du restaurant *", "ex. Restaurant du Port", 60], ["lieu", "Lieu *", "ex. Le Bouveret", 50]].forEach(function (x) { bx.appendChild(el("label", "l", x[1])); var i = el("input", "f"); i.maxLength = x[3]; i.placeholder = x[2]; bx.appendChild(i); F[x[0]] = i; });
   bx.appendChild(el("label", "l", "Accès en bateau")); var ac = el("select", "f"); PD_ACC.forEach(function (a) { var o = el("option", 0, a[1]); o.value = a[0]; ac.appendChild(o); }); bx.appendChild(ac); F.acces = ac;
   [["descr", "Description", "Spécialités, vue, terrasse…", 200], ["offre", "Offre réservée aux membres Nauticonnect", "ex. apéritif offert sur présentation de l'appli", 160], ["tel", "Téléphone pour les réservations", "ex. 024 123 45 67", 20], ["site", "Site web", "ex. www.monrestaurant.ch", 200], ["contact", "Votre e-mail ou téléphone pour vous recontacter *", "ex. info@monrestaurant.ch", 120]].forEach(function (x) { bx.appendChild(el("label", "l", x[1])); var i = el("input", "f"); i.maxLength = x[3]; i.placeholder = x[2]; bx.appendChild(i); F[x[0]] = i; });
+  bx.appendChild(el("label", "l", "Photo de votre restaurant (terrasse, salle, vue…)"));
+  var pl = el("label", "btn g", "Choisir une photo"), pi = el("input"); pi.type = "file"; pi.accept = "image/*"; pi.hidden = true; pl.appendChild(pi); bx.appendChild(pl);
+  var pv = el("img", "mo-ph"); pv.alt = ""; pv.hidden = true; bx.appendChild(pv);
+  pi.onchange = function () { var f = pi.files && pi.files[0]; if (f) { pv.src = URL.createObjectURL(f); pv.hidden = false; pl.firstChild.textContent = "Changer la photo"; } };
   var msg = el("div", "err"); bx.appendChild(msg);
   var ok = el("button", "btn", "Envoyer ma demande"); ok.type = "button"; ok.style.marginTop = "10px"; bx.appendChild(ok);
   ok.onclick = function () {
@@ -2033,8 +2038,10 @@ $("pdGo").onclick = function () {
     if (d.contact.length < 5) { msg.textContent = "Indiquez un e-mail ou un téléphone pour vous recontacter."; return; }
     if (d.tel && !/^[+0-9 ().\/-]{7,20}$/.test(d.tel)) { msg.textContent = "Numéro de téléphone invalide."; return; }
     if (d.site && !/^https?:\/\//.test(d.site)) d.site = "https://" + d.site;
-    ok.disabled = true;
-    sb.from("partenaire_demandes").insert(d).then(function (r) {
+    ok.disabled = true; msg.className = "mu"; msg.textContent = "Envoi…";
+    var f = pi.files && pi.files[0];
+    (f ? shrink(f, 1600).then(function (bl) { var path = "demandes/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + ".jpg"; return sb.storage.from("prives").upload(path, bl, { contentType: "image/jpeg" }).then(function (u) { return u.error ? null : path; }); }).catch(function () { return null; }) : Promise.resolve(null))
+    .then(function (ph) { if (ph) d.photo = ph; return sb.from("partenaire_demandes").insert(d); }).then(function (r) { msg.className = "err"; msg.textContent = "";
       ok.disabled = false; if (r.error) { msg.textContent = "Envoi impossible, réessayez ou écrivez à " + ((window.NC_CONFIG || {}).contact || "info@nauticonnect.ch") + "."; return; }
       while (bx.children.length > 1) bx.removeChild(bx.lastChild); /* garde l'en-tête avec la croix */
       bx.appendChild(el("b", 0, "Merci, votre demande est envoyée !")); bx.appendChild(el("p", "mu", "Nous vous recontactons rapidement : " + d.contact));
@@ -2043,6 +2050,14 @@ $("pdGo").onclick = function () {
   };
 };
 /* ---- demandes de partenariat : traitement par l'admin (Espace modérateur) ---- */
+/* copie la photo de la demande (privée) vers les photos publiques de l'admin */
+function pdPhotoCopy(path) {
+  if (!path) return Promise.resolve(null);
+  return sb.storage.from("prives").download(path).then(function (r) {
+    if (r.error || !r.data) return null; var np = uid + "/partenaire-" + Date.now() + ".jpg";
+    return sb.storage.from("photos").upload(np, r.data, { contentType: "image/jpeg" }).then(function (u) { if (u.error) return null; sb.storage.from("prives").remove([path]); return np; });
+  }).catch(function () { return null; });
+}
 function pdLoad() {
   var B = $("pdBox"); if (!B) return; B.hidden = !isAdmin; if (!isAdmin) return;
   sb.from("partenaire_demandes").select("*").order("t", { ascending: false }).limit(50).then(function (r) {
@@ -2053,11 +2068,12 @@ function pdLoad() {
       var c = el("div", "pd-it" + (x.statut !== "nouvelle" ? " done" : "")); c.appendChild(el("b", 0, x.nom + " · " + x.lieu));
       c.appendChild(el("div", "mu", ago(x.t) + " · " + (x.statut === "nouvelle" ? "à traiter" : x.statut === "acceptee" ? "acceptée" : "refusée")));
       var dl = el("div", "lr-kv"); [["Accès", (PD_ACC.filter(function (a) { return a[0] === x.acces; })[0] || ["", x.acces])[1]], ["Offre", x.offre || "—"], ["Description", x.descr || "—"], ["Téléphone", x.tel || "—"], ["Site", x.site || "—"]].forEach(function (k) { dl.appendChild(el("span", 0, k[0])); dl.appendChild(el("b", 0, k[1])); }); c.appendChild(dl);
+      if (x.photo) { var ip = el("img", "mo-ph"); ip.alt = "Photo envoyée"; c.appendChild(ip); sb.storage.from("prives").createSignedUrl(x.photo, 3600).then(function (q) { if (q.data) ip.src = q.data.signedUrl; }); }
       var ct = el("a", "btn g sm", "Contacter : " + x.contact); ct.href = /@/.test(x.contact) ? "mailto:" + x.contact + "?subject=" + encodeURIComponent("Partenariat Nauticonnect · " + x.nom) : "tel:" + x.contact.replace(/[^0-9+]/g, ""); c.appendChild(ct);
       if (x.statut === "nouvelle") {
         var row = el("div", "pd-acc"), j = el("input", "f"); j.type = "date"; var dd = new Date(); dd.setFullYear(dd.getFullYear() + 1); j.value = dd.toISOString().slice(0, 10); j.setAttribute("aria-label", "Partenaire jusqu'au");
         var ok = el("button", "btn sm", "Accepter (jusqu'à la date)"), no = el("button", "btn g sm", "Refuser"); ok.type = no.type = "button";
-        ok.onclick = function () { ok.disabled = true; sb.from("partenaires").insert({ nom: x.nom, lieu: x.lieu, acces: x.acces, offre: x.offre, descr: x.descr, tel: x.tel, site: x.site, jusqu: j.value }).then(function (r) { if (r.error) { ok.disabled = false; toast("Ajout impossible : " + r.error.message); return; } return sb.from("partenaire_demandes").update({ statut: "acceptee" }).eq("id", x.id).then(function () { toast(x.nom + " est maintenant partenaire."); load("partenaires"); pdLoad(); }); }); };
+        ok.onclick = function () { ok.disabled = true; pdPhotoCopy(x.photo).then(function (pp) { return sb.from("partenaires").insert({ nom: x.nom, lieu: x.lieu, acces: x.acces, offre: x.offre, descr: x.descr, tel: x.tel, site: x.site, jusqu: j.value, photo: pp }); }).then(function (r) { if (r.error) { ok.disabled = false; toast("Ajout impossible : " + r.error.message); return; } return sb.from("partenaire_demandes").update({ statut: "acceptee" }).eq("id", x.id).then(function () { toast(x.nom + " est maintenant partenaire."); load("partenaires"); pdLoad(); }); }); };
         no.onclick = function () { if (!no.dataset.ok) { no.dataset.ok = "1"; no.textContent = "Confirmer le refus"; return; } sb.from("partenaire_demandes").update({ statut: "refusee" }).eq("id", x.id).then(function () { pdLoad(); }); };
         row.appendChild(el("label", "l", "Partenaire jusqu'au")); row.appendChild(j); var bt = el("div", "row"); bt.appendChild(ok); bt.appendChild(no); row.appendChild(bt); c.appendChild(row);
       } else { var del = el("button", "linkb", "Effacer la demande"); del.type = "button"; del.onclick = function () { sb.from("partenaire_demandes").delete().eq("id", x.id).then(function () { pdLoad(); }); }; c.appendChild(del); }
@@ -2066,13 +2082,16 @@ function pdLoad() {
   });
 }
 /* ---- restos partenaires : gestion par l'admin ---- */
-var paEdit = null;
+var paEdit = null, paPh; /* paPh : undefined = inchangée, null = retirée, File = nouvelle */
+$("paPhIn").onchange = function () { var f = this.files && this.files[0]; if (!f) return; paPh = f; $("paPhV").src = URL.createObjectURL(f); $("paPhV").hidden = false; $("paPhRm").hidden = false; };
+$("paPhRm").onclick = function () { paPh = null; $("paPhV").hidden = true; $("paPhRm").hidden = true; $("paPhIn").value = ""; };
 function paMsg(t, ok) { $("paMsg").className = ok ? "okm" : "err"; $("paMsg").textContent = t || ""; }
 function paFill(x) {
   paEdit = x ? x.id : null;
   $("paN").value = x ? x.nom : ""; $("paL").value = x ? x.lieu : ""; $("paA").value = x ? x.acces : "port";
   $("paO").value = x ? x.offre : ""; $("paD").value = x ? x.descr : ""; $("paT").value = x ? x.tel : ""; $("paS").value = x ? x.site : "";
   var d = new Date(); d.setFullYear(d.getFullYear() + 1); $("paJ").value = x ? x.jusqu : d.toISOString().slice(0, 10);
+  paPh = undefined; $("paPhIn").value = ""; var pv = $("paPhV"); pv.hidden = !(x && x.photo); if (x && x.photo) pv.src = photoUrl(x.photo); $("paPhRm").hidden = !(x && x.photo);
   $("paSave").textContent = x ? "Enregistrer les modifications" : "Ajouter le partenaire"; $("paDel").hidden = !x; $("paNew").hidden = !x; paMsg();
   if (x) { $("paAdmin").open = true; $("paAdmin").scrollIntoView({ behavior: "smooth" }); }
 }
@@ -2086,7 +2105,8 @@ $("paSave").onclick = function () {
   if (!$("paJ").value) { paMsg("Choisissez une date de fin."); return; }
   var d = { nom: n, lieu: l, acces: $("paA").value, offre: $("paO").value.trim(), descr: $("paD").value.trim(), tel: t, site: si, jusqu: $("paJ").value };
   $("paSave").disabled = true;
-  (paEdit ? sb.from("partenaires").update(d).eq("id", paEdit) : sb.from("partenaires").insert(d)).then(function (r) {
+  (paPh ? shrink(paPh, 1600).then(function (bl) { var np = uid + "/partenaire-" + Date.now() + ".jpg"; return sb.storage.from("photos").upload(np, bl, { contentType: "image/jpeg" }).then(function (u) { return u.error ? undefined : np; }); }) : Promise.resolve(paPh === null ? null : undefined))
+  .then(function (ph) { if (ph !== undefined) d.photo = ph; return paEdit ? sb.from("partenaires").update(d).eq("id", paEdit) : sb.from("partenaires").insert(d); }).then(function (r) {
     if (r.error) { paMsg("Enregistrement impossible : " + r.error.message); return; }
     var ok = paEdit ? "Partenaire mis à jour." : "Partenaire ajouté ! Il apparaît en tête de liste."; paFill(null); paMsg(ok, true); load("partenaires");
   }).then(function () { $("paSave").disabled = false; });

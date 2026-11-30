@@ -1113,3 +1113,7 @@ details.lrit>summary{padding-right:40px}
 .pd-it{border-top:1px solid var(--bd);padding:12px 0;display:grid;gap:6px}.pd-it.done{opacity:.6}.pd-it .btn{margin:0}.pd-acc{display:grid;gap:6px}.pd-acc .row{gap:6px}
 .pd-cta{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:12px 14px;border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);text-align:left;font:inherit;cursor:pointer}.pd-cta span{flex:1;display:flex;flex-direction:column;gap:2px}.pd-cta small{color:var(--mu);font-size:13px}.pd-cta em{flex:none;font-style:normal;font-weight:700;font-size:14px;color:var(--acx);background:var(--ac);border-radius:10px;padding:8px 10px}
 #paAdmin{margin-top:14px}
+/* cartes restaurants : boutons en grille, photo du partenaire (nov. 2026) */
+.rcard .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.rcard .acts a,.rcard .acts button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:11px 4px;display:flex;align-items:center;justify-content:center;min-width:0}
+.rc-hero{display:block;width:calc(100% + 32px);margin:-16px -16px 12px;aspect-ratio:16/9;object-fit:cover;border-radius:16px 16px 0 0;cursor:zoom-in}
+.rcard.partner .rc-hero+.pbadge,.rcard.partner .pbadge{margin-top:0}
