@@ -2083,15 +2083,15 @@ function pdLoad() {
 }
 /* ---- restos partenaires : gestion par l'admin ---- */
 var paEdit = null, paPh; /* paPh : undefined = inchangée, null = retirée, File = nouvelle */
-$("paPhIn").onchange = function () { var f = this.files && this.files[0]; if (!f) return; paPh = f; $("paPhV").src = URL.createObjectURL(f); $("paPhV").hidden = false; $("paPhRm").hidden = false; };
-$("paPhRm").onclick = function () { paPh = null; $("paPhV").hidden = true; $("paPhRm").hidden = true; $("paPhIn").value = ""; };
+if ($("paPhIn")) $("paPhIn").onchange = function () { var f = this.files && this.files[0]; if (!f) return; paPh = f; $("paPhV").src = URL.createObjectURL(f); $("paPhV").hidden = false; $("paPhRm").hidden = false; };
+if ($("paPhRm")) $("paPhRm").onclick = function () { paPh = null; $("paPhV").hidden = true; $("paPhRm").hidden = true; $("paPhIn").value = ""; };
 function paMsg(t, ok) { $("paMsg").className = ok ? "okm" : "err"; $("paMsg").textContent = t || ""; }
 function paFill(x) {
   paEdit = x ? x.id : null;
   $("paN").value = x ? x.nom : ""; $("paL").value = x ? x.lieu : ""; $("paA").value = x ? x.acces : "port";
   $("paO").value = x ? x.offre : ""; $("paD").value = x ? x.descr : ""; $("paT").value = x ? x.tel : ""; $("paS").value = x ? x.site : "";
   var d = new Date(); d.setFullYear(d.getFullYear() + 1); $("paJ").value = x ? x.jusqu : d.toISOString().slice(0, 10);
-  paPh = undefined; $("paPhIn").value = ""; var pv = $("paPhV"); pv.hidden = !(x && x.photo); if (x && x.photo) pv.src = photoUrl(x.photo); $("paPhRm").hidden = !(x && x.photo);
+  paPh = undefined; if ($("paPhIn")) { $("paPhIn").value = ""; var pv = $("paPhV"); pv.hidden = !(x && x.photo); if (x && x.photo) pv.src = photoUrl(x.photo); $("paPhRm").hidden = !(x && x.photo); }
   $("paSave").textContent = x ? "Enregistrer les modifications" : "Ajouter le partenaire"; $("paDel").hidden = !x; $("paNew").hidden = !x; paMsg();
   if (x) { $("paAdmin").open = true; $("paAdmin").scrollIntoView({ behavior: "smooth" }); }
 }
