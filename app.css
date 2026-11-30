@@ -1192,3 +1192,4 @@ nav a[data-v="profil"] .dot.adm{right:14%}
 .adm-tile.on{background:var(--navy);color:#fff;border-color:var(--navy)}.adm-tile.on svg{color:var(--sun)}
 .adm-n{position:absolute;top:6px;right:6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font:700 12px/20px inherit;font-style:normal}
 .adm-off{display:none!important}
+.pa-st{font-size:13px;color:var(--navy);margin-top:4px;font-weight:600}

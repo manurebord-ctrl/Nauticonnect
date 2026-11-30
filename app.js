@@ -2046,16 +2046,17 @@ function renderRestos() {
     if (hasOffer(x)) {
       var of = el("div", "poffre"); of.appendChild(el("span", "pof-l", "Offre membres")); of.appendChild(el("div", "pof-t", x.pa.offre));
       var ob = el("button", "btn sm", real() ? "Montrer ma carte membre" : "Créer mon compte pour en profiter");
-      ob.onclick = function () { if (requireProfile(null, "Pour profiter de l'offre membres chez " + x.n + ", créez votre compte gratuit. C'est l'affaire d'une minute.")) offerCard(x); };
+      ob.onclick = function () { paHit(x.pa, "offre"); if (requireProfile(null, "Pour profiter de l'offre membres chez " + x.n + ", créez votre compte gratuit. C'est l'affaire d'une minute.")) offerCard(x); };
       of.appendChild(ob); c.appendChild(of);
     } else if (x.pa && x.pa.offre) c.appendChild(el("div", "poffre", x.pa.offre));
     if (x.d) c.appendChild(el("div", 0, x.d));
     if (!(x.pa && x.pa.photo)) c.appendChild(thumb("resto-" + x.id, x.n, "Escale : " + x.n + " (plats, terrasse, ponton…)"));
     var A2 = el("div", "acts"), go = el("a", "p", "Y aller"); go.href = mapsSearch(x.n + " " + x.l); go.target = "_blank"; go.rel = "noopener"; A2.appendChild(go);
-    if (x.la != null) { var gb = el("button", 0, "Boussole"); gb.onclick = function () { bsGuide(x.n, x.la, x.lo); }; A2.appendChild(gb); }
-    if (x.pa && x.pa.tel) { var tl = el("a", 0, "Appeler"); tl.href = "tel:" + x.pa.tel.replace(/[^0-9+]/g, ""); A2.appendChild(tl); }
-    if (x.pa && /^https?:\/\//.test(x.pa.site)) { var st = el("a", 0, "Site"); st.href = x.pa.site; st.target = "_blank"; st.rel = "noopener"; A2.appendChild(st); }
-    var sh = el("button", 0, "Partager"); sh.onclick = function () { shareIt(x.n + " (" + x.l + ") : une escale à découvrir sur le Léman, repérée sur Nauticonnect.", "restos", "Partager cette escale"); }; A2.appendChild(sh);
+    if (x.pa) { paSeen(x.pa); go.addEventListener("click", function () { paHit(x.pa, "route"); }); }
+    if (x.la != null) { var gb = el("button", 0, "Boussole"); gb.onclick = function () { if (x.pa) paHit(x.pa, "route"); bsGuide(x.n, x.la, x.lo); }; A2.appendChild(gb); }
+    if (x.pa && x.pa.tel) { var tl = el("a", 0, "Appeler"); tl.href = "tel:" + x.pa.tel.replace(/[^0-9+]/g, ""); tl.addEventListener("click", function () { paHit(x.pa, "appel"); }); A2.appendChild(tl); }
+    if (x.pa && /^https?:\/\//.test(x.pa.site)) { var st = el("a", 0, "Site"); st.href = x.pa.site; st.target = "_blank"; st.rel = "noopener"; st.addEventListener("click", function () { paHit(x.pa, "site"); }); A2.appendChild(st); }
+    var sh = el("button", 0, "Partager"); sh.onclick = function () { if (x.pa) paHit(x.pa, "partage"); shareIt(x.n + " (" + x.l + ") : une escale à découvrir sur le Léman, repérée sur Nauticonnect.", "restos", "Partager cette escale"); }; A2.appendChild(sh);
     if (x.pa && isAdmin) { var ed = el("button", 0, "Modifier"); ed.onclick = function () { paFill(x.pa); }; A2.appendChild(ed); }
     if (x.u && (x.u === uid || isAdmin)) { var rm = el("button", 0, "Retirer"); rm.onclick = function () { sb.from("restos").delete().eq("id", x.dbid).then(function () { load("restos"); }); }; A2.appendChild(rm); }
     if (x.pa && isAdmin) c.appendChild(el("div", "mu", "Partenaire jusqu'au " + x.pa.jusqu.split("-").reverse().join(".")));
@@ -2103,10 +2104,61 @@ function pdPhotoCopy(path) {
     return sb.storage.from("photos").upload(np, r.data, { contentType: "image/jpeg" }).then(function (u) { if (u.error) return null; sb.storage.from("prives").remove([path]); return np; });
   }).catch(function () { return null; });
 }
+/* statistiques des restos partenaires (pas comptées pour l'admin) */
+var PAVU = {};
+function paHit(pa, k) { if (!pa || realAdmin || !sb || !paActive(pa)) return; sb.rpc("pa_stat", { p: pa.id, k: k }).then(function () {}); }
+function paSeen(pa) { if (cur() !== "restos" || PAVU[pa.id]) return; PAVU[pa.id] = 1; paHit(pa, "vu"); }
+/* prévenir le resto accepté : message prêt à envoyer depuis votre téléphone */
+function paPrevenir(nom, contact, jusqu) {
+  var md = modal("Prévenir " + nom), bx = md.bx, fin = String(jusqu || "").split("-").reverse().join(".");
+  var txt = "Bonjour,\n\nBonne nouvelle : " + nom + " est maintenant partenaire de Nauticonnect, l'appli des plaisanciers du Léman" + (fin ? ", jusqu'au " + fin : "") + ".\n\nVotre établissement apparaît en tête de la rubrique « Escales gourmandes », avec votre offre pour les membres. Pour la voir : https://nauticonnect.ch/#restos\n\nUne question ou une modification ? Répondez simplement à ce message.\n\nBon vent,\nManu · Nauticonnect\ninfo@nauticonnect.ch";
+  bx.appendChild(el("p", "mu", "Message prêt à envoyer. Vous pouvez le modifier avant l'envoi."));
+  var ta = el("textarea", "f"); ta.rows = 10; ta.value = txt; bx.appendChild(ta);
+  var row = el("div", "row"); row.style.marginTop = "10px"; contact = String(contact || "").trim();
+  if (/@/.test(contact)) { var m = el("a", "btn", "Envoyer par e-mail"); m.onclick = function () { m.href = "mailto:" + contact + "?subject=" + encodeURIComponent("Bienvenue parmi les partenaires Nauticonnect") + "&body=" + encodeURIComponent(ta.value); }; row.appendChild(m); }
+  else if (contact) { var nb = contact.replace(/[^0-9+]/g, ""), sm = el("a", "btn", "Envoyer par SMS"), wa = el("a", "btn g", "WhatsApp");
+    sm.onclick = function () { sm.href = "sms:" + nb + "?body=" + encodeURIComponent(ta.value); };
+    wa.onclick = function () { wa.href = "https://wa.me/" + nb.replace(/^0/, "41").replace(/^\+/, "") + "?text=" + encodeURIComponent(ta.value); }; wa.target = "_blank"; wa.rel = "noopener";
+    row.appendChild(sm); row.appendChild(wa); }
+  else bx.appendChild(el("p", "mu", "Pas de contact enregistré pour ce resto : copiez le message et envoyez-le vous-même."));
+  var cp = el("button", "btn g", "Copier le texte"); cp.type = "button"; cp.onclick = function () { try { navigator.clipboard.writeText(ta.value).then(function () { toast("Texte copié"); }); } catch (e) {} }; row.appendChild(cp);
+  bx.appendChild(row);
+}
+/* liste des partenaires dans l'Espace modérateur : fin, chiffres, prolonger */
+var PA_K = [["vu", "vues"], ["appel", "appels"], ["route", "itinéraires"], ["site", "site"], ["offre", "offres montrées"], ["partage", "partages"]];
+function paAdmList() {
+  var L = $("paList"); if (!L || !isAdmin) return;
+  var d = new Date(); d.setFullYear(d.getFullYear() - 1);
+  sb.from("pa_stats").select("pa,k,n").gte("jour", d.toISOString().slice(0, 10)).then(function (r) {
+    var T = {}; (r.data || []).forEach(function (x) { (T[x.pa] = T[x.pa] || {})[x.k] = (T[x.pa][x.k] || 0) + x.n; });
+    L.textContent = "";
+    if (!PA.length) { L.appendChild(el("p", "mu", "Aucun partenaire pour l'instant.")); return; }
+    PA.slice().sort(function (a, b) { return a.jusqu < b.jusqu ? -1 : 1; }).forEach(function (x) {
+      var jr = Math.round((new Date(x.jusqu + "T12:00") - new Date(today() + "T12:00")) / 864e5), c = el("div", "pd-it" + (jr < 0 ? " done" : ""));
+      c.appendChild(el("b", 0, x.nom + " · " + x.lieu));
+      var fin = x.jusqu.split("-").reverse().join(".");
+      c.appendChild(el("div", jr < 0 ? "mu" : jr <= 30 ? "err" : "mu", jr < 0 ? "Partenariat terminé le " + fin : jr === 0 ? "Se termine ce soir" : "Jusqu'au " + fin + " · encore " + jr + " jour" + (jr > 1 ? "s" : "")));
+      var t = T[x.id] || {}, parts = PA_K.filter(function (k) { return t[k[0]]; }).map(function (k) { return t[k[0]] + " " + k[1]; });
+      c.appendChild(el("div", "pa-st", parts.length ? parts.join(" · ") : "Pas encore de chiffres."));
+      var row = el("div", "row"); row.style.marginTop = "8px";
+      var pr = el("button", "btn sm", "Prolonger d'un an"); pr.type = "button";
+      pr.onclick = function () { pr.disabled = true; sb.rpc("pa_prolonger", { p: x.id }).then(function (q) { if (q.error) { pr.disabled = false; toast("Action impossible."); return; } toast(x.nom + " : prolongé jusqu'au " + String(q.data).split("-").reverse().join(".")); load("partenaires"); setTimeout(paAdmList, 800); }); };
+      row.appendChild(pr);
+      var ed = el("button", "btn g sm", "Modifier"); ed.type = "button"; ed.onclick = function () { location.hash = "restos"; setTimeout(function () { paFill(x); var a = $("paAdmin"); if (a) { a.open = true; a.scrollIntoView({ behavior: "smooth", block: "start" }); } }, 300); }; row.appendChild(ed);
+      if (x.contact || x.tel) { var ct = el("button", "btn g sm", "Écrire"); ct.type = "button"; ct.onclick = function () { paPrevenirRenouv(x); }; row.appendChild(ct); }
+      c.appendChild(row); L.appendChild(c);
+    });
+  });
+}
+function paPrevenirRenouv(x) {
+  paPrevenir(x.nom, x.contact || x.tel, x.jusqu);
+  var ta = document.querySelector(".ph-box textarea"); if (!ta) return;
+  ta.value = "Bonjour,\n\nVotre partenariat Nauticonnect pour " + x.nom + " se termine le " + x.jusqu.split("-").reverse().join(".") + ".\n\nSouhaitez-vous le renouveler pour une année ? Votre établissement resterait en tête des « Escales gourmandes », avec votre offre pour les membres.\n\nBon vent,\nManu · Nauticonnect\ninfo@nauticonnect.ch";
+}
 function pdLoad() {
   var B = $("pdBox"); if (!B) return; B.hidden = !isAdmin; if (!isAdmin) return;
   sb.from("partenaire_demandes").select("*").order("t", { ascending: false }).limit(50).then(function (r) {
-    var L = $("pdList"), D = r.data || [], nv = D.filter(function (x) { return x.statut === "nouvelle"; }); L.textContent = ""; ADM_PD = nv.length; admDots();
+    var L = $("pdList"), D = r.data || [], nv = D.filter(function (x) { return x.statut === "nouvelle"; }); L.textContent = ""; ADM_PD = nv.length; admDots(); paAdmList();
     $("pdSum").textContent = nv.length ? nv.length + (nv.length > 1 ? " nouvelles demandes" : " nouvelle demande") : "Aucune demande en attente";
     if (!D.length) { L.appendChild(el("p", "mu", "Aucune demande pour l'instant.")); return; }
     D.forEach(function (x) {
@@ -2118,7 +2170,7 @@ function pdLoad() {
       if (x.statut === "nouvelle") {
         var row = el("div", "pd-acc"), j = el("input", "f"); j.type = "date"; var dd = new Date(); dd.setFullYear(dd.getFullYear() + 1); j.value = dd.toISOString().slice(0, 10); j.setAttribute("aria-label", "Partenaire jusqu'au");
         var ok = el("button", "btn sm", "Accepter (jusqu'à la date)"), no = el("button", "btn g sm", "Refuser"); ok.type = no.type = "button";
-        ok.onclick = function () { ok.disabled = true; pdPhotoCopy(x.photo).then(function (pp) { return sb.from("partenaires").insert({ nom: x.nom, lieu: x.lieu, acces: x.acces, offre: x.offre, descr: x.descr, tel: x.tel, site: x.site, jusqu: j.value, photo: pp }); }).then(function (r) { if (r.error) { ok.disabled = false; toast("Ajout impossible : " + r.error.message); return; } return sb.from("partenaire_demandes").update({ statut: "acceptee" }).eq("id", x.id).then(function () { toast(x.nom + " est maintenant partenaire."); load("partenaires"); pdLoad(); }); }); };
+        ok.onclick = function () { ok.disabled = true; pdPhotoCopy(x.photo).then(function (pp) { return sb.from("partenaires").insert({ nom: x.nom, lieu: x.lieu, acces: x.acces, offre: x.offre, descr: x.descr, tel: x.tel, site: x.site, jusqu: j.value, photo: pp, contact: x.contact }); }).then(function (r) { if (r.error) { ok.disabled = false; toast("Ajout impossible : " + r.error.message); return; } return sb.from("partenaire_demandes").update({ statut: "acceptee" }).eq("id", x.id).then(function () { toast(x.nom + " est maintenant partenaire."); load("partenaires"); pdLoad(); paPrevenir(x.nom, x.contact, j.value); }); }); };
         no.onclick = function () { if (!no.dataset.ok) { no.dataset.ok = "1"; no.textContent = "Confirmer le refus"; return; } sb.from("partenaire_demandes").update({ statut: "refusee" }).eq("id", x.id).then(function () { pdLoad(); }); };
         row.appendChild(el("label", "l", "Partenaire jusqu'au")); row.appendChild(j); var bt = el("div", "row"); bt.appendChild(ok); bt.appendChild(no); row.appendChild(bt); c.appendChild(row);
       } else { var del = el("button", "linkb", "Effacer la demande"); del.type = "button"; del.onclick = function () { sb.from("partenaire_demandes").delete().eq("id", x.id).then(function () { pdLoad(); }); }; c.appendChild(del); }
