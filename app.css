@@ -1185,3 +1185,10 @@ nav a[data-v="profil"] .dot.adm{right:14%}
 .adm-grp>summary::-webkit-details-marker{display:none}
 .adm-grp>summary::after{content:" ›";display:inline-block;transition:transform .2s}
 .adm-grp[open]>summary::after{transform:rotate(90deg)}
+/* Espace modérateur : tuiles carrées */
+.adm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 6px}
+.adm-tile{position:relative;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;border:1px solid var(--bd);border-radius:16px;background:var(--card);color:var(--navy);font:600 12.5px/1.2 inherit;text-align:center;cursor:pointer}
+.adm-tile svg{width:30px;height:30px;color:var(--ac)}
+.adm-tile.on{background:var(--navy);color:#fff;border-color:var(--navy)}.adm-tile.on svg{color:var(--sun)}
+.adm-n{position:absolute;top:6px;right:6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font:700 12px/20px inherit;font-style:normal}
+.adm-off{display:none!important}

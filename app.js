@@ -2792,6 +2792,38 @@ function admPoll(force) {
   if (!isAdmin || (!force && Date.now() - admT < 60000)) return; admT = Date.now();
   sb.from("partenaire_demandes").select("id", { count: "exact", head: true }).eq("statut", "nouvelle").then(function (r) { if (r.count != null && r.count !== ADM_PD) { ADM_PD = r.count; admDots(); } });
 }
+/* Espace modérateur : grille de tuiles carrées, chaque tuile ouvre sa rubrique */
+var ADM_T = [
+  ["stBox", "Statistiques", '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
+  ["evAdmin", "Événements", '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
+  ["pdBox", "Partenariats", '<path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 0-3 3-3 6s1 4 3 4v8"/>'],
+  ["nwAdm", "Carte Nouveau", '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z"/>'],
+  ["phBtn", "Bannière", '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>'],
+  ["modBox", "Bienvenue du chat", '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/>'],
+  ["mbBox", "Membres", '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>'],
+  ["pfQueueBox", "Photos de profil", '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5a6.5 6.5 0 0 1 11 0"/>'],
+  ["bkBox", "Sauvegarde", '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>'],
+  ["chBox", "Vider le chat", '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'],
+  ["pvBox", "Voir comme…", '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>']
+], admSel = "";
+function admGrid() {
+  var G = $("admGrid"); if (!G || G.firstChild) return;
+  ADM_T.forEach(function (t) {
+    var p = $(t[0]); if (!p) return; p.classList.add("adm-off");
+    var b = el("button", "adm-tile"); b.type = "button"; b.dataset.p = t[0];
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + t[2] + "</svg>";
+    b.appendChild(el("span", 0, t[1]));
+    b.onclick = function () { admOpen(admSel === t[0] ? "" : t[0]); };
+    G.appendChild(b);
+  });
+}
+function admOpen(id) {
+  admSel = id;
+  ADM_T.forEach(function (t) { var p = $(t[0]); if (!p) return; var on = t[0] === id; p.classList.toggle("adm-off", !on); if (p.tagName === "DETAILS" && on && !p.open) p.open = true; });
+  Array.prototype.forEach.call($("admGrid").children, function (b) { b.classList.toggle("on", b.dataset.p === id); });
+  if (id) setTimeout(function () { $(id).scrollIntoView({ behavior: "smooth", block: "start" }); }, 30);
+}
+function admBadge(id, n) { var b = document.querySelector('.adm-tile[data-p="' + id + '"]'); if (!b) return; var d = b.querySelector(".adm-n"); if (!n) { if (d) d.remove(); return; } if (!d) { d = el("i", "adm-n"); b.appendChild(d); } d.textContent = n; }
 /* haut de l'Espace modérateur : ce qu'il y a à traiter */
 function admTodo(ev, pd) {
   var B = $("admTodo"); if (!B) return; B.hidden = !isAdmin; if (!isAdmin) return; B.textContent = "";
@@ -2799,7 +2831,7 @@ function admTodo(ev, pd) {
   B.className = "card adm-todo"; B.appendChild(el("b", 0, "À traiter"));
   [[ev, "evAdmin", ev > 1 ? " événements à valider" : " événement à valider"], [pd, "pdBox", pd > 1 ? " demandes de partenariat" : " demande de partenariat"]].forEach(function (x) {
     if (!x[0]) return; var b = el("button", "btn sm", x[0] + x[2] + " ›"); b.type = "button";
-    b.onclick = function () { var d = $(x[1]); d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); }; B.appendChild(b);
+    b.onclick = function () { admOpen(x[1]); }; B.appendChild(b);
   });
 }
 function admDots() {
@@ -2807,7 +2839,7 @@ function admDots() {
   function dot(host, k, v) { if (!host) return; var d = host.querySelector(".dot.adm"); if (!v) { if (d) d.remove(); return; } if (!d) { d = el("span", "dot adm"); host.appendChild(d); } d.textContent = v; }
   dot($("admLink"), 0, n); dot($("mnAdm"), 0, n); dot(document.querySelector('nav a[data-v="profil"]'), 0, n);
   dot(document.querySelector("#pdBox>summary>b"), 0, pd); dot(document.querySelector("#evAdmin>summary>b"), 0, ev);
-  admTodo(ev, pd);
+  admTodo(ev, pd); admBadge("evAdmin", ev); admBadge("pdBox", pd);
 }
 document.addEventListener("visibilitychange", function () { if (!document.hidden) admPoll(true); });
 function renderAll() {
@@ -2817,7 +2849,7 @@ function renderAll() {
   if (v === "panne") renderPanne(); else if (v === "ponton") renderPonton();
   else if (v === "avis") renderAvis(); else if (v === "ports") renderPorts(); else if (v === "meteo") { moDraw(); renderMeteoFeed(); renderPhotoMod(); loadWind(); wxRender(); loadLac(); renderLac(); fcLoad(); renderVpMeteo(); }
   else if (v === "profil") { notifUI(); renderMyBadges(); }
-  else if (v === "admin") { $("stBox").hidden = !isAdmin; $("chBox").hidden = !isAdmin; $("bkBox").hidden = !isAdmin; $("modBox").hidden = !isAdmin; $("mbBox").hidden = !isAdmin; drawPfQueue(); renderEvAdmin(); pdLoad(); }
+  else if (v === "admin") { admGrid(); $("stBox").hidden = !isAdmin; $("chBox").hidden = !isAdmin; $("bkBox").hidden = !isAdmin; $("modBox").hidden = !isAdmin; $("mbBox").hidden = !isAdmin; drawPfQueue(); renderEvAdmin(); pdLoad(); }
   else if (v === "sorties") renderSorties(); else if (v === "carnet") renderCarnet(); else if (v === "aide") renderAide();
   else if (v === "webcams") renderWebcams(); else if (v === "restos") renderRestos(); else if (v === "epaves") renderEpaves();
   else if (v === "noeuds") renderNoeuds(); else if (v === "annonces") renderAnnonces(); else if (v === "location") renderLoc(); else if (v === "evenements") renderEvents();
