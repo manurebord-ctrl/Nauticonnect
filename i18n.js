@@ -14,6 +14,8 @@
   /* textes exacts */
   var D = {
     /* ajouts nov. 2026 */
+    "C'est déjà votre mot de passe actuel · vous êtes connecté": "Das ist bereits Ihr aktuelles Passwort · Sie sind angemeldet",
+    "C'est déjà votre mot de passe actuel · rien à changer": "Das ist bereits Ihr aktuelles Passwort · nichts zu ändern",
     "Entrez le code reçu par e-mail": "Geben Sie den per E-Mail erhaltenen Code ein",
     "Le code est dans l'e-mail « Réinitialiser votre mot de passe ». Pas besoin de toucher le lien.": "Der Code steht in der E-Mail « Passwort zurücksetzen ». Sie müssen den Link nicht antippen.",
     "Nouveau mot de passe (8 caractères min.)": "Neues Passwort (mind. 8 Zeichen)",

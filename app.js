@@ -308,6 +308,7 @@ $("auGo").onclick = function () {
     : authMode === "in" ? sb.auth.signInWithPassword({ email: em, password: pw })
     : sb.auth.updateUser({ password: pw });
   p.then(function (r) {
+    if (r.error && authMode === "reset" && (r.error.code === "same_password" || /different from the old/i.test(r.error.message || ""))) { toast("C'est déjà votre mot de passe actuel · rien à changer"); authMode = "in"; location.hash = "profil"; return; }
     if (r.error) { m.textContent = authErr(r.error); return; }
     if (authMode === "up" && !r.data.session) { m.className = "okm"; m.textContent = "Presque fini ! Ouvrez l'e-mail reçu et touchez le lien de confirmation, puis revenez vous connecter."; setAuthMode("in"); $("auMsg").className = "okm"; $("auMsg").textContent = "Lien de confirmation envoyé à " + em + "."; return; }
     if (authMode === "reset") { toast("Mot de passe modifié"); authMode = "in"; location.hash = "profil"; }
@@ -346,8 +347,9 @@ $("auOtpGo").onclick = function () {
     if (r.error) throw r.error;
     return sb.auth.updateUser({ password: pw });
   }).then(function (r) {
-    if (r && r.error) throw r.error;
-    $("auOtp").hidden = true; $("auNew").value = ""; $("auCode").value = ""; toast("Mot de passe modifié · vous êtes connecté"); authMode = "in"; location.hash = "";
+    var same = r && r.error && (r.error.code === "same_password" || /different from the old/i.test(r.error.message || ""));
+    if (r && r.error && !same) throw r.error;
+    $("auOtp").hidden = true; $("auNew").value = ""; $("auCode").value = ""; toast(same ? "C'est déjà votre mot de passe actuel · vous êtes connecté" : "Mot de passe modifié · vous êtes connecté"); authMode = "in"; location.hash = "";
   }).catch(function (e) {
     var t = (e && e.message) || "";
     m.className = "err"; m.textContent = /expired|invalid|token/i.test(t) ? "Code incorrect ou expiré. Vérifiez-le, ou redemandez un e-mail." : /password/i.test(t) ? "Mot de passe refusé : choisissez-en un autre (8 caractères min.)." : "Ça n'a pas marché. Réessayez dans un instant.";
