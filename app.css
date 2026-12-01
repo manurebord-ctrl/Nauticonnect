@@ -1287,3 +1287,12 @@ nav a[data-v="profil"] .dot.adm{right:14%}
 .lr-rb.ok,.lr-rb.paid{background:#e6f4ea;color:#1f7a43}.lr-rb.todo{background:#0B7A96;color:#fff}.lr-rb.off{background:#f1f4f6;color:#9aa9b3}.lr-rb.pay{background:#fff4d6;color:#8a5a00}
 .lr-rsum{margin-top:10px;font-size:12.5px;color:var(--mu);text-align:center}.lr-rsum b{color:var(--navy)}
 .lr-rhist{display:block;margin:10px auto 0}
+/* exécution simplifiée */
+.lr-qd{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px;align-items:center}
+.lr-qd span{flex-basis:100%;height:0}
+.lr-qd button{border:1px solid var(--bd);background:var(--card);border-radius:20px;padding:8px 12px;font:700 13px var(--fb);color:var(--navy);min-height:40px}
+.lr-qd button[data-n]{background:#0B7A96;color:#fff;border-color:#0B7A96}
+.lr-qd button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.lr-big{display:block;width:100%;margin-top:10px;padding:14px;font-size:16px}
+.lr-bigs{margin:4px 2px 6px;font-size:12.5px}
+.lr-more{margin-top:6px;padding-top:6px;border-top:1px dashed var(--bd)}

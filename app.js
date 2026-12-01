@@ -3505,8 +3505,29 @@ function lrBoatForm(n) {
   };
 }
 $("lrBoatNew").onclick = function () { lrBoatForm(null); };
+/* Nouvelle location rapide : « Partir maintenant », durées en un geste, prix rempli d'office */
+var LRPRIXM = false; /* le loueur a tapé le prix lui-même */
+function lrQdSync() { var d = new Date($("lrDeb").value), f = new Date($("lrFin").value), mn = isNaN(d) || isNaN(f) ? 0 : Math.round((f - d) / 6e4); Array.prototype.forEach.call($("lrQd").querySelectorAll("[data-d]"), function (b) { b.classList.toggle("on", +b.dataset.d === mn); }); }
+function lrPrixAuto() {
+  if (LRPRIXM) return; var b = ($("lrBatSel").value || "").trim(), an = b && typeof loAnnOf === "function" ? loAnnOf(b) : null, d = new Date($("lrDeb").value), f = new Date($("lrFin").value);
+  if (isNaN(d) || isNaN(f) || f <= d) return; var h = (f - d) / 36e5, base = 0;
+  if (an) { var pd = +an.prix_demi || 0, pj = +an.prix_jour || 0;
+    if (h >= 8 && pj) base = pj; else if (h >= 4 && pd) base = h > 4 && pj ? Math.min(pj, pd + (pj - pd) * (h - 4) / 4) : pd; else if (pd) base = pd / 4 * h; else if (pj) base = pj / 8 * h; }
+  var ax = (LRACCP ? LRACCP.get() : []).reduce(function (t, k) { return t + (+k.p || 0); }, 0), tot = Math.round((base + ax) / 5) * 5;
+  $("lrPrix").value = tot ? tot : "";
+}
+Array.prototype.forEach.call($("lrQd").querySelectorAll("button"), function (b) {
+  b.onclick = function () {
+    if (b.dataset.n) { var dn = new Date(); dn.setSeconds(0, 0); var old = new Date($("lrDeb").value), dur = !isNaN(old) && !isNaN(new Date($("lrFin").value)) ? new Date($("lrFin").value) - old : 2 * 36e5; $("lrDeb").value = dtLocal(dn); $("lrFin").value = dtLocal(new Date(dn.getTime() + dur)); }
+    else { var d = new Date($("lrDeb").value); if (isNaN(d)) { d = new Date(); d.setSeconds(0, 0); $("lrDeb").value = dtLocal(d); } $("lrFin").value = dtLocal(new Date(d.getTime() + (+b.dataset.d) * 6e4)); }
+    lrQdSync(); lrPrixAuto(); lrConfCheck(); lrAvailDraw();
+  };
+});
+$("lrPrix").addEventListener("input", function () { LRPRIXM = this.value !== ""; });
+["lrDeb", "lrFin"].forEach(function (k) { $(k).addEventListener("change", function () { lrQdSync(); lrPrixAuto(); }); });
+$("lrBatSel").addEventListener("change", lrPrixAuto);
 var LRACCP = null;
-function lrAccDraw() { var W = $("lrAccBox"); if (!W) return; W.textContent = ""; LRACCP = null; var n = $("lrBatSel").value, A = accList((lrEntry(n) || {}).acc); if (!A.length) return; W.appendChild(el("label", "l", "Accessoires")); LRACCP = accPicker(A, []); W.appendChild(LRACCP.box); }
+function lrAccDraw() { var W = $("lrAccBox"); if (!W) return; W.textContent = ""; LRACCP = null; var n = $("lrBatSel").value, A = accList((lrEntry(n) || {}).acc); if (!A.length) { lrPrixAuto(); return; } W.appendChild(el("label", "l", "Accessoires")); LRACCP = accPicker(A, []); LRACCP.cbs.forEach(function (k) { k[0].addEventListener("change", lrPrixAuto); }); W.appendChild(LRACCP.box); lrPrixAuto(); }
 /* « Nouvelle location » : disponibilités du jour et contrôle des chevauchements */
 function lrBusy(n, a, b, skip) { return LRL.filter(function (l) { return l.bateau === n && l.id !== skip && l.statut !== "annulee" && l.statut !== "terminee" && ts(l.debut) < b && ts(l.fin) > a; })[0] || null; }
 function lrConfCheck() {
@@ -3532,7 +3553,7 @@ function lrAvailDraw() {
       var from = lrDay0(now).getTime() === d0 ? Math.max(a, Math.ceil(now / 9e5) * 9e5) : a, gaps = [];
       L.forEach(function (l) { if (ts(l.debut) - from >= 18e5) gaps.push([from, ts(l.debut)]); from = Math.max(from, ts(l.fin)); }); if (z - from >= 18e5) gaps.push([from, z]);
       gaps.forEach(function (g) { var fb = el("button", "lr-avf"); fb.type = "button"; fb.style.left = pct(g[0]) + "%"; fb.style.width = (pct(g[1]) - pct(g[0])) + "%"; fb.setAttribute("aria-label", n + " libre de " + hhmm(new Date(g[0]).toISOString()) + " à " + hhmm(new Date(g[1]).toISOString()));
-        fb.onclick = function () { var S = $("lrBatSel"); S.value = n; $("lrBat").hidden = true; lrZoneInfo(); $("lrDeb").value = dtLocal(new Date(g[0])); $("lrFin").value = dtLocal(new Date(Math.min(g[1], g[0] + 2 * 36e5))); lrConfCheck(); lrAvailDraw(); lrAccDraw(); };
+        fb.onclick = function () { var S = $("lrBatSel"); S.value = n; $("lrBat").hidden = true; lrZoneInfo(); $("lrDeb").value = dtLocal(new Date(g[0])); $("lrFin").value = dtLocal(new Date(Math.min(g[1], g[0] + 2 * 36e5))); lrConfCheck(); lrAvailDraw(); lrAccDraw(); lrQdSync(); };
         tr.appendChild(fb); });
     }
     var sel = ($("lrBatSel").value || "") === n; if (sel) row.classList.add("on");
@@ -3610,6 +3631,43 @@ function lrHoraire(l) {
       md.close(); toast("Horaires modifiés" + (l.locataire || live ? " · le locataire est prévenu" : "")); lrRefresh();
     });
   };
+}
+/* « Faire partir » : constat de départ (ou passer) puis QR ou départ sans suivi */
+function lrPartir(l) {
+  function lancer() {
+    var md = modal("Départ · " + (l.locataire_nom ? l.locataire_nom + " · " : "") + l.bateau), bx = md.bx;
+    bx.appendChild(el("p", "mu", "Comment le client part-il ?"));
+    var a = el("button", "btn lr-big", "Le client scanne le QR code"); a.type = "button"; a.onclick = function () { md.close(); lrQr(l); }; bx.appendChild(a);
+    bx.appendChild(el("div", "mu lr-bigs", "Le suivi GPS démarre dès qu'il accepte sur son téléphone."));
+    var b = el("button", "btn g lr-big", "Départ sans suivi"); b.type = "button"; b.onclick = function () { md.close(); lrSansSuivi(l); }; bx.appendChild(b);
+    bx.appendChild(el("div", "mu lr-bigs", "Le client n'a pas de téléphone : seul le retard est surveillé."));
+  }
+  if ((LREDL[l.id] || {}).depart) return lancer();
+  var md = modal("Faire partir · " + l.bateau), bx = md.bx;
+  bx.appendChild(el("p", 0, "Commencez par le constat de départ : photos, carburant et signature du client."));
+  var c = el("button", "btn lr-big", "Faire le constat de départ"); c.type = "button"; c.onclick = function () { md.close(); lrEdl(l, "depart", lancer); }; bx.appendChild(c);
+  var sk = el("button", "linkb", "Passer le constat"); sk.type = "button"; sk.onclick = function () { md.close(); lancer(); }; bx.appendChild(sk);
+}
+/* « Faire rentrer » : constat de retour (ou passer), clôture, puis paiement */
+function lrRentrer(l) {
+  function clore() {
+    sb.from("suivi_loc").update({ statut: "terminee" }).eq("id", l.id).then(function (r) {
+      if (r.error) { toast("Action impossible, réessayez."); return; }
+      lrRefresh();
+      if (l.paye) { toast("Location terminée · déjà payée"); return; }
+      var md = modal("Location terminée · " + l.bateau), bx = md.bx;
+      bx.appendChild(el("p", 0, (l.locataire_nom || "Le client") + " a-t-il payé" + (l.prix != null ? " " + chf(l.prix) : "") + " ?"));
+      var y = el("button", "btn lr-big", "Oui, payé"); y.type = "button";
+      y.onclick = function () { y.disabled = true; sb.from("suivi_loc").update({ paye: true, paye_t: new Date().toISOString() }).eq("id", l.id).then(function () { md.close(); toast("Payé · bonne journée !"); lrRefresh(); }); };
+      var n = el("button", "btn g lr-big", "Pas encore"); n.type = "button"; n.onclick = function () { md.close(); toast("Noté « non payé » : à encaisser"); };
+      bx.appendChild(y); bx.appendChild(n);
+    });
+  }
+  if ((LREDL[l.id] || {}).retour) return clore();
+  var md = modal("Faire rentrer · " + l.bateau), bx = md.bx;
+  bx.appendChild(el("p", 0, "Constat de retour : photos, carburant et signature du client."));
+  var c = el("button", "btn lr-big", "Faire le constat de retour"); c.type = "button"; c.onclick = function () { md.close(); lrEdl(l, "retour", clore); }; bx.appendChild(c);
+  var sk = el("button", "linkb", "Passer le constat et terminer"); sk.type = "button"; sk.onclick = function () { md.close(); clore(); }; bx.appendChild(sk);
 }
 /* le locataire n'a pas de téléphone : départ enregistré sans suivi GPS (retard toujours surveillé) */
 function lrSansSuivi(l) {
@@ -3794,7 +3852,8 @@ function lrNewOpen(boat) {
   LRNEWMD = modal("Nouvelle location", function () { f.hidden = true; home.insertBefore(f, nx); LRNEWMD = null; });
   if (boat) { var S = $("lrBatSel"); if (Array.prototype.some.call(S.options, function (o) { return o.value === boat; })) { S.value = boat; $("lrBat").hidden = true; lrZoneInfo(); } }
   $("lrMsg").textContent = ""; f.hidden = false; LRNEWMD.bx.appendChild(f);
-  setTimeout(function () { lrAvailDraw(); lrConfCheck(); lrAccDraw(); }, 0);
+  LRPRIXM = $("lrPrix").value !== "";
+  setTimeout(function () { lrAvailDraw(); lrConfCheck(); lrAccDraw(); lrQdSync(); }, 0);
 }
 $("lrFab").onclick = function () { lrNewOpen(); };
 function lrShow(id) { lrRowOpen(id); }
@@ -4128,7 +4187,7 @@ function lrSig(box) {
   var cl = el("button", "linkb", "Effacer la signature"); cl.type = "button"; cl.onclick = function () { if (ctx) ctx.clearRect(0, 0, cv.width, cv.height); any = false; }; box.appendChild(cl);
   return { empty: function () { return !any; }, blob: function () { return new Promise(function (ok) { cv.toBlob(ok, "image/png"); }); } };
 }
-function lrEdl(l, sens) {
+function lrEdl(l, sens, cb) {
   var dep = sens === "depart", md = modal((dep ? "État des lieux départ · " : "État des lieux retour · ") + l.bateau), bx = md.bx, prev = (LREDL[l.id] || {}).depart;
   bx.appendChild(el("div", "mu", (l.locataire_nom ? l.locataire_nom + " · " : "") + dtTxt(l.debut) + " → " + hhmm(l.fin)));
   bx.appendChild(el("h3", "dh", "Photos"));
@@ -4180,7 +4239,8 @@ function lrEdl(l, sens) {
       md.close(); toast(dep ? "État des lieux de départ enregistré" : "État des lieux de retour enregistré");
       var h = hm.value === "" ? null : +hm.value, cur = lrMaint(l.bateau).h;
       if (h != null && lrFleet().indexOf(l.bateau) >= 0 && (cur == null || h > cur)) { var pt = {}; pt[l.bateau] = { h: h }; lrFleetSave(lrFleet(), pt); }
-      lrRefresh();
+      (LREDL[l.id] = LREDL[l.id] || {})[sens] = { t: new Date().toISOString() };
+      lrRefresh(); if (cb) setTimeout(cb, 200);
     }).catch(function () { ok.disabled = false; msg.className = "err"; msg.textContent = "Envoi impossible. Vérifiez la connexion et réessayez."; });
   };
 }
@@ -4388,11 +4448,11 @@ function lrRowsDraw() {
     c.appendChild(el("div", "lr-rw", lrDayLbl(ts(l.debut)) + " · " + hhmm(l.debut) + " → " + hhmm(l.fin) + (ex.length ? " · " + ex.join(" · ") : "")));
     var A = el("div", "lr-ra");
     function act(cls, a, b2, fn) { var x = el("button", "lr-rb " + cls); x.type = "button"; x.appendChild(el("b", 0, a)); x.appendChild(el("small", 0, b2)); if (fn) x.onclick = function (e) { e.stopPropagation(); fn(); }; else x.disabled = true; A.appendChild(x); return x; }
-    if (ed.depart) act("ok", "✓ Départ", "signé " + hhmm(ed.depart.t), function () { lrEdlView(l); });
-    else act("todo", "Départ", "Signer", function () { lrEdl(l, "depart"); });
-    if (ed.retour) act("ok", "✓ Retour", "signé " + hhmm(ed.retour.t), function () { lrEdlView(l); });
-    else if (live || ed.depart) act("todo", "Retour", "Signer", function () { lrEdl(l, "retour"); });
-    else act("off", "Retour", "après départ", null);
+    if (!live) act("todo", "Faire partir", ed.depart ? "✓ constat signé" : "constat + départ", function () { lrPartir(l); });
+    else if (ed.depart) act("ok", "✓ Départ", "signé " + hhmm(ed.depart.t), function () { lrEdlView(l); });
+    else act("off", "Parti", "sans constat", null);
+    if (live) act("todo", "Faire rentrer", ed.retour ? "✓ constat signé" : "constat + fin", function () { lrRentrer(l); });
+    else act("off", "Rentrer", "après départ", null);
     var pz = l.prix != null ? chf(l.prix) : "montant ?";
     var pb2 = act(l.paye ? "paid" : "pay", l.paye ? "✓ Payé" : "Non payé", pz, function () {
       pb2.disabled = true; var v = !l.paye;
@@ -4467,21 +4527,25 @@ function lrRender() {
     var ed = LREDL[l.id] || {};
     if (l.prix != null || l.briefing_t) bd.appendChild(el("div", "mu", [l.prix != null ? "Prix : " + chf(l.prix) : "", l.briefing_t ? "Consignes lues à " + hhmm(l.briefing_t) : ""].filter(Boolean).join(" · ")));
     if (l.statut !== "annulee") bd.appendChild(el("div", "mu lr-edls", "État des lieux : départ " + (ed.depart ? "fait à " + hhmm(ed.depart.t) : "à faire") + " · retour " + (ed.retour ? "fait à " + hhmm(ed.retour.t) : l.statut === "attente" ? "après la sortie" : "à faire")));
-    var row = el("div", "lr-acts");
-    function bt(txt, cls, fn) { var b = el("button", "btn sm" + (cls ? " " + cls : ""), txt); b.type = "button"; b.onclick = fn; row.appendChild(b); return b; }
-    if (!ended) bt("QR code", "g", function () { lrQr(l); });
-    if (l.statut === "attente") bt("Départ sans suivi", "g", function () { lrSansSuivi(l); });
-    if (!ended) bt("Modifier les horaires", "g", function () { lrHoraire(l); });
-    if (!ended && !ed.depart) bt("État des lieux départ", "main", function () { lrEdl(l, "depart"); });
-    else if (ed.depart && !ed.retour && l.statut !== "attente" && l.statut !== "annulee") bt("État des lieux retour", "main", function () { lrEdl(l, "retour"); });
+    var row = el("div", "lr-acts"), more = el("div", "lr-acts lr-more"), tgt = row; more.hidden = true;
+    function bt(txt, cls, fn) { var b = el("button", "btn sm" + (cls ? " " + cls : ""), txt); b.type = "button"; b.onclick = fn; tgt.appendChild(b); return b; }
+    /* l'action de l'étape en cours, bien visible */
+    if (l.statut === "attente") bt("Faire partir", "main", function () { lrPartir(l); });
+    else if (live) bt("Faire rentrer", "main", function () { lrRentrer(l); });
     if (ed.depart || ed.retour) bt("Voir l'état des lieux", "g", function () { lrEdlView(l); });
-    if (p || ended) bt("Trajet", "g", function () { lrTrajet(l); });
-    if (p) { var a = el("a", "btn g sm", "Ouvrir dans Maps"); a.href = "https://www.google.com/maps/search/?api=1&query=" + p.la + "," + p.lo; a.target = "_blank"; a.rel = "noopener"; row.appendChild(a); }
-    if (!ended) bt(l.statut === "attente" ? "Annuler" : "Terminer la location", "g", function () {
-      sb.from("suivi_loc").update({ statut: l.statut === "attente" ? "annulee" : "terminee" }).eq("id", l.id).then(function (r) { if (r.error) toast("Action impossible."); lrRefresh(); if (!r.error && l.statut !== "attente" && ed.depart && !ed.retour) lrEdl(l, "retour"); });
-    });
-    if (ended) bt("Supprimer", "g", function () { edlPurge(l.id).then(function () { return sb.from("suivi_loc").delete().eq("id", l.id); }).then(function () { lrRefresh(); }); });
-    bd.appendChild(row); c.appendChild(bd);
+    if (ended) { if (p || ended) bt("Trajet", "g", function () { lrTrajet(l); }); bt("Supprimer", "g", function () { edlPurge(l.id).then(function () { return sb.from("suivi_loc").delete().eq("id", l.id); }).then(function () { lrRefresh(); }); }); }
+    /* le reste dans « Plus » */
+    if (!ended) {
+      tgt = more;
+      bt("QR code", "g", function () { lrQr(l); });
+      bt("Modifier les horaires", "g", function () { lrHoraire(l); });
+      if (p) { bt("Trajet", "g", function () { lrTrajet(l); }); var a = el("a", "btn g sm", "Ouvrir dans Maps"); a.href = "https://www.google.com/maps/search/?api=1&query=" + p.la + "," + p.lo; a.target = "_blank"; a.rel = "noopener"; more.appendChild(a); }
+      bt(l.statut === "attente" ? "Annuler la location" : "Terminer sans constat", "g", function () {
+        sb.from("suivi_loc").update({ statut: l.statut === "attente" ? "annulee" : "terminee" }).eq("id", l.id).then(function (r) { if (r.error) toast("Action impossible."); lrRefresh(); });
+      });
+      tgt = row; var mb = bt("Plus ▾", "g", function () { more.hidden = !more.hidden; mb.textContent = more.hidden ? "Plus ▾" : "Moins ▴"; });
+    }
+    bd.appendChild(row); bd.appendChild(more); c.appendChild(bd);
     if (ended) HB.appendChild(c); else L.appendChild(c);
   });
   if (hist.length) L.appendChild(HD);
