@@ -14,6 +14,7 @@
   /* textes exacts */
   var D = {
     /* ajouts nov. 2026 */
+    "Escales et restos": "Anlegestellen und Restaurants",
     "Revoir la liste « Bien démarrer »": "Liste « Gut starten » erneut anzeigen",
     "Suppression impossible, réessayez.": "Löschen nicht möglich, bitte erneut versuchen.",
     "Location supprimée": "Vermietung gelöscht",
