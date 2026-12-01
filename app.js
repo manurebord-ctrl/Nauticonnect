@@ -506,8 +506,8 @@ function renderCoord() {
   var e = $("heroCoord"); if (!e) return;
   var p = me(), z = p && p.port ? Z.filter(function (x) { return x[0] === p.port; })[0] : null;
   var lat = z ? z[1] : 46.45, lon = z ? z[2] : 6.55, nom = z ? z[0].replace(/\s*\((F|CH)\)\s*$/, "") : "Le Léman";
-  var d = new Date(), J = ["DIM", "LUN", "MAR", "MER", "JEU", "VEN", "SAM"], M = ["JANV", "FÉVR", "MARS", "AVR", "MAI", "JUIN", "JUIL", "AOÛT", "SEPT", "OCT", "NOV", "DÉC"];
-  e.textContent = dms(lat, "N", "S") + " " + dms(lon, "E", "O") + " · " + nom.toUpperCase() + " · " + J[d.getDay()] + " " + d.getDate() + " " + M[d.getMonth()];
+  var de = window.NC_LANG === "de", dt = new Date().toLocaleDateString(de ? "de-CH" : "fr-CH", { weekday: "long", day: "numeric", month: "long" });
+  e.textContent = (de && nom === "Le Léman" ? "Genfersee" : nom) + " · " + dt; /* texte simple, sans coordonnées ni majuscules (déc. 2026) */
 }
 function renderChip() {
   renderCoord();
@@ -1072,6 +1072,12 @@ function drawRnMap() {
   openOthers().forEach(function (x) { pt(x, "var(--or)", sel === x.id ? nameOf(x.id) : null, function () { sel = x.id; renderPonton(); }); });
   FR.forEach(function (x) { pt(x, "var(--ok)", (P[x.auteur] && P[x.auteur].pseudo) || "Ami"); });
   var p = rPos(); if (p) pt(p, "#2d7ff9", null);
+  realMap(s, function (m, LF) {
+    function dot(x, col, lab, onc) { var k = rmPin(m, LF, x.lat, x.lon, "rm-dot", '<i style="background:' + col + '"></i>', 20, onc, lab || ""); if (lab) k.bindTooltip(lab, { permanent: true, direction: "top", offset: [0, -10], className: "rm-lab" }); }
+    openOthers().forEach(function (x) { dot(x, "var(--or)", sel === x.id ? nameOf(x.id) : null, function () { sel = x.id; renderPonton(); }); });
+    FR.forEach(function (x) { dot(x, "var(--ok)", (P[x.auteur] && P[x.auteur].pseudo) || "Ami"); });
+    var q = rPos(); if (q) dot(q, "#2d7ff9", null);
+  }, function (la, lo) { if (rgp) return; rman = { lat: la, lon: lo, t: Date.now() }; ls("nc-man", JSON.stringify(rman)); push(); renderPonton(); });
 }
 function personCard(id, x) {
   var p = rPos(), c = el("div", "card"), pr = P[id] || {}; c.appendChild(badge(id));
@@ -2045,6 +2051,11 @@ function wxRender() {
     var t = svgEl("text", { "text-anchor": "middle", y: 24 }, n); t.textContent = Math.round(v.s) + (v.g >= v.s + 5 ? "/" + Math.round(v.g) : "");
     n.onclick = function () { wxSel = b.id; wxRender(); var r = $("bl-" + b.id); if (r) r.scrollIntoView({ behavior: "smooth", block: "center" }); };
   });
+  realMap($("wxMap"), function (m, LF) { BAL.forEach(function (b, i) {
+    var v = wxAt(i, wxH); if (!v || v.s == null || b.hide) return;
+    var h = '<svg viewBox="-10 -10 20 20" width="18" height="18" aria-hidden="true"><g transform="rotate(' + Math.round((v.d + 180) % 360) + ')"><path d="M0,-9 L5,4.5 L0,1.8 L-5,4.5Z" style="fill:' + knCol(v.s) + '"/></g></svg><b>' + Math.round(v.s) + (v.g >= v.s + 5 ? "/" + Math.round(v.g) : "") + "</b>";
+    rmPin(m, LF, b.la, b.lo, "rm-wind" + (b.id === wxSel ? " on" : ""), h, 38, function () { wxSel = b.id; wxRender(); var r = $("bl-" + b.id); if (r) r.scrollIntoView({ behavior: "smooth", block: "center" }); }, b.n);
+  }); });
   /* liste */
   var L = $("wxList"); L.textContent = "";
   BAL.forEach(function (b, i) {
@@ -2086,6 +2097,7 @@ function renderWebcams() {
     svgEl("circle", { r: 20, style: "fill:transparent" }, n); svgEl("circle", { class: "b", r: 11 }, n); var t = svgEl("text", { class: "num", "text-anchor": "middle", y: 4 }, n); t.textContent = i + 1;
     n.onclick = function () { wcPick(c.id, true); }; n.onkeydown = function (e) { if (e.key === "Enter") wcPick(c.id, true); };
   });
+  realMap($("wcMap"), function (m, LF) { CAMS.forEach(function (c, i) { rmPin(m, LF, c.la, c.lo, "rm-num" + (c.id === wcCur ? " on" : ""), String(i + 1), 24, function () { wcPick(c.id, true); }, c.n); }); });
   var L = $("wcList"); L.textContent = "";
   CAMS.forEach(function (c, i) { var b = el("button", "item" + (c.id === wcCur ? " on" : "")), d = el("div"); b.appendChild(el("i", 0, i + 1)); d.appendChild(el("b", 0, c.n)); d.appendChild(el("span", "mu", c.k + " · " + c.s)); b.appendChild(d); b.onclick = function () { wcPick(c.id); window.scrollTo({ top: 0, behavior: "smooth" }); }; L.appendChild(b); });
   var c = CAMS.filter(function (x) { return x.id === wcCur; })[0] || CAMS[0], S = $("wcSel"); S.textContent = "";
@@ -2135,6 +2147,8 @@ function renderRestos() {
   S.forEach(function (x) { if (x.la == null) return; var n = svgEl("g", { class: "pin" + (x.u ? " user" : "") + (x.pa ? " star" : "") + (x.id === reCur ? " on" : ""), transform: "translate(" + X2(x.lo).toFixed(1) + "," + Y2(x.la).toFixed(1) + ")" }, g);
     svgEl("circle", { r: 18, style: "fill:transparent" }, n); svgEl("circle", { class: "pb", r: x.id === reCur ? 10 : 8 }, n);
     n.onclick = function () { reCur = x.id; renderRestos(); var c = $("r-" + x.id); if (c) c.scrollIntoView({ behavior: "smooth", block: "center" }); }; });
+  realMap($("reMap"), function (m, LF) { S.forEach(function (x) { if (x.la == null) return; var on = x.id === reCur;
+    rmPin(m, LF, x.la, x.lo, "rm-resto" + (x.u ? " user" : "") + (x.pa ? " star" : "") + (on ? " on" : ""), "", on ? 22 : 16, function () { reCur = x.id; renderRestos(); var c = $("r-" + x.id); if (c) c.scrollIntoView({ behavior: "smooth", block: "center" }); }, x.n); }); });
   var L = $("reList"); L.textContent = "";
   if (!S.length) L.appendChild(el("p", "mu", reFilt === "offres" ? "Pas encore d'offre membres. Les restos partenaires arrivent bientôt !" : reFilt === "user" ? "Aucune adresse ajoutée pour l'instant. Soyez le premier !" : "Aucune adresse."));
   S.forEach(function (x) {
@@ -2331,6 +2345,10 @@ function renderEpaves() {
   var mk = baseMap($("epMap"), true);
   EP.forEach(function (w) { var x = X(w.lon), y = Y(w.lat); mk("circle", { cx: x, cy: y, r: epSel === w.id ? 12 : 9 }, "fill:" + epCol(+w.pm || 0) + ";stroke:#fff;stroke-width:3"); var h = mk("circle", { cx: x, cy: y, r: 16 }, "fill:transparent;cursor:pointer"); h.onclick = function (e) { e.stopPropagation(); epSel = w.id; renderEpaves(); }; });
   if (epPend) mk("circle", { cx: X(epPend.lon), cy: Y(epPend.lat), r: 11 }, "fill:none;stroke:#2d7ff9;stroke-width:4");
+  realMap($("epMap"), function (m, LF) {
+    EP.forEach(function (w) { var on = epSel === w.id; rmPin(m, LF, w.lat, w.lon, "rm-dot" + (on ? " on" : ""), '<i style="background:' + epCol(+w.pm || 0) + '"></i>', on ? 24 : 18, function () { epSel = w.id; renderEpaves(); }, w.nom); });
+    if (epPend) rmPin(m, LF, epPend.lat, epPend.lon, "rm-ring", "", 26);
+  }, function (la, lo) { if ($("epForm").hidden) return; epPend = { lat: la, lon: lo }; $("epPs").textContent = "Position choisie : " + la.toFixed(4) + ", " + lo.toFixed(4); renderEpaves(); });
   var D = $("epDet"), L = $("epList"); D.textContent = ""; L.textContent = "";
   function card(w) { var c = el("div", "card"); c.appendChild(el("b", 0, w.nom + (w.annee ? " · " + w.annee : ""))); c.appendChild(el("div", "mu", "Profondeur max : " + (w.pm ? w.pm + " m" : "inconnue") + " · " + (w.approx ? "position approximative" : "position précise"))); if (w.note) c.appendChild(el("div", 0, w.note));
     if (uid && (w.auteur === uid || isAdmin)) { var b = el("button", "btn g sm", "Modifier"); b.onclick = function () { epOpen(w); }; c.appendChild(b); } return c; }
@@ -3444,6 +3462,26 @@ function leafMap(id, keep) {
   var m = L.map(box, { zoomControl: true, attributionControl: true }).setView([46.43, 6.55], 10);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap" }).addTo(m);
   return m;
+}
+/* vraies cartes (déc. 2026) : le plan dessiné reste affiché tant que la carte n'est pas chargée, et sert de secours sans réseau */
+var LEMAN_B = [[46.2, 6.14], [46.52, 6.94]], RM = {};
+function realMap(svg, draw, click) {
+  if (!svg || !svg.parentNode) return; var id = svg.id + "L", box = $(id);
+  if (!box) { box = el("div", "rmap"); box.id = id; box.hidden = true; svg.parentNode.insertBefore(box, svg); }
+  leafLoad(function () {
+    var LF = window.L; if (!LF || !LF.map) return;
+    box.hidden = false; svg.style.display = "none";
+    var fresh = !RM[id] || RM[id]._container !== box, m = RM[id] = leafMap(id, RM[id]); if (!m) return;
+    if (fresh && click) m.on("click", function (e) { click(e.latlng.lat, e.latlng.lng); });
+    var b = draw(m, LF);
+    var fit = function () { if (!box.clientWidth) return false; m.invalidateSize(); if (b) m.fitBounds(b, { padding: [24, 24], maxZoom: 15, animate: false }); else if (!m._ncFit) m.fitBounds(LEMAN_B, { animate: false }); m._ncFit = 1; return true; };
+    if (!fit()) setTimeout(fit, 300);
+  });
+}
+function rmPin(m, LF, la, lo, cls, html, sz, onc, title) {
+  var k = LF.marker([la, lo], { icon: LF.divIcon({ className: "rm-pin " + cls, html: html || "", iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2] }), title: title || "", keyboard: !!onc }).addTo(m);
+  if (onc) k.on("click", function (e) { if (e.originalEvent) LF.DomEvent.stopPropagation(e.originalEvent); onc(); });
+  return k;
 }
 function lrPortOpts(sel, cur) { sel.textContent = ""; var o0 = el("option", 0, "— Aucun —"); o0.value = ""; sel.appendChild(o0); ZA().forEach(function (z) { var o = el("option", 0, z[0]); o.value = z[0]; sel.appendChild(o); }); sel.value = cur || ""; }
 function lrSettings() {
@@ -5256,7 +5294,14 @@ function fDur(ms) { var m = Math.max(0, Math.round(ms / 60000)), hh = Math.floor
 function fDurTxt(ms) { var m = Math.max(1, Math.round(ms / 60000)), hh = Math.floor(m / 60), mm = m % 60; return hh ? hh + " h " + ("0" + mm).slice(-2) : mm + " min"; }
 /* dessine un trajet sur un petit plan du lac, cadré sur la sortie */
 function drawTrip(svg, pts, hideEnds) {
-  svg.textContent = ""; if (!pts || pts.length < 2) { if (svg.id === "cbMap") baseMap(svg, true); return; }
+  svg.textContent = "";
+  if (svg.id === "cbMap") { if (!pts || pts.length < 2) baseMap(svg, true); realMap(svg, function (m, LF) {
+    if (!pts || pts.length < 2) return null; var ll = pts.map(function (p) { return [p[0], p[1]]; });
+    LF.polyline(ll, { color: "#0E2A3B", weight: 4, lineJoin: "round" }).addTo(m);
+    rmPin(m, LF, ll[0][0], ll[0][1], "rm-dot", '<i style="background:#1f8a5b"></i>', 18); rmPin(m, LF, ll[ll.length - 1][0], ll[ll.length - 1][1], "rm-dot", '<i style="background:#d62f2f"></i>', 18);
+    return LF.latLngBounds(ll);
+  }); if (!pts || pts.length < 2) return; }
+  if (!pts || pts.length < 2) return;
   var P2 = pts;
   if (hideEnds) { /* vie privée : on masque les 500 premiers et derniers mètres */
     var acc = 0, a = 0, b = pts.length - 1;

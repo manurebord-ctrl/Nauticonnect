@@ -15,6 +15,10 @@
   var D = {
     /* ajouts nov. 2026 */
     /* fiche port et avis des plaisanciers (déc. 2026) */
+    "Demander de l'aide ou signaler un bateau en difficulté": "Hilfe anfordern oder ein Boot in Not melden",
+    " Position arrondie à 1 km. Pas d'adresse ni de numéro dans les messages : retrouvez-vous dans un port ou un lieu public.": " Position auf 1 km gerundet. Keine Adresse oder Nummer in Nachrichten: Treffen Sie sich in einem Hafen oder an einem öffentlichen Ort.",
+    "Position arrondie à 1 km. Pas d'adresse ni de numéro dans les messages : retrouvez-vous dans un port ou un lieu public.": "Position auf 1 km gerundet. Keine Adresse oder Nummer in Nachrichten: Treffen Sie sich in einem Hafen oder an einem öffentlichen Ort.",
+    "Gardez l'appli ouverte pendant la sortie : si vous la quittez, l'enregistrement se met en pause.": "Lassen Sie die App während der Ausfahrt geöffnet: Wenn Sie sie verlassen, wird die Aufzeichnung pausiert.",
     "Avis des plaisanciers": "Bewertungen der Bootsfahrer",
     "Accueil au port": "Empfang im Hafen",
     "Propreté": "Sauberkeit",
@@ -1963,7 +1967,7 @@
     "Épaves du Léman": "Wracks im Genfersee",
     "Prudence.": "Vorsicht.",
     "Beaucoup d'épaves sont profondes (40 à plus de 200 m) : plongée réservée à des plongeurs très expérimentés. Certaines sont des sites protégés : ne rien prélever. Cette page n'est pas un guide de plongée.": "Viele Wracks liegen tief (40 bis über 200 m): nur für sehr erfahrene Taucher. Einige sind geschützt: nichts mitnehmen. Diese Seite ist kein Tauchführer.",
-    "Touchez une épave pour voir sa fiche. Fond de carte schématique.": "Tippen Sie auf ein Wrack, um seine Infos zu sehen. Schematische Karte.",
+    "Touchez une épave pour voir sa fiche.": "Tippen Sie auf ein Wrack, um seine Infos zu sehen.",
     "+ Ajouter une épave": "+ Wrack hinzufügen",
     "Nom": "Name",
     "Année du naufrage": "Jahr des Untergangs",
