@@ -3347,6 +3347,7 @@ function leafMap(id, keep) {
 }
 function lrPortOpts(sel, cur) { sel.textContent = ""; var o0 = el("option", 0, "— Aucun —"); o0.value = ""; sel.appendChild(o0); ZA().forEach(function (z) { var o = el("option", 0, z[0]); o.value = z[0]; sel.appendChild(o); }); sel.value = cur || ""; }
 function lrSettings() {
+  setTimeout(lrObDraw, 0);
   if (!LOUEUR) return;
   $("lrNom").value = LOUEUR.nom || ""; $("lrTel").value = LOUEUR.tel || ""; $("lrCons").value = LOUEUR.consignes || ""; lrPortOpts($("lrPort"), LOUEUR.port_nom); $("lrZone").value = LOUEUR.zone_km ? String(LOUEUR.zone_km) : "";
   lrFleetDraw();
@@ -3395,6 +3396,7 @@ function lrBoatApply(n) {
 }
 var LRFO = {};
 function lrFleetDraw() {
+  setTimeout(lrObDraw, 0);
   var F = $("lrFleet"); if (!F) return; F.textContent = ""; var list = lrFleet();
   var fs = $("lrFleetSum"); if (fs) fs.textContent = list.length ? list.length + (list.length > 1 ? " bateaux" : " bateau") + " · port, zone et entretien" : "Ajoutez vos bateaux";
   if (!list.length) F.appendChild(el("p", "mu", "Touchez « + Ajouter un bateau » : vos bateaux apparaîtront ensuite dans le planning et dans « Nouvelle location »."));
@@ -3526,6 +3528,32 @@ Array.prototype.forEach.call($("lrQd").querySelectorAll("button"), function (b) 
 $("lrPrix").addEventListener("input", function () { LRPRIXM = this.value !== ""; });
 ["lrDeb", "lrFin"].forEach(function (k) { $(k).addEventListener("change", function () { lrQdSync(); lrPrixAuto(); }); });
 $("lrBatSel").addEventListener("change", lrPrixAuto);
+/* clients qui reviennent : suggestions de noms (et téléphone) d'après les anciennes locations */
+function lrCliList() {
+  var D = $("lrCliL"); if (!D) return; D.textContent = ""; var seen = {};
+  LRL.slice().sort(function (a, b) { return ts(b.debut) - ts(a.debut); }).forEach(function (l) { var n = (l.locataire_nom || "").trim(); if (!n || seen[n.toLowerCase()]) return; seen[n.toLowerCase()] = l; var o = el("option"); o.value = n; if (l.client_tel) o.label = n + " · " + l.client_tel; D.appendChild(o); });
+  return seen;
+}
+$("lrCli").addEventListener("change", function () {
+  var n = this.value.trim().toLowerCase(), l = LRL.filter(function (x) { return (x.locataire_nom || "").trim().toLowerCase() === n && x.client_tel; }).sort(function (a, b) { return ts(b.debut) - ts(a.debut); })[0];
+  if (l && !$("lrCliT").value) { $("lrCliT").value = l.client_tel; toast("Client déjà venu : téléphone repris"); }
+});
+/* premiers pas d'un nouveau loueur : liste à cocher, disparaît quand tout est fait */
+function lrObDraw() {
+  var B = $("lrOb"); if (!B) return; B.textContent = "";
+  if (!LOUEUR || LOUEUR.membre || ls("nc-lr-ob") === "x") { B.hidden = true; return; }
+  var S = [["Mon nom et mon téléphone", !!(LOUEUR.nom && LOUEUR.tel), "set"], ["Mon port de retour et ma zone", LOUEUR.port_la != null, "set"], ["Ajouter mes bateaux", lrFleet().length > 0, "flotte"], ["Ma première location", LRL.length > 0, "new"]];
+  var done = S.filter(function (x) { return x[1]; }).length;
+  if (done === S.length) { B.hidden = true; return; }
+  B.hidden = false;
+  var h = el("div", "lr-obh"); h.appendChild(el("b", 0, "Bien démarrer · " + done + "/" + S.length)); var x = el("button", "linkb", "Masquer"); x.type = "button"; x.onclick = function () { ls("nc-lr-ob", "x"); B.hidden = true; }; h.appendChild(x); B.appendChild(h);
+  S.forEach(function (st, i) {
+    var r = el("button", "lr-obr" + (st[1] ? " ok" : "")); r.type = "button";
+    r.appendChild(el("span", "lr-obn", st[1] ? "✓" : String(i + 1))); r.appendChild(el("span", 0, st[0])); if (!st[1]) r.appendChild(el("span", "lr-obg", "›"));
+    r.onclick = function () { if (st[2] === "new") { lrNewOpen(); return; } lrTab(st[2]); var w = $("lrTabs"); setTimeout(function () { try { window.scrollTo({ top: w.getBoundingClientRect().bottom + window.pageYOffset - 60, behavior: "smooth" }); } catch (e) {} }, 60); };
+    B.appendChild(r);
+  });
+}
 var LRACCP = null;
 function lrAccDraw() { var W = $("lrAccBox"); if (!W) return; W.textContent = ""; LRACCP = null; var n = $("lrBatSel").value, A = accList((lrEntry(n) || {}).acc); if (!A.length) { lrPrixAuto(); return; } W.appendChild(el("label", "l", "Accessoires")); LRACCP = accPicker(A, []); LRACCP.cbs.forEach(function (k) { k[0].addEventListener("change", lrPrixAuto); }); W.appendChild(LRACCP.box); lrPrixAuto(); }
 /* « Nouvelle location » : disponibilités du jour et contrôle des chevauchements */
@@ -3853,7 +3881,7 @@ function lrNewOpen(boat) {
   LRNEWMD = modal("Nouvelle location", function () { f.hidden = true; home.insertBefore(f, nx); LRNEWMD = null; });
   if (boat) { var S = $("lrBatSel"); if (Array.prototype.some.call(S.options, function (o) { return o.value === boat; })) { S.value = boat; $("lrBat").hidden = true; lrZoneInfo(); } }
   $("lrMsg").textContent = ""; f.hidden = false; LRNEWMD.bx.appendChild(f);
-  LRPRIXM = $("lrPrix").value !== "";
+  LRPRIXM = $("lrPrix").value !== ""; lrCliList();
   setTimeout(function () { lrAvailDraw(); lrConfCheck(); lrAccDraw(); lrQdSync(); }, 0);
 }
 $("lrFab").onclick = function () { lrNewOpen(); };
@@ -3884,7 +3912,7 @@ function lrResaDraw() {
     ok.onclick = function () {
       ok.disabled = true;
       (function go(n) {
-        var row = { loueur: LRUID, bateau: r.bateau, debut: r.debut, fin: r.fin, code: lrCode(), port_nom: "", prix: null, locataire_nom: (r.client_nom || "").slice(0, 40), acc: accList(r.acc).length ? r.acc : null };
+        var row = { loueur: LRUID, bateau: r.bateau, debut: r.debut, fin: r.fin, code: lrCode(), port_nom: "", prix: null, locataire_nom: (r.client_nom || "").slice(0, 40), client_tel: r.client_tel || null, acc: accList(r.acc).length ? r.acc : null };
         Object.assign(row, lrLocPZ(r.bateau));
         sb.from("suivi_loc").insert(row).select().single().then(function (q) {
           if (q.error && n < 3) return go(n + 1);
@@ -4472,7 +4500,7 @@ function lrRowsDraw() {
   if (hist.length) { var hb = el("button", "linkb lr-rhist", "Historique · " + hist.length + " location" + (hist.length > 1 ? "s" : "") + " terminée" + (hist.length > 1 ? "s" : "")); hb.type = "button"; hb.onclick = function () { lrTab("hist"); var w = $("lrTabs"); setTimeout(function () { try { window.scrollTo({ top: w.getBoundingClientRect().bottom + window.pageYOffset - 60, behavior: "smooth" }); } catch (e) {} }, 40); }; W.appendChild(hb); }
 }
 function lrRender() {
-  var L = $("lrList"); if (!L) return; L.textContent = ""; lrHero(); lrResaDraw(); lrBoard(); lrWx(); lrPlanDraw(); lrAvisDraw(); if ($("lrStats").open) lrStatsDraw(); lrTeamBanner();
+  var L = $("lrList"); if (!L) return; L.textContent = ""; lrObDraw(); lrHero(); lrResaDraw(); lrBoard(); lrWx(); lrPlanDraw(); lrAvisDraw(); if ($("lrStats").open) lrStatsDraw(); lrTeamBanner();
   var act = LRL.filter(function (l) { return LRP[l.id] && LRP[l.id].length; });
   $("lrMapBox").hidden = !act.length;
   if (act.length) leafLoad(function () {
@@ -4540,6 +4568,7 @@ function lrRender() {
       tgt = more;
       bt("QR code", "g", function () { lrQr(l); });
       bt("Modifier les horaires", "g", function () { lrHoraire(l); });
+      if (l.client_tel) { var tc = el("a", "btn g sm", "Appeler le client"); tc.href = "tel:" + l.client_tel.replace(/[^0-9+]/g, ""); more.appendChild(tc); }
       if (p) { bt("Trajet", "g", function () { lrTrajet(l); }); var a = el("a", "btn g sm", "Ouvrir dans Maps"); a.href = "https://www.google.com/maps/search/?api=1&query=" + p.la + "," + p.lo; a.target = "_blank"; a.rel = "noopener"; more.appendChild(a); }
       bt(l.statut === "attente" ? "Annuler la location" : "Terminer sans constat", "g", function () {
         sb.from("suivi_loc").update({ statut: l.statut === "attente" ? "annulee" : "terminee" }).eq("id", l.id).then(function (r) { if (r.error) toast("Action impossible."); lrRefresh(); });
@@ -4561,12 +4590,12 @@ $("lrAdd").onclick = function () {
   var cf = lrConflict(b, d.getTime(), f.getTime()); if (cf) { m.textContent = "Ce bateau est déjà réservé " + dtTxt(cf.debut) + " → " + hhmm(cf.fin) + (cf.locataire_nom ? " (" + cf.locataire_nom + ")" : "") + ". Choisissez d'autres heures."; return; }
   var btn = $("lrAdd"); btn.disabled = true;
   (function go(n) {
-    var ach = LRACCP ? LRACCP.get() : [], row = { locataire_nom: $("lrCli").value.trim().slice(0, 40) || null, loueur: LRUID, bateau: b, debut: d.toISOString(), fin: f.toISOString(), code: lrCode(), port_nom: "", prix: $("lrPrix").value === "" ? null : Math.max(0, +$("lrPrix").value), acc: ach.length ? ach : null };
+    var ach = LRACCP ? LRACCP.get() : [], row = { client_tel: $("lrCliT").value.trim().slice(0, 25) || null, locataire_nom: $("lrCli").value.trim().slice(0, 40) || null, loueur: LRUID, bateau: b, debut: d.toISOString(), fin: f.toISOString(), code: lrCode(), port_nom: "", prix: $("lrPrix").value === "" ? null : Math.max(0, +$("lrPrix").value), acc: ach.length ? ach : null };
     Object.assign(row, lrLocPZ(b));
     sb.from("suivi_loc").insert(row).select().single().then(function (r) {
       if (r.error && n < 3) return go(n + 1);
       btn.disabled = false; if (r.error) { m.textContent = "Création impossible, réessayez."; return; }
-      $("lrBat").value = ""; $("lrPrix").value = ""; $("lrCli").value = ""; if (LRNEWMD) LRNEWMD.close(); lrRefresh(); lrQr(r.data);
+      $("lrBat").value = ""; $("lrPrix").value = ""; $("lrCli").value = ""; $("lrCliT").value = ""; if (LRNEWMD) LRNEWMD.close(); lrRefresh(); lrQr(r.data);
       if (!$("lrBatSel").value && b && lrFleet().indexOf(b) < 0 && lrFleet().length < 40) lrFleetSave(lrFleet().concat([b])); /* un nouveau nom tapé rejoint la flotte */
     });
   })(0);
