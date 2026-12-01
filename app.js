@@ -3464,7 +3464,7 @@ function leafMap(id, keep) {
   return m;
 }
 /* vraies cartes (déc. 2026) : le plan dessiné reste affiché tant que la carte n'est pas chargée, et sert de secours sans réseau */
-var LEMAN_B = [[46.2, 6.14], [46.52, 6.94]], RM = {};
+var LEMAN_B = [[46.2, 6.14], [46.52, 6.94]], LEMAN_MAX = [[46.05, 5.85], [46.68, 7.2]], RM = {};
 function realMap(svg, draw, click) {
   if (!svg || !svg.parentNode) return; var id = svg.id + "L", box = $(id);
   if (!box) { box = el("div", "rmap"); box.id = id; box.hidden = true; svg.parentNode.insertBefore(box, svg); }
@@ -3472,9 +3472,12 @@ function realMap(svg, draw, click) {
     var LF = window.L; if (!LF || !LF.map) return;
     box.hidden = false; svg.style.display = "none";
     var fresh = !RM[id] || RM[id]._container !== box, m = RM[id] = leafMap(id, RM[id]); if (!m) return;
-    if (fresh && click) m.on("click", function (e) { click(e.latlng.lat, e.latlng.lng); });
+    if (fresh) { /* la carte reste sur la région du Léman : on zoome librement mais on ne peut pas partir à perpète */
+      m.setMinZoom(9); m.setMaxBounds(LEMAN_MAX); m.options.maxBoundsViscosity = 1;
+      if (click) m.on("click", function (e) { click(e.latlng.lat, e.latlng.lng); });
+    }
     var b = draw(m, LF);
-    var fit = function () { if (!box.clientWidth) return false; m.invalidateSize(); if (b) m.fitBounds(b, { padding: [24, 24], maxZoom: 15, animate: false }); else if (!m._ncFit) m.fitBounds(LEMAN_B, { animate: false }); m._ncFit = 1; return true; };
+    var fit = function () { if (!box.clientWidth || !box.clientHeight) return false; m.invalidateSize(); if (b) m.fitBounds(b, { padding: [24, 24], maxZoom: 15, animate: false }); else if (!m._ncFit) m.fitBounds(LEMAN_B, { animate: false }); m._ncFit = 1; return true; };
     if (!fit()) setTimeout(fit, 300);
   });
 }
