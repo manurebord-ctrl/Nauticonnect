@@ -3611,6 +3611,19 @@ function lrHoraire(l) {
     });
   };
 }
+/* le locataire n'a pas de téléphone : départ enregistré sans suivi GPS (retard toujours surveillé) */
+function lrSansSuivi(l) {
+  var md = modal("Départ sans suivi · " + l.bateau), bx = md.bx;
+  bx.appendChild(el("p", 0, "Le client part sans partager sa position, par exemple s'il n'a pas de téléphone."));
+  var ul = el("ul", "lr-ssl"); ["Toujours actifs : compte à rebours, alerte de retard, planning et statistiques.", "Pas disponibles : position sur la carte, alerte hors zone, SOS du client."].forEach(function (t) { ul.appendChild(el("li", 0, t)); }); bx.appendChild(ul);
+  var nm = el("input", "f"); nm.maxLength = 40; nm.placeholder = "Nom du client"; nm.value = l.locataire_nom || ""; bx.appendChild(el("label", "l", "Nom du client")); bx.appendChild(nm);
+  var go = el("button", "btn", "Confirmer le départ"); go.type = "button"; go.style.marginTop = "12px"; bx.appendChild(go);
+  go.onclick = function () {
+    go.disabled = true; var al = Object.assign({}, l.alerte || {}); al.silence = "sans_suivi";
+    var d = { statut: "en_cours", sans_suivi: true, accepte: new Date().toISOString(), locataire_nom: nm.value.trim().slice(0, 40) || null, alerte: al };
+    sb.from("suivi_loc").update(d).eq("id", l.id).then(function (q) { go.disabled = false; if (q.error) { toast("Action impossible, réessayez."); return; } md.close(); toast(l.bateau + " est parti · sans suivi GPS"); lrRefresh(); });
+  };
+}
 function lrQr(l) {
   var md = modal("QR code · " + l.bateau), bx = md.bx;
   bx.appendChild(el("p", "mu", l.statut === "attente" ? "Le locataire scanne ce code avec l'appareil photo de son téléphone, puis accepte le partage de sa position." : "Location en cours. Si le locataire change de téléphone ou a fermé l'appli, il scanne à nouveau ce code puis touche « C'est moi : reprendre le suivi ici »."));
@@ -3836,7 +3849,7 @@ function lrHero() {
   if (LRWX && LRWX.P[0] && LRWX.P[0].s.length) { var p0 = LRWX.P[0]; top.appendChild(el("span", "lh-wind" + (p0.g[0] >= 20 ? " no" : ""), Math.round(p0.s[0]) + " nœuds · rafales " + Math.round(p0.g[0]))); }
   H.appendChild(top);
   var todo = LRL.filter(function (l) { return l.statut === "attente" && ts(l.debut) < lrDay0(now).getTime() + 864e5; }).length;
-  var alerts = act.filter(function (l) { var P = LRP[l.id] || [], p = P[P.length - 1]; return now > ts(l.fin) || l.hors_zone || l.statut === "stoppee" || !p || now - ts(p.t) > 18e5; }).length;
+  var alerts = act.filter(function (l) { var P = LRP[l.id] || [], p = P[P.length - 1]; return now > ts(l.fin) || l.hors_zone || l.statut === "stoppee" || (!l.sans_suivi && (!p || now - ts(p.t) > 18e5)); }).length;
   var hl = el("div", "lh-hl"), ht = el("div", "lh-nom", act.length + " en mer · " + todo + " à venir");
   hl.appendChild(ht); hl.appendChild(el("span", "lh-al" + (alerts ? " no" : ""), alerts ? alerts + " alerte" + (alerts > 1 ? "s" : "") : "Tout va bien"));
   H.appendChild(hl);
@@ -3927,6 +3940,7 @@ function lrPlState(l) {
   var P = LRP[l.id] || [], p = P[P.length - 1];
   if (l.hors_zone) return ["pb", "hors zone"]; if (l.statut === "stoppee") return ["pb", "partage arrêté"];
   if (Date.now() > ts(l.fin)) return ["pb", "en retard"];
+  if (l.sans_suivi) return ["ok", ""];
   if (!p || Date.now() - ts(p.t) > 18e5) return ["pb", "sans nouvelles"];
   return ["ok", ""];
 }
@@ -4354,7 +4368,7 @@ function lrRender() {
   LRL.forEach(function (l) {
     var ended = l.statut === "terminee" || l.statut === "annulee", live = l.statut === "en_cours" || l.statut === "stoppee";
     var P = LRP[l.id] || [], p = P[P.length - 1];
-    var lE = l.statut === "en_cours" ? lrEta(l) : null, lb = lrBat(l), pb = live && ((lE && lE.late > 10 && ts(l.fin) - Date.now() < 60 * 6e4) || Date.now() > ts(l.fin) || l.hors_zone || !p || Date.now() - ts(p.t) > 18e5 || (l.rappel_t && !l.rappel_vu) || (lb != null && lb <= 15));
+    var lE = l.statut === "en_cours" ? lrEta(l) : null, lb = lrBat(l), pb = live && ((lE && lE.late > 10 && ts(l.fin) - Date.now() < 60 * 6e4) || Date.now() > ts(l.fin) || l.hors_zone || (!l.sans_suivi && (!p || Date.now() - ts(p.t) > 18e5)) || (l.rappel_t && !l.rappel_vu) || (lb != null && lb <= 15));
     if (pb && !LRPB[l.id]) delete LROPEN[l.id]; LRPB[l.id] = !!pb; /* nouveau problème : le volet se rouvre */
     var c = el("details", "card acc lrit lr-" + l.statut); c.id = "lrc-" + l.id;
     c.open = LROPEN[l.id] != null ? LROPEN[l.id] : !!pb;
@@ -4364,7 +4378,8 @@ function lrRender() {
     tx.appendChild(el("b", 0, l.bateau)); tx.appendChild(el("small", 0, l.statut === "attente" ? "Départ à " + hhmm(l.debut) + " · en attente" : ended ? dtTxt(l.debut) + (l.locataire_nom ? " · " + l.locataire_nom : "") : (l.locataire_nom || "Locataire") + (l.statut === "stoppee" ? " · partage arrêté" : "")));
     if (accList(l.acc).length) tx.appendChild(el("small", "lr-accl", "+ " + accShort(l.acc)));
     st.appendChild(tx);
-    var pbTxt = !live ? "" : l.hors_zone ? "Hors zone" : l.statut === "stoppee" ? "Partage arrêté" : Date.now() > ts(l.fin) ? "" : !p || Date.now() - ts(p.t) > 18e5 ? "Sans nouvelles" : "";
+    var pbTxt = !live ? "" : l.hors_zone ? "Hors zone" : l.statut === "stoppee" ? "Partage arrêté" : Date.now() > ts(l.fin) ? "" : !l.sans_suivi && (!p || Date.now() - ts(p.t) > 18e5) ? "Sans nouvelles" : "";
+    if (live && l.sans_suivi) tx.appendChild(el("small", "lr-ss", "sans suivi GPS"));
     if (pbTxt) st.appendChild(el("span", "lr-pill no", pbTxt));
     else if (live) { var lx = lrLeft(l.fin), lt = el("span", "lr-left " + lx.c, lx.t); lt.dataset.fin = l.fin; st.appendChild(lt); }
     else st.appendChild(el("span", "lr-left" + (l.statut === "attente" ? " wait" : ""), l.statut === "attente" ? "Retour " + hhmm(l.fin) : LRST[l.statut] || l.statut));
@@ -4390,6 +4405,7 @@ function lrRender() {
     var row = el("div", "lr-acts");
     function bt(txt, cls, fn) { var b = el("button", "btn sm" + (cls ? " " + cls : ""), txt); b.type = "button"; b.onclick = fn; row.appendChild(b); return b; }
     if (!ended) bt("QR code", "g", function () { lrQr(l); });
+    if (l.statut === "attente") bt("Départ sans suivi", "g", function () { lrSansSuivi(l); });
     if (!ended) bt("Modifier les horaires", "g", function () { lrHoraire(l); });
     if (!ended && !ed.depart) bt("État des lieux départ", "main", function () { lrEdl(l, "depart"); });
     else if (ed.depart && !ed.retour && l.statut !== "attente" && l.statut !== "annulee") bt("État des lieux retour", "main", function () { lrEdl(l, "retour"); });
