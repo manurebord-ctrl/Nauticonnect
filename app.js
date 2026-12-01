@@ -148,7 +148,7 @@ function presSub() {
 function presDots() {
   var st = $("presCss"); if (!st) { st = document.createElement("style"); st.id = "presCss"; document.head.appendChild(st); }
   var ids = Object.keys(ONLINE).filter(function (k) { return k !== uid && /^[0-9a-f-]{36}$/.test(k); });
-  st.textContent = ids.length ? ids.map(function (k) { return '#v-ponton .wa-pane:not(#paneSalon) .av[data-u="' + k + '"]'; }).join(",") + "{position:relative;overflow:visible}" + ids.map(function (k) { return '#v-ponton .wa-pane:not(#paneSalon) .av[data-u="' + k + '"]::after'; }).join(",") + '{content:"";position:absolute;right:-1px;bottom:-1px;width:30%;height:30%;min-width:8px;min-height:8px;border-radius:50%;background:#1F8A4C;box-shadow:0 0 0 2px var(--card)}' : "";
+  st.textContent = ids.length ? ids.map(function (k) { return '#v-ponton .wa-pane:not(#paneSalon) [data-u="' + k + '"]'; }).join(",") + "{position:relative;overflow:visible}" + ids.map(function (k) { return '#v-ponton .wa-pane:not(#paneSalon) [data-u="' + k + '"]::after'; }).join(",") + '{content:"";position:absolute;right:-1px;bottom:-1px;width:28%;height:28%;min-width:10px;min-height:10px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 3px var(--bg)}' : "";
 }
 function subscribeAll() {
   if (!sb) return;
