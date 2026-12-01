@@ -111,10 +111,14 @@ function store(t, rows) {
   else if (t === "reglages") { var g = {}; rows.forEach(function (r) { g[r.k] = r.v; }); REG = g; applyBanner(); renderNw(); if ($("modWel") && document.activeElement !== $("modWel")) $("modWel").value = welText(); }
 }
 var pending = {}, reloadT = {};
-function load(t) {
+function load(t, again) {
   if (!sb) return Promise.resolve();
   var q = Q[t](); if (!q) { store(t, []); return Promise.resolve(); }
-  return q.then(function (r) { if (!r.error) store(t, r.data); renderAll(); });
+  return q.then(function (r) {
+    /* jeton de connexion expiré (téléphone resté en veille) : on le renouvelle et on réessaie une fois */
+    if (r.error && !again && (r.status === 401 || /jwt|expired/i.test(r.error.message || ""))) return sb.auth.refreshSession().catch(function () {}).then(function () { return load(t, true); });
+    if (!r.error) store(t, r.data); renderAll();
+  });
 }
 function reload(t) { clearTimeout(reloadT[t]); reloadT[t] = setTimeout(function () { load(t); }, 250); }
 var channel = null;
@@ -628,7 +632,7 @@ function ncBack() {
   var away = ncHidAt ? Date.now() - ncHidAt : 0; ncHidAt = 0;
   if (away < 5 * 60000) return;
   try { loadWind(true); lacAt = 0; if (cur() === "meteo") loadLac(); } catch (e) {}
-  if (sb) Promise.resolve(loadAll()).catch(function () {}).then(function () { try { renderAll(); } catch (e) {} });
+  if (sb) sb.auth.getSession().catch(function () {}).then(function () { return loadAll(); }).catch(function () {}).then(function () { try { renderAll(); } catch (e) {} });
   else try { renderAll(); } catch (e) {}
 }
 document.addEventListener("visibilitychange", ncBack);
