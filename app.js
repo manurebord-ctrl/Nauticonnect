@@ -3797,7 +3797,7 @@ function lrNewOpen(boat) {
   setTimeout(function () { lrAvailDraw(); lrConfCheck(); lrAccDraw(); }, 0);
 }
 $("lrFab").onclick = function () { lrNewOpen(); };
-function lrShow(id) { lrTab("jour"); LROPEN[id] = true; var c = $("lrc-" + id); if (c) { c.open = true; setTimeout(function () { try { c.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }, 80); } }
+function lrShow(id) { lrRowOpen(id); }
 /* ----- réservations en ligne : côté loueur ----- */
 var LRRESA = [];
 function lrResaCount() { if (!sb || !LOUEUR || LOUEUR.membre) return; sb.from("reservations").select("id", { count: "exact", head: true }).eq("loueur", LRUID).eq("statut", "demande").then(function (r) { if (r.count != null) { LRRESA = LRRESA.slice(0, r.count); lrResaDot(r.count); } }); }
@@ -3932,7 +3932,7 @@ var LRDAY = null, LR_H0 = 7, LR_H1 = 24;
 function lrDay0(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
 /* planning en plein écran : 1 h ≈ 1 cm, défilement horizontal, noms et horaires dans les blocs */
 var LRBIG = null, LRBIGV = "jour", LRBRES = [];
-function lrPlanOpen(l) { lrTab("jour"); LROPEN[l.id] = true; var c = $("lrc-" + l.id); if (c) { c.open = true; if (c.closest(".lr-hist")) c.closest(".lr-hist").open = true; setTimeout(function () { try { c.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }, 60); } }
+function lrPlanOpen(l) { lrRowOpen(l.id); }
 /* état d'une location pour la couleur : ok (en mer), wait (pas parti), pb (problème), end (terminée) */
 function lrPlState(l) {
   if (l.statut === "terminee") return ["end", ""];
@@ -4346,6 +4346,60 @@ function lrJoinUI() {
   no.appendChild(w);
 }
 var LROPEN = {}, LRPB = {};
+/* ===== liste des locations : En cours · Aujourd'hui · Programmées (constats, signature, paiement) ===== */
+var LRROWT = "";
+function lrDayLbl(t) { var d0 = lrDay0(Date.now()).getTime(), d = lrDay0(t).getTime(); if (d === d0) return "Aujourd'hui"; if (d === d0 + 864e5) return "Demain"; var s2 = new Date(t).toLocaleDateString("fr-CH", { weekday: "long", day: "numeric", month: "long" }); return s2.charAt(0).toUpperCase() + s2.slice(1); }
+function lrRowOpen(id) {
+  var c = $("lrc-" + id); if (!c) return; c.open = true; LROPEN[id] = true;
+  var l = LRL.filter(function (x) { return x.id === id; })[0], md = modal(l ? (l.locataire_nom ? l.locataire_nom + " · " : "") + l.bateau : "Location", function () { lrRender(); });
+  md.bx.appendChild(c);
+}
+function lrRowsDraw() {
+  var W = $("lrRows"); if (!W) return; W.textContent = "";
+  var now = Date.now(), end0 = lrDay0(now).getTime() + 864e5;
+  var G = { cours: LRL.filter(function (l) { return l.statut === "en_cours" || l.statut === "stoppee"; }).sort(function (a, b) { return ts(a.fin) - ts(b.fin); }),
+    jour: LRL.filter(function (l) { return l.statut === "attente" && ts(l.debut) < end0; }).sort(function (a, b) { return ts(a.debut) - ts(b.debut); }),
+    prog: LRL.filter(function (l) { return l.statut === "attente" && ts(l.debut) >= end0; }).sort(function (a, b) { return ts(a.debut) - ts(b.debut); }) };
+  if (!LRROWT || (!G[LRROWT].length && LRROWT !== "prog")) LRROWT = G.cours.length ? "cours" : G.jour.length ? "jour" : "prog";
+  var h = el("div", "lr-rhd"); h.appendChild(el("h2", 0, "Locations")); W.appendChild(h);
+  var tb = el("div", "lr-rtabs");
+  [["cours", "En cours"], ["jour", "Aujourd'hui"], ["prog", "Programmées"]].forEach(function (t) { var b = el("button", t[0] === LRROWT ? "on" : ""); b.type = "button"; b.appendChild(document.createTextNode(t[1])); if (G[t[0]].length) b.appendChild(el("i", 0, String(G[t[0]].length))); b.onclick = function () { LRROWT = t[0]; lrRowsDraw(); }; tb.appendChild(b); });
+  W.appendChild(tb);
+  var R = G[LRROWT];
+  if (!R.length) W.appendChild(el("p", "mu lr-r0", LRROWT === "cours" ? "Aucun bateau en mer." : LRROWT === "jour" ? "Plus de départ prévu aujourd'hui." : "Aucune location programmée. Créez-en une avec « + Nouvelle location »."));
+  R.forEach(function (l) {
+    var c = el("div", "lr-row"), ed = LREDL[l.id] || {}, live = l.statut !== "attente", st = live ? lrPlState(l) : null;
+    var t = el("div", "lr-rt"), nm = el("b"); nm.appendChild(document.createTextNode(l.locataire_nom || "Client")); nm.appendChild(el("span", 0, " · " + l.bateau)); t.appendChild(nm);
+    var pill;
+    if (live) { if (st[0] === "pb") pill = el("span", "lr-rp no", st[1].charAt(0).toUpperCase() + st[1].slice(1)); else { var r = ts(l.fin) - now; pill = el("span", "lr-rp", lrDurTxt(Math.max(0, r))); } }
+    else pill = el("span", "lr-rp g", LRROWT === "jour" ? "à " + hhmm(l.debut) : new Date(ts(l.debut)).toLocaleDateString("fr-CH", { weekday: "short", day: "numeric" }));
+    t.appendChild(pill); c.appendChild(t);
+    var ex = []; if (accList(l.acc).length) ex.push("+ " + accShort(l.acc)); if (l.sans_suivi) ex.push("sans suivi GPS");
+    c.appendChild(el("div", "lr-rw", lrDayLbl(ts(l.debut)) + " · " + hhmm(l.debut) + " → " + hhmm(l.fin) + (ex.length ? " · " + ex.join(" · ") : "")));
+    var A = el("div", "lr-ra");
+    function act(cls, a, b2, fn) { var x = el("button", "lr-rb " + cls); x.type = "button"; x.appendChild(el("b", 0, a)); x.appendChild(el("small", 0, b2)); if (fn) x.onclick = function (e) { e.stopPropagation(); fn(); }; else x.disabled = true; A.appendChild(x); return x; }
+    if (ed.depart) act("ok", "✓ Départ", "signé " + hhmm(ed.depart.t), function () { lrEdlView(l); });
+    else act("todo", "Départ", "Signer", function () { lrEdl(l, "depart"); });
+    if (ed.retour) act("ok", "✓ Retour", "signé " + hhmm(ed.retour.t), function () { lrEdlView(l); });
+    else if (live || ed.depart) act("todo", "Retour", "Signer", function () { lrEdl(l, "retour"); });
+    else act("off", "Retour", "après départ", null);
+    var pz = l.prix != null ? chf(l.prix) : "montant ?";
+    var pb2 = act(l.paye ? "paid" : "pay", l.paye ? "✓ Payé" : "Non payé", pz, function () {
+      pb2.disabled = true; var v = !l.paye;
+      sb.from("suivi_loc").update({ paye: v, paye_t: v ? new Date().toISOString() : null }).eq("id", l.id).then(function (q) { pb2.disabled = false; if (q.error) { toast("Action impossible."); return; } l.paye = v; l.paye_t = v ? new Date().toISOString() : null; toast(v ? "Marqué payé" : "Marqué non payé"); lrRowsDraw(); });
+    });
+    c.appendChild(A);
+    c.onclick = function () { lrRowOpen(l.id); };
+    W.appendChild(c);
+  });
+  var td = LRL.filter(function (l) { return l.statut !== "annulee" && lrDay0(ts(l.debut)).getTime() === lrDay0(now).getTime(); });
+  if (td.length) {
+    var pd = td.filter(function (l) { return l.paye; }).length, du = td.filter(function (l) { return !l.paye; }), sm = du.reduce(function (a2, l) { return a2 + (+l.prix || 0); }, 0);
+    var f = el("div", "lr-rsum"); f.appendChild(el("b", 0, "Aujourd'hui : ")); f.appendChild(document.createTextNode(pd + " payée" + (pd > 1 ? "s" : "") + " · " + du.length + " à encaisser")); if (sm) { f.appendChild(document.createTextNode(" (")); f.appendChild(el("b", 0, chf(sm))); f.appendChild(document.createTextNode(")")); } W.appendChild(f);
+  }
+  var hist = LRL.filter(function (l) { return l.statut === "terminee" || l.statut === "annulee"; });
+  if (hist.length) { var hb = el("button", "linkb lr-rhist", "Historique · " + hist.length + " location" + (hist.length > 1 ? "s" : "") + " terminée" + (hist.length > 1 ? "s" : "")); hb.type = "button"; hb.onclick = function () { var H = document.querySelector("#lrList .lr-hist"); if (!H) return; H.open = true; var md = modal("Historique", function () { lrRender(); }); md.bx.appendChild(H); }; W.appendChild(hb); }
+}
 function lrRender() {
   var L = $("lrList"); if (!L) return; L.textContent = ""; lrHero(); lrResaDraw(); lrBoard(); lrWx(); lrPlanDraw(); lrAvisDraw(); if ($("lrStats").open) lrStatsDraw(); lrTeamBanner();
   var act = LRL.filter(function (l) { return LRP[l.id] && LRP[l.id].length; });
@@ -4361,7 +4415,7 @@ function lrRender() {
     });
     if (B.length) LRMAP.fitBounds(B, { padding: [30, 30], maxZoom: 15 });
   });
-  if (!LRL.length) { L.appendChild(el("p", "mu", "Aucune location pour l'instant. Touchez « Nouvelle location » en bas de l'écran.")); return; }
+  if (!LRL.length) { L.appendChild(el("p", "mu", "Aucune location pour l'instant. Touchez « Nouvelle location » en bas de l'écran.")); lrRowsDraw(); return; }
   var HD = el("details", "card acc lr-hist"), HB = el("div"); HD.open = !!LROPEN.hist; HD.addEventListener("toggle", function () { LROPEN.hist = HD.open; });
   var hs = el("summary"); hs.appendChild(el("b", 0, "Historique")); hs.appendChild(el("span", "mu", "Locations terminées ou annulées")); HD.appendChild(hs); HD.appendChild(HB);
   var hist = LRL.filter(function (l) { return l.statut === "terminee" || l.statut === "annulee"; });
@@ -4420,6 +4474,7 @@ function lrRender() {
     if (ended) HB.appendChild(c); else L.appendChild(c);
   });
   if (hist.length) L.appendChild(HD);
+  lrRowsDraw();
 }
 $("lrAdd").onclick = function () {
   var m = $("lrMsg"); m.className = "err"; m.textContent = "";
@@ -4430,12 +4485,12 @@ $("lrAdd").onclick = function () {
   var cf = lrConflict(b, d.getTime(), f.getTime()); if (cf) { m.textContent = "Ce bateau est déjà réservé " + dtTxt(cf.debut) + " → " + hhmm(cf.fin) + (cf.locataire_nom ? " (" + cf.locataire_nom + ")" : "") + ". Choisissez d'autres heures."; return; }
   var btn = $("lrAdd"); btn.disabled = true;
   (function go(n) {
-    var ach = LRACCP ? LRACCP.get() : [], row = { loueur: LRUID, bateau: b, debut: d.toISOString(), fin: f.toISOString(), code: lrCode(), port_nom: "", prix: $("lrPrix").value === "" ? null : Math.max(0, +$("lrPrix").value), acc: ach.length ? ach : null };
+    var ach = LRACCP ? LRACCP.get() : [], row = { locataire_nom: $("lrCli").value.trim().slice(0, 40) || null, loueur: LRUID, bateau: b, debut: d.toISOString(), fin: f.toISOString(), code: lrCode(), port_nom: "", prix: $("lrPrix").value === "" ? null : Math.max(0, +$("lrPrix").value), acc: ach.length ? ach : null };
     Object.assign(row, lrLocPZ(b));
     sb.from("suivi_loc").insert(row).select().single().then(function (r) {
       if (r.error && n < 3) return go(n + 1);
       btn.disabled = false; if (r.error) { m.textContent = "Création impossible, réessayez."; return; }
-      $("lrBat").value = ""; $("lrPrix").value = ""; if (LRNEWMD) LRNEWMD.close(); lrRefresh(); lrQr(r.data);
+      $("lrBat").value = ""; $("lrPrix").value = ""; $("lrCli").value = ""; if (LRNEWMD) LRNEWMD.close(); lrRefresh(); lrQr(r.data);
       if (!$("lrBatSel").value && b && lrFleet().indexOf(b) < 0 && lrFleet().length < 40) lrFleetSave(lrFleet().concat([b])); /* un nouveau nom tapé rejoint la flotte */
     });
   })(0);
