@@ -3391,7 +3391,7 @@ function lrFleetSave(list, patch, cb) {
     if (pt) Object.keys(pt).forEach(function (k) { if (pt[k] === undefined) delete e[k]; else e[k] = pt[k]; });
     return Object.keys(e).length > 1 ? e : n;
   });
-  sb.from("loueurs").update({ bateaux: raw }).eq("uid", LRUID).then(function (r) { if (r.error) { toast("Enregistrement impossible."); return; } LOUEUR.bateaux = raw; lrFleetDraw(); if (cb) cb(); });
+  sb.from("loueurs").update({ bateaux: raw }).eq("uid", LRUID).then(function (r) { if (r.error) { toast("Enregistrement impossible."); return; } LOUEUR.bateaux = raw; lrFleetDraw(); try { lrBatOpts(); lrRender(); } catch (e) {} /* tuiles, planning et bandeau suivent la flotte tout de suite */ if (cb) cb(); });
 }
 /* applique le port et la zone d'un bateau à sa location en cours */
 function lrBoatApply(n) {
