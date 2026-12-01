@@ -215,7 +215,7 @@ function guestOk(retry, msgEl) {
 }
 var prevView = "accueil", lastView = "accueil";
 function route() {
-  var h = cur(); if (h !== lastView) { prevView = lastView; lastView = h; if (SEL) selEnd(true); }
+  var h = cur(); if (h !== lastView) { prevView = lastView; lastView = h; if (SEL) selEnd(true); if (typeof RM === "object") for (var rk in RM) if (RM[rk]) RM[rk]._ncFit = 0; } /* cartes : retour sur le Léman entier à chaque ouverture de rubrique */
   if (h !== "compte" && prevView === "compte") { try { sessionStorage.removeItem("nc-why"); } catch (e) {} }
   if (NEEDS_AUTH[h] && !real() && sb) { goAuth(h, WHYV[h]); return; }
   if (h === "admin" && !realAdmin && sb) { if (uid) { location.hash = "profil"; return; } }
