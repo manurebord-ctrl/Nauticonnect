@@ -1237,3 +1237,6 @@ nav a[data-v="profil"] .dot.adm{right:14%}
 .lr-wkc{position:relative;height:58px;border:1px solid var(--bd);border-radius:10px;background:linear-gradient(to top,rgba(31,138,76,.22) var(--o),#fff var(--o));display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 11px var(--fb);color:var(--mu);overflow:hidden}
 .lr-wkc b{font-size:13px;color:var(--navy)}.lr-wkc.td{border:2px solid #E23B22}
 .lr-wkd{position:absolute;top:3px;right:3px;font-style:normal;font-size:9.5px;font-weight:700;color:#0B7A96;background:#e6f5f9;border-radius:6px;padding:0 4px}
+.lr-pubrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:#eef6f9;border:1px solid var(--bd)}
+.lr-pubrow .lr-sw{margin:0;font-weight:600}
+.lo-form .chk#loVisL{margin:4px 0 10px;font-weight:600}
