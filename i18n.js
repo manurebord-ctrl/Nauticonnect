@@ -14,6 +14,7 @@
   /* textes exacts */
   var D = {
     /* ajouts nov. 2026 */
+    "Revoir la liste « Bien démarrer »": "Liste « Gut starten » erneut anzeigen",
     "Suppression impossible, réessayez.": "Löschen nicht möglich, bitte erneut versuchen.",
     "Location supprimée": "Vermietung gelöscht",
     "C'est déjà votre mot de passe actuel · vous êtes connecté": "Das ist bereits Ihr aktuelles Passwort · Sie sind angemeldet",

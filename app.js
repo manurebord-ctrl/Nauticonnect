@@ -3543,12 +3543,13 @@ $("lrCli").addEventListener("change", function () {
   if (l && !$("lrCliT").value) { $("lrCliT").value = l.client_tel; toast("Client déjà venu : téléphone repris"); }
 });
 /* premiers pas d'un nouveau loueur : liste à cocher, disparaît quand tout est fait */
+if ($("lrObShow")) $("lrObShow").onclick = function () { ls("nc-lr-ob", "f"); lrObDraw(); lrTab(""); setTimeout(function () { var b = $("lrOb"); if (b) try { b.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {} }, 80); };
 function lrObDraw() {
   var B = $("lrOb"); if (!B) return; B.textContent = "";
   if (!LOUEUR || LOUEUR.membre || ls("nc-lr-ob") === "x") { B.hidden = true; return; }
   var S = [["Mon nom et mon téléphone", !!(LOUEUR.nom && LOUEUR.tel), "set"], ["Mon port de retour et ma zone", LOUEUR.port_la != null, "set"], ["Ajouter mes bateaux", lrFleet().length > 0, "flotte"], ["Ma première location", LRL.length > 0, "new"]];
   var done = S.filter(function (x) { return x[1]; }).length;
-  if (done === S.length) { B.hidden = true; return; }
+  if (done === S.length && ls("nc-lr-ob") !== "f") { B.hidden = true; return; } /* « f » : réaffichée à la demande, même terminée */
   B.hidden = false;
   var h = el("div", "lr-obh"); h.appendChild(el("b", 0, "Bien démarrer · " + done + "/" + S.length)); var x = el("button", "linkb", "Masquer"); x.type = "button"; x.onclick = function () { ls("nc-lr-ob", "x"); B.hidden = true; }; h.appendChild(x); B.appendChild(h);
   S.forEach(function (st, i) {
