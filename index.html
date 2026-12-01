@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;600;700&family=IBM+Plex+Mono:wght@500&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=122">
+<link rel="stylesheet" href="app.css?v=123">
 </head>
 <body>
 <div id="ncIntro" class="nci" hidden aria-hidden="true"><div class="nci-w"><svg class="nci-wheel" viewBox="0 0 260 260" aria-hidden="true"><g stroke="#B07A3E" stroke-width="9" stroke-linecap="round"><line x1="130.0" y1="64.0" x2="130.0" y2="18.0"/><line x1="176.7" y1="83.3" x2="209.2" y2="50.8"/><line x1="196.0" y1="130.0" x2="242.0" y2="130.0"/><line x1="176.7" y1="176.7" x2="209.2" y2="209.2"/><line x1="130.0" y1="196.0" x2="130.0" y2="242.0"/><line x1="83.3" y1="176.7" x2="50.8" y2="209.2"/><line x1="64.0" y1="130.0" x2="18.0" y2="130.0"/><line x1="83.3" y1="83.3" x2="50.8" y2="50.8"/></g><g fill="#C9934F" stroke="#7A4E22" stroke-width="2"><ellipse cx="130.0" cy="9.0" rx="7" ry="10" transform="rotate(0 130.0 9.0)"/><ellipse cx="215.6" cy="44.4" rx="7" ry="10" transform="rotate(45 215.6 44.4)"/><ellipse cx="251.0" cy="130.0" rx="7" ry="10" transform="rotate(90 251.0 130.0)"/><ellipse cx="215.6" cy="215.6" rx="7" ry="10" transform="rotate(135 215.6 215.6)"/><ellipse cx="130.0" cy="251.0" rx="7" ry="10" transform="rotate(180 130.0 251.0)"/><ellipse cx="44.4" cy="215.6" rx="7" ry="10" transform="rotate(225 44.4 215.6)"/><ellipse cx="9.0" cy="130.0" rx="7" ry="10" transform="rotate(270 9.0 130.0)"/><ellipse cx="44.4" cy="44.4" rx="7" ry="10" transform="rotate(315 44.4 44.4)"/></g><circle cx="130" cy="130" r="94" fill="none" stroke="#7A4E22" stroke-width="16"/><circle cx="130" cy="130" r="94" fill="none" stroke="#C9934F" stroke-width="10"/><circle cx="130" cy="130" r="94" fill="none" stroke="#E2B878" stroke-width="2" stroke-dasharray="4 10"/><circle cx="130" cy="130" r="68" fill="none" stroke="#C9934F" stroke-width="6"/></svg><img src="icon-512.png" alt=""></div><b>Nauticonnect Léman</b><span>46°24′N 6°51′E · LE LÉMAN</span></div>
@@ -518,9 +518,9 @@
 </div>
 <div class="lr-pane" data-p="flotte" hidden>
 <div id="lrBoard"></div>
-<details class="card acc" id="lrFleetBox" open><summary><b>Mes bateaux</b><span class="mu" id="lrFleetSum">Port, zone et entretien de chaque bateau</span></summary>
+<details class="card acc" id="lrFleetBox" open><summary><b>Gestion de ma flotte</b><span class="mu" id="lrFleetSum">Port, zone et entretien de chaque bateau</span></summary>
+<button class="btn lr-addb" id="lrBoatNew" type="button">+ Ajouter un bateau</button>
 <div id="lrFleet"></div>
-<div class="row lr-fladd"><input class="f" id="lrFleetIn" maxlength="40" placeholder="Nom du bateau à ajouter"><button class="btn sm" id="lrFleetAdd" type="button">Ajouter</button></div>
 </details>
 </div>
 <div class="lr-pane" data-p="plus" hidden>
@@ -532,7 +532,7 @@
 <label class="l" for="lrZone">Zone par défaut autour du port</label><select class="f" id="lrZone"><option value="">Pas de zone</option><option value="1">1 km</option><option value="2">2 km</option><option value="3">3 km</option><option value="5">5 km</option><option value="8">8 km</option><option value="10">10 km</option><option value="15">15 km</option></select>
 <label class="l" for="lrCons">Consignes de sécurité pour vos locataires</label><textarea class="f" id="lrCons" rows="5" maxlength="1200" placeholder="Une consigne par ligne. Laissez vide pour les consignes standard : gilets, zone, vitesse près des rives, alcool, météo, heure de retour."></textarea>
 <div class="mu" style="margin:4px 0 6px">Le locataire doit les lire et les accepter avant que le suivi démarre. L'heure d'acceptation est notée sur la location.</div>
-<div class="mu" style="margin:6px 0">Vous êtes prévenu si un bateau sort de sa zone. Dans « Mes bateaux », chaque bateau peut avoir son propre port de retour et sa propre zone ; sinon, ce sont ces réglages qui s'appliquent.</div>
+<div class="mu" style="margin:6px 0">Vous êtes prévenu si un bateau sort de sa zone. Dans « Ma flotte », chaque bateau peut avoir son propre port de retour et sa propre zone ; sinon, ce sont ces réglages qui s'appliquent.</div>
 <button class="btn" id="lrSetSave" type="button">Enregistrer</button>
 </details>
 <details class="card acc" id="lrStats"><summary><b>Statistiques</b><span class="mu">Occupation, heures, chiffre d'affaires, export Excel</span></summary><div id="lrStatsB"></div></details>
@@ -542,8 +542,10 @@
 <p class="mu">La position vient du téléphone du locataire, quand l'appli Nauticonnect est ouverte : ce n'est pas une balise antivol. Vous êtes prévenu en cas de SOS, de retard (15 min) ou si aucune position n'arrive pendant 30 min. Les positions sont effacées 48 h après la location. Mentionnez ce suivi dans votre contrat de location.</p></div>
 </div>
 <div id="lrNew" hidden>
+<div class="lr-av" id="lrAvail"></div>
 <label class="l" for="lrBatSel">Bateau</label><select class="f" id="lrBatSel"></select><input class="f" id="lrBat" maxlength="40" placeholder="ex. Bateau 3 (sans permis)" style="margin-top:6px"><div class="mu" id="lrZoneInfo" style="margin-top:6px"></div>
 <div class="row"><div><label class="l" for="lrDeb">Départ</label><input class="f" id="lrDeb" type="datetime-local"></div><div><label class="l" for="lrFin">Retour prévu</label><input class="f" id="lrFin" type="datetime-local"></div></div>
+<div class="err" id="lrConf"></div>
 <label class="l" for="lrPrix">Prix de la location (CHF, facultatif)</label><input class="f" id="lrPrix" type="number" inputmode="decimal" min="0" placeholder="ex. 250 · sert aux statistiques et à l'export">
 <button class="btn" id="lrAdd" type="button" style="margin-top:10px">Créer et afficher le QR code</button><div class="err" id="lrMsg"></div></div>
 <button class="lr-fab" id="lrFab" type="button">+ Nouvelle location</button>
@@ -736,7 +738,7 @@
 <script src="config.js?v=40"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.78.0"></script>
 <script>if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.78.0/dist/umd/supabase.js"><\/script>')</script>
-<script src="app.js?v=164"></script>
+<script src="app.js?v=165"></script>
 <script src="noel.js?v=3"></script>
 </body>
 </html>

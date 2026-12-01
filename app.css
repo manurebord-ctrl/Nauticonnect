@@ -1240,3 +1240,21 @@ nav a[data-v="profil"] .dot.adm{right:14%}
 .lr-pubrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:#eef6f9;border:1px solid var(--bd)}
 .lr-pubrow .lr-sw{margin:0;font-weight:600}
 .lo-form .chk#loVisL{margin:4px 0 10px;font-weight:600}
+/* ajout de bateau + disponibilités dans Nouvelle location */
+.lr-addb{width:100%;margin:4px 0 12px}
+.lr-flinf{display:block;font-size:12px;color:var(--navy);font-weight:600;margin-top:1px}
+.lr-pe{display:inline-flex;margin-top:2px}
+.lr-av{margin:0 0 12px;padding:10px;border:1px solid var(--bd);border-radius:12px;background:#f6fafc}
+.lr-av:empty{display:none}
+.lr-avh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;font-size:13px}.lr-avh .mu{font-size:11.5px}
+.lr-avr{display:grid;grid-template-columns:74px minmax(0,1fr);gap:6px;align-items:center;margin-top:4px}
+.lr-avr.on .lr-avn{color:#0B7A96}
+.lr-avn{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr-avs{position:relative;height:14px;font-size:10px;color:var(--mu)}.lr-avs span{position:absolute;transform:translateX(-50%)}.lr-avs span:first-child{transform:none}
+.lr-avt{position:relative;height:26px;border-radius:7px;background:#fff;border:1px solid var(--bd);overflow:hidden}
+.lr-avt.rep{background:repeating-linear-gradient(135deg,#f6e6e6 0 6px,#fff 6px 12px)}
+.lr-avb{position:absolute;top:3px;bottom:3px;border-radius:4px;background:#1F8A4C}
+.lr-avb.st-wait{background:#D08A00}.lr-avb.st-pb{background:#C62828}.lr-avb.st-end{background:#8A9BA8}.lr-avb.st-ok{background:#1F8A4C}
+.lr-avf{position:absolute;top:2px;bottom:2px;border:0;background:transparent;border-radius:4px;padding:0}
+.lr-avf:active,.lr-avf:hover{background:rgba(11,122,150,.15)}
+.lr-avrep{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#B42318;font-weight:600}
