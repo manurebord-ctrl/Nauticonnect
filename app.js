@@ -63,6 +63,7 @@ var Q = {
   avis: function () { return sb.from("avis").select("*").order("t", { ascending: false }).limit(300); },
   votes: function () { return sb.from("votes").select("*").limit(5000); },
   places: function () { return sb.from("places").select("*").gte("t", iso(12 * 36e5)); },
+  avis_ports: function () { return sb.from("avis_ports").select("*").order("t", { ascending: false }).limit(3000); },
   carnet: function () { return real() ? sb.from("carnet").select("*").order("debut", { ascending: false }).limit(120) : null; },
   misealeau: function () { return sb.from("misealeau").select("*").order("t", { ascending: false }).limit(1000); },
   carbu: function () { return sb.from("carbu").select("*").gte("t", iso(90 * 864e5)).order("t", { ascending: false }).limit(1000); },
@@ -99,7 +100,7 @@ function store(t, rows) {
   if (t === "blocages") { BL = rows.map(function (r) { return r.bloque; }); return; }
   if (t === "profils") { var o = {}; rows.forEach(function (r) { o[r.id] = r; }); P = o; }
   else if (t === "alertes") { sosCheck(rows); A = rows; } else if (t === "ouverts") O = rows; else if (t === "messages") M = rows; else if (t === "salon") SL = rows.slice().reverse(); else if (t === "likes") LK = rows;
-  else if (t === "avis") AV = rows; else if (t === "votes") VO = rows; else if (t === "places") PL = rows; else if (t === "carbu") CB = rows; else if (t === "misealeau") MW = rows; else if (t === "carnet") CK = rows;
+  else if (t === "avis") AV = rows; else if (t === "votes") VO = rows; else if (t === "places") PL = rows; else if (t === "avis_ports") APO = rows; else if (t === "carbu") CB = rows; else if (t === "misealeau") MW = rows; else if (t === "carnet") CK = rows;
   else if (t === "meteo_obs") { MO = rows; if (cur() === "loueur" && typeof lrWxDraw === "function") lrWxDraw(); }
   else if (t === "restos") RU = rows; else if (t === "epaves") EP = rows; else if (t === "annonces") AN = rows; else if (t === "locations") { LO = rows; if (LOUEUR && typeof lrFleetDraw === "function") lrFleetDraw(); }
   else if (t === "partenaires") PA = rows;
@@ -1789,6 +1790,65 @@ PZ.forEach(function (z) { var b = el("button", 0, PZL[z] || z); b.dataset.z = z;
 if (poZone === "Près de moi") poZone = "Tous";
 $("poQ").oninput = function () { poQ = pnorm(this.value); renderPorts(); };
 var LBL = { libre: "Places libres", peu: "Peu de places", complet: "Complet" };
+/* ---- fiche port : grande photo, itinéraire, avis des membres (table avis_ports) ---- */
+var APO = [], apoForm = null, apoAll = null, APOC = [["accueil", "Accueil au port"], ["proprete", "Propreté"], ["amarrage", "Facilité pour amarrer"]];
+function apoMoy(a) { return (a.accueil + a.proprete + a.amarrage) / 3; }
+function apoFmt(v) { return (Math.round(v * 10) / 10).toString().replace(".", ","); }
+function apoStats(port) {
+  var L = APO.filter(function (a) { return a.port === port; }); if (!L.length) return null;
+  var s = { n: L.length, list: L, m: 0 }; APOC.forEach(function (c) { s[c[0]] = L.reduce(function (t, a) { return t + a[c[0]]; }, 0) / L.length; });
+  s.m = (s.accueil + s.proprete + s.amarrage) / 3; return s;
+}
+function apoNote(st) { var w = el("span", "pnote"); w.appendChild(lrStars(Math.round(st.m))); w.appendChild(el("span", 0, apoFmt(st.m) + "/5 · " + st.n + " avis")); return w; }
+function portHero(p) {
+  var k = "port-" + p.id, ps = photosOf(k), label = "Port : " + p.n + " (ponton visiteurs, capitainerie, état du port…)";
+  if (!ps.length) { var t = thumb(k, p.n, label); t.classList.add("ph-first"); return t; }
+  var w = el("div", "ph-hero"), i = el("img"); i.alt = "Photo du port de " + p.n; i.src = photoUrl(ps[0].chemin); w.appendChild(i);
+  w.appendChild(el("span", 0, ps.length + " photo" + (ps.length > 1 ? "s" : "") + " · dernière " + ago(ps[0].t)));
+  w.onclick = function (e) { e.stopPropagation(); gallery(p.n, k, label); };
+  return w;
+}
+function apoBlock(p) {
+  var st = apoStats(p.id), bx = el("div", "apo"), mine = uid ? APO.filter(function (a) { return a.port === p.id && a.auteur === uid; })[0] : null;
+  bx.appendChild(el("h4", 0, "Avis des plaisanciers"));
+  if (st) {
+    var sm = el("div", "apo-sum"); sm.appendChild(el("b", "apo-big", apoFmt(st.m))); var sr = el("div"); sr.appendChild(lrStars(Math.round(st.m))); sr.appendChild(el("span", "mu", st.n + " avis")); sm.appendChild(sr); bx.appendChild(sm);
+    APOC.forEach(function (c) { var r = el("div", "apo-crit"); r.appendChild(el("span", 0, c[1])); var g = el("i"), f = el("i"); f.style.width = (st[c[0]] / 5 * 100) + "%"; g.appendChild(f); r.appendChild(g); r.appendChild(el("b", 0, apoFmt(st[c[0]]))); bx.appendChild(r); });
+    var L = st.list.filter(function (a) { return a.txt || a.auteur === uid; }), all = apoAll === p.id;
+    (all ? L : L.slice(0, 3)).forEach(function (a) {
+      var it = el("div", "apo-it"), hd = el("div", "apo-hd"); hd.appendChild(el("b", 0, (P[a.auteur] && P[a.auteur].pseudo) || "Membre")); hd.appendChild(lrStars(Math.round(apoMoy(a)))); hd.appendChild(el("span", "mu", ago(a.t)));
+      if (uid && (a.auteur === uid || isAdmin)) { var x = el("button", "cbdel", "Retirer"); x.type = "button"; x.onclick = function (e) { e.stopPropagation(); if (!confirm("Retirer cet avis ?")) return; sb.from("avis_ports").delete().eq("id", a.id).then(function (q) { if (q.error) toast("Action impossible."); else { toast("Avis retiré."); load("avis_ports"); } }); }; hd.appendChild(x); }
+      it.appendChild(hd); if (a.txt) it.appendChild(el("p", 0, a.txt)); bx.appendChild(it);
+    });
+    if (L.length > 3) { var mo = el("button", "btn g sm", all ? "Masquer" : "Voir tous les avis (" + L.length + ")"); mo.type = "button"; mo.onclick = function (e) { e.stopPropagation(); apoAll = all ? null : p.id; renderPorts(); }; bx.appendChild(mo); }
+  } else bx.appendChild(el("p", "mu", "Aucun avis pour l'instant. Soyez le premier à noter ce port."));
+  if (apoForm !== p.id) {
+    var gb = el("button", "btn sm", mine ? "Modifier mon avis" : "Donner mon avis"); gb.type = "button";
+    gb.onclick = function (e) { e.stopPropagation(); if (!memberOk(null, "Pour donner votre avis sur un port, créez votre compte gratuit.")) return; apoForm = p.id; renderPorts(); };
+    bx.appendChild(gb); return bx;
+  }
+  var fm = el("div", "apo-form"), val = {}; fm.onclick = function (e) { e.stopPropagation(); };
+  fm.appendChild(el("b", 0, "Votre avis sur ce port"));
+  APOC.forEach(function (c) {
+    val[c[0]] = mine ? mine[c[0]] : 0; fm.appendChild(el("span", "l", c[1]));
+    var row = el("div", "stars big apo-st"), bs = [];
+    for (var i = 1; i <= 5; i++) (function (n) { var b = el("button"); b.type = "button"; b.setAttribute("aria-label", c[1] + " : " + n + " sur 5"); b.onclick = function () { val[c[0]] = n; bs.forEach(function (x, j) { x.classList.toggle("on", j < n); }); }; bs.push(b); row.appendChild(b); })(i);
+    bs.forEach(function (x, j) { x.classList.toggle("on", j < val[c[0]]); }); fm.appendChild(row);
+  });
+  var tx = el("textarea", "f"); tx.maxLength = 280; tx.rows = 3; tx.placeholder = "Commentaire (facultatif) : accueil, ponton visiteurs, services…"; if (mine && mine.txt) tx.value = mine.txt; fm.appendChild(tx);
+  var msg = el("div", "err"), rw = el("div", "row"), ok = el("button", "btn", "Publier mon avis"), cx = el("button", "btn g", "Annuler"); ok.type = cx.type = "button";
+  cx.onclick = function () { apoForm = null; renderPorts(); };
+  ok.onclick = function () {
+    if (!val.accueil || !val.proprete || !val.amarrage) { msg.textContent = "Notez les 3 critères."; return; }
+    ok.disabled = true;
+    sb.from("avis_ports").upsert({ port: p.id, auteur: uid, accueil: val.accueil, proprete: val.proprete, amarrage: val.amarrage, txt: tx.value.trim().slice(0, 280) || null, t: nowIso() }, { onConflict: "port,auteur" }).then(function (r) {
+      if (r.error) { ok.disabled = false; msg.textContent = "Envoi impossible. Réessayez."; return; }
+      apoForm = null; toast("Merci ! Votre avis est publié."); load("avis_ports");
+    });
+  };
+  rw.appendChild(ok); rw.appendChild(cx); fm.appendChild(msg); fm.appendChild(rw); bx.appendChild(fm);
+  return bx;
+}
 function portStatus(id) { var best = null, n = 0, lim = Date.now() - 12 * 36e5; PL.forEach(function (r) { if (r.port !== id || ts(r.t) < lim) return; n++; if (!best || ts(r.t) > ts(best.t)) best = r; }); return best ? { s: best.s, t: best.t, n: n } : null; }
 function renderPorts() {
   Array.prototype.forEach.call($("poChips").children, function (b) { b.classList.toggle("on", b.dataset.z === poZone); });
@@ -1809,6 +1869,7 @@ function renderPorts() {
     var top = el("div", "ptop"), d = el("div", "sdot" + (s ? " " + s.s : "")), nm = el("div", "nm"); nm.appendChild(el("b", 0, p.n));
     var sub = [p.r]; if (poGps && (near || words.length || poZone === "Près de moi") && PGPS[p.id]) sub.push(dist(p).toFixed(1).replace(".", ",") + " km");
     if (s) sub.push(LBL[s.s] + " " + ago(s.t)); nm.appendChild(el("span", 0, sub.join(" · ")));
+    var ast = apoStats(p.id); if (ast) nm.appendChild(apoNote(ast));
     if (!open && mwHas(p.id)) nm.appendChild(el("span", "pmw", mwTags(p.id)));
     if (FUEL[p.id] && !open) { var cm = cbMin(p.id); nm.appendChild(el("span", "pfuel", cm ? "Carburant · " + (cm.type === "essence" ? "essence " : "diesel ") + cbFmt(cm) : "Carburant")); }
     var fv = el("button", "fav" + (favs[p.id] ? " on" : ""), "★"); fv.setAttribute("aria-label", "Favori"); fv.onclick = function (e) { e.stopPropagation(); if (favs[p.id]) delete favs[p.id]; else favs[p.id] = 1; ls("nc-favs", JSON.stringify(Object.keys(favs))); renderPorts(); };
@@ -1817,18 +1878,25 @@ function renderPorts() {
     top.onclick = function () { poOpen = open ? null : p.id; renderPorts(); if (!open) setTimeout(function () { var x = $("po-" + p.id); if (x) x.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 30); };
     c.id = "po-" + p.id; L.appendChild(c);
     if (!open) return;
-    if (FUEL[p.id]) { c.appendChild(el("div", "fuel", "Carburant : " + FUEL[p.id])); c.appendChild(cbBlock(p)); }
-    c.appendChild(mwBlock(p));
+    c.appendChild(portHero(p));
+    var go = el("div", "pgo"), it = el("a", "btn", "Itinéraire");
+    it.href = PGPS[p.id] ? "https://www.google.com/maps/dir/?api=1&destination=" + PGPS[p.id][0] + "," + PGPS[p.id][1] : mapsSearch(p.id === "nov" ? "Chantier Naval du Vieux-Rhône, Noville" : "port " + p.n.replace(" – ", " ")); it.target = "_blank"; it.rel = "noopener"; go.appendChild(it);
+    var fv2 = el("button", "btn g", favs[p.id] ? "Dans mes favoris" : "Ajouter aux favoris"); fv2.type = "button"; fv2.onclick = function (e) { e.stopPropagation(); fv.onclick(e); }; go.appendChild(fv2);
+    c.appendChild(go);
+    c.appendChild(el("h4", "pst", "Places visiteurs maintenant"));
     c.appendChild(el("div", "st " + (s ? s.s : "none"), s ? LBL[s.s] + " · " + ago(s.t) + (s.n > 1 ? " · " + s.n + " signalements" : "") : "Pas de signalement récent"));
-    c.appendChild(thumb("port-" + p.id, p.n, "Port : " + p.n + " (ponton visiteurs, capitainerie, état du port…)"));
     var a = el("div", "act"), mine = PL.filter(function (r) { return r.port === p.id && r.auteur === uid && ts(r.t) > Date.now() - 12 * 36e5; })[0];
     ["libre", "peu", "complet"].forEach(function (k) { var b = el("button", k + (mine && mine.s === k ? " mine" : ""), k === "libre" ? "Libre" : k === "peu" ? "Peu" : "Complet");
       b.onclick = function () { if (!memberOk(null, "Pour indiquer les places libres au port, créez votre compte gratuit.")) return; b.disabled = true; (mine && mine.s === k ? sb.from("places").delete().eq("port", p.id).eq("auteur", uid) : sb.from("places").upsert({ port: p.id, auteur: uid, s: k, t: nowIso() }, { onConflict: "port,auteur" })).then(function () { load("places"); toast("Merci pour le signalement !"); }); };
       a.appendChild(b); });
-    var m = el("a", 0, "Carte"); m.href = mapsSearch(p.id === "nov" ? "Chantier Naval du Vieux-Rhône, Noville" : "port " + p.n.replace(" – ", " ")); m.target = "_blank"; m.rel = "noopener"; a.appendChild(m);
-    if (PGPS[p.id]) { var gb = el("button", 0, "Boussole"); gb.type = "button"; gb.onclick = function (e) { e.stopPropagation(); bsGuide(p.n, PGPS[p.id][0], PGPS[p.id][1]); }; a.appendChild(gb); }
-    var wc = el("a", 0, "Webcam"); wc.href = "#webcams"; wc.onclick = function () { wcPort = p.id; }; a.appendChild(wc);
     c.appendChild(a);
+    var a2 = el("div", "act");
+    if (PGPS[p.id]) { var gb = el("button", 0, "Boussole"); gb.type = "button"; gb.onclick = function (e) { e.stopPropagation(); bsGuide(p.n, PGPS[p.id][0], PGPS[p.id][1]); }; a2.appendChild(gb); }
+    var wc = el("a", 0, "Webcam"); wc.href = "#webcams"; wc.onclick = function () { wcPort = p.id; }; a2.appendChild(wc);
+    c.appendChild(a2);
+    if (FUEL[p.id]) { c.appendChild(el("div", "fuel", "Carburant : " + FUEL[p.id])); c.appendChild(cbBlock(p)); }
+    c.appendChild(mwBlock(p));
+    c.appendChild(apoBlock(p));
   });
   if (poZone === "Carburant" && shown) L.insertBefore(el("div", "note", "Ports avec une station de carburant pour bateaux, du moins cher au plus cher selon les prix signalés par les membres. Les prix changent : la date du dernier signalement est indiquée. Horaires et paiement variables, appelez la capitainerie avant de compter dessus, surtout hors saison."), L.firstChild);
   if (!shown) {
@@ -5492,7 +5560,7 @@ var AIDE = [
  ["Alertes vent sur mesure et bulletin du matin", "alertes vent seuil bulletin matin ports", ["Dans Météo, carte « Mes alertes vent », touchez « Régler mes alertes » (ou Profil › Alertes vent sur mesure).", "Choisissez jusqu'à 4 ports et votre seuil (par exemple 15 nœuds).", "Cochez « Bulletin du matin » et l'heure si vous voulez le vent prévu chaque matin.", "Touchez « Enregistrer » : un message confirme le réglage."], "meteo"],
  ["Prévisions de mes ports (3 jours)", "previsions 3 jours ports favoris", ["Dans Météo, rubrique « Prévisions de mes ports ».", "Vous voyez votre port d'attache et vos ports favoris (étoile dans Ports), toutes les 3 heures.", "Flèche = direction où va le vent ; couleur : gris calme, vert agréable, orange sportif, rouge à éviter."], "meteo"],
  ["État du lac en photos", "photo lac etat partager", ["Dans Météo, rubrique « État du lac en photos ».", "Choisissez votre zone et partagez une photo du lac là où vous êtes.", "Les photos des dernières 48 heures aident les autres à voir les conditions."], "meteo"],
- ["Ports, places libres et carburant", "ports places visiteurs favoris carburant essence diesel prix", ["Ouvrez Ports. Filtrez par zone, « Près de moi », « Favoris » ou « Carburant ».", "Touchez un port pour voir les infos ; touchez l'étoile pour l'ajouter à vos favoris.", "Indiquez si le ponton visiteurs est « Libre », « Peu » ou « Complet » pour aider les autres.", "Après un plein, touchez « J'ai fait le plein : signaler le prix ». Le filtre Carburant classe les ports du moins cher au plus cher."], "ports"],
+ ["Ports, places libres et carburant", "ports places visiteurs favoris carburant essence diesel prix avis note itinéraire", ["Ouvrez Ports. Filtrez par zone, « Près de moi », « Favoris » ou « Carburant ».", "Touchez un port pour voir sa fiche : photo, itinéraire, places visiteurs et avis des membres. L'étoile l'ajoute à vos favoris.", "Indiquez si le ponton visiteurs est « Libre », « Peu » ou « Complet » pour aider les autres.", "Après un plein, touchez « J'ai fait le plein : signaler le prix ». Le filtre Carburant classe les ports du moins cher au plus cher.", "Donnez votre avis sur un port (accueil, propreté, facilité pour amarrer) : touchez « Donner mon avis » en bas de sa fiche."], "ports"],
  ["Webcams du Léman", "webcam camera lac", ["Ouvrez Webcams (menu).", "Touchez une caméra sur la carte pour voir l'état du lac avant de partir."], "webcams"],
  ["Compteur de vitesse", "vitesse noeuds gps compteur", ["Ouvrez Vitesse (menu) et autorisez le GPS.", "Vous voyez votre vitesse en nœuds et en km/h, la vitesse max et la moyenne."], "vitesse"],
  ["Boussole", "boussole cap compas nord port", ["Ouvrez Boussole (menu, ou depuis Météo) et tenez le téléphone à plat.", "Le cap s'affiche en grand ; touchez « Repère vers mon port » pour voir la direction et la distance de votre port d'attache.", "Si le cap semble faux, éloignez-vous du moteur et dessinez quelques 8 avec le téléphone. Indicatif seulement."], "boussole"],

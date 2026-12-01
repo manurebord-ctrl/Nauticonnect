@@ -1305,3 +1305,31 @@ nav a[data-v="profil"] .dot.adm{right:14%}
 .lr-obr.ok .lr-obn{background:#1f8a4c}
 .lr-obg{margin-left:auto;color:var(--mu);font-size:18px}
 .wa-live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2ecc71;margin-right:6px;vertical-align:1px;box-shadow:0 0 0 3px rgba(46,204,113,.25)}
+/* fiche port : grande photo, itinéraire, avis des plaisanciers (déc. 2026) */
+.port.pl .nm .pnote{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:13px;color:var(--mu)}
+.port.pl .nm .pnote .stars i{width:13px;height:13px}
+.ph-hero{position:relative;margin:10px 0 4px;border-radius:14px;overflow:hidden;cursor:pointer;background:var(--bg)}
+.ph-hero img{display:block;width:100%;height:180px;object-fit:cover}
+.ph-hero span{position:absolute;left:8px;bottom:8px;padding:3px 9px;border-radius:10px;background:rgba(8,24,34,.72);color:#fff;font-size:12px;font-weight:600}
+.ph-thumb.ph-first{border:1.5px dashed var(--bd);border-radius:14px;padding:10px;justify-content:center;min-height:64px}
+.pgo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}
+.pgo .btn{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;margin:0;text-decoration:none;box-sizing:border-box}
+.port h4.pst{margin:12px 0 2px;font-size:14px}
+.apo{margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)}
+.apo h4{margin:0 0 8px;font-size:16px}
+.apo-sum{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.apo-sum .apo-big{font-size:34px;line-height:1;color:var(--tx)}
+.apo-sum div{display:flex;flex-direction:column;gap:2px}
+.apo-crit{display:grid;grid-template-columns:minmax(0,9.5em) 1fr 2.2em;align-items:center;gap:8px;font-size:13px;margin:4px 0}
+.apo-crit i{display:block;height:8px;border-radius:4px;background:var(--bd);overflow:hidden}
+.apo-crit i i{height:100%;background:#E0A100;border-radius:4px}
+.apo-crit b{text-align:right;font-variant-numeric:tabular-nums}
+.apo-it{padding:8px 0;border-top:1px dashed var(--bd)}
+.apo-hd{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
+.apo-hd .stars i{width:12px;height:12px}
+.apo-it p{margin:4px 0 0;font-size:14px;overflow-wrap:anywhere}
+.apo .btn.sm{margin-top:10px}
+.apo-form{display:flex;flex-direction:column;gap:4px;margin-top:10px;padding:12px;border-radius:12px;background:var(--bg)}
+.apo-form .l{font-size:13px;color:var(--mu);margin-top:4px}
+.apo-form .stars.big{margin:2px 0 4px}.apo-form .stars.big button{width:34px;height:34px}
+.apo-form .row{display:flex;gap:8px;margin-top:6px}.apo-form .row .btn{flex:1}
