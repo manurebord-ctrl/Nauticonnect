@@ -4349,10 +4349,20 @@ var LROPEN = {}, LRPB = {};
 /* ===== liste des locations : En cours · Aujourd'hui · Programmées (constats, signature, paiement) ===== */
 var LRROWT = "";
 function lrDayLbl(t) { var d0 = lrDay0(Date.now()).getTime(), d = lrDay0(t).getTime(); if (d === d0) return "Aujourd'hui"; if (d === d0 + 864e5) return "Demain"; var s2 = new Date(t).toLocaleDateString("fr-CH", { weekday: "long", day: "numeric", month: "long" }); return s2.charAt(0).toUpperCase() + s2.slice(1); }
+var LRROWMD = null, LRROWID = null;
 function lrRowOpen(id) {
   var c = $("lrc-" + id); if (!c) return; c.open = true; LROPEN[id] = true;
-  var l = LRL.filter(function (x) { return x.id === id; })[0], md = modal(l ? (l.locataire_nom ? l.locataire_nom + " · " : "") + l.bateau : "Location", function () { lrRender(); });
-  md.bx.appendChild(c);
+  if (LRROWMD) LRROWMD.close();
+  var l = LRL.filter(function (x) { return x.id === id; })[0];
+  LRROWID = id; LRROWMD = modal(l ? (l.locataire_nom ? l.locataire_nom + " · " : "") + l.bateau : "Location", function () { LRROWMD = null; LRROWID = null; lrRender(); });
+  LRROWMD.bx.appendChild(c);
+}
+/* après une action (terminer, annuler, horaires…), la fenêtre ouverte se met à jour ou se ferme */
+function lrRowSync() {
+  if (!LRROWMD || !LRROWID) return;
+  var l = LRL.filter(function (x) { return x.id === LRROWID; })[0], c = $("lrc-" + LRROWID);
+  if (!l || !c || l.statut === "terminee" || l.statut === "annulee") { var m = LRROWMD; LRROWMD = null; LRROWID = null; m.close(); if (l) toast(l.statut === "annulee" ? "Location annulée" : "Location terminée"); return; }
+  var old = LRROWMD.bx.querySelector("details.lrit"); c.open = true; if (old) old.replaceWith(c); else LRROWMD.bx.appendChild(c);
 }
 function lrRowsDraw() {
   var W = $("lrRows"); if (!W) return; W.textContent = "";
@@ -4439,10 +4449,11 @@ function lrRender() {
     else st.appendChild(el("span", "lr-left" + (l.statut === "attente" ? " wait" : ""), l.statut === "attente" ? "Retour " + hhmm(l.fin) : LRST[l.statut] || l.statut));
     sm.appendChild(st); c.appendChild(sm);
     var bd = el("div", "lr-body");
-    var hd = el("div", "lr-hd"); hd.appendChild(el("span", "mu", dtTxt(l.debut) + " → " + hhmm(l.fin) + (l.locataire_nom ? " · " + l.locataire_nom : ""))); hd.appendChild(el("span", "lr-st", LRST[l.statut] || l.statut)); bd.appendChild(hd);
+    var hd = el("div", "lr-hd"); hd.appendChild(el("span", "mu", dtTxt(l.debut) + " → " + hhmm(l.fin) + (l.locataire_nom ? " · " + l.locataire_nom : ""))); hd.appendChild(el("span", "lr-st", l.sans_suivi && l.statut === "en_cours" ? "En mer · sans suivi" : LRST[l.statut] || l.statut)); bd.appendChild(hd);
     if (live) {
       var lx2 = lrLeft(l.fin), lt2 = el("div", "sv-tm lr-tm " + lx2.c, lx2.t); lt2.dataset.fin = l.fin; bd.appendChild(lt2);
       if (p) { var late = Date.now() - ts(p.t) > 18e5; bd.appendChild(el("div", late ? "err" : "okm", "Dernière position " + ago(p.t) + (p.acc ? " · précision " + Math.round(p.acc) + " m" : "") + (p.bat != null ? " · batterie " + p.bat + " %" : ""))); }
+      else if (l.sans_suivi) bd.appendChild(el("div", "mu", "Départ sans suivi GPS : pas de position, l'alerte de retard reste active."));
       else bd.appendChild(el("div", "err", "Pas encore de position reçue."));
       if (lb != null && lb <= 15) bd.appendChild(el("div", "err", "Batterie faible : appelez le locataire avant de perdre le contact."));
       if (l.hors_zone) bd.appendChild(el("div", "err", "Hors de la zone autorisée (" + l.zone_km + " km autour de " + l.port_nom + ")."));
@@ -4474,7 +4485,7 @@ function lrRender() {
     if (ended) HB.appendChild(c); else L.appendChild(c);
   });
   if (hist.length) L.appendChild(HD);
-  lrRowsDraw();
+  lrRowsDraw(); lrRowSync();
 }
 $("lrAdd").onclick = function () {
   var m = $("lrMsg"); m.className = "err"; m.textContent = "";
