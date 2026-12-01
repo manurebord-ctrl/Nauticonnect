@@ -4518,7 +4518,7 @@ function lrRender() {
     });
     if (B.length) LRMAP.fitBounds(B, { padding: [30, 30], maxZoom: 15 });
   });
-  if (!LRL.length) { L.appendChild(el("p", "mu", "Aucune location pour l'instant. Touchez « Nouvelle location » en bas de l'écran.")); lrRowsDraw(); return; }
+  if (!LRL.length) { L.appendChild(el("p", "mu", "Aucune location pour l'instant. Touchez « Nouvelle location » en bas de l'écran.")); var HB1 = $("lrHistB"); if (HB1) { HB1.textContent = ""; HB1.appendChild(el("p", "mu", "Aucune location terminée pour l'instant.")); } lrRowsDraw(); return; }
   var HD = el("details", "card acc lr-hist"), HB = el("div"); HD.open = !!LROPEN.hist; HD.addEventListener("toggle", function () { LROPEN.hist = HD.open; });
   var hs = el("summary"); hs.appendChild(el("b", 0, "Historique")); hs.appendChild(el("span", "mu", "Locations terminées ou annulées")); HD.appendChild(hs); HD.appendChild(HB);
   var hist = LRL.filter(function (l) { return l.statut === "terminee" || l.statut === "annulee"; });
@@ -4566,7 +4566,7 @@ function lrRender() {
     if (l.statut === "attente") bt("Faire partir", "main", function () { lrPartir(l); });
     else if (live) bt("Faire rentrer", "main", function () { lrRentrer(l); });
     if (ed.depart || ed.retour) bt("Voir l'état des lieux", "g", function () { lrEdlView(l); });
-    if (ended) { if (p || ended) bt("Trajet", "g", function () { lrTrajet(l); }); bt("Supprimer", "g", function () { edlPurge(l.id).then(function () { return sb.from("suivi_loc").delete().eq("id", l.id); }).then(function () { lrRefresh(); }); }); }
+    if (ended) { if (p || ended) bt("Trajet", "g", function () { lrTrajet(l); }); var sup = bt("Supprimer", "g", function () { sup.disabled = true; sup.textContent = "Suppression…"; edlPurge(l.id).then(function () { return sb.from("suivi_loc").delete().eq("id", l.id); }).then(function (r) { if (r && r.error) { sup.disabled = false; sup.textContent = "Supprimer"; toast("Suppression impossible, réessayez."); return; } LRL = LRL.filter(function (x) { return x.id !== l.id; }); var cc = $("lrc-" + l.id); if (cc) cc.remove(); toast("Location supprimée"); lrRefresh(); }); }); }
     /* le reste dans « Plus » */
     if (!ended) {
       tgt = more;
