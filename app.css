@@ -1304,3 +1304,4 @@ nav a[data-v="profil"] .dot.adm{right:14%}
 .lr-obn{flex:none;width:26px;height:26px;border-radius:13px;background:#12293a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px}
 .lr-obr.ok .lr-obn{background:#1f8a4c}
 .lr-obg{margin-left:auto;color:var(--mu);font-size:18px}
+.wa-live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2ecc71;margin-right:6px;vertical-align:1px;box-shadow:0 0 0 3px rgba(46,204,113,.25)}

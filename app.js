@@ -48,7 +48,7 @@ function subOf(p) { p = p || {}; return p.bateau || (NOBOAT(p.type) ? (p.type ==
 function nameOf(id, fb) { var p = P[id]; return p ? p.pseudo + (p.bateau ? " · " + p.bateau : "") : (fb || "Plaisancier"); }
 function initial(id) { var p = P[id]; return ((p && p.pseudo) || "?").charAt(0).toUpperCase(); }
 function photoOf(id) { var p = P[id]; return p && p.photo ? photoUrl(p.photo) : ""; }
-function putPhoto(a, id) { var u = photoOf(id); if (u) { a.textContent = ""; a.style.backgroundImage = "url(\"" + u + "\")"; a.classList.add("ph"); } return a; }
+function putPhoto(a, id) { if (id) a.dataset.u = id; var u = photoOf(id); if (u) { a.textContent = ""; a.style.backgroundImage = "url(\"" + u + "\")"; a.classList.add("ph"); } return a; }
 /* toucher une photo de profil l'agrandit (chat, amis, listes) */
 function zoomable(a, id) { var u = photoOf(id); if (u) { a.style.cursor = "zoom-in"; a.setAttribute("role", "button"); a.setAttribute("aria-label", "Agrandir la photo"); a.onclick = function (e) { e.preventDefault(); e.stopPropagation(); viewPhoto(u); }; } return a; }
 function badge(id, fb) { var b = el("span", "badge"); b.appendChild(zoomable(putPhoto(el("span", "av", initial(id)), id), id)); b.appendChild(document.createTextNode(nameOf(id, fb))); return b; }
@@ -122,6 +122,34 @@ function load(t, again) {
 }
 function reload(t) { clearTimeout(reloadT[t]); reloadT[t] = setTimeout(function () { load(t); }, 250); }
 var channel = null;
+/* ----- présence : qui a l'appli ouverte en ce moment (aucune position, seulement le compte) ----- */
+var PRES = null, ONLINE = {}, ACTIFS = 0, ACTIFT = 0;
+function presJoin() {
+  if (!sb || !real() || PRES) return;
+  PRES = sb.channel("nc-presence", { config: { presence: { key: uid } } });
+  PRES.on("presence", { event: "sync" }, function () { var st = PRES.presenceState(); ONLINE = {}; Object.keys(st).forEach(function (k) { ONLINE[k] = 1; }); presSub(); presDots(); });
+  PRES.subscribe(function (st) { if (st === "SUBSCRIBED" && !document.hidden) PRES.track({ t: Date.now() }); if (st === "CHANNEL_ERROR" || st === "TIMED_OUT") { var c = PRES; PRES = null; try { sb.removeChannel(c); } catch (e) {} setTimeout(presJoin, 5000); } });
+}
+function presLeave() { if (PRES) { try { sb.removeChannel(PRES); } catch (e) {} PRES = null; ONLINE = {}; presDots(); } }
+document.addEventListener("visibilitychange", function () { if (!PRES) return; if (document.hidden) PRES.untrack(); else PRES.track({ t: Date.now() }); });
+function actifsLoad() { if (!sb || !real()) return; ACTIFT = Date.now(); sb.rpc("nc_actif").then(function (r) { if (typeof r.data === "number") { ACTIFS = r.data; presSub(); } }); }
+/* sous-titre du chat : « en ligne » seulement à partir de 3 personnes, sinon les actifs du jour */
+function presSub() {
+  var S = $("waSub"); if (!S) return;
+  var on = Object.keys(ONLINE).length, nm = Object.keys(P).length, eau = typeof openNow === "function" ? openNow().length : 0, parts = [];
+  S.textContent = "";
+  if (on >= 3) { S.appendChild(el("i", "wa-live")); parts.push(on + " en ligne"); }
+  else if (ACTIFS >= 2) parts.push(ACTIFS + " actifs aujourd'hui");
+  if (nm) parts.push(nm + " membre" + (nm > 1 ? "s" : ""));
+  if (eau) parts.push(eau + " sur l'eau");
+  S.appendChild(document.createTextNode(parts.length ? parts.join(" · ") : "Le chat des plaisanciers du Léman"));
+}
+/* point vert sur la photo des membres en ligne (messages privés, amis) */
+function presDots() {
+  var st = $("presCss"); if (!st) { st = document.createElement("style"); st.id = "presCss"; document.head.appendChild(st); }
+  var ids = Object.keys(ONLINE).filter(function (k) { return k !== uid && /^[0-9a-f-]{36}$/.test(k); });
+  st.textContent = ids.length ? ids.map(function (k) { return '#v-ponton .wa-pane:not(#paneSalon) .av[data-u="' + k + '"]'; }).join(",") + "{position:relative;overflow:visible}" + ids.map(function (k) { return '#v-ponton .wa-pane:not(#paneSalon) .av[data-u="' + k + '"]::after'; }).join(",") + '{content:"";position:absolute;right:-1px;bottom:-1px;width:30%;height:30%;min-width:8px;min-height:8px;border-radius:50%;background:#1F8A4C;box-shadow:0 0 0 2px var(--card)}' : "";
+}
 function subscribeAll() {
   if (!sb) return;
   if (channel) sb.removeChannel(channel);
@@ -375,7 +403,7 @@ function onSession(s, ev) {
   var was = uid; session = s; uid = s ? s.user.id : null; guest = !!(s && s.user && s.user.is_anonymous);
   if (ev === "PASSWORD_RECOVERY") { NC_RECOV = false; location.hash = "compte"; setAuthMode("reset"); }
   if (uid !== was) {
-    isAdmin = false; realAdmin = false;
+    isAdmin = false; realAdmin = false; presLeave(); ACTIFS = 0; ACTIFT = 0; if (s) setTimeout(function () { if (real()) { presJoin(); actifsLoad(); } }, 1500);
     LOUEUR = null; if (uid) lrLoad(); if (uid) sb.from("admins").select("uid").eq("uid", uid).then(function (r) { realAdmin = !!(r.data && r.data.length); if (realAdmin) ls("nc-adm", "1"); applyView(); if (realAdmin) load("photos"); renderAll(); });
     subscribeAll(); loadAll().then(function () { pushRefresh();
       if (real() && cur() === "compte" && authMode !== "reset") {
@@ -1419,7 +1447,7 @@ function renderPonton() {
   if (!mem) { ["paneSalon", "panePrive", "paneAmis", "paneEau", "waNotif"].forEach(function (k) { $(k).hidden = true; }); $("waJoin").hidden = false; drawJoin(); return; }
   Array.prototype.forEach.call(document.querySelectorAll(".wa-tabs button"), function (b) { b.classList.toggle("on", b.dataset.t === waTab); });
   $("paneSalon").hidden = waTab !== "salon"; $("panePrive").hidden = waTab !== "prive"; $("paneAmis").hidden = waTab !== "amis" || !ok; $("paneEau").hidden = waTab !== "eau";
-  var nm = Object.keys(P).length; $("waSub").textContent = nm ? nm + " membre" + (nm > 1 ? "s" : "") + " · " + openNow().length + " sur l'eau" : "Le chat des plaisanciers du Léman";
+  presSub(); presJoin(); if (Date.now() - ACTIFT > 5 * 6e4) actifsLoad();
   $("waJoin").hidden = ok; if (!ok) drawJoin();
   $("waNotif").hidden = !(ok && pushOk && !(mySub && myAbo) && Notification.permission !== "denied");
   /* salon : membres uniquement */
