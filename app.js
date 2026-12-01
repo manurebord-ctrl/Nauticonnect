@@ -3816,6 +3816,7 @@ var LRT = [
   ["resa", "Réservations", '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
   ["plan", "Planning", '<path d="M4 6h16M4 12h16M4 18h10"/>'],
   ["flotte", "Ma flotte", '<path d="M12 3v12M12 4l7 9h-7M3 17l2 4h14l2-4z"/>'],
+  ["hist", "Historique", '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>'],
   ["wx", "Météo", '<path d="M4 14a8 8 0 0 1 16 0M2 18h20M12 4v2"/>'],
   ["stats", "Statistiques", '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', "lrStats"],
   ["avis", "Avis clients", '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z"/>', "lrAvis"],
@@ -4468,7 +4469,7 @@ function lrRowsDraw() {
     var f = el("div", "lr-rsum"); f.appendChild(el("b", 0, "Aujourd'hui : ")); f.appendChild(document.createTextNode(pd + " payée" + (pd > 1 ? "s" : "") + " · " + du.length + " à encaisser")); if (sm) { f.appendChild(document.createTextNode(" (")); f.appendChild(el("b", 0, chf(sm))); f.appendChild(document.createTextNode(")")); } W.appendChild(f);
   }
   var hist = LRL.filter(function (l) { return l.statut === "terminee" || l.statut === "annulee"; });
-  if (hist.length) { var hb = el("button", "linkb lr-rhist", "Historique · " + hist.length + " location" + (hist.length > 1 ? "s" : "") + " terminée" + (hist.length > 1 ? "s" : "")); hb.type = "button"; hb.onclick = function () { var H = document.querySelector("#lrList .lr-hist"); if (!H) return; H.open = true; var md = modal("Historique", function () { lrRender(); }); md.bx.appendChild(H); }; W.appendChild(hb); }
+  if (hist.length) { var hb = el("button", "linkb lr-rhist", "Historique · " + hist.length + " location" + (hist.length > 1 ? "s" : "") + " terminée" + (hist.length > 1 ? "s" : "")); hb.type = "button"; hb.onclick = function () { lrTab("hist"); var w = $("lrTabs"); setTimeout(function () { try { window.scrollTo({ top: w.getBoundingClientRect().bottom + window.pageYOffset - 60, behavior: "smooth" }); } catch (e) {} }, 40); }; W.appendChild(hb); }
 }
 function lrRender() {
   var L = $("lrList"); if (!L) return; L.textContent = ""; lrHero(); lrResaDraw(); lrBoard(); lrWx(); lrPlanDraw(); lrAvisDraw(); if ($("lrStats").open) lrStatsDraw(); lrTeamBanner();
@@ -4548,7 +4549,7 @@ function lrRender() {
     bd.appendChild(row); bd.appendChild(more); c.appendChild(bd);
     if (ended) HB.appendChild(c); else L.appendChild(c);
   });
-  if (hist.length) L.appendChild(HD);
+  var HB0 = $("lrHistB"); if (HB0) { HB0.textContent = ""; if (hist.length) { HD.open = true; HB0.appendChild(HD); } else HB0.appendChild(el("p", "mu", "Aucune location terminée pour l'instant.")); }
   lrRowsDraw(); lrRowSync();
 }
 $("lrAdd").onclick = function () {
