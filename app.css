@@ -1362,3 +1362,19 @@ nav a[data-v="ponton"].on{color:var(--ac);font-weight:700}
 nav a:not(.navsos) svg{width:24px;height:24px;padding:3px 14px;box-sizing:content-box;border-radius:14px;margin:-3px auto 0;background:transparent;stroke:currentColor;stroke-width:1.9;transition:background .15s}
 nav a.on:not(.navsos) svg{background:color-mix(in srgb,var(--ac) 15%,transparent);stroke:currentColor}
 nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transparent);stroke:currentColor}
+/* finitions (déc. 2026) */
+.pm-inv2{width:calc(100% - 32px)!important}
+#poChips{display:flex!important;flex-wrap:nowrap;overflow-x:auto;grid-template-columns:none}
+#poChips button{flex:none;white-space:nowrap}
+#poList .port.pl .nm>b{font-size:16px;font-weight:700;line-height:1.25}
+#poList .port.pl .nm>span:not(.pfuel):not(.pmw):not(.pnote){font-weight:400;font-size:13px;color:var(--mu)}
+.tile.locked::after{content:"";top:8px;right:8px;width:24px;height:24px;padding:0;border-radius:50%;border:1px solid var(--bd);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235d7280' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center/13px no-repeat}
+.tile.locked .ti{opacity:.8}
+.nwcard{margin-top:16px}
+.vdcard .vd-top span{display:block}
+.port.pl .nm .pnote .stars{display:inline-flex!important}
+.port.pl .nm .pnote>span:last-child{display:inline;font-weight:600}
+.pgo .btn{font-size:15px;font-weight:700}
+.apo-crit span,.apo-it p,.apo-sum .mu,.apo-hd .mu{font-weight:400}
+.apo-crit span{font-size:13.5px}
+.port h4.pst{font-weight:700}

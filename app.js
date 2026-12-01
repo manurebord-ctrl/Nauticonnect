@@ -1887,7 +1887,7 @@ function renderPorts() {
     c.appendChild(portHero(p));
     var go = el("div", "pgo"), it = el("a", "btn", "Itinéraire");
     it.href = PGPS[p.id] ? "https://www.google.com/maps/dir/?api=1&destination=" + PGPS[p.id][0] + "," + PGPS[p.id][1] : mapsSearch(p.id === "nov" ? "Chantier Naval du Vieux-Rhône, Noville" : "port " + p.n.replace(" – ", " ")); it.target = "_blank"; it.rel = "noopener"; go.appendChild(it);
-    var fv2 = el("button", "btn g", favs[p.id] ? "Dans mes favoris" : "Ajouter aux favoris"); fv2.type = "button"; fv2.onclick = function (e) { e.stopPropagation(); fv.onclick(e); }; go.appendChild(fv2);
+    var fv2 = el("button", "btn g", favs[p.id] ? "En favori" : "Favori"); fv2.type = "button"; fv2.onclick = function (e) { e.stopPropagation(); fv.onclick(e); }; go.appendChild(fv2);
     c.appendChild(go);
     c.appendChild(el("h4", "pst", "Places visiteurs maintenant"));
     c.appendChild(el("div", "st " + (s ? s.s : "none"), s ? LBL[s.s] + " · " + ago(s.t) + (s.n > 1 ? " · " + s.n + " signalements" : "") : "Pas de signalement récent"));

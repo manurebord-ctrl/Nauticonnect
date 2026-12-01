@@ -38,6 +38,8 @@
     "Itinéraire": "Route",
     "Ajouter aux favoris": "Zu Favoriten hinzufügen",
     "Dans mes favoris": "In meinen Favoriten",
+    "En favori": "In Favoriten",
+    "Favori": "Favorit",
     "Places visiteurs maintenant": "Gästeplätze jetzt",
     "Ajouter la première photo": "Erstes Foto hinzufügen",
     "Touchez un port pour voir sa fiche : photo, itinéraire, places visiteurs et avis des membres. L'étoile l'ajoute à vos favoris.": "Tippen Sie auf einen Hafen, um seine Seite zu sehen: Foto, Route, Gästeplätze und Bewertungen der Mitglieder. Der Stern fügt ihn zu Ihren Favoriten hinzu.",
