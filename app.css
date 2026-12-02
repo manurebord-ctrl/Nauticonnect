@@ -1389,3 +1389,8 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 .sub.fold::after{color:var(--ac)}
 @media (prefers-color-scheme:dark){.wa-day{background:#1c2f3b;color:#b9c7d0}.wa-b{border:0}}
 :root[data-theme=dark] .wa-day{background:#1c2f3b;color:#b9c7d0}
+/* marqueurs de carte : le style de Leaflet (display:block) écrasait la mise en page */
+.leaflet-marker-icon.rm-wind,.leaflet-marker-icon.rm-num{display:flex}
+.leaflet-marker-icon.rm-wind{border-radius:11px;gap:0;padding:2px 0}
+.leaflet-marker-icon.rm-wind b{font-size:11px;line-height:1}
+.leaflet-marker-icon.rm-pin{background-clip:padding-box}

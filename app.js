@@ -2054,7 +2054,7 @@ function wxRender() {
   realMap($("wxMap"), function (m, LF) { BAL.forEach(function (b, i) {
     var v = wxAt(i, wxH); if (!v || v.s == null || b.hide) return;
     var h = '<svg viewBox="-10 -10 20 20" width="18" height="18" aria-hidden="true"><g transform="rotate(' + Math.round((v.d + 180) % 360) + ')"><path d="M0,-9 L5,4.5 L0,1.8 L-5,4.5Z" style="fill:' + knCol(v.s) + '"/></g></svg><b>' + Math.round(v.s) + (v.g >= v.s + 5 ? "/" + Math.round(v.g) : "") + "</b>";
-    rmPin(m, LF, b.la, b.lo, "rm-wind" + (b.id === wxSel ? " on" : ""), h, 38, function () { wxSel = b.id; wxRender(); var r = $("bl-" + b.id); if (r) r.scrollIntoView({ behavior: "smooth", block: "center" }); }, b.n);
+    rmPin(m, LF, b.la, b.lo, "rm-wind" + (b.id === wxSel ? " on" : ""), h, 34, function () { wxSel = b.id; wxRender(); var r = $("bl-" + b.id); if (r) r.scrollIntoView({ behavior: "smooth", block: "center" }); }, b.n);
   }); });
   /* liste */
   var L = $("wxList"); L.textContent = "";
