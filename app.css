@@ -1423,3 +1423,22 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 .chips{flex-wrap:wrap;overflow:visible}
 #poChips{flex-wrap:wrap!important;overflow:visible!important}
 .lo-prev{width:100%;margin:12px 0 8px}
+/* bandeau conditions du moment */
+.cond{display:flex;align-items:center;gap:12px;margin:14px 16px 0;padding:12px 14px;border-radius:16px;background:#0E2A3B;color:#fff;text-decoration:none}
+.cond-w{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 18px var(--fd);color:#fff}
+.cond-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.cond-tx b{font-size:15px}.cond-tx small{font-size:13px;color:#B5D4F4}
+.cond .arr{color:#B5D4F4;font-size:22px}.cond.warn{background:#7A1F1F}.cond.warn .cond-tx small{color:#FFD2CC}
+/* annonces de l'équipe dans le salon */
+.wa-row.ann{justify-content:center;padding:6px 0}
+.wa-b.wa-ann{max-width:94%;width:94%;background:#FFF8E1;border:1.5px solid #E9B949;border-radius:16px;color:#3A2A00}
+.ann-hd{display:flex;align-items:center;gap:8px;margin-bottom:6px}.ann-hd b{font-size:14px;color:#0E2A3B;flex:1}.ann-hd small{color:#8A6D1F;font-size:12px}
+.ann-lg{width:26px;height:26px;border-radius:7px}
+.ann-tx{font-size:15px;line-height:1.45;white-space:pre-wrap}
+/* menu */
+.mnft{margin:18px 4px 6px;font-size:12.5px;line-height:1.6;color:var(--mu)}.mnft a{color:var(--ac);display:inline;padding:0;border:0;margin:0;background:none}
+/* vitesse : en attente */
+.gg b.g-wait{font-size:14px;color:var(--mu);font-weight:600}
+/* « Et aussi » plus discret */
+.grid.g3.small .tile{padding:10px 6px;min-height:0}.grid.g3.small .ti{width:34px;height:34px}.grid.g3.small .ti svg{width:18px;height:18px}.grid.g3.small .tt{font-size:13px}
+/* carte des escales plus grande */
+.mapbox.big svg{min-height:260px}

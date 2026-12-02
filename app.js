@@ -534,8 +534,24 @@ function renderJoinBar(nm) {
   if (J.hidden) return;
   $("joinTxt").textContent = nm >= 10 ? "Rejoignez les " + nm + " plaisanciers du Léman" : "Rejoignez les plaisanciers du Léman";
 }
+/* bandeau « conditions du moment » sur l'accueil : port du membre (ou Le Bouveret), vent de la balise la plus proche, eau du lac */
+function condRender() {
+  var A = $("condHome"); if (!A) return;
+  if (!WX || WX.err || !WX.st) { A.hidden = true; return; }
+  var pn = (me() && me().port) || "Le Bouveret", z = Z.filter(function (q) { return q[0] === pn; })[0] || Z.filter(function (q) { return q[0] === "Le Bouveret"; })[0];
+  var best = -1, bd = 1e9; BAL.forEach(function (b, i) { var d = Math.pow(b.la - z[1], 2) + Math.pow((b.lo - z[2]) * .69, 2); if (d < bd && WX.st[i] && WX.st[i].now) { bd = d; best = i; } });
+  if (best < 0) { A.hidden = true; return; }
+  var v = WX.st[best].now, s = Math.round(v.s || 0), g = Math.round(Math.max(v.g || 0, v.s || 0));
+  var q = s < 5 ? "lac calme" : s < 10 ? "petite brise" : s < 16 ? "bonne brise" : s < 22 ? "vent fort, prudence" : "tempête, restez au port";
+  var al = typeof wxAlertsCalc === "function" ? (wxAlertsCalc() || []) : []; if (al.length && al[0] && al[0].t) q = al[0].t;
+  var w = null; if (LAC && LAC.temp && LAC.temp.length) { var zone = z[2] > 6.75 ? "Haut-Lac" : z[2] < 6.36 ? "Petit-Lac" : "Grand-Lac"; w = LAC.temp.filter(function (t) { return t.n && t.n.indexOf(pn.split(" ")[0]) >= 0; })[0] || LAC.temp.filter(function (t) { return t.n && t.n.indexOf(zone) >= 0; })[0] || LAC.temp[0]; }
+  $("condW").textContent = s; $("condW").style.background = knCol(s);
+  $("condT").textContent = pn.replace(/ \(F\)$/, "") + " · vent " + s + " nœuds" + (g >= s + 4 ? " (rafales " + g + ")" : "") + (v.d != null ? " " + dirTxt(v.d) : "");
+  $("condS").textContent = (w ? "Eau " + String(w.t).replace(".", ",") + " °C · " : "") + q;
+  A.classList.toggle("warn", s >= 16 || al.length > 0); A.hidden = false;
+}
 function renderHome() {
-  renderChip();
+  renderChip(); loadWind(); loadLac(); condRender();
   Array.prototype.forEach.call(document.querySelectorAll("a.tile"), function (a) { a.classList.toggle("locked", !!NEEDS_AUTH[a.getAttribute("href").slice(1)] && !real()); }); var ph = document.querySelector(".p-how"); if (ph) ph.hidden = !!me();
   var op = openNow();
   var nm = Object.keys(P).length; $("stMembers").textContent = !sb ? "–" : nm; $("stMembers").nextElementSibling.textContent = nm === 1 ? "membre" : "membres"; $("stOpen").textContent = sb ? op.length : "–"; if ($("stOpenW")) $("stOpenW").hidden = !!sb && !op.length; /* « 0 sur l'eau » masqué : plus accueillant en hiver */
@@ -1164,6 +1180,14 @@ function drawBubbles(box, list, group) {
   list.forEach(function (m) {
     var dk = dayKey(m.t); if (dk !== lastDay) { box.appendChild(el("div", "wa-day", dayLabel(m.t))); lastDay = dk; lastDe = ""; }
     var mine = m.de === uid, cont = m.de === lastDe && ts(m.t) - lastT < 5 * 6e4;
+    if (group && m.tous) { /* annonce de l'équipe (@tous) : encadré officiel, distinct des discussions */
+      var ar = el("div", "wa-row ann" + (isSel(m, group) ? " sel" : "")); ar.id = "sl-" + m.id;
+      var ab = el("div", "wa-b wa-ann"), hd = el("div", "ann-hd"), lg = el("img", "ann-lg"); lg.src = "icon-192.png"; lg.alt = ""; hd.appendChild(lg); hd.appendChild(el("b", 0, "Équipe Nauticonnect")); hd.appendChild(el("small", 0, hhmm(m.t))); ab.appendChild(hd);
+      if (m.photo) ab.appendChild(photoBlock(m));
+      if (m.txt) ab.appendChild(el("div", "ann-tx", m.txt.replace(/(^|\s)@tous(?![\wÀ-ÿ])\s*/gi, "$1").trim()));
+      var rr0 = reactRow(m, group); if (rr0) ab.appendChild(rr0);
+      bindBubble(ab, ar, m, group, mine); ar.appendChild(ab); box.appendChild(ar); lastDe = ""; lastT = 0; return;
+    }
     var row = el("div", "wa-row " + (mine ? "out" : "in") + (cont ? " cont" : "") + (isSel(m, group) ? " sel" : "")); row.id = (group ? "sl-" : "pm-") + m.id;
     if (group && !mine) { var av = avatar(m.de); if (cont) av.style.visibility = "hidden"; else if (P[m.de] && !photoOf(m.de)) { av.style.cursor = "pointer"; av.onclick = function () { openThread(m.de); }; } row.appendChild(av); }
     var b = el("div", "wa-b");
@@ -2059,7 +2083,7 @@ function arrow(g, d, k, sz) { /* flèche dans le sens où va le vent */
   var a = svgEl("g", { transform: "rotate(" + ((d + 180) % 360) + ")" }, g);
   svgEl("path", { d: "M0,-" + sz + " L" + (sz * .55) + "," + (sz * .5) + " L0," + (sz * .2) + " L-" + (sz * .55) + "," + (sz * .5) + "Z", style: "fill:" + knCol(k) + ";stroke:var(--card);stroke-width:1" }, a);
 }
-function wxRender() {
+function wxRender() { try { condRender(); } catch (e) {}
   var AL = $("wxAlerts"), hb = $("homeWind");
   if (!WX || WX.err || !WX.st) {
     if (AL) { AL.textContent = ""; AL.appendChild(el("p", "mu", WX && WX.err ? "Données de vent indisponibles (pas de connexion ?). Consultez MétéoSuisse ci-dessous." : "Chargement des données de vent…")); }
@@ -2408,7 +2432,7 @@ function hav(a, b, c, d) { return km(a, b, c, d) * 1000; }
 function gMsg(t) { $("gMsg").textContent = t || ""; }
 function gTimer() { var s = Math.floor((gEl + (gRun ? Date.now() - gSt : 0)) / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), c = s % 60, p = function (n) { return (n < 10 ? "0" : "") + n; }; $("gTm").textContent = (h ? h + ":" : "") + p(m) + ":" + p(c); var hrs = (gEl + (gRun ? Date.now() - gSt : 0)) / 3.6e6; $("gAv").textContent = hrs > 0 ? (gDist / 1852 / hrs).toFixed(1) : "0.0"; }
 function gOk(p) {
-  var c = p.coords, t = p.timestamp; $("gAc").textContent = "±" + Math.round(c.accuracy) + " m";
+  var c = p.coords, t = p.timestamp; $("gAc").textContent = "±" + Math.round(c.accuracy) + " m"; $("gAc").classList.remove("g-wait"); if ($("gHd").classList.contains("g-wait")) { $("gHd").textContent = "—"; $("gHd").classList.remove("g-wait"); }
   if (c.accuracy > 50) { gMsg("Signal GPS faible, attendez…"); return; } gMsg();
   var s = c.speed; if (s == null && glp) { var dt = (t - glp.t) / 1000; if (dt > 0) s = hav(glp.la, glp.lo, c.latitude, c.longitude) / dt; }
   var v = (s || 0) * 1.943844; if (v < .3) v = 0;
@@ -2424,7 +2448,7 @@ $("gGo").onclick = function () {
   gWid = navigator.geolocation.watchPosition(gOk, function (e) { gMsg(e.code === 1 ? "GPS refusé : autorisez la position pour Nauticonnect." : "Position indisponible, réessayez en extérieur."); }, { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 });
   gTk = setInterval(gTimer, 1000); try { navigator.wakeLock.request("screen").then(function (w) { gWl = w; }).catch(function () {}); } catch (e) {}
 };
-$("gRs").onclick = function () { if (gRun) gStop(); gDist = 0; gMax = 0; gEl = 0; glp = null; gls = null; ["gMx", "gAv", "gV"].forEach(function (i) { $(i).textContent = "0.0"; }); $("gDs").textContent = "0.00"; $("gK").textContent = "0.0 km/h"; $("gTm").textContent = "00:00"; $("gHd").textContent = "—"; $("gAc").textContent = "—"; $("gGo").textContent = "▶ Démarrer"; gMsg(); };
+$("gRs").onclick = function () { ["gHd", "gAc"].forEach(function (i) { $(i).textContent = "Au départ"; $(i).classList.add("g-wait"); }); if (gRun) gStop(); gDist = 0; gMax = 0; gEl = 0; glp = null; gls = null; ["gMx", "gAv", "gV"].forEach(function (i) { $(i).textContent = "0.0"; }); $("gDs").textContent = "0.00"; $("gK").textContent = "0.0 km/h"; $("gTm").textContent = "00:00"; $("gHd").textContent = "—"; $("gAc").textContent = "—"; $("gGo").textContent = "▶ Démarrer"; gMsg(); };
 
 /* ================= NŒUDS ================= */
 var KN = [
@@ -2933,6 +2957,7 @@ function loadLac() {
   fetch(CFG.url + "/functions/v1/lac").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { LAC = j; renderLac(); }).catch(function () { LAC = { err: 1 }; renderLac(); });
 }
 function renderLac() {
+  try { condRender(); } catch (e) {}
   var B = $("lacBox"); if (!B) return; B.textContent = "";
   if (!LAC) { B.appendChild(el("p", "mu", "Chargement…")); return; }
   if (LAC.err || (!LAC.temp.length && !LAC.niveau)) { B.appendChild(el("p", "mu", "Données du lac indisponibles pour le moment.")); return; }

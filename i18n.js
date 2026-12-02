@@ -14,6 +14,15 @@
   /* textes exacts */
   var D = {
     /* ajouts nov. 2026 */
+    "L'appli des plaisanciers du Léman": "Die App der Bootsfahrer am Genfersee",
+    "Aide": "Hilfe",
+    "tempête, restez au port": "Sturm, bleiben Sie im Hafen",
+    "vent fort, prudence": "starker Wind, Vorsicht",
+    "bonne brise": "gute Brise",
+    "petite brise": "leichte Brise",
+    "lac calme": "ruhiger See",
+    "Équipe Nauticonnect": "Team Nauticonnect",
+    "Au départ": "Beim Start",
     "Activez les notifications dans Profil pour recevoir l'alerte.": "Aktivieren Sie die Benachrichtigungen im Profil, um die Meldung zu erhalten.",
     "Vous recevrez une notification dès l'ouverture.": "Sie erhalten eine Benachrichtigung, sobald es losgeht.",
     "C'est noté : vous serez prévenu": "Notiert: Sie werden benachrichtigt",
