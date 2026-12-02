@@ -434,7 +434,13 @@ function fillProfile() {
 /* carte d'identité en haut du profil */
 function pfIdDraw() {
   var p = me(); $("pfName").textContent = p ? p.pseudo || "Membre" : "Nouveau membre";
-  $("accFicheSum").textContent = p ? [p.type, p.bateau, p.port].filter(Boolean).join(" · ") || "Profil à compléter" : "À remplir pour rejoindre le chat";
+  var sm = $("accFicheSum"); sm.textContent = "";
+  if (!p) sm.textContent = "À remplir pour rejoindre le chat";
+  else { var l1 = [p.bateau, p.type].filter(Boolean).join(" · "), l2 = p.port ? "Port d'attache : " + p.port : ""; if (!l1 && !l2) sm.textContent = "Profil à compléter"; [l1, l2].forEach(function (x) { if (x) sm.appendChild(el("span", "pfl", x)); }); }
+  /* chiffres du membre : amis, avis sur les ports, sorties du carnet (déc. 2026) */
+  var st = $("pfStats"); if (!st) { st = el("div", "pfstats"); st.id = "pfStats"; $("pfName").parentNode.appendChild(st); }
+  if (p && uid) { var n1 = friendIds().length, n2 = APO.filter(function (a) { return a.auteur === uid; }).length, n3 = (typeof CK === "object" && CK ? CK : []).filter(function (x) { return x.auteur === uid; }).length;
+    st.textContent = n1 + " ami" + (n1 > 1 ? "s" : "") + " · " + n2 + " avis · " + n3 + " sortie" + (n3 > 1 ? "s" : ""); st.hidden = false; } else st.hidden = true;
   $("pfEdit").hidden = !p; $("pfEdit").textContent = $("accFiche").open ? "Fermer" : "Modifier";
 }
 $("pfEdit").onclick = function () { var d = $("accFiche"); d.open = !d.open; pfIdDraw(); if (d.open) setTimeout(function () { try { d.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }, 100); };
@@ -2985,20 +2991,20 @@ var ADM_T = [
   ["stBox", "Statistiques", '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
   ["evAdmin", "Événements", '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
   ["pdBox", "Partenariats", '<path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 0-3 3-3 6s1 4 3 4v8"/>'],
-  ["nwAdm", "Carte Nouveau", '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z"/>'],
+  ["nwAdm", "Carte des nouveautés", '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z"/>'],
   ["phBtn", "Bannière", '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>'],
   ["modBox", "Bienvenue du chat", '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/>'],
   ["mbBox", "Membres", '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>'],
   ["pfQueueBox", "Photos de profil", '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5a6.5 6.5 0 0 1 11 0"/>'],
   ["bkBox", "Sauvegarde", '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>'],
-  ["chBox", "Vider le chat", '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'],
-  ["pvBox", "Voir comme…", '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>']
+  ["pvBox", "Voir en tant que membre", '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'],
+  ["chBox", "Vider le chat", '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>']
 ], admSel = "";
 function admGrid() {
   var G = $("admGrid"); if (!G || G.firstChild) return;
   ADM_T.forEach(function (t) {
     var p = $(t[0]); if (!p) return; p.classList.add("adm-off");
-    var b = el("button", "adm-tile"); b.type = "button"; b.dataset.p = t[0];
+    var b = el("button", "adm-tile" + (t[0] === "chBox" ? " danger" : "")); b.type = "button"; b.dataset.p = t[0];
     b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + t[2] + "</svg>";
     b.appendChild(el("span", 0, t[1]));
     b.onclick = function () { admOpen(admSel === t[0] ? "" : t[0]); };
@@ -3984,10 +3990,10 @@ function lrTrajet(l) {
 /* ===== cockpit loueur : bandeau du jour, onglets, tuiles de bateaux, nouvelle location en fenêtre ===== */
 var LRT = [
   ["resa", "Réservations", '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
-  ["plan", "Planning", '<path d="M4 6h16M4 12h16M4 18h10"/>'],
+  ["plan", "Planning", '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h4M7 17h7"/>'],
   ["flotte", "Ma flotte", '<path d="M12 3v12M12 4l7 9h-7M3 17l2 4h14l2-4z"/>'],
   ["hist", "Historique", '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>'],
-  ["wx", "Météo", '<path d="M4 14a8 8 0 0 1 16 0M2 18h20M12 4v2"/>'],
+  ["wx", "Météo", '<path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h8"/>'],
   ["stats", "Statistiques", '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', "lrStats"],
   ["avis", "Avis clients", '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z"/>', "lrAvis"],
   ["team", "Équipe", '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>', "lrTeam"],
