@@ -5,7 +5,20 @@
 var $ = function (i) { return document.getElementById(i); };
 function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
 /* une erreur inattendue s'affiche en bas de l'écran (pour pouvoir la signaler) au lieu de bloquer l'appli en silence */
-function showErr(e) { try { console.error(e); var m = (e && (e.message || e.reason && e.reason.message)) || String(e), w = document.getElementById("ncErr"); if (!w) { w = document.createElement("div"); w.id = "ncErr"; w.style.cssText = "position:fixed;left:8px;right:8px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:200;background:#7a1010;color:#fff;font:12px/1.35 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap"; w.onclick = function () { w.remove(); }; document.body.appendChild(w); } var st = (e && e.stack ? String(e.stack).split("\n").slice(0, 3).join("\n") : ""); w.textContent = "Erreur (touchez pour fermer) : " + m + (st ? "\n" + st : ""); } catch (x) {} }
+/* hors connexion : petite bande discrète en haut, qui disparaît d'elle-même au retour du réseau */
+function netBand(on) {
+  var b = document.getElementById("ncNet");
+  if (!on) { if (b) { b.classList.add("bye"); setTimeout(function () { if (b.parentNode && navigator.onLine !== false) b.remove(); }, 400); } return; }
+  if (!b) { b = document.createElement("div"); b.id = "ncNet"; b.setAttribute("role", "status"); document.body.appendChild(b); }
+  b.className = ""; b.textContent = (window.NC_LANG === "de" ? "Offline · zuletzt geladene Infos werden angezeigt" : "Hors connexion · dernières infos affichées");
+}
+var netT = null;
+function netFail() { clearTimeout(netT); netBand(true); netT = setTimeout(function () { if (navigator.onLine !== false) fetch(location.pathname + "?ping=" + Date.now(), { cache: "no-store", method: "HEAD" }).then(function () { netBand(false); }).catch(function () {}); }, 8000); }
+window.addEventListener("offline", function () { netBand(true); });
+window.addEventListener("online", function () { netBand(false); });
+if (navigator.onLine === false) document.addEventListener("DOMContentLoaded", function () { netBand(true); });
+function isNetErr(m) { return /Failed to fetch|NetworkError|Load failed|network|ERR_INTERNET|ERR_NETWORK|fetch failed|timed? ?out|aborted/i.test(m || ""); }
+function showErr(e) { try { console.error(e); var m = (e && (e.message || e.reason && e.reason.message)) || String(e); if (isNetErr(m) || navigator.onLine === false) { netFail(); return; } var w = document.getElementById("ncErr"); if (!w) { w = document.createElement("div"); w.id = "ncErr"; w.style.cssText = "position:fixed;left:8px;right:8px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:200;background:#7a1010;color:#fff;font:12px/1.35 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap"; w.onclick = function () { w.remove(); }; document.body.appendChild(w); } var st = (e && e.stack ? String(e.stack).split("\n").slice(0, 3).join("\n") : ""); w.textContent = "Erreur (touchez pour fermer) : " + m + (st ? "\n" + st : ""); } catch (x) {} }
 window.addEventListener("error", function (ev) { showErr(ev.error || ev.message); });
 window.addEventListener("unhandledrejection", function (ev) { showErr(ev.reason); });
 function ls(k, v) { try { if (v == null) return localStorage.getItem(k) || ""; localStorage.setItem(k, v); } catch (e) { return ""; } }
@@ -174,6 +187,37 @@ document.addEventListener("visibilitychange", catchUp); window.addEventListener(
 setInterval(function () { if (sb && !document.hidden && cur() === "ponton") { load("salon"); load("messages"); load("likes"); } }, 15000);
 function loadAll() { loadBadges(); return Promise.all(Object.keys(Q).map(load)); }
 setInterval(function () { if (sb && !document.hidden) { load("ouverts"); load("places"); load("alertes"); } }, 120000);
+
+/* chargement élégant : formes grises animées en attendant les données */
+function skel(n, label) { var w = el("div", "sk-box"); w.setAttribute("aria-label", label || "Chargement"); for (var i = 0; i < (n || 3); i++) w.appendChild(el("span", "sk sk-l" + (i % 3))); return w; }
+/* tirer vers le bas pour actualiser (comme toutes les applis) */
+(function () {
+  var y0 = 0, x0 = 0, d = 0, on = false, busy = false, ind = null, MAX = 90, TRIG = 64;
+  function bar() { if (!ind) { ind = document.createElement("div"); ind.id = "ncPtr"; ind.innerHTML = '<span class="ptr-c"></span>'; document.body.appendChild(ind); } return ind; }
+  function scrolledInner(t) { while (t && t !== document.body) { if (t.scrollTop > 0 && t.scrollHeight > t.clientHeight + 2) return true; t = t.parentElement; } return false; }
+  document.addEventListener("touchstart", function (e) {
+    if (busy || e.touches.length > 1 || window.scrollY > 0 || document.querySelector(".ph-ov") || scrolledInner(e.target) || e.target.closest("input,textarea,select,.wa-sw,.rmap,svg,.mapbox")) { on = false; return; }
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; d = 0; on = true;
+  }, { passive: true });
+  document.addEventListener("touchmove", function (e) {
+    if (!on) return; var dy = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0);
+    if (dy <= 0 || dx > dy || window.scrollY > 0) { if (d) { d = 0; bar().style.transform = ""; } return; }
+    d = Math.min(MAX, dy * .5); var b = bar(); b.className = d >= TRIG ? "go" : ""; b.style.transform = "translate(-50%," + (d - 50) + "px) rotate(" + d * 4 + "deg)";
+  }, { passive: true });
+  document.addEventListener("touchend", function () {
+    if (!on) return; on = false; var b = bar();
+    if (d < TRIG) { b.style.transform = ""; b.className = ""; d = 0; return; }
+    busy = true; b.className = "spin"; b.style.transform = "translate(-50%,24px)";
+    try { navigator.vibrate && navigator.vibrate(10); } catch (e) {}
+    var v = cur(), jobs = [];
+    try { if (sb) jobs.push(loadAll()); } catch (e) {}
+    try { if (v === "" || v === "accueil" || v === "meteo") { lacAt = 0; loadWind(true); loadLac(); } } catch (e) {}
+    try { if (v === "loueur" && typeof lrRefresh === "function") lrRefresh(); if (v === "location" && typeof resaMine === "function") resaMine(); } catch (e) {}
+    Promise.race([Promise.all(jobs), new Promise(function (r) { setTimeout(r, 6000); })]).catch(function () {}).then(function () {
+      setTimeout(function () { b.className = "done"; b.style.transform = ""; busy = false; d = 0; try { renderAll(); } catch (e) {} }, 350);
+    });
+  });
+})();
 
 /* ---------------- navigation ---------------- */
 var VIEWS = ["accueil", "compte", "profil", "panne", "ponton", "avis", "ports", "meteo", "webcams", "restos", "epaves", "vitesse", "noeuds", "boussole", "carnet", "aide", "annonces", "location", "evenements", "admin", "loueur", "suivi"].concat(SORTIES_ON ? ["sorties"] : []);
@@ -405,7 +449,7 @@ function onSession(s, ev) {
   var was = uid; session = s; uid = s ? s.user.id : null; guest = !!(s && s.user && s.user.is_anonymous);
   if (ev === "PASSWORD_RECOVERY") { NC_RECOV = false; location.hash = "compte"; setAuthMode("reset"); }
   if (uid !== was) {
-    isAdmin = false; realAdmin = false; presLeave(); ACTIFS = 0; ACTIFT = 0; if (s) setTimeout(function () { if (real()) { presJoin(); actifsLoad(); } }, 1500);
+    isAdmin = false; realAdmin = false; presLeave(); typLeave(); ACTIFS = 0; ACTIFT = 0; if (s) setTimeout(function () { if (real()) { presJoin(); typJoin(); actifsLoad(); } }, 1500);
     LOUEUR = null; if (uid) lrLoad(); if (uid) sb.from("admins").select("uid").eq("uid", uid).then(function (r) { realAdmin = !!(r.data && r.data.length); if (realAdmin) ls("nc-adm", "1"); applyView(); if (realAdmin) load("photos"); renderAll(); });
     subscribeAll(); loadAll().then(function () { pushRefresh();
       if (real() && cur() === "compte" && authMode !== "reset") {
@@ -537,6 +581,8 @@ function renderJoinBar(nm) {
 /* bandeau « conditions du moment » sur l'accueil : port du membre (ou Le Bouveret), vent de la balise la plus proche, eau du lac */
 function condRender() {
   var A = $("condHome"); if (!A) return;
+  if (!WX && navigator.onLine !== false) { A.hidden = false; A.classList.add("cond-sk"); $("condW").textContent = ""; $("condW").style.background = ""; $("condT").textContent = ""; $("condS").textContent = ""; return; }
+  A.classList.remove("cond-sk");
   if (!WX || WX.err || !WX.st) { A.hidden = true; return; }
   var pn = (me() && me().port) || "Le Bouveret", z = Z.filter(function (q) { return q[0] === pn; })[0] || Z.filter(function (q) { return q[0] === "Le Bouveret"; })[0];
   var best = -1, bd = 1e9; BAL.forEach(function (b, i) { var d = Math.pow(b.la - z[1], 2) + Math.pow((b.lo - z[2]) * .69, 2); if (d < bd && WX.st[i] && WX.st[i].now) { bd = d; best = i; } });
@@ -554,7 +600,7 @@ function renderHome() {
   renderChip(); loadWind(); loadLac(); condRender();
   Array.prototype.forEach.call(document.querySelectorAll("a.tile"), function (a) { a.classList.toggle("locked", !!NEEDS_AUTH[a.getAttribute("href").slice(1)] && !real()); }); var ph = document.querySelector(".p-how"); if (ph) ph.hidden = !!me();
   var op = openNow();
-  var nm = Object.keys(P).length; $("stMembers").textContent = !sb ? "–" : nm; $("stMembers").nextElementSibling.textContent = nm === 1 ? "membre" : "membres"; $("stOpen").textContent = sb ? op.length : "–"; if ($("stOpenW")) $("stOpenW").hidden = !!sb && !op.length; /* « 0 sur l'eau » masqué : plus accueillant en hiver */
+  var nm = Object.keys(P).length; $("stMembers").textContent = !sb ? "–" : nm; $("stMembers").classList.toggle("sk-in", !!sb && !nm); $("stMembers").nextElementSibling.textContent = nm === 1 ? "membre" : "membres"; $("stOpen").textContent = sb ? op.length : "–"; if ($("stOpenW")) $("stOpenW").hidden = !!sb && !op.length; /* « 0 sur l'eau » masqué : plus accueillant en hiver */
   renderJoinBar(nm);
   var HS = $("heroStat"); HS.hidden = !sb || !nm; HS.textContent = ""; HS.appendChild(el("b", 0, String(nm))); HS.appendChild(document.createTextNode(" plaisancier" + (nm > 1 ? "s" : "") + " inscrit" + (nm > 1 ? "s" : "")));
   if (op.length) { HS.appendChild(el("i")); HS.appendChild(el("b", 0, String(op.length))); HS.appendChild(document.createTextNode(" sur l\u2019eau")); }
@@ -1144,7 +1190,7 @@ var waTab = ls("nc-watab") || "salon"; openWith = null; ls("nc-open", ""); if ([
 Array.prototype.forEach.call(document.querySelectorAll(".wa-tabs button"), function (b) { b.onclick = function () { if (b.dataset.t === "salon") chToSalon(); else chPushTab(b.dataset.t); waTab = b.dataset.t; ls("nc-watab", waTab); vue("ponton:" + waTab); openWith = null; ls("nc-open", ""); renderPonton(); if (waTab === "salon") slBottom(true); }; });
 function openThread(id, txt) {
   if (!id || id === uid) return;
-  openWith = id; ls("nc-open", id); waTab = "prive"; ls("nc-watab", "prive");
+  openWith = id; ls("nc-open", id); waTab = "prive"; ls("nc-watab", "prive"); if ($("pvTyp")) $("pvTyp").hidden = true; typJoin();
   if (cur() !== "ponton") location.hash = "ponton";
   try { var st = chSt(); if (st && st.nc === "thr") history.replaceState({ nc: "thr", t: "prive" }, "", location.hash); else { if (!st || st.t !== "prive") chPushTab("prive"); history.pushState({ nc: "thr", t: "prive" }, "", location.hash); } } catch (e) {}
   if (cur() === "ponton") renderPonton();
@@ -1214,6 +1260,23 @@ function sendMsg(to, txt) {
   txt = (txt || "").trim().slice(0, 200); if (!txt || sending || !uid) return; sending = true;
   sb.from("messages").insert({ a: to, txt: txt, reponse: replyTo.prive && replyTo.prive.de !== undefined ? replyTo.prive.id : null }).then(function (r) { if (r.error) toast("Message non envoyé."); else { setReply("prive", null); openWith = to; markThread(to); load("messages").then(function () { pvBottom(true); }); } }).then(function () { sending = false; });
 }
+/* « X écrit… » en privé : petit signal en direct (rien n'est enregistré) */
+var TYPIN = null, TYPOUT = null, typLast = 0, typHide = null;
+function typJoin() {
+  if (!sb || !real() || TYPIN) return;
+  TYPIN = sb.channel("typ-" + uid).on("broadcast", { event: "t" }, function (p) { var f = p && p.payload && p.payload.f; if (f && f === openWith && cur() === "ponton") typShow(f); }).subscribe();
+}
+function typLeave() { [TYPIN, TYPOUT && TYPOUT.ch].forEach(function (c) { if (c) try { sb.removeChannel(c); } catch (e) {} }); TYPIN = null; TYPOUT = null; }
+function typSend() {
+  if (!sb || !real() || !openWith || Date.now() - typLast < 2500) return; typLast = Date.now();
+  if (!TYPOUT || TYPOUT.id !== openWith) { if (TYPOUT) try { sb.removeChannel(TYPOUT.ch); } catch (e) {} var ch = sb.channel("typ-" + openWith); ch.subscribe(); TYPOUT = { id: openWith, ch: ch }; }
+  try { TYPOUT.ch.send({ type: "broadcast", event: "t", payload: { f: uid } }); } catch (e) {}
+}
+function typShow(f) {
+  var t = $("pvTyp"); if (!t) return; t.textContent = ""; t.appendChild(el("span", 0, ((P[f] && P[f].pseudo) || "Votre ami") + " écrit")); t.appendChild(el("i", "typ-dots")); t.hidden = false;
+  clearTimeout(typHide); typHide = setTimeout(function () { t.hidden = true; }, 4500);
+}
+$("pvIn").addEventListener("input", function () { if (this.value.trim()) typSend(); });
 $("pvBar").onsubmit = function (e) { e.preventDefault(); var i = $("pvIn"), v = i.value; if (!openWith || !v.trim()) return; i.value = ""; sendMsg(openWith, v); };
 $("slBar").onsubmit = function (e) {
   e.preventDefault(); var i = $("slIn"), v = i.value.trim().slice(0, 300); if (!v || sending) return; sending = true;
@@ -2088,7 +2151,7 @@ function arrow(g, d, k, sz) { /* flèche dans le sens où va le vent */
 function wxRender() { try { condRender(); } catch (e) {}
   var AL = $("wxAlerts"), hb = $("homeWind");
   if (!WX || WX.err || !WX.st) {
-    if (AL) { AL.textContent = ""; AL.appendChild(el("p", "mu", WX && WX.err ? "Données de vent indisponibles (pas de connexion ?). Consultez MétéoSuisse ci-dessous." : "Chargement des données de vent…")); }
+    if (AL) { AL.textContent = ""; AL.appendChild(WX && WX.err ? el("p", "mu", "Données de vent indisponibles (pas de connexion ?). Consultez MétéoSuisse ci-dessous.") : skel(3, "Chargement des données de vent")); }
     hb.hidden = true; return;
   }
   var A = wxAlertsCalc();
@@ -2961,7 +3024,7 @@ function loadLac() {
 function renderLac() {
   try { condRender(); } catch (e) {}
   var B = $("lacBox"); if (!B) return; B.textContent = "";
-  if (!LAC) { B.appendChild(el("p", "mu", "Chargement…")); return; }
+  if (!LAC) { B.appendChild(skel(3)); return; }
   if (LAC.err || (!LAC.temp.length && !LAC.niveau)) { B.appendChild(el("p", "mu", "Données du lac indisponibles pour le moment.")); return; }
   if (LAC.temp.length) {
     var g = el("div", "lacg");
@@ -3124,8 +3187,9 @@ function renderAll() {
 if (!configured || !sb) {
   var warn = el("div", "card warn"); warn.style.margin = "16px";
   warn.innerHTML = "<b>Appli pas encore configurée.</b> Ouvrez le fichier <b>config.js</b> et collez-y l'adresse et la clé de votre projet Supabase (étape 4 du guide).";
-  if (configured && !window.supabase) warn.innerHTML = "<b>Connexion impossible.</b> Vérifiez votre connexion internet puis rechargez la page.";
-  document.body.insertBefore(warn, document.body.firstChild);
+  if (configured && !window.supabase) { /* lancée sans réseau : bande discrète, et l'appli se recharge seule au retour du réseau */
+    netBand(true); window.addEventListener("online", function () { location.reload(); });
+  } else document.body.insertBefore(warn, document.body.firstChild);
 }
 /* la connexion passe AVANT l'affichage : une erreur d'affichage ne doit jamais empêcher de se connecter */
 if (sb) {
@@ -3425,7 +3489,7 @@ function stShow(k) { stTab = k; $("stDash").hidden = k !== "dash"; $("stRb").hid
 Array.prototype.forEach.call($("stTabs").children, function (b) { b.onclick = function () { stShow(b.dataset.st); }; });
 $("stBox").addEventListener("toggle", function () { if (this.open) stShow(stTab); });
 function loadDash() {
-  var D = $("dash"); D.textContent = ""; D.appendChild(el("p", "mu", "Chargement…"));
+  var D = $("dash"); D.textContent = ""; D.appendChild(skel(4));
   sb.rpc("stats_admin").then(function (r) {
     D.textContent = "";
     if (r.error || !r.data) { D.appendChild(el("p", "err", "Statistiques indisponibles.")); return; }
@@ -4500,7 +4564,7 @@ function lrEdl(l, sens, cb) {
 function lrEdlView(l) {
   var md = modal("État des lieux · " + l.bateau), bx = md.bx;
   bx.appendChild(el("div", "mu", (l.locataire_nom ? l.locataire_nom + " · " : "") + dtTxt(l.debut) + " → " + hhmm(l.fin)));
-  var W = el("div"); W.appendChild(el("p", "mu", "Chargement…")); bx.appendChild(W);
+  var W = el("div"); W.appendChild(skel(3)); bx.appendChild(W);
   sb.from("suivi_edl").select("*").eq("loc", l.id).then(function (r) {
     W.textContent = ""; var E = {}; (r.data || []).forEach(function (e) { E[e.sens] = e; });
     if (E.depart && E.retour) {
@@ -4870,7 +4934,7 @@ function svEnter() {
     var ok = el("button", "btn", "Continuer"); ok.type = "button"; ok.style.marginTop = "8px"; ok.onclick = function () { var v = i.value.trim().toUpperCase(); if (v.length === 6) { SVCODE = v; svEnter(); } else toast("Le code fait 6 caractères."); }; c.appendChild(ok); B.appendChild(c); return;
   }
   if (!uid) { B.appendChild(el("p", "mu", "Chargement…")); guestOk(svEnter); return; }
-  B.appendChild(el("p", "mu", "Chargement…"));
+  B.appendChild(skel(3));
   sb.rpc("suivi_apercu", { c: code }).then(function (r) {
     B.textContent = ""; var a = r.data;
     if (r.error || !a) { B.appendChild(el("div", "card err", "Code inconnu. Vérifiez-le auprès du loueur.")); SVCODE = ""; ls("nc-sv-code", ""); return; }
@@ -5580,7 +5644,7 @@ function fcLoad() {
   if (!L.length) { box.textContent = ""; box.appendChild(el("p", "mu", "Choisissez votre port d'attache dans Mon profil, ou touchez ★ sur des ports dans « Ports » : leurs prévisions s'afficheront ici.")); return; }
   if (!FC) { try { var c = JSON.parse(ls("nc-fc") || "null"); if (c && c.key === key && Date.now() - c.at < 30 * 6e4) FC = c; } catch (e) {} }
   if (FC && FC.key === key && Date.now() - FC.at < 30 * 6e4) { fcRender(); return; }
-  if (fcBusy) return; fcBusy = true; if (!FC) { box.textContent = ""; box.appendChild(el("p", "mu", "Chargement des prévisions…")); }
+  if (fcBusy) return; fcBusy = true; if (!FC) { box.textContent = ""; box.appendChild(skel(4, "Chargement des prévisions")); }
   var u = "https://api.open-meteo.com/v1/forecast?latitude=" + L.map(function (x) { return x.la; }).join(",") + "&longitude=" + L.map(function (x) { return x.lo; }).join(",") +
     "&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&forecast_days=3&wind_speed_unit=kn&timezone=Europe%2FZurich";
   fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {

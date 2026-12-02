@@ -2915,6 +2915,7 @@
   var W = [["Voilier", "Segelboot"], ["Bateau à moteur", "Motorboot"], ["Jet / semi-rigide", "Jet / Festrumpf"], ["Planche / paddle", "Brett / Paddle"], ["Voile légère (dériveur, catamaran)", "Jollen & Katamarane"], ["Kayak / canoë", "Kajak / Kanu"], ["Kite / wing / planche à voile", "Kite / Wing / Windsurf"], ["Aviron", "Rudern"],
     ["janv.", "Jan."], ["févr.", "Feb."], ["mars", "März"], ["avr.", "Apr."], ["mai", "Mai"], ["juin", "Juni"], ["juil.", "Juli"], ["août", "Aug."], ["sept.", "Sept."], ["oct.", "Okt."], ["nov.", "Nov."], ["déc.", "Dez."]];
   var R = [
+    [/^(.+) écrit$/g, "$1 schreibt"],
     [/(\d+) en ligne\b/g, "$1 online"], [/(\d+) actifs aujourd'hui/g, "$1 heute aktiv"],
     [/^vor (\d+) min$/, "vor $1 Min."], [/^vor (\d+) h$/, "vor $1 Std."], [/^vor (\d+) j$/, "vor $1 T."],
     [/vor (\d+) min\b/g, "vor $1 Min."], [/vor (\d+) h\b/g, "vor $1 Std."], [/vor (\d+) j\b/g, "vor $1 T."],
