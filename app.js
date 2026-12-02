@@ -762,6 +762,20 @@ $("mnX").onclick = $("mnBg").onclick = function () { mnShow(false); };
 Array.prototype.forEach.call($("mnDr").querySelectorAll("a"), function (a) { a.addEventListener("click", function () { mnShow(false); }); });
 window.addEventListener("hashchange", function () { mnShow(false); });
 
+/* ================= MÉTÉO : carrés qui ouvrent chaque rubrique (déc. 2026) ================= */
+var WXP = null;
+function wxPane(k, push) {
+  var m = $("wxMain"); if (!m) return;
+  Array.prototype.forEach.call(document.querySelectorAll("#v-meteo .wxp"), function (p) { p.hidden = p.getAttribute("data-wp") !== k; });
+  m.hidden = !!k; var was = WXP; WXP = k || null; $("v-meteo").classList.toggle("wxon", !!k);
+  if (k && push) { try { history.pushState({ wxp: k }, "", location.href); } catch (e) {} }
+  window.scrollTo(0, 0);
+  if (!k && was) { var t = document.querySelector('#v-meteo [data-wo="' + was + '"]'); if (t) setTimeout(function () { try { t.scrollIntoView({ block: "center" }); } catch (e) {} }, 30); }
+}
+Array.prototype.forEach.call(document.querySelectorAll("#v-meteo [data-wo]"), function (b) { b.onclick = function () { wxPane(b.getAttribute("data-wo"), true); }; });
+Array.prototype.forEach.call(document.querySelectorAll("#v-meteo .wxp-x"), function (b) { b.onclick = function () { if (history.state && history.state.wxp) history.back(); else wxPane(null); }; });
+window.addEventListener("popstate", function (e) { if (WXP && !(e.state && e.state.wxp)) wxPane(null); });
+window.addEventListener("hashchange", function () { if (WXP && cur() !== "meteo") wxPane(null); });
 /* ================= CORNE DE BRUME ================= */
 /* son créé directement par le téléphone (pas de fichier à télécharger) */
 var hornCtx = null, sosSeen = null;
@@ -5777,10 +5791,10 @@ var AIDE = [
 ["Sur l'eau", [
  ["Paddle, kayak, kite : l'appli est aussi pour vous", "paddle kayak canoe kite wing planche voile legere deriveur aviron sport", ["Nauticonnect n'est pas réservée aux bateaux : paddle, kayak, kite, wing, aviron, dériveur… tout le monde est bienvenu.", "Dans Mon profil, choisissez votre activité dans « Type ». Le nom du bateau est facultatif.", "Météo, balises vent, webcams, alertes vent, chat, amis et position partagée fonctionnent pareil pour vous.", "Dans Météo, chaque balise affiche un verdict paddle : idéal, prudence ou déconseillé, selon le vent et les rafales.", "Alertes vent sur mesure (Mon profil) : choisissez 8 nœuds pour être prévenu avant que le vent se lève.", "Le SOS aussi : emporté par le vent, matériel cassé ou fatigué loin du bord ? Touchez le bouton rouge, les membres proches sont alertés. En cas de danger, appelez d'abord le 117."], "profil"],
  ["Météo et balises vent", "meteo vent balises rafales feux tempete", ["Ouvrez Météo (en bas de l'écran).", "« Le lac en ce moment » et les balises vent montrent le vent en direct sur la carte, et pour les 12 prochaines heures.", "Les couleurs : vert calme, bleu modéré, orange fort, rouge très fort.", "Fiez-vous toujours aux feux d'avis de tempête sur les rives."], "meteo"],
- ["Alerte vaudaire et coups de vent", "vaudaire foehn coup de vent alerte notification", ["Dans Météo, touchez « Recevoir l'alerte vaudaire » et acceptez les notifications.", "Vous êtes prévenu quand le foehn se lève sur le Haut-Lac, ou en cas de coup de vent sur le Léman, même appli fermée."], "meteo"],
- ["Alertes vent sur mesure et bulletin du matin", "alertes vent seuil bulletin matin ports", ["Dans Météo, carte « Mes alertes vent », touchez « Régler mes alertes » (ou Profil › Alertes vent sur mesure).", "Choisissez jusqu'à 4 ports et votre seuil (par exemple 15 nœuds).", "Cochez « Bulletin du matin » et l'heure si vous voulez le vent prévu chaque matin.", "Touchez « Enregistrer » : un message confirme le réglage."], "meteo"],
- ["Prévisions de mes ports (3 jours)", "previsions 3 jours ports favoris", ["Dans Météo, rubrique « Prévisions de mes ports ».", "Vous voyez votre port d'attache et vos ports favoris (étoile dans Ports), toutes les 3 heures.", "Flèche = direction où va le vent ; couleur : gris calme, vert agréable, orange sportif, rouge à éviter."], "meteo"],
- ["État du lac en photos", "photo lac etat partager", ["Dans Météo, rubrique « État du lac en photos ».", "Choisissez votre zone et partagez une photo du lac là où vous êtes.", "Les photos des dernières 48 heures aident les autres à voir les conditions."], "meteo"],
+ ["Alerte vaudaire et coups de vent", "vaudaire foehn coup de vent alerte notification", ["Dans Météo, carré « Alerte vaudaire », touchez « Recevoir l'alerte vaudaire » et acceptez les notifications.", "Vous êtes prévenu quand le foehn se lève sur le Haut-Lac, ou en cas de coup de vent sur le Léman, même appli fermée."], "meteo"],
+ ["Alertes vent sur mesure et bulletin du matin", "alertes vent seuil bulletin matin ports", ["Dans Météo, carré « Mes alertes vent », touchez « Régler mes alertes » (ou Profil › Alertes vent sur mesure).", "Choisissez jusqu'à 4 ports et votre seuil (par exemple 15 nœuds).", "Cochez « Bulletin du matin » et l'heure si vous voulez le vent prévu chaque matin.", "Touchez « Enregistrer » : un message confirme le réglage."], "meteo"],
+ ["Prévisions de mes ports (3 jours)", "previsions 3 jours ports favoris", ["Dans Météo, touchez le carré « Mes ports ».", "Vous voyez votre port d'attache et vos ports favoris (étoile dans Ports), toutes les 3 heures.", "Flèche = direction où va le vent ; couleur : gris calme, vert agréable, orange sportif, rouge à éviter."], "meteo"],
+ ["État du lac en photos", "photo lac etat partager", ["Dans Météo, touchez le carré « Le lac en photos ».", "Choisissez votre zone et partagez une photo du lac là où vous êtes.", "Les photos des dernières 48 heures aident les autres à voir les conditions."], "meteo"],
  ["Ports, places libres et carburant", "ports places visiteurs favoris carburant essence diesel prix avis note itinéraire", ["Ouvrez Ports. Filtrez par zone, « Près de moi », « Favoris » ou « Carburant ».", "Touchez un port pour voir sa fiche : photo, itinéraire, places visiteurs et avis des membres. L'étoile l'ajoute à vos favoris.", "Indiquez si le ponton visiteurs est « Libre », « Peu » ou « Complet » pour aider les autres.", "Après un plein, touchez « J'ai fait le plein : signaler le prix ». Le filtre Carburant classe les ports du moins cher au plus cher.", "Donnez votre avis sur un port (accueil, propreté, facilité pour amarrer) : touchez « Donner mon avis » en bas de sa fiche."], "ports"],
  ["Webcams du Léman", "webcam camera lac", ["Ouvrez Webcams (menu).", "Touchez une caméra sur la carte pour voir l'état du lac avant de partir."], "webcams"],
  ["Compteur de vitesse", "vitesse noeuds gps compteur", ["Ouvrez Vitesse (menu) et autorisez le GPS.", "Vous voyez votre vitesse en nœuds et en km/h, la vitesse max et la moyenne."], "vitesse"],

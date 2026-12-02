@@ -1475,3 +1475,10 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 #mnFloat{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;z-index:55;border-color:transparent;background:rgba(255,255,255,.96);box-shadow:0 3px 14px rgba(14,42,59,.22);opacity:0;transform:translateY(-8px) scale(.9);pointer-events:none;transition:opacity .2s,transform .2s}#mnFloat.on{opacity:1;transform:none;pointer-events:auto}
 .wxref{margin-top:18px}.wxref-in{padding:0 14px 14px}.wxref-in h3{font-size:16px;margin:16px 0 8px}.wxref-in h3:first-child{margin-top:4px}.wxref-in .card{box-shadow:none}
 #anFt,#anFc{min-width:0;flex:1 1 0;width:auto}#anFt{flex-grow:.75}#anFc{flex-grow:1.25}
+/* Météo en carrés (déc. 2026) */
+.wxtiles{margin-bottom:8px}button.tile{font:inherit;color:inherit;width:100%;cursor:pointer;-webkit-appearance:none;appearance:none}
+.wxtiles .tile .ts{display:block;font-size:12px;color:var(--mu);line-height:1.25;margin-top:-4px}
+.wxp-hd{margin:0 0 6px}.wxp-x{background:none;border:0;padding:6px 0;font:inherit;font-weight:700;color:var(--ac);cursor:pointer}
+.wxp-t{font-family:var(--fd);font-size:24px;font-weight:800;letter-spacing:-.4px;margin:4px 0 12px}
+.wxp .wxref-in,.wxp>h3{padding:0}.wxp h3{font-size:16px;margin:16px 0 8px}
+#v-meteo.wxon>.hd .back{display:none}#v-meteo.wxon .wxp-hd{margin-top:-52px;margin-left:52px;height:40px;display:flex;align-items:center}
