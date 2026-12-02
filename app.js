@@ -777,6 +777,8 @@ Array.prototype.forEach.call(document.querySelectorAll("#v-meteo [data-wo]"), fu
 Array.prototype.forEach.call(document.querySelectorAll("#v-meteo .wxp-x"), function (b) { b.onclick = function () { if (history.state && history.state.wxp) history.back(); else wxPane(null); }; });
 window.addEventListener("popstate", function (e) { if (WXP && !(e.state && e.state.wxp)) wxPane(null); });
 window.addEventListener("hashchange", function () { if (WXP && cur() !== "meteo") wxPane(null); });
+/* LANDI Météo : appli seulement → bonne boutique selon le téléphone */
+if ($("lkLandi") && /iPhone|iPad|iPod/.test(navigator.userAgent)) $("lkLandi").href = "https://apps.apple.com/ch/developer/landi/id363411693";
 /* ================= CORNE DE BRUME ================= */
 /* son créé directement par le téléphone (pas de fichier à télécharger) */
 var hornCtx = null, sosSeen = null;

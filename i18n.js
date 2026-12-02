@@ -14,6 +14,7 @@
   /* textes exacts */
   var D = {
     /* ajouts nov. 2026 */
+    "Appli · très précise en Suisse": "App · sehr genau in der Schweiz",
     "Mes alertes": "Meine Warnungen",
     "Vaudaire et vent sur mesure": "Vaudaire und Wind nach Mass",
     "Balises vent": "Windstationen",
