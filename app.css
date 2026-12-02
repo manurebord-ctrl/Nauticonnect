@@ -1412,3 +1412,5 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 .adm-tile.danger{grid-column:1/-1;aspect-ratio:auto;flex-direction:row;min-height:56px;margin-top:12px;color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,transparent);background:color-mix(in srgb,var(--red) 6%,var(--card));font-size:15px}
 .adm-tile.danger svg{width:22px;height:22px;color:var(--red)}
 .adm-tile.danger.on{background:var(--red);color:#fff;border-color:var(--red)}.adm-tile.danger.on svg{color:#fff}
+.nwcard #nwB{font-size:14px;font-weight:800;color:#0E2A3B;line-height:1.4}
+#v-accueil .nwcard{margin:14px 16px 4px}

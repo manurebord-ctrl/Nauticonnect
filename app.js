@@ -623,9 +623,9 @@ function nwGet() { try { var o = JSON.parse(REG.nouveau || "null"); return o && 
 function renderNw() {
   var c = $("nwHome"); if (!c) return;
   var w = nwShow(); NWCUR = w; c.hidden = !w;
-  if (w) { c.querySelector(".nw-k").textContent = w.k || "Nouveau"; $("nwT").textContent = w.t; $("nwS").textContent = w.s || ""; $("nwS").hidden = !w.s; $("nwGo").href = "#" + (w.go || "aide"); }
+  if (w) { c.querySelector(".nw-k").textContent = w.k || "Nouveau"; $("nwT").textContent = w.t; $("nwS").textContent = w.s || ""; $("nwS").hidden = !w.s; $("nwB").textContent = w.b || ""; $("nwB").hidden = !w.b; $("nwGo").href = "#" + (w.go || "aide"); }
   var o = nwGet();
-  if ($("nwInT") && document.activeElement !== $("nwInT") && document.activeElement !== $("nwInS")) { $("nwInT").value = o ? o.t : ""; $("nwInS").value = o ? o.s || "" : ""; if (o && o.go) $("nwInGo").value = o.go; }
+  if ($("nwInT") && document.activeElement !== $("nwInT") && document.activeElement !== $("nwInS")) { $("nwInT").value = o ? o.t : ""; $("nwInS").value = o ? o.s || "" : ""; if ($("nwInB")) $("nwInB").value = o ? o.b || "" : ""; if (o && o.go) $("nwInGo").value = o.go; }
   if ($("nwAdmSum")) $("nwAdmSum").textContent = o ? "En ligne : " + o.t : "Admin · aucune carte en ligne";
 }
 function nwClose() { var o = NWCUR; if (o) ls(String(o.id).indexOf("tip-") === 0 ? "nc-tip" : "nc-nouveau", String(o.id)); $("nwHome").hidden = true; renderNw(); }
@@ -633,7 +633,7 @@ $("nwX").onclick = nwClose; $("nwGo").onclick = function () { nwClose(); };
 function nwPut(v, msg) { sb.from("reglages").upsert({ k: "nouveau", v: v }).then(function (r) { if (r.error) { toast("Action impossible."); return; } REG.nouveau = v; renderNw(); toast(msg); }); }
 $("nwSave").onclick = function () {
   if (!isAdmin) return; var t = $("nwInT").value.trim(); if (!t) { toast("Indiquez un titre."); return; }
-  nwPut(JSON.stringify({ id: String(Date.now()), t: t, s: $("nwInS").value.trim(), go: $("nwInGo").value }), "Carte publiée pour tous les membres");
+  nwPut(JSON.stringify({ id: String(Date.now()), t: t, s: $("nwInS").value.trim(), b: ($("nwInB") ? $("nwInB").value.trim() : ""), go: $("nwInGo").value }), "Carte publiée pour tous les membres");
 };
 $("nwOff").onclick = function () { if (!isAdmin || !confirm("Retirer la carte « Nouveau » pour tout le monde ?")) return; nwPut("", "Carte retirée"); };
 /* installation */
