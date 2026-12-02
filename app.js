@@ -219,6 +219,7 @@ function route() {
   if (h !== "compte" && prevView === "compte") { try { sessionStorage.removeItem("nc-why"); } catch (e) {} }
   if (NEEDS_AUTH[h] && !real() && sb) { goAuth(h, WHYV[h]); return; }
   if (h === "admin" && !realAdmin && sb) { if (uid) { location.hash = "profil"; return; } }
+  if (h === "ponton" && !chSt() && typeof waTab !== "undefined" && waTab !== "salon" && !openWith) chPushTab(waTab);
   VIEWS.forEach(function (v) { var e = $("v-" + v); if (e) e.hidden = v !== h; });
   Array.prototype.forEach.call($("nav").querySelectorAll("a[data-v]"), function (a) { a.classList.toggle("on", a.dataset.v === h); });
   if (h === "profil") fillProfile();
@@ -1112,15 +1113,27 @@ function unreadOf(id, list) { var s = seenOf(id); return (list || []).filter(fun
 function unread() { if (!uid) return 0; var T = threads(), n = 0; Object.keys(T).forEach(function (k) { if (!(cur() === "ponton" && waTab === "prive" && k === openWith)) n += unreadOf(k, T[k]); }); return n; }
 function slUnread() { var s = +ls("nc-slseen") || 0; return SL.filter(function (m) { return m.de !== uid && !isBl(m.de) && ts(m.t) > s; }).length; }
 /* onglets */
+/* bouton retour du téléphone dans le chat : conversation -> liste Privé -> Salon -> page d'avant */
+function chSt() { var st = history.state; return st && st.nc ? st : null; }
+function chPushTab(t) { try { if (chSt()) history.replaceState({ nc: "tab", t: t }, "", location.hash); else history.pushState({ nc: "tab", t: t }, "", location.hash); } catch (e) {} }
+function chToSalon() { try { var st = chSt(); if (st && st.nc === "thr") history.go(-2); else if (st) history.back(); } catch (e) {} }
+window.addEventListener("popstate", function () {
+  if (cur() !== "ponton") return; var st = chSt();
+  if (st && st.nc === "thr") return; /* revenu sur une conversation (rare) : on laisse tel quel */
+  openWith = null; ls("nc-open", ""); if (typeof setReply === "function") try { setReply("prive", null); } catch (e) {}
+  waTab = st ? st.t || "prive" : "salon"; ls("nc-watab", waTab); renderPonton(); if (waTab === "salon") slBottom(true);
+});
 var waTab = ls("nc-watab") || "salon"; openWith = null; ls("nc-open", ""); if (["salon", "prive", "amis", "eau"].indexOf(waTab) < 0) waTab = "salon";
-Array.prototype.forEach.call(document.querySelectorAll(".wa-tabs button"), function (b) { b.onclick = function () { waTab = b.dataset.t; ls("nc-watab", waTab); vue("ponton:" + waTab); openWith = null; ls("nc-open", ""); renderPonton(); if (waTab === "salon") slBottom(true); }; });
+Array.prototype.forEach.call(document.querySelectorAll(".wa-tabs button"), function (b) { b.onclick = function () { if (b.dataset.t === "salon") chToSalon(); else chPushTab(b.dataset.t); waTab = b.dataset.t; ls("nc-watab", waTab); vue("ponton:" + waTab); openWith = null; ls("nc-open", ""); renderPonton(); if (waTab === "salon") slBottom(true); }; });
 function openThread(id, txt) {
   if (!id || id === uid) return;
   openWith = id; ls("nc-open", id); waTab = "prive"; ls("nc-watab", "prive");
-  if (cur() !== "ponton") location.hash = "ponton"; else renderPonton();
+  if (cur() !== "ponton") location.hash = "ponton";
+  try { var st = chSt(); if (st && st.nc === "thr") history.replaceState({ nc: "thr", t: "prive" }, "", location.hash); else { if (!st || st.t !== "prive") chPushTab("prive"); history.pushState({ nc: "thr", t: "prive" }, "", location.hash); } } catch (e) {}
+  if (cur() === "ponton") renderPonton();
   setTimeout(function () { pvBottom(true); var i = $("pvIn"); if (txt) i.value = txt; if (me()) i.focus(); }, 150);
 }
-$("pvBack").onclick = function () { setReply("prive", null); openWith = null; ls("nc-open", ""); renderPonton(); };
+$("pvBack").onclick = function () { var st = chSt(); if (st && st.nc === "thr") { history.back(); return; } setReply("prive", null); openWith = null; ls("nc-open", ""); renderPonton(); };
 /* rendu des bulles, commun au salon et au privé */
 /* bandeaux jaunes en bas du salon : qui a hissé le pavillon, près de quel port */
 function nearPort(lat, lon) { var best = null, bd = 1e9; Z.forEach(function (z) { var d = km(lat, lon, z[1], z[2]); if (d < bd) { bd = d; best = z[0]; } }); return best ? best.replace(/\s*\((F|CH)\)\s*$/, "") : "le lac"; }
@@ -1433,7 +1446,7 @@ function renderConv() {
   var Pp = $("pvPre"); Pp.textContent = ""; Pp.hidden = L.length > 0; PRESETS.forEach(function (x) { var b = el("button", "wa-chip", x); b.onclick = function () { sendMsg(k, x); }; Pp.appendChild(b); });
 }
 /* ---- onglet Amis ---- */
-function goTab(t) { selEnd(); waTab = t; vue("ponton:" + t); ls("nc-watab", t); openWith = null; ls("nc-open", ""); renderPonton(); window.scrollTo(0, 0); }
+function goTab(t) { if (t === "salon") chToSalon(); else chPushTab(t); selEnd(); waTab = t; vue("ponton:" + t); ls("nc-watab", t); openWith = null; ls("nc-open", ""); renderPonton(); window.scrollTo(0, 0); }
 function pendingOut() { return FS.filter(function (f) { return f.statut === "attente" && f.de === uid; }).map(function (f) { return f.a; }); }
 function friendRow(id) {
   var pr = P[id] || {}, it = el("button", "wa-it"), T = threads()[id] || [], last = T[T.length - 1], p = rPos();
