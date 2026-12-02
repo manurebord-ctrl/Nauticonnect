@@ -14,6 +14,9 @@
   /* textes exacts */
   var D = {
     /* ajouts nov. 2026 */
+    "Balises vent": "Windstationen",
+    "Le vent en direct sur la carte": "Der Wind live auf der Karte",
+    "L'état du lac et les alertes en un coup d'œil, tout le reste dans les carrés.": "Seezustand und Warnungen auf einen Blick, alles andere in den Kacheln.",
     "← Météo": "← Wetter",
     "Le vent en direct sur le lac, puis tout le reste en un geste.": "Der Wind live auf dem See, alles andere mit einem Fingertipp.",
     "Plus de météo": "Mehr Wetter",
@@ -1231,7 +1234,7 @@
     "Webcams autour de Versoix et du Petit-Lac.": "Webcams rund um Versoix und den Petit-Lac.",
     "« Affiche à imprimer pour votre port » crée une affiche avec QR code à poser à la capitainerie.": "« Plakat zum Ausdrucken für Ihren Hafen » erstellt ein Plakat mit QR-Code für die Hafenmeisterei.",
     "« Hisser le pavillon » : vous apparaissez pour tous les membres pendant 2 h (position arrondie), ouvert à la rencontre.": "« Flagge hissen »: Sie erscheinen 2 Std. lang für alle Mitglieder (gerundete Position), offen für Begegnungen.",
-    "« Le lac en ce moment » et les balises vent montrent le vent en direct sur la carte, et pour les 12 prochaines heures.": "« Der See jetzt » und die Windstationen zeigen den Wind live auf der Karte und für die nächsten 12 Stunden.",
+    "« Le lac en ce moment » est en haut ; le carré « Balises vent » montre le vent en direct sur la carte, et pour les 12 prochaines heures.": "« Der See jetzt » steht oben; die Kachel « Windstationen » zeigt den Wind live auf der Karte und für die nächsten 12 Stunden.",
     "« Le saviez-vous ? » : une astuce par semaine": "« Wussten Sie schon? »: ein Tipp pro Woche",
     "« Partager avec mes amis » : position exacte, seulement pour les amis cochés, pendant la durée choisie (2 h, 4 h ou sans limite).": "« Mit meinen Freunden teilen »: genaue Position, nur für die ausgewählten Freunde, während der gewählten Dauer (2 Std., 4 Std. oder unbegrenzt).",
     "À bord": "An Bord",
@@ -1678,7 +1681,7 @@
     "Coup de vent": "Sturmwind",
     "Fort coup de vent": "Starker Sturm",
     "en ce moment": "gerade jetzt",
-    "Données de vent indisponibles (pas de connexion ?). Consultez MétéoSuisse ci-dessous.": "Winddaten nicht verfügbar (keine Verbindung?). Siehe MeteoSchweiz unten.",
+    "Données de vent indisponibles (pas de connexion ?). Consultez MétéoSuisse dans « Sites météo ».": "Winddaten nicht verfügbar (keine Verbindung?). Schauen Sie bei MeteoSchweiz unter « Wetter-Websites » nach.",
     "Chargement des données de vent…": "Winddaten werden geladen…",
     "Voir les balises vent ›": "Windmessstationen ansehen ›",
     "Pas d'alerte vent": "Keine Windwarnung",
@@ -2890,7 +2893,7 @@
     ["Webcams autour de Versoix et du Petit-Lac.", "Webcams rund um Versoix und den Petit-Lac."],
     ["« Affiche à imprimer pour votre port » crée une affiche avec QR code à poser à la capitainerie.", "« Plakat zum Ausdrucken für Ihren Hafen » erstellt ein Plakat mit QR-Code für die Hafenmeisterei."],
     ["« Hisser le pavillon » : vous apparaissez pour tous les membres pendant 2 h (position arrondie), ouvert à la rencontre.", "« Flagge hissen »: Sie erscheinen 2 Std. lang für alle Mitglieder (gerundete Position), offen für Begegnungen."],
-    ["« Le lac en ce moment » et les balises vent montrent le vent en direct sur la carte, et pour les 12 prochaines heures.", "« Der See jetzt » und die Windstationen zeigen den Wind live auf der Karte und für die nächsten 12 Stunden."],
+    ["« Le lac en ce moment » est en haut ; le carré « Balises vent » montre le vent en direct sur la carte, et pour les 12 prochaines heures.", "« Der See jetzt » steht oben; die Kachel « Windstationen » zeigt den Wind live auf der Karte und für die nächsten 12 Stunden."],
     ["« Le saviez-vous ? » : une astuce par semaine", "« Wussten Sie schon? »: ein Tipp pro Woche"],
     ["« Partager avec mes amis » : position exacte, seulement pour les amis cochés, pendant la durée choisie (2 h, 4 h ou sans limite).", "« Mit meinen Freunden teilen »: genaue Position, nur für die ausgewählten Freunde, während der gewählten Dauer (2 Std., 4 Std. oder unbegrenzt)."],
     ["À chaque extrémité, faites une demi-clé autour du pli voisin.", "Machen Sie an jedem Ende einen halben Schlag um die benachbarte Bucht."],

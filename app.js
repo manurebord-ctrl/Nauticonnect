@@ -2176,7 +2176,7 @@ function arrow(g, d, k, sz) { /* flèche dans le sens où va le vent */
 function wxRender() { try { condRender(); } catch (e) {}
   var AL = $("wxAlerts"), hb = $("homeWind");
   if (!WX || WX.err || !WX.st) {
-    if (AL) { AL.textContent = ""; AL.appendChild(WX && WX.err ? el("p", "mu", "Données de vent indisponibles (pas de connexion ?). Consultez MétéoSuisse ci-dessous.") : skel(3, "Chargement des données de vent")); }
+    if (AL) { AL.textContent = ""; AL.appendChild(WX && WX.err ? el("p", "mu", "Données de vent indisponibles (pas de connexion ?). Consultez MétéoSuisse dans « Sites météo ».") : skel(3, "Chargement des données de vent")); }
     hb.hidden = true; return;
   }
   var A = wxAlertsCalc();
@@ -5790,7 +5790,7 @@ var AIDE = [
 ]],
 ["Sur l'eau", [
  ["Paddle, kayak, kite : l'appli est aussi pour vous", "paddle kayak canoe kite wing planche voile legere deriveur aviron sport", ["Nauticonnect n'est pas réservée aux bateaux : paddle, kayak, kite, wing, aviron, dériveur… tout le monde est bienvenu.", "Dans Mon profil, choisissez votre activité dans « Type ». Le nom du bateau est facultatif.", "Météo, balises vent, webcams, alertes vent, chat, amis et position partagée fonctionnent pareil pour vous.", "Dans Météo, chaque balise affiche un verdict paddle : idéal, prudence ou déconseillé, selon le vent et les rafales.", "Alertes vent sur mesure (Mon profil) : choisissez 8 nœuds pour être prévenu avant que le vent se lève.", "Le SOS aussi : emporté par le vent, matériel cassé ou fatigué loin du bord ? Touchez le bouton rouge, les membres proches sont alertés. En cas de danger, appelez d'abord le 117."], "profil"],
- ["Météo et balises vent", "meteo vent balises rafales feux tempete", ["Ouvrez Météo (en bas de l'écran).", "« Le lac en ce moment » et les balises vent montrent le vent en direct sur la carte, et pour les 12 prochaines heures.", "Les couleurs : vert calme, bleu modéré, orange fort, rouge très fort.", "Fiez-vous toujours aux feux d'avis de tempête sur les rives."], "meteo"],
+ ["Météo et balises vent", "meteo vent balises rafales feux tempete", ["Ouvrez Météo (en bas de l'écran).", "« Le lac en ce moment » est en haut ; le carré « Balises vent » montre le vent en direct sur la carte, et pour les 12 prochaines heures.", "Les couleurs : vert calme, bleu modéré, orange fort, rouge très fort.", "Fiez-vous toujours aux feux d'avis de tempête sur les rives."], "meteo"],
  ["Alerte vaudaire et coups de vent", "vaudaire foehn coup de vent alerte notification", ["Dans Météo, carré « Alerte vaudaire », touchez « Recevoir l'alerte vaudaire » et acceptez les notifications.", "Vous êtes prévenu quand le foehn se lève sur le Haut-Lac, ou en cas de coup de vent sur le Léman, même appli fermée."], "meteo"],
  ["Alertes vent sur mesure et bulletin du matin", "alertes vent seuil bulletin matin ports", ["Dans Météo, carré « Mes alertes vent », touchez « Régler mes alertes » (ou Profil › Alertes vent sur mesure).", "Choisissez jusqu'à 4 ports et votre seuil (par exemple 15 nœuds).", "Cochez « Bulletin du matin » et l'heure si vous voulez le vent prévu chaque matin.", "Touchez « Enregistrer » : un message confirme le réglage."], "meteo"],
  ["Prévisions de mes ports (3 jours)", "previsions 3 jours ports favoris", ["Dans Météo, touchez le carré « Mes ports ».", "Vous voyez votre port d'attache et vos ports favoris (étoile dans Ports), toutes les 3 heures.", "Flèche = direction où va le vent ; couleur : gris calme, vert agréable, orange sportif, rouge à éviter."], "meteo"],
