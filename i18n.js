@@ -14,6 +14,9 @@
   /* textes exacts */
   var D = {
     /* ajouts nov. 2026 */
+    "Photo (facultatif)": "Foto (optional)",
+    "Photo ajoutée": "Foto hinzugefügt",
+    "Envoi de la photo impossible.": "Foto konnte nicht gesendet werden.",
     "En ligne": "Online",
     "+ Ajouter une photo": "+ Foto hinzufügen",
     "L'appli des plaisanciers du Léman": "Die App der Bootsfahrer am Genfersee",
