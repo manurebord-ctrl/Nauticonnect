@@ -583,8 +583,8 @@ function condRender() {
   var A = $("condHome"); if (!A) return;
   if (!WX && navigator.onLine !== false) { A.hidden = false; A.classList.add("cond-sk"); $("condW").textContent = ""; $("condW").style.background = ""; $("condT").textContent = ""; $("condS").textContent = ""; return; }
   A.classList.remove("cond-sk");
-  if (!WX || WX.err || !WX.st) { A.hidden = true; return; }
-  var pn = (me() && me().port) || "Le Bouveret", z = Z.filter(function (q) { return q[0] === pn; })[0] || Z.filter(function (q) { return q[0] === "Le Bouveret"; })[0];
+  if (!WX || WX.err || !WX.st || typeof BAL === "undefined" || !BAL || !BAL.forEach) { A.hidden = !!(WX && (WX.err || !WX.st)); return; }
+  var pn = (me() && me().port) || "Le Bouveret", z = Z.filter(function (q) { return q[0] === pn; })[0] || Z.filter(function (q) { return q[0] === "Le Bouveret"; })[0]; if (!z) { A.hidden = true; return; }
   var best = -1, bd = 1e9; BAL.forEach(function (b, i) { var d = Math.pow(b.la - z[1], 2) + Math.pow((b.lo - z[2]) * .69, 2); if (d < bd && WX.st[i] && WX.st[i].now) { bd = d; best = i; } });
   if (best < 0) { A.hidden = true; return; }
   var v = WX.st[best].now, s = Math.round(v.s || 0), g = Math.round(Math.max(v.g || 0, v.s || 0));
