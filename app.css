@@ -1419,3 +1419,7 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 .wa-sw .wa-it{position:relative;z-index:1;background:var(--bg);width:100%}
 .wa-sw .wa-swdel{position:absolute;top:0;right:0;bottom:0;width:96px;border:0;background:#C0392B;color:#fff;font-weight:800;font-size:15px;z-index:0}
 .wa-sw.gone{max-height:0;opacity:0}
+/* filtres : sur plusieurs lignes plutôt que coupés (et sans barre grise de défilement) */
+.chips{flex-wrap:wrap;overflow:visible}
+#poChips{flex-wrap:wrap!important;overflow:visible!important}
+.lo-prev{width:100%;margin:12px 0 8px}

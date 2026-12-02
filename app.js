@@ -538,7 +538,7 @@ function renderHome() {
   renderChip();
   Array.prototype.forEach.call(document.querySelectorAll("a.tile"), function (a) { a.classList.toggle("locked", !!NEEDS_AUTH[a.getAttribute("href").slice(1)] && !real()); }); var ph = document.querySelector(".p-how"); if (ph) ph.hidden = !!me();
   var op = openNow();
-  var nm = Object.keys(P).length; $("stMembers").textContent = !sb ? "–" : nm; $("stMembers").nextElementSibling.textContent = nm === 1 ? "membre" : "membres"; $("stOpen").textContent = sb ? op.length : "–";
+  var nm = Object.keys(P).length; $("stMembers").textContent = !sb ? "–" : nm; $("stMembers").nextElementSibling.textContent = nm === 1 ? "membre" : "membres"; $("stOpen").textContent = sb ? op.length : "–"; if ($("stOpenW")) $("stOpenW").hidden = !!sb && !op.length; /* « 0 sur l'eau » masqué : plus accueillant en hiver */
   renderJoinBar(nm);
   var HS = $("heroStat"); HS.hidden = !sb || !nm; HS.textContent = ""; HS.appendChild(el("b", 0, String(nm))); HS.appendChild(document.createTextNode(" plaisancier" + (nm > 1 ? "s" : "") + " inscrit" + (nm > 1 ? "s" : "")));
   if (op.length) { HS.appendChild(el("i")); HS.appendChild(el("b", 0, String(op.length))); HS.appendChild(document.createTextNode(" sur l\u2019eau")); }
@@ -546,7 +546,7 @@ function renderHome() {
   var fo = real() ? friendIds().filter(function (id) { return P[id] && onWater(id); }) : [];
   fo.slice(0, 3).forEach(function (id, i) { var a = el("span", 0, initial(id)); a.style.background = AVC[i % AVC.length]; N.appendChild(putPhoto(a, id)); });
   if (!fo.length) N.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>';
-  $("pmT").textContent = fo.length === 1 ? ((P[fo[0]] && P[fo[0]].pseudo) || "Un ami") + " est sur le lac" : fo.length ? fo.length + " amis sur le lac" : real() ? "Aucun ami sur le lac pour l'instant" : "Le Ponton, le chat du lac";
+  $("pmT").textContent = fo.length === 1 ? ((P[fo[0]] && P[fo[0]].pseudo) || "Un ami") + " est sur le lac" : fo.length ? fo.length + " amis sur le lac" : real() ? "Le Ponton, le chat du lac" : "Le Ponton, le chat du lac";
   var c = $("ctaMain"), p = me();
   c.textContent = p ? "Hisser le pavillon" : "Rejoindre l'équipage"; c.href = p ? "#ponton" : real() ? "#profil" : "#compte";
   var n = activeAlerts().length; $("alertPill").hidden = !n; $("alertPill").textContent = n + " alerte" + (n > 1 ? "s" : "") + " active" + (n > 1 ? "s" : "");
@@ -2585,7 +2585,9 @@ function loMatch(x) {
   if (!LOF) return true; if (LOF.indexOf("t:") === 0) return x.type === LOF.slice(2);
   return LOF === "np" ? !x.permis : LOF === "sk" ? x.skipper : true;
 }
+var LOATT = false, LOATTK = false;
 function renderLoc() {
+  if (!LOATTK && sb && real()) { LOATTK = true; sb.from("lo_attente").select("uid").eq("uid", uid).maybeSingle().then(function (r) { if (r.data) { LOATT = true; if (cur() === "location") renderLoc(); } }); }
   var q = norm($("loQ").value), L = $("loList"), M2 = $("loMod"); L.textContent = ""; M2.textContent = ""; loChips();
   $("loAdd").style.display = loIsPro() ? "" : "none";
   resaDraw(M2);
@@ -2603,6 +2605,18 @@ function renderLoc() {
   var ol = el("ol", "lo-how");
   ["Choisissez un bateau chez un loueur professionnel du lac.", "Réservez votre créneau directement dans l'appli : le loueur confirme en quelques minutes.", "Le jour J, le suivi de sécurité veille sur vous pendant toute la sortie."].forEach(function (t) { ol.appendChild(el("li", 0, t)); });
   e.appendChild(ol);
+  if (!loIsPro() && real()) {
+    var pv = el("button", "btn lo-prev", LOATT ? "C'est noté : vous serez prévenu" : "Être prévenu quand ça ouvre"); pv.type = "button"; pv.disabled = !!LOATT;
+    pv.onclick = function () {
+      pv.disabled = true;
+      sb.from("lo_attente").upsert({ uid: uid }).then(function (r) {
+        if (r.error) { pv.disabled = false; toast("Action impossible, réessayez."); return; }
+        LOATT = true; pv.textContent = "C'est noté : vous serez prévenu";
+        if (typeof mySub !== "undefined" && !mySub && window.Notification && Notification.permission !== "granted") toast("Activez les notifications dans Profil pour recevoir l'alerte."); else toast("Vous recevrez une notification dès l'ouverture.");
+      });
+    };
+    e.appendChild(pv);
+  }
   e.appendChild(el("div", "mu", loIsPro() ? "Rendez vos bateaux visibles depuis votre Espace loueur › Ma flotte pour apparaître ici." : "Vous êtes loueur ? Écrivez à info@nauticonnect.ch pour publier vos bateaux."));
   L.appendChild(e);
 }

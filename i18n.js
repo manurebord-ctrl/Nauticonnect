@@ -14,6 +14,10 @@
   /* textes exacts */
   var D = {
     /* ajouts nov. 2026 */
+    "Activez les notifications dans Profil pour recevoir l'alerte.": "Aktivieren Sie die Benachrichtigungen im Profil, um die Meldung zu erhalten.",
+    "Vous recevrez une notification dès l'ouverture.": "Sie erhalten eine Benachrichtigung, sobald es losgeht.",
+    "C'est noté : vous serez prévenu": "Notiert: Sie werden benachrichtigt",
+    "Être prévenu quand ça ouvre": "Benachrichtigen, sobald es losgeht",
     "État des lieux : non fait": "Zustandsbericht: nicht gemacht",
     "+ Nouveau message": "+ Neue Nachricht",
     "Discussion effacée de votre liste": "Unterhaltung aus Ihrer Liste gelöscht",
