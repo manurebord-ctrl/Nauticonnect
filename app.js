@@ -1714,7 +1714,8 @@ function gallery(title, k, label) {
 function thumb(k, title, label) {
   var w = el("div", "ph-thumb"), ps = photosOf(k);
   if (ps.length) { var i = el("img"); i.alt = ""; i.src = photoUrl(ps[0].chemin); w.appendChild(i); }
-  w.appendChild(el("span", 0, ps.length ? ps.length + " photo" + (ps.length > 1 ? "s" : "") + " · dernière " + ago(ps[0].t) : "Ajouter la première photo"));
+  if (!ps.length) w.classList.add("ph-first"); /* sans photo : vrai bouton bien visible */
+  w.appendChild(el("span", 0, ps.length ? ps.length + " photo" + (ps.length > 1 ? "s" : "") + " · dernière " + ago(ps[0].t) + " · ajouter" : "+ Ajouter une photo"));
   w.onclick = function (e) { e.stopPropagation(); ps.length ? gallery(title, k, label) : pickPhoto(k, label || title); };
   return w;
 }

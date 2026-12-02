@@ -14,6 +14,7 @@
   /* textes exacts */
   var D = {
     /* ajouts nov. 2026 */
+    "+ Ajouter une photo": "+ Foto hinzufügen",
     "L'appli des plaisanciers du Léman": "Die App der Bootsfahrer am Genfersee",
     "Aide": "Hilfe",
     "tempête, restez au port": "Sturm, bleiben Sie im Hafen",

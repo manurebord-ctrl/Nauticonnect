@@ -1442,3 +1442,4 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 .grid.g3.small .tile{padding:10px 6px;min-height:0}.grid.g3.small .ti{width:34px;height:34px}.grid.g3.small .ti svg{width:18px;height:18px}.grid.g3.small .tt{font-size:13px}
 /* carte des escales plus grande */
 .mapbox.big .rmap{height:320px}
+.ph-thumb.ph-first{border:1.5px dashed var(--ac);border-radius:14px;padding:10px;justify-content:center;min-height:48px;background:rgba(14,116,170,.05)}.ph-thumb.ph-first span{color:var(--ac);font-weight:800;font-size:14px}
