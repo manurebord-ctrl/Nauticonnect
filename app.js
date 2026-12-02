@@ -1387,13 +1387,13 @@ function drawJoin() {
 }
 function renderThreads() {
   var W = $("rnThreads"); W.textContent = ""; var T = threads();
-  var nb0 = el("button", "btn sm wa-newmsg", "✏️ Nouveau message"); nb0.type = "button"; nb0.style.margin = "4px 0 10px"; nb0.onclick = newMsgPicker; W.appendChild(nb0);
+  var nb0 = el("button", "btn sm wa-newmsg", "+ Nouveau message"); nb0.type = "button"; nb0.style.margin = "4px 0 10px"; nb0.onclick = newMsgPicker; W.appendChild(nb0);
   var keys = Object.keys(T).sort(function (a, b) { var ua = unreadOf(a, T[a]) ? 1 : 0, ub = unreadOf(b, T[b]) ? 1 : 0; return ub - ua || ts(T[b][T[b].length - 1].t) - ts(T[a][T[a].length - 1].t); });
   if (!keys.length) { W.appendChild(el("p", "mu wa-empty", "Pas encore de discussion privée. Touchez « Nouveau message » pour écrire à un membre.")); return; }
   keys.forEach(function (k) {
     var L = T[k], last = L[L.length - 1], n = unreadOf(k, L), it = el("button", "wa-it" + (n ? " unr" : ""));
     it.appendChild(avatar(k));
-    var mid = el("span", "wa-im"), nb = el("b", 0, nameOf(k)); if (n) nb.appendChild(el("span", "wa-new", n > 1 ? n + " nouveaux" : "Nouveau")); mid.appendChild(nb); mid.appendChild(el("span", "wa-pv", (last.de === uid ? "Vous : " : "") + (last.txt || (last.photo ? "📷 Photo" : "")))); it.appendChild(mid);
+    var mid = el("span", "wa-im"), nb = el("b", 0, nameOf(k)); if (n) nb.appendChild(el("span", "wa-new", n > 1 ? n + " nouveaux" : "Nouveau")); mid.appendChild(nb); mid.appendChild(el("span", "wa-pv", (last.de === uid ? "Vous : " : "") + (last.txt || (last.photo ? "Photo" : "")))); it.appendChild(mid);
     var rt = el("span", "wa-ir"); rt.appendChild(el("small", 0, listTime(last.t))); if (n) rt.appendChild(el("span", "wa-n", String(n))); it.appendChild(rt);
     it.onclick = function () { if (it.dataset.sw) return; openThread(k); };
     var sw = el("div", "wa-sw"), del = el("button", "wa-swdel", "Effacer"); del.type = "button";
@@ -1454,7 +1454,7 @@ function friendRow(id) {
   var mid = el("span", "wa-im"); mid.appendChild(el("b", 0, pr.pseudo + (pr.bateau ? " · " + pr.bateau : "")));
   var x = FR.filter(function (f) { return f.auteur === id; })[0];
   var info = x ? (p ? km(p.lat, p.lon, x.lat, x.lon).toFixed(1) + " km · " : "") + "position partagée " + ago(x.maj)
-    : last ? (last.de === uid ? "Vous : " : "") + (last.txt || (last.photo ? "📷 Photo" : ""))
+    : last ? (last.de === uid ? "Vous : " : "") + (last.txt || (last.photo ? "Photo" : ""))
     : [pr.type, pr.port].filter(Boolean).join(" · ") || "Membre Nauticonnect";
   mid.appendChild(el("span", x ? "wa-pv am-pos" : "wa-pv", info)); it.appendChild(mid);
   var rt = el("span", "wa-ir");
@@ -2790,13 +2790,15 @@ function pushRefresh() {
     return sb.from("push_abos").select("*").eq("endpoint", s.endpoint).maybeSingle().then(function (r) {
       myAbo = r.data || null; pushKnown = true;
       if (!myAbo && Notification.permission === "granted" && !ls("nc-push-off")) return pushSave(s); /* réabonner ce compte sur cet appareil */
-      if (myAbo && (myAbo.lang || "fr") !== (window.NC_LANG === "de" ? "de" : "fr")) return pushSave(s, {}); /* langue des notifications = langue de l'appli */
+      if (myAbo && ((myAbo.lang || "fr") !== (window.NC_LANG === "de" ? "de" : "fr") || myAbo.dev !== devId())) return pushSave(s, {}); /* langue à jour + empreinte de l'appareil (anti-doublons) */ /* langue des notifications = langue de l'appli */
       notifUI();
     });
   }).catch(function () { pushKnown = true; notifUI(); });
 }
+/* empreinte de l'appareil (modèle + écran) : le serveur ne garde qu'un abonnement par téléphone, pour éviter les notifications en double */
+function devId() { var t = [navigator.userAgent, screen.width + "x" + screen.height, window.devicePixelRatio || 1].join("|"), h = 0; for (var i = 0; i < t.length; i++) { h = (h * 31 + t.charCodeAt(i)) | 0; } return "d" + (h >>> 0).toString(36); }
 function pushSave(s, prefs) {
-  var j = s.toJSON(), o = { endpoint: s.endpoint, uid: uid, p256dh: j.keys.p256dh, auth: j.keys.auth, maj: nowIso(), lang: window.NC_LANG === "de" ? "de" : "fr" };
+  var j = s.toJSON(), o = { endpoint: s.endpoint, uid: uid, p256dh: j.keys.p256dh, auth: j.keys.auth, maj: nowIso(), lang: window.NC_LANG === "de" ? "de" : "fr", dev: devId() };
   if (prefs) for (var k in prefs) o[k] = prefs[k];
   return sb.from("push_abos").upsert(o, { onConflict: "endpoint" }).select().maybeSingle().then(function (r) { if (r.error) throw r.error; myAbo = r.data; mySub = s; pushKnown = true; notifUI(); });
 }
@@ -4733,7 +4735,8 @@ function lrRender() {
     }
     var ed = LREDL[l.id] || {};
     if (l.prix != null || l.briefing_t) bd.appendChild(el("div", "mu", [l.prix != null ? "Prix : " + chf(l.prix) : "", l.briefing_t ? "Consignes lues à " + hhmm(l.briefing_t) : ""].filter(Boolean).join(" · ")));
-    if (l.statut !== "annulee") bd.appendChild(el("div", "mu lr-edls", "État des lieux : départ " + (ed.depart ? "fait à " + hhmm(ed.depart.t) : "à faire") + " · retour " + (ed.retour ? "fait à " + hhmm(ed.retour.t) : l.statut === "attente" ? "après la sortie" : "à faire")));
+    if (l.statut === "terminee" && !ed.depart && !ed.retour) bd.appendChild(el("div", "mu lr-edls", "État des lieux : non fait"));
+    else if (l.statut !== "annulee") bd.appendChild(el("div", "mu lr-edls", "État des lieux : départ " + (ed.depart ? "fait à " + hhmm(ed.depart.t) : l.statut === "terminee" ? "non fait" : "à faire") + " · retour " + (ed.retour ? "fait à " + hhmm(ed.retour.t) : l.statut === "attente" ? "après la sortie" : l.statut === "terminee" ? "non fait" : "à faire")));
     var row = el("div", "lr-acts"), more = el("div", "lr-acts lr-more"), tgt = row; more.hidden = true;
     function bt(txt, cls, fn) { var b = el("button", "btn sm" + (cls ? " " + cls : ""), txt); b.type = "button"; b.onclick = fn; tgt.appendChild(b); return b; }
     /* l'action de l'étape en cours, bien visible */
