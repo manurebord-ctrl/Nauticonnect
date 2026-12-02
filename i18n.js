@@ -14,6 +14,8 @@
   /* textes exacts */
   var D = {
     /* ajouts nov. 2026 */
+    "Discussion effacée de votre liste": "Unterhaltung aus Ihrer Liste gelöscht",
+    "Effacer": "Löschen",
     "Le chat affiche maintenant les plaisanciers connectés, avec un point vert sur la photo de vos amis. Passez dire bonjour sur le Ponton !": "Der Chat zeigt jetzt die verbundenen Bootsfahrer, mit einem grünen Punkt auf dem Foto Ihrer Freunde. Sagen Sie Hallo auf dem Ponton!",
     "Nouveau : voyez qui est en ligne": "Neu: Sehen Sie, wer online ist",
     "Merci de suivre l'application pendant la période de test, et n'hésitez pas à inviter vos proches !": "Danke, dass Sie die App während der Testphase begleiten – laden Sie gerne Ihre Freunde ein!",

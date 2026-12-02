@@ -1382,9 +1382,26 @@ function renderThreads() {
     it.appendChild(avatar(k));
     var mid = el("span", "wa-im"), nb = el("b", 0, nameOf(k)); if (n) nb.appendChild(el("span", "wa-new", n > 1 ? n + " nouveaux" : "Nouveau")); mid.appendChild(nb); mid.appendChild(el("span", "wa-pv", (last.de === uid ? "Vous : " : "") + (last.txt || (last.photo ? "📷 Photo" : "")))); it.appendChild(mid);
     var rt = el("span", "wa-ir"); rt.appendChild(el("small", 0, listTime(last.t))); if (n) rt.appendChild(el("span", "wa-n", String(n))); it.appendChild(rt);
-    it.onclick = function () { openThread(k); }; W.appendChild(it);
+    it.onclick = function () { if (it.dataset.sw) return; openThread(k); };
+    var sw = el("div", "wa-sw"), del = el("button", "wa-swdel", "Effacer"); del.type = "button";
+    del.onclick = function () { ls("nc-clr-" + k, String(Date.now())); sw.classList.add("gone"); toast("Discussion effacée de votre liste"); setTimeout(renderThreads, 220); };
+    sw.appendChild(del); sw.appendChild(it); swipeRow(sw, it); W.appendChild(sw);
   });
 }
+/* glisser une ligne vers la gauche pour faire apparaître « Effacer » (comme une boîte mail) ; appui long = pareil */
+var SWOPEN = null;
+function swipeRow(row, it) {
+  var x0 = 0, y0 = 0, dx = 0, drag = false, lp = null, W = 96;
+  function set(v, anim) { it.style.transition = anim ? "transform .2s" : "none"; it.style.transform = v ? "translateX(" + v + "px)" : ""; }
+  function open() { if (SWOPEN && SWOPEN !== close) SWOPEN(); set(-W, true); it.dataset.sw = "1"; SWOPEN = close; }
+  function close() { set(0, true); setTimeout(function () { delete it.dataset.sw; }, 50); if (SWOPEN === close) SWOPEN = null; }
+  it.addEventListener("touchstart", function (e) { var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; drag = false; clearTimeout(lp); lp = setTimeout(function () { if (!drag) { open(); try { navigator.vibrate && navigator.vibrate(15); } catch (er) {} } }, 550); }, { passive: true });
+  it.addEventListener("touchmove", function (e) { var t = e.touches[0], mx = t.clientX - x0, my = t.clientY - y0; if (!drag && Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my)) { drag = true; clearTimeout(lp); } if (Math.abs(my) > 10 && !drag) clearTimeout(lp); if (!drag) return; var base = it.dataset.sw ? -W : 0; dx = Math.max(-W - 30, Math.min(0, base + mx)); set(dx, false); }, { passive: true });
+  it.addEventListener("touchend", function () { clearTimeout(lp); if (!drag) return; if (dx < -W / 2) open(); else close(); });
+  it.addEventListener("contextmenu", function (e) { e.preventDefault(); open(); });
+  it.addEventListener("click", function (e) { if (it.dataset.sw) { e.stopImmediatePropagation(); close(); } }, true);
+}
+document.addEventListener("touchstart", function (e) { if (SWOPEN && !e.target.closest(".wa-sw")) SWOPEN(); }, { passive: true });
 /* choisir un membre pour lancer une discussion privée */
 function newMsgPicker() {
   var md = modal("Nouveau message"), bx = md.bx;

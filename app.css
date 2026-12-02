@@ -1414,3 +1414,8 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 .adm-tile.danger.on{background:var(--red);color:#fff;border-color:var(--red)}.adm-tile.danger.on svg{color:#fff}
 .nwcard #nwB{font-size:14px;font-weight:800;color:#0E2A3B;line-height:1.4}
 #v-accueil .nwcard{margin:14px 16px 4px}
+/* glisser pour effacer une discussion privée */
+.wa-sw{position:relative;overflow:hidden;transition:max-height .22s,opacity .22s;max-height:200px}
+.wa-sw .wa-it{position:relative;z-index:1;background:var(--bg);width:100%}
+.wa-sw .wa-swdel{position:absolute;top:0;right:0;bottom:0;width:96px;border:0;background:#C0392B;color:#fff;font-weight:800;font-size:15px;z-index:0}
+.wa-sw.gone{max-height:0;opacity:0}
