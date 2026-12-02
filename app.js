@@ -3556,6 +3556,8 @@ function realMap(svg, draw, click) {
     var b = draw(m, LF);
     var fit = function () { if (!box.clientWidth || !box.clientHeight) return false; m.invalidateSize(); if (b) m.fitBounds(b, { padding: [24, 24], maxZoom: 15, animate: false }); else if (!m._ncFit) m.fitBounds(LEMAN_B, { animate: false }); m._ncFit = 1; return true; };
     if (!fit()) setTimeout(fit, 300);
+    /* la page peut encore bouger (images, polices) après l'affichage : on recalcule la taille pour éviter une moitié de carte grise */
+    [250, 800, 1600].forEach(function (d) { setTimeout(function () { try { if (box.clientWidth) m.invalidateSize(); } catch (e) {} }, d); });
   });
 }
 function rmPin(m, LF, la, lo, cls, html, sz, onc, title) {

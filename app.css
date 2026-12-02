@@ -1441,4 +1441,4 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 /* « Et aussi » plus discret */
 .grid.g3.small .tile{padding:10px 6px;min-height:0}.grid.g3.small .ti{width:34px;height:34px}.grid.g3.small .ti svg{width:18px;height:18px}.grid.g3.small .tt{font-size:13px}
 /* carte des escales plus grande */
-.mapbox.big svg{min-height:260px}
+.mapbox.big .rmap{height:320px}
