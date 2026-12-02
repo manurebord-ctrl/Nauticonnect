@@ -770,6 +770,7 @@ function wxPane(k, push) {
   m.hidden = !!k; var was = WXP; WXP = k || null; $("v-meteo").classList.toggle("wxon", !!k);
   if (k && push) { try { history.pushState({ wxp: k }, "", location.href); } catch (e) {} }
   window.scrollTo(0, 0);
+  if (k) [60, 400].forEach(function (d) { setTimeout(function () { try { if (k === "balises") wxRender(); window.dispatchEvent(new Event("resize")); } catch (e) {} }, d); });
   if (!k && was) { var t = document.querySelector('#v-meteo [data-wo="' + was + '"]'); if (t) setTimeout(function () { try { t.scrollIntoView({ block: "center" }); } catch (e) {} }, 30); }
 }
 Array.prototype.forEach.call(document.querySelectorAll("#v-meteo [data-wo]"), function (b) { b.onclick = function () { wxPane(b.getAttribute("data-wo"), true); }; });
