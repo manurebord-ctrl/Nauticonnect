@@ -2295,7 +2295,7 @@ function renderRestos() {
     if (x.la != null) { var gb = el("button", 0, "Boussole"); gb.onclick = function () { if (x.pa) paHit(x.pa, "route"); bsGuide(x.n, x.la, x.lo); }; A2.appendChild(gb); }
     if (x.pa && x.pa.tel) { var tl = el("a", 0, "Appeler"); tl.href = "tel:" + x.pa.tel.replace(/[^0-9+]/g, ""); tl.addEventListener("click", function () { paHit(x.pa, "appel"); }); A2.appendChild(tl); }
     if (x.pa && /^https?:\/\//.test(x.pa.site)) { var st = el("a", 0, "Site"); st.href = x.pa.site; st.target = "_blank"; st.rel = "noopener"; st.addEventListener("click", function () { paHit(x.pa, "site"); }); A2.appendChild(st); }
-    var sh = el("button", 0, "Partager"); sh.onclick = function () { if (x.pa) paHit(x.pa, "partage"); shareIt(x.n + " (" + x.l + ") : une escale à découvrir sur le Léman, repérée sur Nauticonnect.", "restos", "Partager cette escale"); }; A2.appendChild(sh);
+    var sh = el("button", "btn g sm", "Partager"); sh.onclick = function () { if (x.pa) paHit(x.pa, "partage"); shareIt(x.n + " (" + x.l + ") : une escale à découvrir sur le Léman, repérée sur Nauticonnect.", "restos", "Partager cette escale"); }; A2.appendChild(sh);
     if (x.pa && isAdmin) { var ed = el("button", 0, "Modifier"); ed.onclick = function () { paFill(x.pa); }; A2.appendChild(ed); }
     if (x.u && (x.u === uid || isAdmin)) { var rm = el("button", 0, "Retirer"); rm.onclick = function () { sb.from("restos").delete().eq("id", x.dbid).then(function () { load("restos"); }); }; A2.appendChild(rm); }
     if (x.pa && isAdmin) c.appendChild(el("div", "mu", "Partenaire jusqu'au " + x.pa.jusqu.split("-").reverse().join(".")));
@@ -3212,10 +3212,10 @@ function evCard(e, adm) {
   if (e.descr) b.appendChild(el("div", 0, e.descr));
   if (e.statut !== "publie" || adm) b.appendChild(el("div", e.statut === "publie" ? "okm" : "err", STE[e.statut]));
   var A = el("div", "lacts");
-  if (/^https?:\/\//.test(e.site)) { var a = el("a", "p", "Infos"); a.href = e.site; a.target = "_blank"; a.rel = "noopener"; A.appendChild(a); }
-  var go = el("a", 0, "Y aller"); go.href = mapsSearch(e.lieu); go.target = "_blank"; go.rel = "noopener"; A.appendChild(go);
-  if (e.statut === "publie") { var sh = el("button", 0, "Partager"); sh.onclick = function () { shareIt(e.titre + ", " + evDates(e) + (e.heure ? " · " + e.heure : "") + " · " + e.lieu + ". On y va en bateau ?", "evenements", "Partager l'événement"); }; A.appendChild(sh); }
-  if (e.contact) { var ct = el("a", 0, "Contact"); ct.href = /@/.test(e.contact) ? "mailto:" + e.contact : "tel:" + e.contact.replace(/[^0-9+]/g, ""); A.appendChild(ct); }
+  if (/^https?:\/\//.test(e.site)) { var a = el("a", "btn sm", "Infos"); a.href = e.site; a.target = "_blank"; a.rel = "noopener"; A.appendChild(a); }
+  var go = el("a", "btn g sm", "Y aller"); go.href = mapsSearch(e.lieu); go.target = "_blank"; go.rel = "noopener"; A.appendChild(go);
+  if (e.statut === "publie") { var sh = el("button", "btn g sm", "Partager"); sh.onclick = function () { shareIt(e.titre + ", " + evDates(e) + (e.heure ? " · " + e.heure : "") + " · " + e.lieu + ". On y va en bateau ?", "evenements", "Partager l'événement"); }; A.appendChild(sh); }
+  if (e.contact) { var ct = el("a", "btn g sm", "Contact"); ct.href = /@/.test(e.contact) ? "mailto:" + e.contact : "tel:" + e.contact.replace(/[^0-9+]/g, ""); A.appendChild(ct); }
   b.appendChild(A);
   if (adm && isAdmin) {
     var R = el("div", "row"); R.style.marginTop = "8px";

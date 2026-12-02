@@ -1468,3 +1468,6 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 /* titres de page : police de l'appli, plus compacts (déc. 2026) */
 .ph1{font-family:var(--fd);font-size:28px;font-weight:800;letter-spacing:-.6px;line-height:1.12}
 .hero-t{font-family:var(--fd)}
+
+/* boutons des fiches événements (déc. 2026) */
+.evcard .lacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.evcard .lacts .btn{width:auto;flex:1;margin:0;text-decoration:none;text-align:center;justify-content:center}
