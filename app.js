@@ -600,7 +600,7 @@ function renderHome() {
   renderChip(); loadWind(); loadLac(); condRender();
   Array.prototype.forEach.call(document.querySelectorAll("a.tile"), function (a) { a.classList.toggle("locked", !!NEEDS_AUTH[a.getAttribute("href").slice(1)] && !real()); }); var ph = document.querySelector(".p-how"); if (ph) ph.hidden = !!me();
   var op = openNow();
-  var nm = Object.keys(P).length; $("stMembers").textContent = !sb ? "–" : nm; $("stMembers").classList.toggle("sk-in", !!sb && !nm); $("stMembers").nextElementSibling.textContent = nm === 1 ? "membre" : "membres"; $("stOpen").textContent = sb ? op.length : "–"; if ($("stOpenW")) $("stOpenW").hidden = !!sb && !op.length; /* « 0 sur l'eau » masqué : plus accueillant en hiver */
+  var nm = Object.keys(P).length; $("stMembers").textContent = !sb ? "–" : nm; $("stMembers").classList.toggle("sk-in", !!sb && !nm); $("stMembers").nextElementSibling.textContent = nm === 1 ? "membre" : "membres"; $("stOpen").textContent = sb ? op.length : "–"; if ($("stOpenW")) $("stOpenW").hidden = !!sb && !op.length; if ($("stCnt")) $("stCnt").hidden = !sb; /* « 0 sur l'eau » masqué : plus accueillant en hiver */
   renderJoinBar(nm);
   var HS = $("heroStat"); HS.hidden = !sb || !nm; HS.textContent = ""; HS.appendChild(el("b", 0, String(nm))); HS.appendChild(document.createTextNode(" plaisancier" + (nm > 1 ? "s" : "") + " inscrit" + (nm > 1 ? "s" : "")));
   if (op.length) { HS.appendChild(el("i")); HS.appendChild(el("b", 0, String(op.length))); HS.appendChild(document.createTextNode(" sur l\u2019eau")); }
@@ -2306,7 +2306,7 @@ function renderRestos() {
     if (x.la != null) { var gb = el("button", 0, "Boussole"); gb.onclick = function () { if (x.pa) paHit(x.pa, "route"); bsGuide(x.n, x.la, x.lo); }; A2.appendChild(gb); }
     if (x.pa && x.pa.tel) { var tl = el("a", 0, "Appeler"); tl.href = "tel:" + x.pa.tel.replace(/[^0-9+]/g, ""); tl.addEventListener("click", function () { paHit(x.pa, "appel"); }); A2.appendChild(tl); }
     if (x.pa && /^https?:\/\//.test(x.pa.site)) { var st = el("a", 0, "Site"); st.href = x.pa.site; st.target = "_blank"; st.rel = "noopener"; st.addEventListener("click", function () { paHit(x.pa, "site"); }); A2.appendChild(st); }
-    var sh = el("button", "btn g sm", "Partager"); sh.onclick = function () { if (x.pa) paHit(x.pa, "partage"); shareIt(x.n + " (" + x.l + ") : une escale à découvrir sur le Léman, repérée sur Nauticonnect.", "restos", "Partager cette escale"); }; A2.appendChild(sh);
+    var sh = el("button", 0, "Partager"); sh.onclick = function () { if (x.pa) paHit(x.pa, "partage"); shareIt(x.n + " (" + x.l + ") : une escale à découvrir sur le Léman, repérée sur Nauticonnect.", "restos", "Partager cette escale"); }; A2.appendChild(sh);
     if (x.pa && isAdmin) { var ed = el("button", 0, "Modifier"); ed.onclick = function () { paFill(x.pa); }; A2.appendChild(ed); }
     if (x.u && (x.u === uid || isAdmin)) { var rm = el("button", 0, "Retirer"); rm.onclick = function () { sb.from("restos").delete().eq("id", x.dbid).then(function () { load("restos"); }); }; A2.appendChild(rm); }
     if (x.pa && isAdmin) c.appendChild(el("div", "mu", "Partenaire jusqu'au " + x.pa.jusqu.split("-").reverse().join(".")));
@@ -2566,7 +2566,7 @@ function anTyL(t) { return t === "Recherche" ? "Je recherche" : t; }
 /* formulaire : libellés adaptés quand on cherche un objet */
 function anTyUI() { var r = $("anTy").value === "Recherche"; $("anPrL").textContent = r ? "Budget max (CHF, facultatif)" : "Prix (CHF)"; $("anTi").placeholder = r ? "Ex. Pare-battage d'occasion" : "Ex. Moteur hors-bord 15 CV, révisé"; $("anEt").parentNode.hidden = r; }
 $("anTy").onchange = anTyUI;
-var fo = el("option", 0, "Toutes les catégories"); fo.value = ""; $("anFc").appendChild(fo);
+var fo = el("option", 0, "Toutes catégories"); fo.value = ""; $("anFc").appendChild(fo);
 CATS.forEach(function (c) { $("anFc").appendChild(el("option", 0, c)); $("anCt").appendChild(el("option", 0, c)); });
 function anMsg(t) { $("anMsg").textContent = t || ""; }
 function renderAnnonces() {
@@ -5794,11 +5794,13 @@ var AIDE = [
  ["Le salon (chat de tous les membres)", "chat salon ponton message photo mention", ["Ouvrez Chat, onglet « Salon ».", "Écrivez en bas ; ajoutez une photo avec l'appareil photo.", "Tapez @ et un prénom pour citer quelqu'un : il reçoit une notification.", "Les bandeaux en bas du salon montrent les pavillons hissés, les places à bord et les sorties partagées."], "ponton"],
  ["Réagir, répondre, supprimer, signaler", "reaction smiley repondre supprimer signaler appui long", ["Faites un appui long sur un message.", "Touchez un smiley pour réagir (un seul par personne, retouchez pour l'enlever).", "« Répondre » cite le message ; « Sélectionner » permet d'en effacer plusieurs.", "« Signaler » prévient la modération ; « Bloquer ce membre » cache ses messages."], "ponton"],
  ["Messages privés", "prive message ecrire nouveau message", ["Chat › onglet « Privé » › « Nouveau message ».", "Cherchez un prénom, un bateau ou un port, puis touchez le membre.", "Dans une discussion, le bouton ⋮ en haut à droite permet d'ajouter en ami, d'effacer la discussion ou de bloquer."], "ponton"],
+ ["Effacer une discussion de ma liste", "effacer supprimer balayer glisser discussion liste", ["Dans Chat, faites glisser une discussion vers la gauche (ou gardez le doigt appuyé dessus).", "Touchez « Effacer » : elle disparaît de votre liste seulement, l'autre personne la garde.", "Si cette personne vous réécrit, la discussion revient."], "ponton"],
+ ["Qui est en ligne ?", "en ligne point vert actifs connecte", ["Un point vert sur la photo d'un membre veut dire qu'il a l'appli ouverte en ce moment.", "En haut du chat, vous voyez combien de membres sont en ligne ou actifs aujourd'hui.", "Sur la fiche d'un membre : « En ligne » ou « Sur l'eau en ce moment »."], "ponton"],
  ["Amis", "amis ajouter ami demande", ["Chat › onglet « Amis » : cherchez un membre et touchez « Ajouter en ami ».", "Il reçoit une demande ; une fois acceptée, vous saurez quand il est sur l'eau."], "ponton"],
  ["Places à bord", "places bord sortie equipier sans bateau frais", ["Ouvrez Places à bord (menu ou accueil).", "Vous avez de la place ? « Proposer des places à bord » : date, départ, nombre de places, participation aux frais.", "Pas de bateau ? Touchez « Je demande une place » : l'organisateur accepte ou refuse, et vous êtes prévenu.", "Les frais se règlent entre vous, pas dans l'appli."], "sorties"],
  ["Louer un bateau", "location louer bateau réserver réservation loueur skipper permis", ["Ouvrez Louer un bateau (accueil ou menu).", "Choisissez un bateau, puis Réserver : jour, heure, durée et votre téléphone.", "Le loueur accepte ou refuse : vous recevez une notification. Vos demandes sont en haut de la rubrique, vous pouvez les annuler."], "location"],
  ["À vendre, je recherche, troc, don", "annonce vendre acheter recherche troc don", ["Ouvrez À vendre (menu).", "Publiez une annonce (vente, recherche, troc ou don) avec photo et prix.", "Voyez l'objet avant de payer et ne versez jamais d'avance."], "annonces"],
- ["Événements au bord du lac", "evenement fete regate concert proposer", ["Ouvrez Événements (menu) pour voir les rendez-vous autour du Léman.", "Vous organisez quelque chose ? « Proposer un événement » : c'est gratuit, publié après vérification."], "evenements"],
+ ["Événements au bord du lac", "evenement fete regate concert proposer photo marche noel", ["Ouvrez Événements (menu) pour voir les rendez-vous autour du Léman ; touchez la photo pour l'agrandir.", "« Infos » ouvre le site de l'organisateur, « Y aller » l'itinéraire, « Partager » l'envoie à vos amis.", "Vous organisez quelque chose ? « Proposer un événement » : c'est gratuit, publié après vérification. Vous pouvez ajouter une photo.", "Un événement disparaît tout seul le lendemain de son dernier jour."], "evenements"],
  ["Escales gourmandes", "escale restaurant resto manger bord du lac", ["Ouvrez Escales (menu) : restaurants au bord de l'eau, accessibles en bateau.", "Certains partenaires proposent des offres aux membres."], "restos"]
 ]],
 ["Découvrir", [
@@ -5807,6 +5809,7 @@ var AIDE = [
 ]],
 ["Mon compte", [
  ["Mon profil et ma photo", "profil photo prenom bateau port sans bateau", ["Ouvrez Profil (en bas à droite).", "Seul le prénom est obligatoire ; bateau et port sont facultatifs (« Sans bateau » ou « Je loue des bateaux » si besoin).", "Ajoutez une photo depuis la galerie ou l'appareil ; touchez-la pour l'agrandir."], "profil"],
+ ["Mot de passe oublié ou à changer", "mot de passe oublie code email reinitialiser changer connexion", ["Sur la page de connexion, touchez « Mot de passe oublié ? » et indiquez votre e-mail.", "Vous recevez un e-mail avec un code à 6 chiffres : tapez-le dans l'appli avec votre nouveau mot de passe (8 caractères min.). Pas besoin de toucher le lien.", "Pas d'e-mail ? Regardez dans les indésirables, attendez une minute puis réessayez.", "Déjà connecté ? Profil › Mon compte › « Changer mon mot de passe »."], "compte"],
  ["Notifications", "notifications activer bloquees reparer", ["Profil › Notifications › « Activer les notifications » et acceptez.", "Choisissez ce que vous recevez : messages, SOS, vaudaire.", "Bloquées ? Réglages du téléphone › Applications › Nauticonnect Léman (ou Chrome) › Notifications, puis « Réparer les notifications »."], "profil"],
  ["Badges", "badges fondateur sauveteur reporter", ["Profil › Mes badges.", "Exemples : « Membre fondateur » pour les 100 premiers inscrits, « Entraide » quand vous aidez un bateau en panne, « Reporter du lac » pour 3 photos partagées."], "profil"],
  ["Inviter un ami et affiche QR", "inviter ami qr affiche partager", ["Profil › « Inviter un ami sur Nauticonnect » : envoyez le lien ou montrez le QR code.", "« Affiche à imprimer pour votre port » crée une affiche avec QR code à poser à la capitainerie."], "profil"],
