@@ -1443,3 +1443,4 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 /* carte des escales plus grande */
 .mapbox.big .rmap{height:320px}
 .ph-thumb.ph-first{border:1.5px dashed var(--ac);border-radius:14px;padding:10px;justify-content:center;min-height:48px;background:rgba(14,116,170,.05)}.ph-thumb.ph-first span{color:var(--ac);font-weight:800;font-size:14px}
+.mc-on{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#1F8A4C;margin-top:4px}.mc-on::before{content:"";width:8px;height:8px;border-radius:50%;background:#2ecc71}.mc-on.eau{color:#185FA5}.mc-on.eau::before{background:#378ADD}

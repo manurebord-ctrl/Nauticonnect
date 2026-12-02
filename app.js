@@ -1025,6 +1025,7 @@ function befriend(id) {
 function memberCard(id, extra) {
   var pr = P[id] || {}, c = el("div", "card mcard"), r = rel(id); c.appendChild(badge(id));
   var info = [pr.type, pr.port ? pr.port : ""].filter(Boolean).join(" · "); if (info) c.appendChild(el("div", "mu", info));
+  if (typeof ONLINE === "object" && ONLINE[id] && id !== uid) c.appendChild(el("div", "mc-on", "En ligne")); else if (typeof onWater === "function" && onWater(id)) c.appendChild(el("div", "mc-on eau", "Sur l'eau en ce moment"));
   var bw = badgeRow(id); if (bw) c.appendChild(bw);
   if (extra) c.appendChild(extra);
   var row = el("div", "row"); row.style.marginTop = "8px";
@@ -3390,7 +3391,8 @@ function badgeList(id) {
   ]);
 }
 function badgeRow(id) {
-  var got = badgeList(id).filter(function (x) { return x[3]; }); if (!got.length) return null;
+  /* « Membre fondateur » reste dans le profil (Mes badges) mais n'est plus affiché dans les listes, pour ne pas créer de jaloux */
+  var got = badgeList(id).filter(function (x) { return x[3] && x[0] !== "fond"; }); if (!got.length) return null;
   var w = el("div", "bdg-row"); got.forEach(function (x) { var s = el("span", "bdg bdg-" + x[0], x[1]); s.title = x[4]; w.appendChild(s); }); return w;
 }
 function renderMyBadges() {
