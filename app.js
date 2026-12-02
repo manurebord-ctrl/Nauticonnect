@@ -747,6 +747,17 @@ Array.prototype.forEach.call(document.querySelectorAll(".hd, .hero-top, .wa-top"
   b.onclick = function (e) { e.preventDefault(); mnShow(true); };
   hd.insertBefore(b, hd.firstChild);
 });
+/* bouton menu flottant : reste visible en haut à gauche quand on descend dans une page (déc. 2026) */
+(function () {
+  var f = document.createElement("button"); f.type = "button"; f.id = "mnFloat"; f.className = "mnb"; f.setAttribute("aria-label", "Menu");
+  f.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+  f.onclick = function (e) { e.preventDefault(); mnShow(true); };
+  document.body.appendChild(f);
+  var tk = false;
+  function upd() { tk = false; var v = cur(); f.classList.toggle("on", window.scrollY > 110 && v !== "ponton" && !document.documentElement.classList.contains("splashing")); }
+  window.addEventListener("scroll", function () { if (!tk) { tk = true; requestAnimationFrame(upd); } }, { passive: true });
+  window.addEventListener("hashchange", function () { setTimeout(upd, 60); });
+})();
 $("mnX").onclick = $("mnBg").onclick = function () { mnShow(false); };
 Array.prototype.forEach.call($("mnDr").querySelectorAll("a"), function (a) { a.addEventListener("click", function () { mnShow(false); }); });
 window.addEventListener("hashchange", function () { mnShow(false); });

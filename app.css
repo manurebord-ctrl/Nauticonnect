@@ -1472,3 +1472,4 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 /* boutons des fiches événements (déc. 2026) */
 .evcard .lacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.evcard .lacts .btn{width:auto;flex:1;margin:0;text-decoration:none;text-align:center;justify-content:center}
 .evcard{flex-wrap:wrap}.evcard .evbody{flex:1;min-width:0}.ev-ph{flex-basis:100%;width:100%;height:170px;object-fit:cover;border-radius:12px;cursor:zoom-in;margin-bottom:2px}.ev-phr{gap:6px;margin-top:8px}.ev-phr .btn{width:auto;margin:0}
+#mnFloat{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;z-index:55;border-color:transparent;background:rgba(255,255,255,.96);box-shadow:0 3px 14px rgba(14,42,59,.22);opacity:0;transform:translateY(-8px) scale(.9);pointer-events:none;transition:opacity .2s,transform .2s}#mnFloat.on{opacity:1;transform:none;pointer-events:auto}
