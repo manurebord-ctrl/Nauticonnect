@@ -1519,7 +1519,7 @@ function renderThreads() {
 var SWOPEN = null;
 function swipeRow(row, it) {
   var x0 = 0, y0 = 0, dx = 0, drag = false, lp = null, W = 96;
-  function set(v, anim) { it.style.transition = anim ? "transform .2s" : "none"; it.style.transform = v ? "translateX(" + v + "px)" : ""; }
+  function set(v, anim) { it.style.transition = anim ? "transform .2s" : "none"; it.style.transform = v ? "translateX(" + v + "px)" : ""; if (v) row.classList.add("sw-on"); else setTimeout(function () { if (!it.style.transform) row.classList.remove("sw-on"); }, anim ? 220 : 0); }
   function open() { if (SWOPEN && SWOPEN !== close) SWOPEN(); set(-W, true); it.dataset.sw = "1"; SWOPEN = close; }
   function close() { set(0, true); setTimeout(function () { delete it.dataset.sw; }, 50); if (SWOPEN === close) SWOPEN = null; }
   it.addEventListener("touchstart", function (e) { var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; drag = false; clearTimeout(lp); lp = setTimeout(function () { if (!drag) { open(); try { navigator.vibrate && navigator.vibrate(15); } catch (er) {} } }, 550); }, { passive: true });

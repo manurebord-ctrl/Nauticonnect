@@ -1482,3 +1482,4 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 .wxp-t{font-family:var(--fd);font-size:24px;font-weight:800;letter-spacing:-.4px;margin:4px 0 12px}
 .wxp .wxref-in,.wxp>h3{padding:0}.wxp h3{font-size:16px;margin:16px 0 8px}
 #v-meteo.wxon>.hd .back{display:none}#v-meteo.wxon .wxp-hd{margin-top:-52px;margin-left:52px;height:40px;display:flex;align-items:center}
+.wa-sw .wa-swdel{visibility:hidden}.wa-sw.sw-on .wa-swdel{visibility:visible}
