@@ -1344,6 +1344,8 @@ function bubbleMenu(b, m, group, mine) {
   if (!group && !mine && real()) add("Signaler", function () { if (!confirm("Signaler ce message à l'admin ?")) return; sb.from("signalements").insert({ quoi: "prive", ref: String(m.id) }).then(function () { toast("Signalé, merci"); }); });
   if (!mine && m.de && m.de !== uid && real()) add("Bloquer ce membre", function () { toggleBlock(m.de); }, "red");
   b.appendChild(M);
+  /* le menu ne doit pas rester caché sous la barre de saisie (dernier message) */
+  setTimeout(function () { try { var r = M.getBoundingClientRect(), bar = document.querySelector(group ? "#slBar" : "#pvBar") || $("nav"), lim = bar && !bar.hidden ? bar.getBoundingClientRect().top - 10 : innerHeight - 90; if (r.bottom > lim) { var sc = (function (t) { while (t && t !== document.body) { if (t.scrollHeight > t.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(t).overflowY)) return t; t = t.parentElement; } return null; })(b); var dlt = r.bottom - lim; if (sc) sc.scrollTop += dlt; else window.scrollBy(0, dlt); } } catch (e) {} }, 30);
 }
 
 /* photos du salon façon Instagram */
