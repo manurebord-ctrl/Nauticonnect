@@ -1564,3 +1564,18 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 .phc .phc-inv{width:auto;padding:4px 0;font-size:13.5px}
 .nudge{margin-top:12px}
 .phc .phc-last{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}
+
+/* déc. 2026 : SOS en bande fine (le gros bouton SOS reste dans la barre du bas) */
+.sosbar{padding:8px 14px;gap:12px;border-width:2px;border-radius:16px;box-shadow:0 4px 12px rgba(200,52,26,.25)}
+.sosbar .sos-k{width:40px;height:40px}
+.sosbar .sos-k svg{width:40px;height:40px}
+.sosbar .sos-k::after{inset:-3px}
+.sosbar b{font-size:17px;line-height:1.2}
+.sosbar .s{display:none}
+.sosbar .arr{font-size:24px}
+/* carte météo plus claire, pour la distinguer du Ponton */
+.cond{background:#DCEEFA;color:#0E2A3B;border:1px solid #B9DCF2}
+.cond-tx small{color:#3C6380}
+.cond .arr{color:#3C6380}
+.cond.warn{background:#FBE3DF;border-color:#F0B8AE;color:#7A1F1F}.cond.warn .cond-tx small{color:#9A3A2C}
+@media (prefers-color-scheme:dark){.cond{background:#1D3A50;color:#fff;border-color:#2E5573}.cond-tx small,.cond .arr{color:#B5D4F4}.cond.warn{background:#5A1E1E;color:#fff}}
