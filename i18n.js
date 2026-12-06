@@ -14,6 +14,8 @@
   /* textes exacts */
   var D = {
     /* ajouts 6 déc. 2026 */
+    "Nouveau sur Nauticonnect": "Neu bei Nauticonnect",
+    "Souhaiter la bienvenue": "Willkommen heissen",
     "Le Ponton, le chat du lac": "Der Ponton, der Chat vom See",
     "Répondre": "Antworten",
     "Créer mon compte pour lire": "Konto erstellen zum Lesen",

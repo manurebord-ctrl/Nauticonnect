@@ -67,7 +67,7 @@ function zoomable(a, id) { var u = photoOf(id); if (u) { a.style.cursor = "zoom-
 function badge(id, fb) { var b = el("span", "badge"); b.appendChild(zoomable(putPhoto(el("span", "av", initial(id)), id), id)); b.appendChild(document.createTextNode(nameOf(id, fb))); return b; }
 
 var Q = {
-  profils: function () { return sb.from("profils").select("id,pseudo,bateau,type,port,immat,photo,photo_ok").limit(5000); },
+  profils: function () { return sb.from("profils").select("id,pseudo,bateau,type,port,immat,photo,photo_ok,cree").limit(5000); },
   alertes: function () { return sb.from("alertes").select("*").gte("maj", iso(12 * 36e5)); },
   ouverts: function () { return sb.from("ouverts").select("*").gte("maj", iso(2 * 36e5)); },
   likes: function () { return sb.from("salon_likes").select("salon_id,uid,emoji").limit(5000); },
@@ -680,6 +680,9 @@ function ngList() {
   }
   /* beau temps pour sortir */
   if (CONDNOW && !CONDNOW.al && CONDNOW.s >= 3 && CONDNOW.s <= 14 && h >= 8 && h < 17) L.push({ id: "meteo", k: "Bonne journée pour sortir", t: "Vent " + CONDNOW.s + " nœuds à " + CONDNOW.pn, s: CONDNOW.s < 6 ? "Lac calme, idéal pour une balade ou le paddle." : "Une jolie brise pour naviguer.", b: "Voir la météo", go: "meteo" });
+  /* nouveau membre des 3 derniers jours : lui souhaiter la bienvenue */
+  if (real()) { var nw = Object.keys(P).map(function (k) { return P[k]; }).filter(function (p) { return p.cree && p.id !== uid && !isBl(p.id) && Date.now() - ts(p.cree) < 3 * 864e5; }).sort(function (x, y) { return ts(y.cree) - ts(x.cree); })[0];
+    if (nw) L.push({ id: "bienvenue-" + nw.id, k: "Nouveau sur Nauticonnect", t: "Bienvenue à " + nw.pseudo, s: (subOf(nw) ? subOf(nw) + " · " : "") + "Dites-lui bonjour sur le Ponton.", b: "Souhaiter la bienvenue", go: "ponton", tab: "salon" }); }
   /* un ami sur l'eau */
   if (real()) { var fo = friendIds().filter(function (id) { return P[id] && onWater(id); }); if (fo.length) L.push({ id: "ami", k: "Sur le lac en ce moment", t: fo.length === 1 ? P[fo[0]].pseudo + " est sur le lac" : fo.length + " amis sont sur le lac", s: "Allez voir où ils sont et dites-leur bonjour.", b: "Voir qui est sur l'eau", go: "ponton", tab: "eau" }); }
   return L.filter(function (x) { return ls("nc-ngx-" + x.id) !== td; });
