@@ -1579,3 +1579,6 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 .cond .arr{color:#3C6380}
 .cond.warn{background:#FBE3DF;border-color:#F0B8AE;color:#7A1F1F}.cond.warn .cond-tx small{color:#9A3A2C}
 @media (prefers-color-scheme:dark){.cond{background:#1D3A50;color:#fff;border-color:#2E5573}.cond-tx small,.cond .arr{color:#B5D4F4}.cond.warn{background:#5A1E1E;color:#fff}}
+
+/* déc. 2026 : en-tête allégé (le port est déjà dans la carte météo) */
+#heroCoord{display:none}
