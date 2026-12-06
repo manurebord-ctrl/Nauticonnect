@@ -67,7 +67,7 @@ function zoomable(a, id) { var u = photoOf(id); if (u) { a.style.cursor = "zoom-
 function badge(id, fb) { var b = el("span", "badge"); b.appendChild(zoomable(putPhoto(el("span", "av", initial(id)), id), id)); b.appendChild(document.createTextNode(nameOf(id, fb))); return b; }
 
 var Q = {
-  profils: function () { return sb.from("profils").select("id,pseudo,bateau,type,port,immat,photo,photo_ok,cree").limit(5000); },
+  profils: function () { return sb.from("profils").select("id,pseudo,bateau,type,port,immat,photo,photo_ok,cree,raccourcis").limit(5000); },
   alertes: function () { return sb.from("alertes").select("*").gte("maj", iso(12 * 36e5)); },
   ouverts: function () { return sb.from("ouverts").select("*").gte("maj", iso(2 * 36e5)); },
   likes: function () { return sb.from("salon_likes").select("salon_id,uid,emoji").limit(5000); },
@@ -616,7 +616,7 @@ function renderHome() {
   Array.prototype.forEach.call(document.querySelectorAll("a.tile"), function (a) { a.classList.toggle("locked", !!NEEDS_AUTH[a.getAttribute("href").slice(1)] && !real()); }); var ph = document.querySelector(".p-how"); if (ph) ph.hidden = !!me();
   var op = openNow();
   var nm = Object.keys(P).length; $("stMembers").textContent = !sb ? "–" : nm; $("stMembers").classList.toggle("sk-in", !!sb && !nm); $("stMembers").nextElementSibling.textContent = nm === 1 ? "membre" : "membres"; $("stOpen").textContent = sb ? op.length : "–"; if ($("stOpenW")) $("stOpenW").hidden = !!sb && !op.length; if ($("stCnt")) $("stCnt").hidden = !sb; /* « 0 sur l'eau » masqué : plus accueillant en hiver */
-  renderJoinBar(nm); if ($("phcInv")) $("phcInv").hidden = !real(); renderPontonHome(); renderNudge();
+  renderFav(); renderJoinBar(nm); if ($("phcInv")) $("phcInv").hidden = !real(); renderPontonHome(); renderNudge();
   var HS = $("heroStat"); HS.hidden = !sb || !nm; HS.textContent = ""; HS.appendChild(el("b", 0, String(nm))); HS.appendChild(document.createTextNode(" plaisancier" + (nm > 1 ? "s" : "") + " inscrit" + (nm > 1 ? "s" : "")));
   if (op.length) { HS.appendChild(el("i")); HS.appendChild(el("b", 0, String(op.length))); HS.appendChild(document.createTextNode(" sur l\u2019eau")); }
   var N = $("pNow"); N.textContent = "";
@@ -688,6 +688,8 @@ function ngList() {
   /* nouveau membre des 3 derniers jours : lui souhaiter la bienvenue */
   if (real()) { var nw = Object.keys(P).map(function (k) { return P[k]; }).filter(function (p) { return p.cree && p.id !== uid && !isBl(p.id) && Date.now() - ts(p.cree) < 3 * 864e5; }).sort(function (x, y) { return ts(y.cree) - ts(x.cree); })[0];
     if (nw) L.push({ id: "bienvenue-" + nw.id, k: "Nouveau sur Nauticonnect", t: "Bienvenue à " + nw.pseudo, s: (subOf(nw) ? subOf(nw) + " · " : "") + "Dites-lui bonjour sur le Ponton.", b: "Souhaiter la bienvenue", go: "ponton", tab: "salon" }); }
+  /* annonce des raccourcis, tant que le membre n'en a pas choisi et n'a pas fermé le message */
+  if (real() && !favGet().length && !ls("nc-fav-tip")) L.push({ id: "fav", k: "Nouveau", t: "Choisissez vos raccourcis", s: "Mettez vos rubriques préférées en haut de l'accueil. Facultatif.", b: "Personnaliser", go: "profil" });
   /* un ami sur l'eau */
   if (real()) { var fo = friendIds().filter(function (id) { return P[id] && onWater(id); }); if (fo.length) L.push({ id: "ami", k: "Sur le lac en ce moment", t: fo.length === 1 ? P[fo[0]].pseudo + " est sur le lac" : fo.length + " amis sont sur le lac", s: "Allez voir où ils sont et dites-leur bonjour.", b: "Voir qui est sur l'eau", go: "ponton", tab: "eau" }); }
   L = L.filter(function (x) { return ls("nc-ngx-" + x.id) !== td; });
@@ -701,8 +703,48 @@ function renderNudge() {
   var L = ngList(); NGCUR = L.length ? L[(NGI || 0) % L.length] : null; C.hidden = !NGCUR; if (!NGCUR) return;
   C.dataset.k = NGCUR.id; $("ngK").textContent = NGCUR.k; $("ngT").textContent = NGCUR.t; $("ngS").textContent = NGCUR.s; $("ngB").textContent = NGCUR.b; $("ngB").href = "#" + NGCUR.go;
 }
-if ($("ngB")) $("ngB").onclick = function () { if (NGCUR && NGCUR.tab) { waTab = NGCUR.tab; ls("nc-watab", NGCUR.tab); } if (NGCUR && NGCUR.nw) nwClose(); };
-if ($("ngX")) $("ngX").onclick = function () { if (!NGCUR) return; if (NGCUR.nw) nwClose(); else ls("nc-ngx-" + NGCUR.id, today()); renderNudge(); };
+if ($("ngB")) $("ngB").onclick = function () { if (NGCUR && NGCUR.tab) { waTab = NGCUR.tab; ls("nc-watab", NGCUR.tab); } if (NGCUR && NGCUR.nw) nwClose(); if (NGCUR && NGCUR.id === "fav") { ls("nc-fav-tip", "1"); favOpen(); } };
+if ($("ngX")) $("ngX").onclick = function () { if (!NGCUR) return; if (NGCUR.nw) nwClose(); else if (NGCUR.id === "fav") ls("nc-fav-tip", "1"); else ls("nc-ngx-" + NGCUR.id, today()); renderNudge(); };
+/* ===== mes raccourcis : chaque membre choisit jusqu'à 4 rubriques en haut de l'accueil (déc. 2026, facultatif) ===== */
+var FAVMAX = 4;
+function favGet() {
+  var p = me(); if (p && Array.isArray(p.raccourcis)) return p.raccourcis.slice(0, FAVMAX);
+  try { var v = JSON.parse(ls("nc-fav") || "[]"); return Array.isArray(v) ? v.slice(0, FAVMAX) : []; } catch (e) { return []; }
+}
+function favSet(v) {
+  v = v.slice(0, FAVMAX); ls("nc-fav", JSON.stringify(v));
+  var p = me(); if (p) { p.raccourcis = v; sb.from("profils").update({ raccourcis: v.length ? v : null }).eq("id", uid).then(function (r) { if (r.error) toast("Enregistrement impossible, réessayez."); }); }
+  renderFav(); favListDraw();
+}
+function favTiles() { return Array.prototype.filter.call(document.querySelectorAll("#v-accueil a.tile"), function (a) { return !a.closest("#favGrid"); }); }
+function renderFav() {
+  var G = $("favGrid"), H = $("favHome"); if (!G) return;
+  var f = favGet(), T = favTiles(); G.textContent = "";
+  T.forEach(function (a) { a.hidden = f.indexOf(a.getAttribute("href")) >= 0; });
+  f.forEach(function (k) { var t = T.filter(function (a) { return a.getAttribute("href") === k; })[0]; if (t) { var c = t.cloneNode(true); c.hidden = false; G.appendChild(c); } });
+  H.hidden = !G.children.length;
+  /* une section dont toutes les tuiles sont en raccourcis disparaît */
+  Array.prototype.forEach.call(document.querySelectorAll("#v-accueil .grid"), function (g) {
+    if (g.id === "favGrid") return; var all = g.querySelectorAll("a.tile"), vis = Array.prototype.filter.call(all, function (a) { return !a.hidden; }).length, emp = all.length > 0 && !vis;
+    var d = g.closest("details.more-rub"); if (d) { d.hidden = emp; return; }
+    g.hidden = emp; var h2 = g.previousElementSibling; if (h2 && /^H[23]$/.test(h2.tagName)) h2.hidden = emp;
+  });
+}
+function favListDraw() {
+  var L = $("favList"); if (!L) return; var f = favGet(); L.textContent = "";
+  favTiles().forEach(function (a) {
+    var k = a.getAttribute("href"), nm = (a.querySelector(".tt") || a).textContent.trim(), on = f.indexOf(k) >= 0;
+    var b = el("button", "fav-b" + (on ? " on" : "")); b.type = "button"; b.appendChild(el("span", "fav-st", on ? "★" : "☆")); b.appendChild(el("span", 0, nm));
+    b.onclick = function () { var v = favGet(), i = v.indexOf(k); if (i >= 0) v.splice(i, 1); else { if (v.length >= FAVMAX) { toast(FAVMAX + " raccourcis au maximum : retirez-en un d'abord."); return; } v.push(k); } favSet(v); };
+    L.appendChild(b);
+  });
+  $("favSum").textContent = f.length ? f.length + " sur " + FAVMAX + " choisis" : "Vos rubriques préférées en haut de l'accueil";
+  $("favReset").hidden = !f.length;
+}
+if ($("favReset")) $("favReset").onclick = function () { favSet([]); toast("Accueil remis par défaut"); };
+if ($("favCard")) $("favCard").addEventListener("toggle", favListDraw);
+function favOpen() { setTimeout(function () { var c = $("favCard"); if (!c) return; c.open = true; favListDraw(); c.scrollIntoView({ behavior: "smooth", block: "start" }); }, 350); }
+if ($("favLink")) $("favLink").addEventListener("click", favOpen);
 /* bannière animée */
 var heroRunning = false;
 function heroStart() { if (document.querySelector(".hero").classList.contains("photo")) return; if (!heroRunning && !$("v-accueil").hidden) { heroRunning = true; heroSize(); requestAnimationFrame(heroDraw); } }

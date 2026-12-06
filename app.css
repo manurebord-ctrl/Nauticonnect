@@ -1540,3 +1540,14 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 .phc-avs{display:flex;flex:none}.phc-avs .av{margin-left:-10px;border:2px solid #0E2A3B}.phc-avs .av:first-child{margin-left:0}
 .phc-when{display:block;color:#B9C7CF;font-size:12.5px;margin-top:2px}
 .phc-who{display:block;-webkit-line-clamp:unset;overflow:visible}
+
+/* déc. 2026 : mes raccourcis */
+.fav-link{display:block;text-align:center;margin:12px 0 4px;color:var(--ac);font-weight:700;text-decoration:none;font-size:.95rem}
+.fav-help{margin:4px 0 12px}
+.fav-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.fav-b{display:flex;align-items:center;gap:8px;min-height:48px;padding:10px 12px;border:2px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);font:600 15px var(--fb);text-align:left;cursor:pointer}
+.fav-b.on{border-color:var(--ac);background:rgba(11,111,164,.08)}
+.fav-st{font-size:20px;color:var(--mu);line-height:1}
+.fav-b.on .fav-st{color:#E0A800}
+#v-accueil a.tile[hidden],#favHome[hidden]{display:none}
+#v-accueil .grid[hidden],#v-accueil h2[hidden],#v-accueil h3[hidden],#v-accueil details[hidden]{display:none}

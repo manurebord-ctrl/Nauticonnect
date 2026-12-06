@@ -14,6 +14,15 @@
   /* textes exacts */
   var D = {
     /* ajouts 6 déc. 2026 */
+    "Mes raccourcis": "Meine Verknüpfungen",
+    "Vos rubriques préférées en haut de l'accueil": "Ihre Lieblingsrubriken oben auf der Startseite",
+    "Touchez jusqu'à 4 rubriques : elles s'affichent en premier sur votre accueil. Facultatif, vous pouvez changer quand vous voulez.": "Tippen Sie bis zu 4 Rubriken an: Sie erscheinen zuerst auf Ihrer Startseite. Freiwillig, jederzeit änderbar.",
+    "Remettre par défaut": "Standard wiederherstellen",
+    "Personnaliser mes raccourcis ›": "Meine Verknüpfungen anpassen ›",
+    "Choisissez vos raccourcis": "Wählen Sie Ihre Verknüpfungen",
+    "Mettez vos rubriques préférées en haut de l'accueil. Facultatif.": "Setzen Sie Ihre Lieblingsrubriken oben auf die Startseite. Freiwillig.",
+    "Personnaliser": "Anpassen",
+    "Accueil remis par défaut": "Startseite auf Standard zurückgesetzt",
     " a écrit sur le Ponton": " hat im Ponton geschrieben",
     " ont écrit sur le Ponton": " haben im Ponton geschrieben",
     "+ Inviter un ami sur le Ponton": "+ Einen Freund zum Ponton einladen",
