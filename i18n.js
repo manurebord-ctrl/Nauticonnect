@@ -14,6 +14,8 @@
   /* textes exacts */
   var D = {
     /* ajouts 6 déc. 2026 */
+    "Carnet": "Logbuch",
+    "+ Inviter": "+ Einladen",
     "Votre avis et vos idées": "Ihre Meinung und Ideen",
     "Ouvrir": "Öffnen",
     "Lire": "Lesen",

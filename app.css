@@ -1582,3 +1582,9 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 
 /* déc. 2026 : en-tête allégé (le port est déjà dans la carte météo) */
 #heroCoord{display:none}
+
+/* déc. 2026 : Ponton, lien Inviter sous le bouton ; grille unique */
+.phc-act{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}
+.phc .phc-act .phc-inv{padding:4px 0 0;font-size:13px}
+.phc-foot[hidden]{display:none}
+.home-grid{margin-top:16px}
