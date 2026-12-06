@@ -14,6 +14,11 @@
   /* textes exacts */
   var D = {
     /* ajouts 6 déc. 2026 */
+    "Ouvrir": "Öffnen",
+    "Lire": "Lesen",
+    "Rejoindre": "Beitreten",
+    "Lancez la discussion !": "Starten Sie die Unterhaltung!",
+    "+ Inviter un ami": "+ Freund einladen",
     "Mes raccourcis": "Meine Verknüpfungen",
     "Vos rubriques préférées en haut de l'accueil": "Ihre Lieblingsrubriken oben auf der Startseite",
     "Touchez jusqu'à 4 rubriques : elles s'affichent en premier sur votre accueil. Facultatif, vous pouvez changer quand vous voulez.": "Tippen Sie bis zu 4 Rubriken an: Sie erscheinen zuerst auf Ihrer Startseite. Freiwillig, jederzeit änderbar.",

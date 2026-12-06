@@ -616,14 +616,15 @@ function renderHome() {
   Array.prototype.forEach.call(document.querySelectorAll("a.tile"), function (a) { a.classList.toggle("locked", !!NEEDS_AUTH[a.getAttribute("href").slice(1)] && !real()); }); var ph = document.querySelector(".p-how"); if (ph) ph.hidden = !!me();
   var op = openNow();
   var nm = Object.keys(P).length; $("stMembers").textContent = !sb ? "–" : nm; $("stMembers").classList.toggle("sk-in", !!sb && !nm); $("stMembers").nextElementSibling.textContent = nm === 1 ? "membre" : "membres"; $("stOpen").textContent = sb ? op.length : "–"; if ($("stOpenW")) $("stOpenW").hidden = !!sb && !op.length; if ($("stCnt")) $("stCnt").hidden = !sb; /* « 0 sur l'eau » masqué : plus accueillant en hiver */
-  renderFav(); renderJoinBar(nm); if ($("phcInv")) $("phcInv").hidden = !real(); renderPontonHome(); renderNudge();
+  renderFav(); renderJoinBar(nm); if ($("phcInv")) $("phcInv").hidden = !real(); renderNudge();
   var HS = $("heroStat"); HS.hidden = !sb || !nm; HS.textContent = ""; HS.appendChild(el("b", 0, String(nm))); HS.appendChild(document.createTextNode(" plaisancier" + (nm > 1 ? "s" : "") + " inscrit" + (nm > 1 ? "s" : "")));
   if (op.length) { HS.appendChild(el("i")); HS.appendChild(el("b", 0, String(op.length))); HS.appendChild(document.createTextNode(" sur l\u2019eau")); }
   var N = $("pNow"); N.textContent = "";
   var fo = real() ? friendIds().filter(function (id) { return P[id] && onWater(id); }) : [];
   fo.slice(0, 3).forEach(function (id, i) { var a = el("span", 0, initial(id)); a.style.background = AVC[i % AVC.length]; N.appendChild(putPhoto(a, id)); });
   if (!fo.length) N.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>';
-  $("pmT").textContent = fo.length === 1 ? ((P[fo[0]] && P[fo[0]].pseudo) || "Un ami") + " est sur le lac" : fo.length ? fo.length + " amis sur le lac" : "Le Ponton, le chat du lac";
+  renderPontonHome();
+  $("pmT").textContent = fo.length === 1 ? ((P[fo[0]] && P[fo[0]].pseudo) || "Un ami") + " est sur le lac" : fo.length ? fo.length + " amis sur le lac" : "Le Ponton";
   var c = $("ctaMain"), p = me();
   c.textContent = p ? "Hisser le pavillon" : "Rejoindre l'équipage"; c.href = p ? "#ponton" : real() ? "#profil" : "#compte";
   var n = activeAlerts().length; $("alertPill").hidden = !n; $("alertPill").textContent = n + " alerte" + (n > 1 ? "s" : "") + " active" + (n > 1 ? "s" : "");
@@ -637,29 +638,20 @@ function renderHome() {
 }
 /* ===== accueil : le Ponton en vedette (déc. 2026) ===== */
 function renderPontonHome() {
+  /* déc. 2026 : carte compacte sur 2 lignes ; on montre qui a écrit, sans le contenu, et sans compter le membre lui-même */
   var L = $("phcLast"), G = $("phcGo"), N = $("phcNew"); if (!L) return;
-  L.textContent = ""; L.className = "phc-last";
-  if (!real()) {
-    L.classList.add("blur"); L.href = "#compte";
-    [["M", "Quelqu'un sort demain vers Évian ?"], ["S", "Le vent tourne au Bouveret, prudence"], ["J", "Merci pour le coup de main au port !"]].forEach(function (x) { var r = el("span", "phc-row"); r.appendChild(el("span", "av", x[0])); r.appendChild(el("span", "phc-t", x[1])); L.appendChild(r); });
-    L.appendChild(el("span", "phc-lock", "Les plaisanciers discutent en ce moment"));
-    G.textContent = "Créer mon compte pour lire"; G.href = "#compte"; N.hidden = true; return;
-  }
-  L.href = G.href = "#ponton";
-  /* déc. 2026 : on montre qui discute, sans afficher le contenu des messages sur l'accueil */
-  var ms = SL.filter(function (m) { return !isBl(m.de); });
-  if (!ms.length) { L.appendChild(el("span", "phc-t mu", "Personne n'a encore écrit aujourd'hui. Lancez la discussion !")); G.textContent = "Écrire le premier message"; N.hidden = true; return; }
+  L.textContent = "";
+  if (!real()) { L.textContent = "Les plaisanciers discutent en ce moment"; G.textContent = "Rejoindre"; G.href = "#compte"; N.hidden = true; return; }
+  G.href = "#ponton";
+  var ms = SL.filter(function (m) { return !isBl(m.de) && m.de !== uid; });
+  var u = slUnread(); N.hidden = !u; N.textContent = u > 9 ? "9+" : String(u); G.textContent = u ? "Lire" : "Ouvrir";
+  if (!ms.length) { L.textContent = "Lancez la discussion !"; return; }
   var who = []; for (var i = ms.length - 1; i >= 0 && i >= ms.length - 30; i--) { if (who.indexOf(ms[i].de) < 0) who.push(ms[i].de); }
-  var nm = function (id) { return (P[id] && P[id].pseudo) || "Un plaisancier"; };
-  var r = el("span", "phc-row"), av = el("span", "phc-avs");
-  who.slice(0, 3).forEach(function (id) { av.appendChild(putPhoto(el("span", "av", initial(id)), id)); }); r.appendChild(av);
-  var tx = el("span", "phc-t phc-who"), n = who.length;
-  tx.appendChild(el("b", 0, n === 1 ? nm(who[0]) : n === 2 ? nm(who[0]) + " et " + nm(who[1]) : nm(who[0]) + ", " + nm(who[1]) + (n === 3 ? " et " + nm(who[2]) : " et " + (n - 2) + " autres")));
-  tx.appendChild(document.createTextNode(n === 1 ? " a écrit sur le Ponton" : " ont écrit sur le Ponton"));
-  tx.appendChild(el("small", "phc-when", "Dernier message " + ago(ms[ms.length - 1].t)));
-  r.appendChild(tx); L.appendChild(r);
-  var u = slUnread(); N.hidden = !u; N.textContent = u > 9 ? "9+" : String(u);
-  G.textContent = u ? (u > 1 ? "Lire les " + u + " nouveaux messages" : "Lire le nouveau message") : "Répondre";
+  var nm = function (id) { return (P[id] && P[id].pseudo) || "Un plaisancier"; }, n = who.length;
+  L.textContent = (n === 1 ? nm(who[0]) + " a écrit" : n === 2 ? nm(who[0]) + " et " + nm(who[1]) + " ont écrit" : nm(who[0]) + ", " + nm(who[1]) + " et " + (n - 2) + (n - 2 > 1 ? " autres" : " autre") + " ont écrit") + " · " + ago(ms[ms.length - 1].t);
+  /* photos des derniers à avoir écrit, sauf si des amis sont sur le lac */
+  var fo = friendIds().filter(function (id) { return P[id] && onWater(id); });
+  if (!fo.length) { var A = $("pNow"); A.textContent = ""; who.slice(0, 3).forEach(function (id, j) { var s = el("span", 0, initial(id)); s.style.background = AVC[j % AVC.length]; A.appendChild(putPhoto(s, id)); }); }
 }
 Array.prototype.forEach.call(document.querySelectorAll("[data-sal]"), function (a) { a.addEventListener("click", function () { if (a.getAttribute("href") === "#ponton") { waTab = "salon"; ls("nc-watab", "salon"); } }); });
 
