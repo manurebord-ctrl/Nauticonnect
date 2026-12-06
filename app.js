@@ -616,7 +616,7 @@ function renderHome() {
   Array.prototype.forEach.call(document.querySelectorAll("a.tile"), function (a) { a.classList.toggle("locked", !!NEEDS_AUTH[a.getAttribute("href").slice(1)] && !real()); }); var ph = document.querySelector(".p-how"); if (ph) ph.hidden = !!me();
   var op = openNow();
   var nm = Object.keys(P).length; $("stMembers").textContent = !sb ? "–" : nm; $("stMembers").classList.toggle("sk-in", !!sb && !nm); $("stMembers").nextElementSibling.textContent = nm === 1 ? "membre" : "membres"; $("stOpen").textContent = sb ? op.length : "–"; if ($("stOpenW")) $("stOpenW").hidden = !!sb && !op.length; if ($("stCnt")) $("stCnt").hidden = !sb || nm < 50; if ($("phcFoot")) $("phcFoot").hidden = !sb || nm < 50; /* déc. 2026 : nombre de membres affiché à partir de 50 */ /* « 0 sur l'eau » masqué : plus accueillant en hiver */
-  renderFav(); renderJoinBar(nm); if ($("phcInv")) $("phcInv").hidden = !real(); renderNudge();
+  renderFav(); renderSbWarn(); renderJoinBar(nm); if ($("phcInv")) $("phcInv").hidden = !real(); renderNudge();
   var HS = $("heroStat"); HS.hidden = !sb || !nm; HS.textContent = ""; HS.appendChild(el("b", 0, String(nm))); HS.appendChild(document.createTextNode(" plaisancier" + (nm > 1 ? "s" : "") + " inscrit" + (nm > 1 ? "s" : "")));
   if (op.length) { HS.appendChild(el("i")); HS.appendChild(el("b", 0, String(op.length))); HS.appendChild(document.createTextNode(" sur l\u2019eau")); }
   var N = $("pNow"); N.textContent = "";
@@ -739,6 +739,21 @@ function favOpen() { setTimeout(function () { var c = $("favCard"); if (!c) retu
 if ($("favLink")) $("favLink").addEventListener("click", favOpen);
 /* salon : 300 caractères pour les membres, 1000 pour l'admin (annonces @tous) — limite aussi vérifiée par la base */
 function slMax() { return isAdmin ? 1000 : 300; }
+/* déc. 2026 : Samsung Internet efface souvent la connexion et bloque les notifications → on guide vers Chrome */
+function renderSbWarn() {
+  var C = $("sbWarn"); if (!C) return;
+  C.hidden = !isSamsung() || Date.now() - (+ls("nc-sbwarn") || 0) < 14 * 864e5;
+}
+if ($("sbWarnGo")) $("sbWarnGo").onclick = function () {
+  var md = modal("Utiliser Nauticonnect avec Chrome"), bx = md.bx, twa = isTwa() || matchMedia("(display-mode: standalone)").matches;
+  bx.appendChild(el("p", "mu", "Samsung Internet efface souvent la connexion et bloque les alertes. Avec Chrome, vous restez connecté et recevez les SOS et l'alerte vaudaire."));
+  var ol = el("ol", "sb-steps");
+  (twa ? ["Ouvrez les Réglages du téléphone › Applications › Choisir les applications par défaut.", "Application de navigation : choisissez Chrome.", "Fermez complètement Nauticonnect, puis rouvrez-la.", "Connectez-vous une dernière fois, puis Profil › Notifications › Activer."]
+    : ["Ouvrez Chrome et allez sur nauticonnect.ch.", "Connectez-vous avec votre e-mail et votre mot de passe.", "Menu ⋮ › « Ajouter à l'écran d'accueil » (ou « Installer l'appli »).", "Supprimez l'ancienne icône Nauticonnect de Samsung Internet."]).forEach(function (t) { ol.appendChild(el("li", 0, t)); });
+  bx.appendChild(ol);
+  var ok = el("button", "btn", "J'ai compris"); ok.onclick = md.close; bx.appendChild(ok);
+};
+if ($("sbWarnX")) $("sbWarnX").onclick = function () { ls("nc-sbwarn", String(Date.now())); renderSbWarn(); };
 /* bannière animée */
 var heroRunning = false;
 function heroStart() { if (document.querySelector(".hero").classList.contains("photo")) return; if (!heroRunning && !$("v-accueil").hidden) { heroRunning = true; heroSize(); requestAnimationFrame(heroDraw); } }
@@ -3056,23 +3071,29 @@ function pushSave(s, prefs) {
 /* appli Play Store (TWA) : Android ouvre la page avec un referrer android-app://, on s'en souvient */
 try { if (/^android-app:\/\//.test(document.referrer)) ls("nc-twa", "1"); } catch (e) {}
 function isTwa() { return ls("nc-twa") === "1"; }
+function isSamsung() { return /SamsungBrowser/.test(navigator.userAgent); }
 function notifHelp() {
-  if (isTwa()) return "Autorisez-les dans les réglages du téléphone : Applications › Nauticonnect Léman › Notifications › Activer. Revenez ensuite ici et appuyez sur « Réparer les notifications ».";
-  return /SamsungBrowser/.test(navigator.userAgent)
-    ? "Autorisez-les dans Samsung Internet : menu ☰ › Paramètres › Sites et téléchargements › Notifications, puis autorisez Nauticonnect (et vérifiez Réglages du téléphone › Applications › Samsung Internet › Notifications)."
-    : "Autorisez-les dans les réglages du téléphone : Applications › Chrome › Notifications, puis dans Chrome : ⋮ › Paramètres › Paramètres des sites › Notifications.";
+  /* déc. 2026 : marche à suivre étape par étape selon le cas (appli Play Store, Chrome, Samsung Internet) */
+  if (isSamsung()) return "Samsung Internet bloque souvent les notifications de Nauticonnect. Le plus simple : mettez Chrome comme navigateur par défaut (Réglages du téléphone › Applications › Choisir les applications par défaut › Application de navigation › Chrome), puis rouvrez Nauticonnect et réactivez les notifications.";
+  if (isTwa() || matchMedia("(display-mode: standalone)").matches) return "Pour les débloquer :\n1. Réglages du téléphone › Applications › Nauticonnect Léman › Notifications › Autoriser.\n2. Si c'est encore bloqué : ouvrez Chrome › ⋮ › Paramètres › Paramètres des sites › Notifications, touchez nauticonnect.ch › Autoriser.\n3. Revenez ici et touchez « Réparer les notifications ».";
+  return "Pour les débloquer :\n1. Dans Chrome : ⋮ › Paramètres › Paramètres des sites › Notifications, touchez nauticonnect.ch › Autoriser.\n2. Réglages du téléphone › Applications › Chrome › Notifications › Autoriser.\n3. Revenez ici et touchez « Réparer les notifications ».";
 }
 /* une étape qui ne répond pas (fenêtre d'autorisation bloquée, etc.) ne doit pas laisser le bouton muet */
 function withTimeout(p, ms, what) { return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej(new Error("délai dépassé : " + what)); }, ms); })]); }
 function pushLog(log) { try { if (sb && real()) sb.from("push_diag").insert({ info: { log: log, ua: navigator.userAgent, standalone: matchMedia("(display-mode: standalone)").matches, auto: true } }).then(function () {}); } catch (e) {} }
+var pushBusy = false;
 function pushEnable(prefs) {
   if (!pushOk) { toast("Votre navigateur ne gère pas les notifications. Installez l'appli sur l'écran d'accueil."); pushLog(["navigateur non compatible"]); return; }
   if (!requireProfile(null, "Pour recevoir l'alerte vaudaire et les appels à l'aide sur votre téléphone, créez votre compte gratuit.")) return; ls("nc-push-off", "");
+  if (pushBusy) { toast("Une fenêtre s'affiche : touchez « Autoriser »."); return; }
+  pushBusy = true; setTimeout(function () { pushBusy = false; }, 25000);
   var log = ["autorisation avant : " + Notification.permission];
-  toast("Activation des notifications…");
+  toast(Notification.permission === "granted" ? "Activation des notifications…" : "Une fenêtre va s'afficher : touchez « Autoriser ».", 6000);
   withTimeout(Notification.requestPermission(), 20000, "fenêtre d'autorisation").then(function (p) {
     log.push("autorisation après : " + p);
-    if (p !== "granted") { pushLog(log); toast("Notifications bloquées. " + notifHelp(), 9000); notifUI(); return; }
+    pushBusy = false;
+    if (p === "default") { pushLog(log); toast("Vous n'avez pas répondu. Attention : si la demande est ignorée plusieurs fois, le téléphone la bloque. Réessayez et touchez « Autoriser ».", 9000); notifUI(); return; }
+    if (p !== "granted") { pushLog(log); toast("Notifications bloquées. Suivez les étapes affichées dans Profil.", 7000); notifUI(); return; }
     return withTimeout(swReg(), 15000, "service worker").then(function (r) { log.push("service worker : ok"); return r.pushManager.getSubscription().then(function (s) { return s || withTimeout(r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(CFG.vapid) }), 20000, "abonnement"); }); })
       .then(function (s) { log.push("abonnement : ok"); return pushSave(s, prefs && prefs.vent ? prefs : null); }).then(function () { log.push("enregistré : ok"); pushLog(log); toast(prefs && prefs.vent ? "Alerte vaudaire activée sur ce téléphone !" : "Notifications activées !"); renderVd(); });
   }).catch(function (e) {
@@ -3129,7 +3150,7 @@ $("nfFix").onclick = function () {
     send(); toast("Diagnostic terminé");
   }).catch(function (e) { step("ERREUR : " + (e && (e.name + " " + e.message) || e)); send(); });
 };
-$("nfTest").onclick = function () { sb.rpc("push_test").then(function (r) { toast(r.error ? "Test impossible." : "Notification de test envoyée…"); }); };
+$("nfTest").onclick = function () { sb.rpc("push_test").then(function (r) { toast(r.error ? "Test impossible." : "Test envoyé : il arrive dans quelques secondes. Pas de son ni de vibration ? Réglages du téléphone › Applications › Nauticonnect Léman › Notifications › choisissez « Alerte » (pas « Silencieux »).", 9000); }); };
 
 /* ================= INVITER UN AMI ================= */
 var INV_TXT = "Rejoins-moi sur Nauticonnect, l'appli des plaisanciers du Léman : chat, entraide en cas de panne, vent et météo du lac";

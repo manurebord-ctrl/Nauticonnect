@@ -14,6 +14,11 @@
   /* textes exacts */
   var D = {
     /* ajouts 6 déc. 2026 */
+    "Vous utilisez Samsung Internet": "Sie verwenden Samsung Internet",
+    "Il peut vous déconnecter et bloquer les alertes. Pour que tout fonctionne, utilisez Chrome.": "Er kann Sie abmelden und Warnungen blockieren. Damit alles funktioniert, verwenden Sie Chrome.",
+    "Comment faire ?": "Wie geht das?",
+    "Utiliser Nauticonnect avec Chrome": "Nauticonnect mit Chrome verwenden",
+    "J'ai compris": "Verstanden",
     "Ouvrez Mes sorties (accueil ou menu) et touchez « Démarrer ma sortie » en partant.": "Öffnen Sie Meine Ausfahrten (Startseite oder Menü) und tippen Sie beim Ablegen auf « Ausfahrt starten ».",
     "Carnet": "Logbuch",
     "+ Inviter": "+ Einladen",
