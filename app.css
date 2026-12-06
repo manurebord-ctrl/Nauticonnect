@@ -1524,3 +1524,16 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 .more-rub>summary small{color:var(--mu);font-size:.9rem}
 .more-rub>.grid{margin-top:10px}
 .ng-x{border:0;background:none;box-shadow:none}
+
+/* déc. 2026 : accueil allégé */
+.cond{margin-bottom:12px}
+.phc-go{margin-bottom:4px}
+.phc-inv{display:block;width:100%;background:none;border:0;color:#F2C230;font:700 15px var(--fb);padding:10px 12px 14px;cursor:pointer}
+.phc-inv[hidden]{display:none}
+.nudge{gap:2px;padding:12px 40px 12px 16px;border-width:1.5px}
+.nudge b{font-size:1rem}
+.ng-k{font-size:12.5px}
+.ng-s{font-size:.9rem;line-height:1.35}
+.ng-b{margin-top:6px;align-self:flex-start;color:var(--ac);font-weight:700;text-decoration:none;font-size:.95rem;padding:4px 0}
+.ng-x{top:6px;right:6px}
+.ng-b::after{content:" ›"}

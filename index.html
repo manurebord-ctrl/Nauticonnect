@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;600;700&family=IBM+Plex+Mono:wght@500&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=156">
+<link rel="stylesheet" href="app.css?v=157">
 </head>
 <body>
 <div id="ncIntro" class="nci" hidden aria-hidden="true"><div class="nci-w"><svg class="nci-wheel" viewBox="0 0 260 260" aria-hidden="true"><g stroke="#B07A3E" stroke-width="9" stroke-linecap="round"><line x1="130.0" y1="64.0" x2="130.0" y2="18.0"/><line x1="176.7" y1="83.3" x2="209.2" y2="50.8"/><line x1="196.0" y1="130.0" x2="242.0" y2="130.0"/><line x1="176.7" y1="176.7" x2="209.2" y2="209.2"/><line x1="130.0" y1="196.0" x2="130.0" y2="242.0"/><line x1="83.3" y1="176.7" x2="50.8" y2="209.2"/><line x1="64.0" y1="130.0" x2="18.0" y2="130.0"/><line x1="83.3" y1="83.3" x2="50.8" y2="50.8"/></g><g fill="#C9934F" stroke="#7A4E22" stroke-width="2"><ellipse cx="130.0" cy="9.0" rx="7" ry="10" transform="rotate(0 130.0 9.0)"/><ellipse cx="215.6" cy="44.4" rx="7" ry="10" transform="rotate(45 215.6 44.4)"/><ellipse cx="251.0" cy="130.0" rx="7" ry="10" transform="rotate(90 251.0 130.0)"/><ellipse cx="215.6" cy="215.6" rx="7" ry="10" transform="rotate(135 215.6 215.6)"/><ellipse cx="130.0" cy="251.0" rx="7" ry="10" transform="rotate(180 130.0 251.0)"/><ellipse cx="44.4" cy="215.6" rx="7" ry="10" transform="rotate(225 44.4 215.6)"/><ellipse cx="9.0" cy="130.0" rx="7" ry="10" transform="rotate(270 9.0 130.0)"/><ellipse cx="44.4" cy="44.4" rx="7" ry="10" transform="rotate(315 44.4 44.4)"/></g><circle cx="130" cy="130" r="94" fill="none" stroke="#7A4E22" stroke-width="16"/><circle cx="130" cy="130" r="94" fill="none" stroke="#C9934F" stroke-width="10"/><circle cx="130" cy="130" r="94" fill="none" stroke="#E2B878" stroke-width="2" stroke-dasharray="4 10"/><circle cx="130" cy="130" r="68" fill="none" stroke="#C9934F" stroke-width="6"/></svg><img src="icon-512.png" alt=""></div><b>Nauticonnect Léman</b><span>46°24′N 6°51′E · LE LÉMAN</span></div>
@@ -53,11 +53,10 @@
 </header>
 <a class="sosbar" href="#panne"><span class="sos-k" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#fff" stroke-width="22"/><circle cx="50" cy="50" r="40" fill="none" stroke="#E23B22" stroke-width="22" stroke-dasharray="31.4 31.4" stroke-dashoffset="15.7"/><circle cx="50" cy="50" r="51" fill="none" stroke="#8E1F0F" stroke-width="1.5"/><circle cx="50" cy="50" r="29" fill="none" stroke="#8E1F0F" stroke-width="1.5"/><circle cx="50" cy="50" r="28" fill="#fff"/><text x="50" y="58" text-anchor="middle" font-size="22" font-weight="800" fill="#C8341A" font-family="Arial,sans-serif">SOS</text></svg></span><span><b>En panne ou en difficulté</b><span class="s">Demander de l'aide ou signaler un bateau en difficulté</span></span><span class="arr" aria-hidden="true">›</span></a>
 <div class="joinbar" id="joinBar" hidden><div><b id="joinTxt">Rejoignez les plaisanciers du Léman</b><span>Compte gratuit : chat, offres membres chez les restos partenaires, alerte vaudaire sur votre téléphone.</span></div><div class="jb-row"><a class="btn" id="joinGo" href="#compte">Créer mon compte</a><button class="linkb" id="joinLater">Plus tard</button></div></div>
-<div class="card phc" id="pontonHome"><a class="phc-hd" href="#ponton" data-sal><span class="pm-av" id="pNow"></span><span class="pm-tx"><b id="pmT">Le Ponton, le chat du lac</b><span class="pm-s"><span id="stCnt"><b id="stMembers" class="sk-in"></b> <span>membres</span><span id="stOpenW"> · <b id="stOpen" class="sk-in"></b> sur l'eau</span></span></span></span><span class="phc-new" id="phcNew" hidden></span></a><a class="phc-last" id="phcLast" href="#ponton" data-sal></a><a class="btn phc-go" id="phcGo" href="#ponton" data-sal>Répondre</a></div>
+<div class="card phc" id="pontonHome"><a class="phc-hd" href="#ponton" data-sal><span class="pm-av" id="pNow"></span><span class="pm-tx"><b id="pmT">Le Ponton, le chat du lac</b><span class="pm-s"><span id="stCnt"><b id="stMembers" class="sk-in"></b> <span>membres</span><span id="stOpenW"> · <b id="stOpen" class="sk-in"></b> sur l'eau</span></span></span></span><span class="phc-new" id="phcNew" hidden></span></a><a class="phc-last" id="phcLast" href="#ponton" data-sal></a><a class="btn phc-go" id="phcGo" href="#ponton" data-sal>Répondre</a><button class="phc-inv" id="phcInv" data-invite hidden>+ Inviter un ami sur le Ponton</button></div>
 
 <a class="cond" id="condHome" href="#meteo" hidden><span class="cond-w" id="condW"></span><span class="cond-tx"><b id="condT"></b><small id="condS"></small></span><span class="arr" aria-hidden="true">›</span></a>
-<div class="card nudge" id="nudge" hidden><span class="ng-k" id="ngK"></span><b id="ngT"></b><span class="ng-s" id="ngS"></span><a class="btn sm ng-b" id="ngB" href="#"></a><button class="nw-x ng-x" id="ngX" aria-label="Fermer">✕</button></div>
-<button class="am-inv pm-inv2 home-inv" id="homeInv" data-invite hidden>Inviter un ami sur Nauticonnect<span aria-hidden="true">›</span></button>
+<div class="card nudge" id="nudge" hidden><span class="ng-k" id="ngK"></span><b id="ngT"></b><span class="ng-s" id="ngS"></span><a class="ng-b" id="ngB" href="#"></a><button class="nw-x ng-x" id="ngX" aria-label="Fermer">✕</button></div>
 <div class="card nwcard" id="nwHome" hidden><span class="nw-k">Nouveau</span><b id="nwT"></b><span id="nwS"></span><strong id="nwB" hidden></strong><div class="nw-row"><a class="btn sm" id="nwGo" href="#">Découvrir</a><button class="nw-x" id="nwX" aria-label="Fermer">✕</button></div></div>
 <h2 class="sec">Sur l'eau</h2>
 <div class="grid">
@@ -763,11 +762,11 @@
 <a data-v="profil" href="#profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>Profil</a>
 </nav>
 
-<script src="i18n.js?v=79"></script>
+<script src="i18n.js?v=80"></script>
 <script src="config.js?v=40"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.78.0"></script>
 <script>if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.78.0/dist/umd/supabase.js"><\/script>')</script>
-<script src="app.js?v=213"></script>
+<script src="app.js?v=214"></script>
 <script src="noel.js?v=3"></script>
 </body>
 </html>

@@ -616,7 +616,7 @@ function renderHome() {
   Array.prototype.forEach.call(document.querySelectorAll("a.tile"), function (a) { a.classList.toggle("locked", !!NEEDS_AUTH[a.getAttribute("href").slice(1)] && !real()); }); var ph = document.querySelector(".p-how"); if (ph) ph.hidden = !!me();
   var op = openNow();
   var nm = Object.keys(P).length; $("stMembers").textContent = !sb ? "–" : nm; $("stMembers").classList.toggle("sk-in", !!sb && !nm); $("stMembers").nextElementSibling.textContent = nm === 1 ? "membre" : "membres"; $("stOpen").textContent = sb ? op.length : "–"; if ($("stOpenW")) $("stOpenW").hidden = !!sb && !op.length; if ($("stCnt")) $("stCnt").hidden = !sb; /* « 0 sur l'eau » masqué : plus accueillant en hiver */
-  renderJoinBar(nm); if ($("homeInv")) $("homeInv").hidden = !real(); renderPontonHome(); renderNudge();
+  renderJoinBar(nm); if ($("phcInv")) $("phcInv").hidden = !real(); renderPontonHome(); renderNudge();
   var HS = $("heroStat"); HS.hidden = !sb || !nm; HS.textContent = ""; HS.appendChild(el("b", 0, String(nm))); HS.appendChild(document.createTextNode(" plaisancier" + (nm > 1 ? "s" : "") + " inscrit" + (nm > 1 ? "s" : "")));
   if (op.length) { HS.appendChild(el("i")); HS.appendChild(el("b", 0, String(op.length))); HS.appendChild(document.createTextNode(" sur l\u2019eau")); }
   var N = $("pNow"); N.textContent = "";
@@ -685,15 +685,19 @@ function ngList() {
     if (nw) L.push({ id: "bienvenue-" + nw.id, k: "Nouveau sur Nauticonnect", t: "Bienvenue à " + nw.pseudo, s: (subOf(nw) ? subOf(nw) + " · " : "") + "Dites-lui bonjour sur le Ponton.", b: "Souhaiter la bienvenue", go: "ponton", tab: "salon" }); }
   /* un ami sur l'eau */
   if (real()) { var fo = friendIds().filter(function (id) { return P[id] && onWater(id); }); if (fo.length) L.push({ id: "ami", k: "Sur le lac en ce moment", t: fo.length === 1 ? P[fo[0]].pseudo + " est sur le lac" : fo.length + " amis sont sur le lac", s: "Allez voir où ils sont et dites-leur bonjour.", b: "Voir qui est sur l'eau", go: "ponton", tab: "eau" }); }
-  return L.filter(function (x) { return ls("nc-ngx-" + x.id) !== td; });
+  L = L.filter(function (x) { return ls("nc-ngx-" + x.id) !== td; });
+  /* astuce de la semaine ou carte publiée par l'admin : la carte admin passe en premier */
+  var w = typeof nwShow === "function" ? nwShow() : null;
+  if (w) { var it = { id: "nw", nw: true, k: w.k || "Nouveau", t: w.t, s: (w.s || "") + (w.b ? (w.s ? " · " : "") + w.b : ""), b: "Découvrir", go: w.go || "aide" }; if (String(w.id).indexOf("tip-") === 0) L.push(it); else return [it]; }
+  return L;
 }
 function renderNudge() {
   var C = $("nudge"); if (!C) return;
   var L = ngList(); NGCUR = L.length ? L[(NGI || 0) % L.length] : null; C.hidden = !NGCUR; if (!NGCUR) return;
   C.dataset.k = NGCUR.id; $("ngK").textContent = NGCUR.k; $("ngT").textContent = NGCUR.t; $("ngS").textContent = NGCUR.s; $("ngB").textContent = NGCUR.b; $("ngB").href = "#" + NGCUR.go;
 }
-if ($("ngB")) $("ngB").onclick = function () { if (NGCUR && NGCUR.tab) { waTab = NGCUR.tab; ls("nc-watab", NGCUR.tab); } };
-if ($("ngX")) $("ngX").onclick = function () { if (NGCUR) ls("nc-ngx-" + NGCUR.id, today()); renderNudge(); };
+if ($("ngB")) $("ngB").onclick = function () { if (NGCUR && NGCUR.tab) { waTab = NGCUR.tab; ls("nc-watab", NGCUR.tab); } if (NGCUR && NGCUR.nw) nwClose(); };
+if ($("ngX")) $("ngX").onclick = function () { if (!NGCUR) return; if (NGCUR.nw) nwClose(); else ls("nc-ngx-" + NGCUR.id, today()); renderNudge(); };
 /* bannière animée */
 var heroRunning = false;
 function heroStart() { if (document.querySelector(".hero").classList.contains("photo")) return; if (!heroRunning && !$("v-accueil").hidden) { heroRunning = true; heroSize(); requestAnimationFrame(heroDraw); } }
@@ -759,7 +763,7 @@ function nwShow() {
 function nwGet() { try { var o = JSON.parse(REG.nouveau || "null"); return o && o.t ? o : null; } catch (e) { return null; } }
 function renderNw() {
   var c = $("nwHome"); if (!c) return;
-  var w = nwShow(); NWCUR = w; c.hidden = !w;
+  var w = nwShow(); NWCUR = w; c.hidden = true; /* déc. 2026 : affichée dans la carte « coup de pouce » (une seule carte à la fois) */ if (typeof renderNudge === "function" && $("nudge")) try { renderNudge(); } catch (e) {}
   if (w) { c.querySelector(".nw-k").textContent = w.k || "Nouveau"; $("nwT").textContent = w.t; $("nwS").textContent = w.s || ""; $("nwS").hidden = !w.s; $("nwB").textContent = w.b || ""; $("nwB").hidden = !w.b; $("nwGo").href = "#" + (w.go || "aide"); }
   var o = nwGet();
   if ($("nwInT") && document.activeElement !== $("nwInT") && document.activeElement !== $("nwInS")) { $("nwInT").value = o ? o.t : ""; $("nwInS").value = o ? o.s || "" : ""; if ($("nwInB")) $("nwInB").value = o ? o.b || "" : ""; if (o && o.go) $("nwInGo").value = o.go; }
