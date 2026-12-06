@@ -737,6 +737,8 @@ if ($("favReset")) $("favReset").onclick = function () { favSet([]); toast("Accu
 if ($("favCard")) $("favCard").addEventListener("toggle", favListDraw);
 function favOpen() { setTimeout(function () { var c = $("favCard"); if (!c) return; c.open = true; favListDraw(); c.scrollIntoView({ behavior: "smooth", block: "start" }); }, 350); }
 if ($("favLink")) $("favLink").addEventListener("click", favOpen);
+/* salon : 300 caractères pour les membres, 1000 pour l'admin (annonces @tous) — limite aussi vérifiée par la base */
+function slMax() { return isAdmin ? 1000 : 300; }
 /* bannière animée */
 var heroRunning = false;
 function heroStart() { if (document.querySelector(".hero").classList.contains("photo")) return; if (!heroRunning && !$("v-accueil").hidden) { heroRunning = true; heroSize(); requestAnimationFrame(heroDraw); } }
@@ -1422,7 +1424,7 @@ function typShow(f) {
 $("pvIn").addEventListener("input", function () { if (this.value.trim()) typSend(); });
 $("pvBar").onsubmit = function (e) { e.preventDefault(); var i = $("pvIn"), v = i.value; if (!openWith || !v.trim()) return; i.value = ""; sendMsg(openWith, v); };
 $("slBar").onsubmit = function (e) {
-  e.preventDefault(); var i = $("slIn"), v = i.value.trim().slice(0, 300); if (!v || sending) return; sending = true;
+  e.preventDefault(); var i = $("slIn"), v = i.value.trim().slice(0, slMax()); if (!v || sending) return; sending = true;
   sb.from("salon").insert({ txt: v, cites: citesOf(v), tous: isTous(v), reponse: replyTo.salon ? replyTo.salon.id : null }).then(function (r) {
     sending = false;
     if (r.error) { toast(/rapide/.test(r.error.message || "") ? "Doucement, un message toutes les 3 secondes." : "Message non envoyé."); return; }
@@ -1552,7 +1554,7 @@ function viewPhoto(src) {
 }
 $("slPhIn").onchange = function () {
   var f = this.files && this.files[0]; this.value = ""; if (!f || !me()) return;
-  var i = $("slIn"), cap = i.value.trim().slice(0, 300), path = uid + "/salon-" + Date.now() + ".jpg"; toast("Envoi de la photo…");
+  var i = $("slIn"), cap = i.value.trim().slice(0, slMax()), path = uid + "/salon-" + Date.now() + ".jpg"; toast("Envoi de la photo…");
   shrink(f, 1400).then(function (blob) { return sb.storage.from("photos").upload(path, blob, { contentType: "image/jpeg" }); })
     .then(function (r) { if (r.error) throw r.error; return sb.from("salon").insert({ txt: cap, photo: path, cites: citesOf(cap), tous: isTous(cap), reponse: replyTo.salon ? replyTo.salon.id : null }); })
     .then(function (r) { if (r.error) throw r.error; i.value = ""; slTags = {}; load("salon").then(function () { slBottom(true); }); })
@@ -5375,7 +5377,7 @@ function mbDelete(m, b) {
 var VIEWN = { admin: "Admin (modérateur)", membre: "Membre", invite: "Invité sans compte" }, VIEWS2 = { membre: "membre", invite: "invité" };
 function applyView() {
   if (!realAdmin) viewAs = "admin";
-  isAdmin = realAdmin && viewAs === "admin";
+  isAdmin = realAdmin && viewAs === "admin"; if ($("slIn")) $("slIn").maxLength = slMax();
   var bar = $("vwBar");
   if (bar) { bar.hidden = !preview(); $("pvTxt").textContent = "Aperçu " + (VIEWS2[viewAs] || ""); }
   document.documentElement.classList.toggle("previewing", preview());
