@@ -14,6 +14,7 @@
   /* textes exacts */
   var D = {
     /* ajouts 6 déc. 2026 */
+    "Ouvrez Mes sorties (accueil ou menu) et touchez « Démarrer ma sortie » en partant.": "Öffnen Sie Meine Ausfahrten (Startseite oder Menü) und tippen Sie beim Ablegen auf « Ausfahrt starten ».",
     "Carnet": "Logbuch",
     "+ Inviter": "+ Einladen",
     "Votre avis et vos idées": "Ihre Meinung und Ideen",

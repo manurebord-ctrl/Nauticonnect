@@ -206,7 +206,7 @@
 <label class="l" for="nwInT">Titre</label><input class="f" id="nwInT" maxlength="60" placeholder="Nouveau : le carnet de bord">
 <label class="l" for="nwInS">Texte</label><textarea class="f" id="nwInS" rows="3" maxlength="200"></textarea>
 <label class="l" for="nwInB">Phrase en gras (facultatif)</label><input class="f" id="nwInB" maxlength="140" placeholder="Merci de votre aide pendant la période de test !">
-<label class="l" for="nwInGo">Le bouton « Découvrir » ouvre</label><select class="f" id="nwInGo"><option value="carnet">Carnet de bord</option><option value="sorties">Places à bord</option><option value="ports">Ports et carburant</option><option value="meteo">Météo</option><option value="boussole">Boussole</option><option value="ponton">Le Ponton</option><option value="location">Louer un bateau</option><option value="restos">Escales et restos</option><option value="panne">SOS</option><option value="profil">Profil (alertes vent)</option><option value="evenements">Événements</option><option value="aide">Mode d'emploi</option></select>
+<label class="l" for="nwInGo">Le bouton « Découvrir » ouvre</label><select class="f" id="nwInGo"><option value="carnet">Mes sorties</option><option value="sorties">Places à bord</option><option value="ports">Ports et carburant</option><option value="meteo">Météo</option><option value="boussole">Boussole</option><option value="ponton">Le Ponton</option><option value="location">Louer un bateau</option><option value="restos">Escales et restos</option><option value="panne">SOS</option><option value="profil">Profil (alertes vent)</option><option value="evenements">Événements</option><option value="aide">Mode d'emploi</option></select>
 <div class="row" style="margin-top:10px"><button class="btn g sm" id="nwOff" type="button">Retirer la carte</button><button class="btn sm" id="nwSave" type="button">Publier</button></div></details>
 <details class="card acc" id="phBtn" hidden><summary><b>Bannière de l'accueil</b><span class="mu">Admin · photo en haut de l'appli, pour tout le monde</span></summary>
 <div class="mu" style="margin:4px 0 10px">Choisissez une photo en format paysage. Elle remplace l'image en haut de l'accueil pour tous les membres.</div>
@@ -609,7 +609,7 @@
 </section>
 <section id="v-carnet" hidden>
 <div class="hd"><a class="back" href="#">← Accueil</a></div>
-<h1 class="ph1">Carnet de bord</h1>
+<h1 class="ph1">Mes sorties</h1>
 <p class="lead">Enregistrez vos sorties : trajet, distance, vitesse. Gardez-les pour vous ou partagez-les avec les membres.</p>
 <div class="card cb-live">
 <div class="cb-stats"><div><b id="cbKm">0,0</b><span>km</span></div><div><b id="cbDur">0:00</b><span>durée</span></div><div><b id="cbV">0,0</b><span>nœuds</span></div><div><b id="cbVx">0,0</b><span>max (nœuds)</span></div></div>
@@ -745,7 +745,7 @@
 <div id="mnBg" hidden></div>
 <aside id="mnDr" hidden aria-label="Menu">
 <div class="mnhd"><b>Nauti<span>connect</span></b><button id="mnX" aria-label="Fermer">✕</button></div>
-<div class="mnt">Sur l'eau</div><a href="#ports">Ports</a><a href="#webcams">Webcams</a><a href="#vitesse">Vitesse</a><a href="#boussole">Boussole</a><a href="#carnet">Carnet de bord</a>
+<div class="mnt">Sur l'eau</div><a href="#ports">Ports</a><a href="#webcams">Webcams</a><a href="#vitesse">Vitesse</a><a href="#boussole">Boussole</a><a href="#carnet">Mes sorties</a>
 <div class="mnt">Entre membres</div><a href="#sorties">Places à bord</a><button type="button" class="mngrp" id="mnLoc" aria-expanded="false">Louer un bateau<span aria-hidden="true">›</span></button><div class="mnsub" id="mnLocSub" hidden><a href="#location">Voir les bateaux à louer</a><a href="#suivi" id="mnSv">J'ai loué un bateau : scanner le QR</a></div><a href="#annonces">À vendre</a><a href="#evenements">Événements</a><a href="#restos">Escales</a>
 <div class="mnt">Découvrir</div><a href="#noeuds">Nœuds</a><a href="#epaves">Épaves</a>
 <div class="mnt">Aide</div><a href="#aide">Mode d'emploi</a><a href="#avis">Votre avis et vos idées</a><a href="#admin" id="mnAdm" hidden>Espace modérateur</a>
@@ -760,11 +760,11 @@
 <a data-v="profil" href="#profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>Profil</a>
 </nav>
 
-<script src="i18n.js?v=85"></script>
+<script src="i18n.js?v=86"></script>
 <script src="config.js?v=40"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.78.0"></script>
 <script>if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.78.0/dist/umd/supabase.js"><\/script>')</script>
-<script src="app.js?v=223"></script>
+<script src="app.js?v=224"></script>
 <script src="noel.js?v=3"></script>
 </body>
 </html>
