@@ -1483,3 +1483,13 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 .wxp .wxref-in,.wxp>h3{padding:0}.wxp h3{font-size:16px;margin:16px 0 8px}
 #v-meteo.wxon>.hd .back{display:none}#v-meteo.wxon .wxp-hd{margin-top:-52px;margin-left:52px;height:40px;display:flex;align-items:center}
 .wa-sw .wa-swdel{visibility:hidden}.wa-sw.sw-on .wa-swdel{visibility:visible}
+
+/* déc. 2026 : fenêtre d'accueil des visiteurs et invitation */
+.js-list{list-style:none;padding:0;margin:4px 0 16px;display:flex;flex-direction:column;gap:10px}
+.js-list li{border:2px solid var(--ac);border-radius:14px;padding:10px 14px}
+.js-list b{display:block;font-size:1rem}
+.js-list span{color:var(--mu);font-size:.92rem}
+.js-later{display:block;margin:12px auto 0}
+.ph-box .btn{display:block;text-align:center}
+.inv-qr-t{margin-top:18px}
+.home-inv{margin-top:14px}

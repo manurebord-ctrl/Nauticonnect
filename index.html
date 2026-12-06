@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;600;700&family=IBM+Plex+Mono:wght@500&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=153">
+<link rel="stylesheet" href="app.css?v=154">
 </head>
 <body>
 <div id="ncIntro" class="nci" hidden aria-hidden="true"><div class="nci-w"><svg class="nci-wheel" viewBox="0 0 260 260" aria-hidden="true"><g stroke="#B07A3E" stroke-width="9" stroke-linecap="round"><line x1="130.0" y1="64.0" x2="130.0" y2="18.0"/><line x1="176.7" y1="83.3" x2="209.2" y2="50.8"/><line x1="196.0" y1="130.0" x2="242.0" y2="130.0"/><line x1="176.7" y1="176.7" x2="209.2" y2="209.2"/><line x1="130.0" y1="196.0" x2="130.0" y2="242.0"/><line x1="83.3" y1="176.7" x2="50.8" y2="209.2"/><line x1="64.0" y1="130.0" x2="18.0" y2="130.0"/><line x1="83.3" y1="83.3" x2="50.8" y2="50.8"/></g><g fill="#C9934F" stroke="#7A4E22" stroke-width="2"><ellipse cx="130.0" cy="9.0" rx="7" ry="10" transform="rotate(0 130.0 9.0)"/><ellipse cx="215.6" cy="44.4" rx="7" ry="10" transform="rotate(45 215.6 44.4)"/><ellipse cx="251.0" cy="130.0" rx="7" ry="10" transform="rotate(90 251.0 130.0)"/><ellipse cx="215.6" cy="215.6" rx="7" ry="10" transform="rotate(135 215.6 215.6)"/><ellipse cx="130.0" cy="251.0" rx="7" ry="10" transform="rotate(180 130.0 251.0)"/><ellipse cx="44.4" cy="215.6" rx="7" ry="10" transform="rotate(225 44.4 215.6)"/><ellipse cx="9.0" cy="130.0" rx="7" ry="10" transform="rotate(270 9.0 130.0)"/><ellipse cx="44.4" cy="44.4" rx="7" ry="10" transform="rotate(315 44.4 44.4)"/></g><circle cx="130" cy="130" r="94" fill="none" stroke="#7A4E22" stroke-width="16"/><circle cx="130" cy="130" r="94" fill="none" stroke="#C9934F" stroke-width="10"/><circle cx="130" cy="130" r="94" fill="none" stroke="#E2B878" stroke-width="2" stroke-dasharray="4 10"/><circle cx="130" cy="130" r="68" fill="none" stroke="#C9934F" stroke-width="6"/></svg><img src="icon-512.png" alt=""></div><b>Nauticonnect Léman</b><span>46°24′N 6°51′E · LE LÉMAN</span></div>
@@ -55,6 +55,7 @@
 <div class="joinbar" id="joinBar" hidden><div><b id="joinTxt">Rejoignez les plaisanciers du Léman</b><span>Compte gratuit : chat, offres membres chez les restos partenaires, alerte vaudaire sur votre téléphone.</span></div><div class="jb-row"><a class="btn" id="joinGo" href="#compte">Créer mon compte</a><button class="linkb" id="joinLater">Plus tard</button></div></div>
 
 <a class="cond" id="condHome" href="#meteo" hidden><span class="cond-w" id="condW"></span><span class="cond-tx"><b id="condT"></b><small id="condS"></small></span><span class="arr" aria-hidden="true">›</span></a>
+<button class="am-inv pm-inv2 home-inv" id="homeInv" data-invite hidden>Inviter un ami sur Nauticonnect<span aria-hidden="true">›</span></button>
 <div class="card nwcard" id="nwHome" hidden><span class="nw-k">Nouveau</span><b id="nwT"></b><span id="nwS"></span><strong id="nwB" hidden></strong><div class="nw-row"><a class="btn sm" id="nwGo" href="#">Découvrir</a><button class="nw-x" id="nwX" aria-label="Fermer">✕</button></div></div>
 <h2 class="sec">Sur l'eau</h2>
 <div class="grid">
@@ -77,7 +78,6 @@
 <a class="tile t-lake" href="#location"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16l2 4h14l2-4z"/><path d="M12 3v11M12 4l6 8h-6"/><path d="M9 9l-3 5h6"/></svg></span><span class="tt">Louer un bateau</span><span class="ts">Réservez chez les loueurs du lac</span></a><a class="tile t-sun" href="#annonces"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg></span><span class="tt">À vendre</span><span class="ts">Matériel nautique</span></a><a class="tile t-sky" href="#evenements"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 13.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z"/></svg></span><span class="tt">Événements</span><span class="ts">Fêtes et rendez-vous au bord du lac</span></a><a class="tile t-deep" href="#vitesse"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 18a8.5 8.5 0 1 1 15 0"/><path d="M12 14l4-5"/><circle cx="12" cy="14" r="1"/></svg></span><span class="tt">Vitesse</span><span class="ts">Nœuds, cap, milles</span></a><a class="tile t-deep" href="#noeuds"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8c4-4 8 0 8 4s4 8 8 4"/><path d="M4 16c4 4 8 0 8-4s4-8 8-4"/></svg></span><span class="tt">Nœuds</span><span class="ts">12 nœuds marins</span></a><a class="tile t-deep" href="#epaves"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M12 7v14M8.5 11h7M5 14c.4 3.8 3.3 7 7 7s6.6-3.2 7-7"/></svg></span><span class="tt">Épaves</span><span class="ts">Carte et histoire</span></a>
 </div>
 <a class="pmini" href="#ponton"><span class="pm-av" id="pNow"></span><span class="pm-tx"><b id="pmT">Mes amis sur le lac</b><span class="pm-s"><span id="stCnt"><b id="stMembers" class="sk-in"></b> <span>membres</span><span id="stOpenW"> · <b id="stOpen" class="sk-in"></b> sur l'eau</span> · </span>ouvrir le chat</span></span><span class="arr" aria-hidden="true">›</span></a>
-<button class="am-inv pm-inv2" data-invite>Inviter un ami sur Nauticonnect<span aria-hidden="true">›</span></button>
 
 <section class="feed" id="feedBox" hidden>
 <h2 class="sec">Sur le lac en ce moment</h2>
@@ -761,11 +761,11 @@
 <a data-v="profil" href="#profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>Profil</a>
 </nav>
 
-<script src="i18n.js?v=76"></script>
+<script src="i18n.js?v=77"></script>
 <script src="config.js?v=40"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.78.0"></script>
 <script>if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.78.0/dist/umd/supabase.js"><\/script>')</script>
-<script src="app.js?v=210"></script>
+<script src="app.js?v=211"></script>
 <script src="noel.js?v=3"></script>
 </body>
 </html>

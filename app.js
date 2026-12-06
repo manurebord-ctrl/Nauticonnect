@@ -569,15 +569,29 @@ function renderChip() {
 }
 var AVC = ["#f29a5b", "#9fe3c4", "#a9c8f5", "#f5d07a", "#e9a8d0", "#c7b8f5"];
 function openNow() { var l = Date.now() - 2 * 36e5; return O.filter(function (x) { return ts(x.maj) > l; }); }
-/* visites sans compte : à partir de la 3e journée, petit bandeau d'invitation */
+/* visites sans compte : bandeau d'invitation dès la 1re visite (déc. 2026 ; avant : à partir de la 3e journée) */
 (function () { var d = new Date().toISOString().slice(0, 10); if (ls("nc-vday") !== d) { ls("nc-vday", d); ls("nc-visits", String((+ls("nc-visits") || 0) + 1)); } })();
 function renderJoinBar(nm) {
   var J = $("joinBar"); if (!J) return;
   var later = +ls("nc-join-later") || 0;
-  J.hidden = !sb || real() || (+ls("nc-visits") || 0) < 3 || Date.now() - later < 7 * 864e5;
+  J.hidden = !sb || real() || Date.now() - later < 3 * 864e5;
   if (J.hidden) return;
   $("joinTxt").textContent = nm >= 10 ? "Rejoignez les " + nm + " plaisanciers du Léman" : "Rejoignez les plaisanciers du Léman";
 }
+/* visiteur sans compte : après 40 s, une fenêtre montre ce que le compte gratuit apporte (au plus une fois tous les 3 jours) */
+setTimeout(function joinSheet() {
+  if (!sb || real() || preview()) return;
+  if (Date.now() - (+ls("nc-join-sheet") || 0) < 3 * 864e5) return;
+  if (document.querySelector(".ph-ov") || location.hash === "#compte" || document.hidden || ($("ncEntry") && !$("ncEntry").hidden)) { setTimeout(joinSheet, 20000); return; }
+  ls("nc-join-sheet", String(Date.now()));
+  var md = modal("Bienvenue sur Nauticonnect"), bx = md.bx;
+  bx.appendChild(el("p", "mu", "Avec un compte gratuit, vous profitez de tout :"));
+  var u = el("ul", "js-list");
+  [["Le Ponton", "Discutez avec les plaisanciers du Léman"], ["Entraide en cas de panne", "Les membres proches sont prévenus"], ["Alerte vaudaire et vent", "Directement sur votre téléphone"], ["Offres membres", "Chez les restos partenaires au bord du lac"]].forEach(function (t) { var li = el("li"); li.appendChild(el("b", 0, t[0])); li.appendChild(el("span", 0, t[1])); u.appendChild(li); });
+  bx.appendChild(u);
+  var go = el("a", "btn", "Créer mon compte gratuit"); go.href = "#compte"; go.onclick = function () { md.close(); }; bx.appendChild(go);
+  var lt = el("button", "linkb js-later", "Plus tard"); lt.onclick = md.close; bx.appendChild(lt);
+}, 40000);
 /* bandeau « conditions du moment » sur l'accueil : port du membre (ou Le Bouveret), vent de la balise la plus proche, eau du lac */
 function condRender() {
   var A = $("condHome"); if (!A) return;
@@ -601,7 +615,7 @@ function renderHome() {
   Array.prototype.forEach.call(document.querySelectorAll("a.tile"), function (a) { a.classList.toggle("locked", !!NEEDS_AUTH[a.getAttribute("href").slice(1)] && !real()); }); var ph = document.querySelector(".p-how"); if (ph) ph.hidden = !!me();
   var op = openNow();
   var nm = Object.keys(P).length; $("stMembers").textContent = !sb ? "–" : nm; $("stMembers").classList.toggle("sk-in", !!sb && !nm); $("stMembers").nextElementSibling.textContent = nm === 1 ? "membre" : "membres"; $("stOpen").textContent = sb ? op.length : "–"; if ($("stOpenW")) $("stOpenW").hidden = !!sb && !op.length; if ($("stCnt")) $("stCnt").hidden = !sb; /* « 0 sur l'eau » masqué : plus accueillant en hiver */
-  renderJoinBar(nm);
+  renderJoinBar(nm); if ($("homeInv")) $("homeInv").hidden = !real();
   var HS = $("heroStat"); HS.hidden = !sb || !nm; HS.textContent = ""; HS.appendChild(el("b", 0, String(nm))); HS.appendChild(document.createTextNode(" plaisancier" + (nm > 1 ? "s" : "") + " inscrit" + (nm > 1 ? "s" : "")));
   if (op.length) { HS.appendChild(el("i")); HS.appendChild(el("b", 0, String(op.length))); HS.appendChild(document.createTextNode(" sur l\u2019eau")); }
   var N = $("pNow"); N.textContent = "";
@@ -3017,10 +3031,14 @@ var INV_TXT = "Rejoins-moi sur Nauticonnect, l'appli des plaisanciers du Léman 
 /* inviter : QR code à faire scanner (Android et iPhone), ou envoi du lien */
 function invite() {
   var url = location.origin + location.pathname + "?src=qr", md = modal("Inviter un ami"), bx = md.bx;
-  bx.appendChild(el("p", "mu", "Faites scanner ce code avec l'appareil photo du téléphone. Ça marche sur Android et sur iPhone."));
+  /* déc. 2026 : WhatsApp en premier (le plus utilisé), puis les autres moyens, puis le QR code */
+  var lk = location.origin + location.pathname + "?src=invitation";
+  bx.appendChild(el("p", "mu", "Plus on est nombreux sur le lac, plus l'entraide marche. Envoyez Nauticonnect à vos amis plaisanciers."));
+  var wa = el("a", "btn", "Envoyer sur WhatsApp"); wa.href = "https://wa.me/?text=" + encodeURIComponent(INV_TXT + " " + lk); wa.target = "_blank"; wa.rel = "noopener"; wa.onclick = function () { md.close(); }; bx.appendChild(wa);
+  var ot = el("button", "btn g", "Autre (SMS, e-mail…)"); ot.style.marginTop = "8px"; ot.onclick = function () { md.close(); shareIt(INV_TXT, "", "Inviter un ami"); }; bx.appendChild(ot);
+  bx.appendChild(el("p", "mu inv-qr-t", "Ou faites scanner ce code avec l'appareil photo du téléphone. Ça marche sur Android et sur iPhone."));
   var q = el("img", "qrimg"); q.alt = "QR code vers Nauticonnect"; q.src = "https://api.qrserver.com/v1/create-qr-code/?size=480x480&margin=12&data=" + encodeURIComponent(url); bx.appendChild(q);
   bx.appendChild(el("p", "mu", "Sur iPhone : le lien s'ouvre dans Safari. Touchez ensuite Partager, puis « Sur l'écran d'accueil » pour avoir l'appli."));
-  var b = el("button", "btn", "Envoyer le lien par message"); b.onclick = function () { md.close(); shareIt(INV_TXT, "", "Inviter un ami"); }; bx.appendChild(b);
 }
 /* iPhone : petit guide pour ajouter l'appli à l'écran d'accueil (affiché tant que ce n'est pas fait) */
 (function () {

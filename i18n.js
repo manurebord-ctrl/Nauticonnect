@@ -13,6 +13,22 @@
 
   /* textes exacts */
   var D = {
+    /* ajouts 6 déc. 2026 */
+    "Bienvenue sur Nauticonnect": "Willkommen bei Nauticonnect",
+    "Avec un compte gratuit, vous profitez de tout :": "Mit einem kostenlosen Konto nutzen Sie alles:",
+    "Le Ponton": "Der Ponton",
+    "Discutez avec les plaisanciers du Léman": "Chatten Sie mit den Bootsfahrern am Genfersee",
+    "Entraide en cas de panne": "Hilfe bei einer Panne",
+    "Les membres proches sont prévenus": "Mitglieder in der Nähe werden benachrichtigt",
+    "Alerte vaudaire et vent": "Vaudaire- und Windwarnung",
+    "Directement sur votre téléphone": "Direkt auf Ihr Telefon",
+    "Offres membres": "Mitgliederangebote",
+    "Chez les restos partenaires au bord du lac": "In den Partnerrestaurants am See",
+    "Créer mon compte gratuit": "Mein kostenloses Konto erstellen",
+    "Plus on est nombreux sur le lac, plus l'entraide marche. Envoyez Nauticonnect à vos amis plaisanciers.": "Je mehr wir auf dem See sind, desto besser funktioniert die gegenseitige Hilfe. Senden Sie Nauticonnect an Ihre Bootsfreunde.",
+    "Envoyer sur WhatsApp": "Per WhatsApp senden",
+    "Autre (SMS, e-mail…)": "Andere (SMS, E-Mail…)",
+    "Ou faites scanner ce code avec l'appareil photo du téléphone. Ça marche sur Android et sur iPhone.": "Oder lassen Sie diesen Code mit der Handykamera scannen. Funktioniert auf Android und iPhone.",
     /* ajouts nov. 2026 */
     "Mes alertes": "Meine Warnungen",
     "Vaudaire et vent sur mesure": "Vaudaire und Wind nach Mass",
