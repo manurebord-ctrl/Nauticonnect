@@ -593,6 +593,7 @@ setTimeout(function joinSheet() {
   var lt = el("button", "linkb js-later", "Plus tard"); lt.onclick = md.close; bx.appendChild(lt);
 }, 40000);
 /* bandeau « conditions du moment » sur l'accueil : port du membre (ou Le Bouveret), vent de la balise la plus proche, eau du lac */
+var CONDNOW = null;
 function condRender() {
   var A = $("condHome"); if (!A) return;
   if (!WX && navigator.onLine !== false) { A.hidden = false; A.classList.add("cond-sk"); $("condW").textContent = ""; $("condW").style.background = ""; $("condT").textContent = ""; $("condS").textContent = ""; return; }
@@ -605,7 +606,7 @@ function condRender() {
   var q = s < 5 ? "lac calme" : s < 10 ? "petite brise" : s < 16 ? "bonne brise" : s < 22 ? "vent fort, prudence" : "tempête, restez au port";
   var al = typeof wxAlertsCalc === "function" ? (wxAlertsCalc() || []) : []; if (al.length && al[0] && al[0].t) q = al[0].t;
   var w = null; if (LAC && LAC.temp && LAC.temp.length) { var zone = z[2] > 6.75 ? "Haut-Lac" : z[2] < 6.36 ? "Petit-Lac" : "Grand-Lac"; w = LAC.temp.filter(function (t) { return t.n && t.n.indexOf(pn.split(" ")[0]) >= 0; })[0] || LAC.temp.filter(function (t) { return t.n && t.n.indexOf(zone) >= 0; })[0] || LAC.temp[0]; }
-  $("condW").textContent = s; $("condW").style.background = knCol(s);
+  CONDNOW = { pn: pn.replace(/ \(F\)$/, ""), s: s, al: al.length > 0 }; $("condW").textContent = s; $("condW").style.background = knCol(s);
   $("condT").textContent = pn.replace(/ \(F\)$/, "") + " · vent " + s + " nœuds" + (g >= s + 4 ? " (rafales " + g + ")" : "") + (v.d != null ? " " + dirTxt(v.d) : "");
   $("condS").textContent = (w ? "Eau " + String(w.t).replace(".", ",") + " °C · " : "") + q;
   A.classList.toggle("warn", s >= 16 || al.length > 0); A.hidden = false;
@@ -615,14 +616,14 @@ function renderHome() {
   Array.prototype.forEach.call(document.querySelectorAll("a.tile"), function (a) { a.classList.toggle("locked", !!NEEDS_AUTH[a.getAttribute("href").slice(1)] && !real()); }); var ph = document.querySelector(".p-how"); if (ph) ph.hidden = !!me();
   var op = openNow();
   var nm = Object.keys(P).length; $("stMembers").textContent = !sb ? "–" : nm; $("stMembers").classList.toggle("sk-in", !!sb && !nm); $("stMembers").nextElementSibling.textContent = nm === 1 ? "membre" : "membres"; $("stOpen").textContent = sb ? op.length : "–"; if ($("stOpenW")) $("stOpenW").hidden = !!sb && !op.length; if ($("stCnt")) $("stCnt").hidden = !sb; /* « 0 sur l'eau » masqué : plus accueillant en hiver */
-  renderJoinBar(nm); if ($("homeInv")) $("homeInv").hidden = !real();
+  renderJoinBar(nm); if ($("homeInv")) $("homeInv").hidden = !real(); renderPontonHome(); renderNudge();
   var HS = $("heroStat"); HS.hidden = !sb || !nm; HS.textContent = ""; HS.appendChild(el("b", 0, String(nm))); HS.appendChild(document.createTextNode(" plaisancier" + (nm > 1 ? "s" : "") + " inscrit" + (nm > 1 ? "s" : "")));
   if (op.length) { HS.appendChild(el("i")); HS.appendChild(el("b", 0, String(op.length))); HS.appendChild(document.createTextNode(" sur l\u2019eau")); }
   var N = $("pNow"); N.textContent = "";
   var fo = real() ? friendIds().filter(function (id) { return P[id] && onWater(id); }) : [];
   fo.slice(0, 3).forEach(function (id, i) { var a = el("span", 0, initial(id)); a.style.background = AVC[i % AVC.length]; N.appendChild(putPhoto(a, id)); });
   if (!fo.length) N.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>';
-  $("pmT").textContent = fo.length === 1 ? ((P[fo[0]] && P[fo[0]].pseudo) || "Un ami") + " est sur le lac" : fo.length ? fo.length + " amis sur le lac" : real() ? "Le Ponton, le chat du lac" : "Le Ponton, le chat du lac";
+  $("pmT").textContent = fo.length === 1 ? ((P[fo[0]] && P[fo[0]].pseudo) || "Un ami") + " est sur le lac" : fo.length ? fo.length + " amis sur le lac" : "Le Ponton, le chat du lac";
   var c = $("ctaMain"), p = me();
   c.textContent = p ? "Hisser le pavillon" : "Rejoindre l'équipage"; c.href = p ? "#ponton" : real() ? "#profil" : "#compte";
   var n = activeAlerts().length; $("alertPill").hidden = !n; $("alertPill").textContent = n + " alerte" + (n > 1 ? "s" : "") + " active" + (n > 1 ? "s" : "");
@@ -634,6 +635,62 @@ function renderHome() {
   var pq = isAdmin ? PH.filter(function (p) { return !pub(p); }).length : 0, hm = $("homeMod");
   hm.hidden = !pq; hm.textContent = pq + " photo" + (pq > 1 ? "s" : "") + " à vérifier ›";
 }
+/* ===== accueil : le Ponton en vedette (déc. 2026) ===== */
+function renderPontonHome() {
+  var L = $("phcLast"), G = $("phcGo"), N = $("phcNew"); if (!L) return;
+  L.textContent = ""; L.className = "phc-last";
+  if (!real()) {
+    L.classList.add("blur"); L.href = "#compte";
+    [["M", "Quelqu'un sort demain vers Évian ?"], ["S", "Le vent tourne au Bouveret, prudence"], ["J", "Merci pour le coup de main au port !"]].forEach(function (x) { var r = el("span", "phc-row"); r.appendChild(el("span", "av", x[0])); r.appendChild(el("span", "phc-t", x[1])); L.appendChild(r); });
+    L.appendChild(el("span", "phc-lock", "Les plaisanciers discutent en ce moment"));
+    G.textContent = "Créer mon compte pour lire"; G.href = "#compte"; N.hidden = true; return;
+  }
+  L.href = G.href = "#ponton";
+  var ms = SL.filter(function (m) { return !isBl(m.de); }).slice(-2);
+  if (!ms.length) { L.appendChild(el("span", "phc-t mu", "Personne n'a encore écrit aujourd'hui. Lancez la discussion !")); G.textContent = "Écrire le premier message"; N.hidden = true; return; }
+  ms.forEach(function (m) {
+    var r = el("span", "phc-row"); r.appendChild(putPhoto(el("span", "av", initial(m.de)), m.de));
+    var tx = el("span", "phc-t"); tx.appendChild(el("b", 0, ((P[m.de] && P[m.de].pseudo) || "Plaisancier") + " ")); tx.appendChild(document.createTextNode(m.txt ? m.txt : (m.photo ? "a partagé une photo" : "")));
+    r.appendChild(tx); r.appendChild(el("span", "phc-ago", ago(m.t))); L.appendChild(r);
+  });
+  var u = slUnread(); N.hidden = !u; N.textContent = u > 9 ? "9+" : String(u);
+  G.textContent = u ? (u > 1 ? "Lire les " + u + " nouveaux messages" : "Lire le nouveau message") : "Répondre";
+}
+Array.prototype.forEach.call(document.querySelectorAll("[data-sal]"), function (a) { a.addEventListener("click", function () { if (a.getAttribute("href") === "#ponton") { waTab = "salon"; ls("nc-watab", "salon"); } }); });
+
+/* ===== accueil : messages « coup de pouce » qui changent selon le moment (déc. 2026) ===== */
+var NGI = null, NGCUR = null;
+try { NGI = (+sessionStorage.getItem("nc-ngi") || 0); if (!sessionStorage.getItem("nc-ngi-set")) { NGI = (+ls("nc-ngi") || 0) + 1; ls("nc-ngi", String(NGI)); sessionStorage.setItem("nc-ngi", String(NGI)); sessionStorage.setItem("nc-ngi-set", "1"); } } catch (e) { NGI = 0; }
+function ngPort() { var pn = (me() && me().port) || "Le Bouveret"; return Z.filter(function (q) { return q[0] === pn; })[0] || Z.filter(function (q) { return q[0] === "Le Bouveret"; })[0]; }
+function ngList() {
+  var L = [], d = new Date(), h = d.getHours(), wd = d.getDay(), td = today();
+  /* une petite faim : resto partenaire en priorité, sinon le resto avec accès bateau le plus proche du port */
+  if ((h >= 11 && h < 14) || (h >= 18 && h < 21)) {
+    var pa = PA.filter(paActive), r = null, z = ngPort();
+    if (pa.length) { var x = pa[(NGI || 0) % pa.length]; r = { n: x.nom, l: x.lieu, o: x.offre }; }
+    else if (z) { var best = null, bd = 1e9; RESTOS.forEach(function (x) { if (!x.a) return; var dd = Math.pow(x.la - z[1], 2) + Math.pow((x.lo - z[2]) * .69, 2); if (dd < bd) { bd = dd; best = x; } }); if (best) r = { n: best.n, l: best.l, o: best.d }; }
+    if (r) L.push({ id: "faim", k: "Une petite faim ?", t: r.n, s: r.l + (r.o ? " · " + r.o : ""), b: "Voir les escales", go: "restos" });
+  }
+  /* sortir : événement en cours ou à venir (ce week-end du jeudi au dimanche) */
+  var pub = EV.filter(function (e) { return e.statut === "publie" && e.fin >= td; });
+  if (pub.length) {
+    var we = wd >= 4 || wd === 0, sun = new Date(d.getTime() + ((7 - wd) % 7) * 864e5).toISOString().slice(0, 10), lim = we ? sun : new Date(d.getTime() + 7 * 864e5).toISOString().slice(0, 10);
+    var ev = pub.filter(function (e) { return e.debut <= lim; }); ev.sort(function (a, b) { return (b.debut > td ? 1 : 0) - (a.debut > td ? 1 : 0) || (a.debut < b.debut ? 1 : -1); });
+    if (ev.length) { var e = ev[(NGI || 0) % ev.length]; L.push({ id: "sortir", k: we ? "Envie de sortir ce week-end ?" : "Bientôt au bord du lac", t: e.titre, s: e.lieu + (typeof MOIS !== "undefined" ? " · " + evDates(e) : ""), b: "Voir les événements", go: "evenements" }); }
+  }
+  /* beau temps pour sortir */
+  if (CONDNOW && !CONDNOW.al && CONDNOW.s >= 3 && CONDNOW.s <= 14 && h >= 8 && h < 17) L.push({ id: "meteo", k: "Bonne journée pour sortir", t: "Vent " + CONDNOW.s + " nœuds à " + CONDNOW.pn, s: CONDNOW.s < 6 ? "Lac calme, idéal pour une balade ou le paddle." : "Une jolie brise pour naviguer.", b: "Voir la météo", go: "meteo" });
+  /* un ami sur l'eau */
+  if (real()) { var fo = friendIds().filter(function (id) { return P[id] && onWater(id); }); if (fo.length) L.push({ id: "ami", k: "Sur le lac en ce moment", t: fo.length === 1 ? P[fo[0]].pseudo + " est sur le lac" : fo.length + " amis sont sur le lac", s: "Allez voir où ils sont et dites-leur bonjour.", b: "Voir qui est sur l'eau", go: "ponton", tab: "eau" }); }
+  return L.filter(function (x) { return ls("nc-ngx-" + x.id) !== td; });
+}
+function renderNudge() {
+  var C = $("nudge"); if (!C) return;
+  var L = ngList(); NGCUR = L.length ? L[(NGI || 0) % L.length] : null; C.hidden = !NGCUR; if (!NGCUR) return;
+  C.dataset.k = NGCUR.id; $("ngK").textContent = NGCUR.k; $("ngT").textContent = NGCUR.t; $("ngS").textContent = NGCUR.s; $("ngB").textContent = NGCUR.b; $("ngB").href = "#" + NGCUR.go;
+}
+if ($("ngB")) $("ngB").onclick = function () { if (NGCUR && NGCUR.tab) { waTab = NGCUR.tab; ls("nc-watab", NGCUR.tab); } };
+if ($("ngX")) $("ngX").onclick = function () { if (NGCUR) ls("nc-ngx-" + NGCUR.id, today()); renderNudge(); };
 /* bannière animée */
 var heroRunning = false;
 function heroStart() { if (document.querySelector(".hero").classList.contains("photo")) return; if (!heroRunning && !$("v-accueil").hidden) { heroRunning = true; heroSize(); requestAnimationFrame(heroDraw); } }
