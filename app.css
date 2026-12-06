@@ -1591,3 +1591,5 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 
 /* déc. 2026 : la tête de marin sur l'écran de démarrage */
 .nce-logo.nce-marin{width:150px;height:150px;border-radius:50%;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+/* déc. 2026 : visage du marin dans le gouvernail de chargement */
+.nci-w img.nci-marin{border-radius:50%}
