@@ -578,7 +578,7 @@ function renderJoinBar(nm) {
   if (J.hidden) return;
   $("joinTxt").textContent = nm >= 10 ? "Rejoignez les " + nm + " plaisanciers du Léman" : "Rejoignez les plaisanciers du Léman";
 }
-/* visiteur sans compte : après 40 s, une fenêtre montre ce que le compte gratuit apporte (au plus une fois tous les 3 jours) */
+/* visiteur sans compte : après 15 s (déc. 2026, avant 40 s), une fenêtre montre ce que le compte gratuit apporte (au plus une fois tous les 3 jours) */
 setTimeout(function joinSheet() {
   if (!sb || real() || preview()) return;
   if (Date.now() - (+ls("nc-join-sheet") || 0) < 3 * 864e5) return;
@@ -591,7 +591,7 @@ setTimeout(function joinSheet() {
   bx.appendChild(u);
   var go = el("a", "btn", "Créer mon compte gratuit"); go.href = "#compte"; go.onclick = function () { md.close(); }; bx.appendChild(go);
   var lt = el("button", "linkb js-later", "Plus tard"); lt.onclick = md.close; bx.appendChild(lt);
-}, 40000);
+}, 15000);
 /* bandeau « conditions du moment » sur l'accueil : port du membre (ou Le Bouveret), vent de la balise la plus proche, eau du lac */
 var CONDNOW = null;
 function condRender() {
