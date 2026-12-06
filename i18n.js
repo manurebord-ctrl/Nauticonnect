@@ -14,6 +14,8 @@
   /* textes exacts */
   var D = {
     /* ajouts 6 déc. 2026 */
+    " a écrit sur le Ponton": " hat im Ponton geschrieben",
+    " ont écrit sur le Ponton": " haben im Ponton geschrieben",
     "+ Inviter un ami sur le Ponton": "+ Einen Freund zum Ponton einladen",
     "Nouveau sur Nauticonnect": "Neu bei Nauticonnect",
     "Souhaiter la bienvenue": "Willkommen heissen",

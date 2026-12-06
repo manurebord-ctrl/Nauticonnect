@@ -646,13 +646,18 @@ function renderPontonHome() {
     G.textContent = "Créer mon compte pour lire"; G.href = "#compte"; N.hidden = true; return;
   }
   L.href = G.href = "#ponton";
-  var ms = SL.filter(function (m) { return !isBl(m.de); }).slice(-2);
+  /* déc. 2026 : on montre qui discute, sans afficher le contenu des messages sur l'accueil */
+  var ms = SL.filter(function (m) { return !isBl(m.de); });
   if (!ms.length) { L.appendChild(el("span", "phc-t mu", "Personne n'a encore écrit aujourd'hui. Lancez la discussion !")); G.textContent = "Écrire le premier message"; N.hidden = true; return; }
-  ms.forEach(function (m) {
-    var r = el("span", "phc-row"); r.appendChild(putPhoto(el("span", "av", initial(m.de)), m.de));
-    var tx = el("span", "phc-t"); tx.appendChild(el("b", 0, ((P[m.de] && P[m.de].pseudo) || "Plaisancier") + " ")); tx.appendChild(document.createTextNode(m.txt ? m.txt : (m.photo ? "a partagé une photo" : "")));
-    r.appendChild(tx); r.appendChild(el("span", "phc-ago", ago(m.t))); L.appendChild(r);
-  });
+  var who = []; for (var i = ms.length - 1; i >= 0 && i >= ms.length - 30; i--) { if (who.indexOf(ms[i].de) < 0) who.push(ms[i].de); }
+  var nm = function (id) { return (P[id] && P[id].pseudo) || "Un plaisancier"; };
+  var r = el("span", "phc-row"), av = el("span", "phc-avs");
+  who.slice(0, 3).forEach(function (id) { av.appendChild(putPhoto(el("span", "av", initial(id)), id)); }); r.appendChild(av);
+  var tx = el("span", "phc-t phc-who"), n = who.length;
+  tx.appendChild(el("b", 0, n === 1 ? nm(who[0]) : n === 2 ? nm(who[0]) + " et " + nm(who[1]) : nm(who[0]) + ", " + nm(who[1]) + (n === 3 ? " et " + nm(who[2]) : " et " + (n - 2) + " autres")));
+  tx.appendChild(document.createTextNode(n === 1 ? " a écrit sur le Ponton" : " ont écrit sur le Ponton"));
+  tx.appendChild(el("small", "phc-when", "Dernier message " + ago(ms[ms.length - 1].t)));
+  r.appendChild(tx); L.appendChild(r);
   var u = slUnread(); N.hidden = !u; N.textContent = u > 9 ? "9+" : String(u);
   G.textContent = u ? (u > 1 ? "Lire les " + u + " nouveaux messages" : "Lire le nouveau message") : "Répondre";
 }

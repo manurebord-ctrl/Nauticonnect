@@ -1537,3 +1537,6 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 .ng-b{margin-top:6px;align-self:flex-start;color:var(--ac);font-weight:700;text-decoration:none;font-size:.95rem;padding:4px 0}
 .ng-x{top:6px;right:6px}
 .ng-b::after{content:" ›"}
+.phc-avs{display:flex;flex:none}.phc-avs .av{margin-left:-10px;border:2px solid #0E2A3B}.phc-avs .av:first-child{margin-left:0}
+.phc-when{display:block;color:#B9C7CF;font-size:12.5px;margin-top:2px}
+.phc-who{display:block;-webkit-line-clamp:unset;overflow:visible}
