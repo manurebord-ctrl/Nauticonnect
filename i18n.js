@@ -14,6 +14,7 @@
   /* textes exacts */
   var D = {
     /* ajouts 6 déc. 2026 */
+    "Votre avis et vos idées": "Ihre Meinung und Ideen",
     "Ouvrir": "Öffnen",
     "Lire": "Lesen",
     "Rejoindre": "Beitreten",

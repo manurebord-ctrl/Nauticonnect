@@ -629,7 +629,7 @@ function renderHome() {
   c.textContent = p ? "Hisser le pavillon" : "Rejoindre l'équipage"; c.href = p ? "#ponton" : real() ? "#profil" : "#compte";
   var n = activeAlerts().length; $("alertPill").hidden = !n; $("alertPill").textContent = n + " alerte" + (n > 1 ? "s" : "") + " active" + (n > 1 ? "s" : "");
   var u = unread() + pendingIn().length; $("msgChip").hidden = !u; $("unreadHome").textContent = u; $("unreadNav").hidden = !u; $("unreadNav").textContent = u;
-  $("avCount").textContent = AV.length ? AV.length + " avis · donner le vôtre ›" : "Donner mon avis ›";
+  if ($("avCount")) $("avCount").textContent = AV.length ? AV.length + " avis · donner le vôtre ›" : "Donner mon avis ›";
   if (real() && !$("ncEntry").hidden) nceClose();
   Array.prototype.forEach.call(document.querySelectorAll('a[href="#sorties"],#nwInGo option[value="sorties"]'), function (a) { a.hidden = !SORTIES_ON; });
   $("phBtn").hidden = !isAdmin; $("nwAdm").hidden = !isAdmin; renderNw();
