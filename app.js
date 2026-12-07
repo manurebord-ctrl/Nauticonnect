@@ -1473,6 +1473,7 @@ function rnUI() {
   $("rnHisseT").textContent = on ? "Baisser le pavillon" : m === "pub" || !rnFrIds().length ? "Hisser le pavillon" : "Hisser pour " + rnWho();
   H.classList.toggle("g", on); H.classList.toggle("down", on);
   $("rnUp").hidden = !on;
+  if (on && $("rnProg")) { var n0 = Date.now(), fd0 = frDur(), pc = o ? 1 - (n0 - (+ls("nc-open-t") || n0)) / SHARE_MS : fd0 === -1 ? 1 : 1 - (n0 - (+ls("nc-fr-t") || n0)) / fd0; $("rnProg").style.width = Math.max(4, Math.min(100, pc * 100)) + "%"; }
   if (on) $("rnUpS").textContent = rnLeft() + " · " + (o && f ? "visible par tous les membres et vos amis" : o ? "visible par tous les membres" : "visible par " + rnWho());
   if (on && !rnWas) { var fl = $("rnUpFlag"); fl.classList.remove("rise"); void fl.offsetWidth; fl.classList.add("rise"); }
   rnWas = on;
