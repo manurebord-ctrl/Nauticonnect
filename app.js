@@ -2043,12 +2043,13 @@ function renderPonton() {
     stat(); frPick(); drawRnMap();
     var D = $("rnDet"); D.textContent = ""; openOthers().forEach(function (x) { if (x.id === sel) D.appendChild(personCard(x.id, x)); });
     var Fr = $("rnFriends"); Fr.textContent = ""; var p = rPos();
-    friendIds().filter(function (id) { return P[id]; }).forEach(function (id) {
+    /* seulement les amis qui partagent leur position en ce moment (la liste complète est dans l'onglet Amis) */
+    friendIds().filter(function (id) { return P[id] && FR.some(function (f) { return f.auteur === id; }); }).forEach(function (id) {
       var x = FR.filter(function (f) { return f.auteur === id; })[0], ex = null;
       if (x) { ex = el("div"); ex.appendChild(el("div", "okm", (p ? km(p.lat, p.lon, x.lat, x.lon).toFixed(1) + " km · " : "") + "position partagée " + ago(x.maj)));
         var a = el("a", "btn g sm", "Itinéraire"); a.href = "https://www.google.com/maps/dir/?api=1&destination=" + x.lat + "," + x.lon; a.target = "_blank"; a.rel = "noopener"; ex.appendChild(a); }
       Fr.appendChild(memberCard(id, ex)); });
-    if (!Fr.firstChild) Fr.appendChild(el("p", "mu", "Pas encore d'amis. Allez dans l'onglet Amis pour en trouver."));
+    $("rnFrH").hidden = !Fr.firstChild;
     var Lo = $("rnOpenList"); Lo.textContent = ""; openOthers().sort(function (a, b) { return ts(b.maj) - ts(a.maj); }).forEach(function (x) { Lo.appendChild(personCard(x.id, x)); });
     if (!Lo.firstChild) Lo.appendChild(el("p", "mu vide", "Personne sur l'eau en ce moment. Hisse le pavillon !"));
   }
