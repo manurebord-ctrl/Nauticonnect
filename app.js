@@ -1470,7 +1470,7 @@ function rnHoist() {
   rnSet($("rnOpen"), m === "pub"); rnSet($("rnFr"), m === "ami");
   if (!rPos() && watchId != null && !/amis/.test($("rnErr").textContent)) rErr("");
   if ($("rnOpen").checked || $("rnFr").checked) { $("rnOpts").hidden = false; $("rnOptT").hidden = true; }
-  stat(); frPick();
+  stat(); frPick(); renderPonton();
 }
 if ($("rnHisse")) $("rnHisse").onclick = function () {
   if ($("rnOpen").checked || $("rnFr").checked) { rnSet($("rnOpen"), false); rnSet($("rnFr"), false); rnGpsOff(); stat(); frPick(); renderPonton(); return; } /* pavillon baissé : GPS coupé (batterie) */
@@ -2081,7 +2081,7 @@ function renderPonton() {
       Fr.appendChild(memberCard(id, ex)); });
     if ($("rnFrH")) $("rnFrH").hidden = !Fr.firstChild;
     var Lo = $("rnOpenList"); Lo.textContent = ""; openOthers().sort(function (a, b) { return ts(b.maj) - ts(a.maj); }).forEach(function (x) { Lo.appendChild(personCard(x.id, x)); });
-    if (!Lo.firstChild) Lo.appendChild(el("p", "mu vide", "Personne sur l'eau en ce moment. Hisse le pavillon !"));
+    if (!Lo.firstChild) Lo.appendChild(el("p", "mu vide", $("rnOpen").checked || $("rnFr").checked ? "Ton pavillon est hissé ! Personne d'autre sur l'eau pour l'instant." : "Personne sur l'eau en ce moment. Hisse le pavillon !"));
   }
 }
 

@@ -25,6 +25,7 @@
     "Choisir les amis et la durée": "Freunde und Dauer wählen",
     "Ajoutez d'abord des amis dans l'onglet Amis.": "Fügen Sie zuerst Freunde im Tab Freunde hinzu.",
     /* bulles du marin (il tutoie) */
+    "Ton pavillon est hissé ! Personne d'autre sur l'eau pour l'instant.": "Deine Flagge ist gehisst! Sonst ist gerade niemand auf dem Wasser.",
     "Dis bonjour !": "Sag Hallo!",
     "Aucun prix pour l'instant. Partage le premier : combien as-tu payé ton hivernage cette année ?": "Noch keine Preise. Teil den ersten: Wie viel hast du dieses Jahr fürs Winterlager bezahlt?",
     "Le salon est calme. Lance la conversation !": "Im Salon ist es ruhig. Fang das Gespräch an!",
