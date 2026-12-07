@@ -1452,15 +1452,34 @@ $("rnCode").value = ls("nc-code"); $("rnMsgTxt").value = ls("nc-msg");
 $("rnOpen").checked = ls("nc-isopen") === "1"; $("rnFr").checked = ls("nc-isfr") === "1"; setTimeout(shareExpire, 4000);
 function openOthers() { return openNow().filter(function (x) { return x.id !== uid; }); }
 function stat() { var o = $("rnOpen").checked, f = $("rnFr").checked, b = $("rnStt"); b.hidden = !(o || f); b.className = "stt" + (o || f ? " on" : ""); b.textContent = o && f ? "Pavillon hissé · amis et membres" : o ? "Pavillon hissé · visible par les membres (position arrondie)" : f ? "Position partagée avec mes amis uniquement" : "";
-  var H = $("rnHisse"); if (H) { H.textContent = o ? "Baisser le pavillon" : "Hisser le pavillon"; H.classList.toggle("g", o); } }
-/* gros bouton : hisse ou baisse le pavillon (lance le GPS si besoin) ; options repliées tant qu'on n'en a pas besoin */
+  rnUI(); }
+/* choix « Tout le monde » (pavillon public, ~250 m) ou « Mes amis seulement » (position exacte) + gros bouton hisser/baisser */
+function rnMode() { return ls("nc-rn-mode") === "ami" ? "ami" : "pub"; }
+function rnSet(box, on) { if (box.checked === on) return; box.checked = on; box.onchange.call(box); }
+function rnUI() {
+  var m = rnMode(), on = $("rnOpen").checked || $("rnFr").checked, H = $("rnHisse"); if (!H) return;
+  $("rnModePub").classList.toggle("on", m === "pub"); $("rnModeAmi").classList.toggle("on", m === "ami");
+  H.textContent = on ? "Baisser le pavillon" : "Hisser le pavillon"; H.classList.toggle("g", on);
+  $("rnSafe").textContent = m === "pub" ? "Visible de tous les membres pendant 2 h. Position arrondie à 250 m : retrouvez-vous dans un port ou un lieu public." : "Position exacte, visible seulement par vos amis, pendant la durée choisie.";
+  $("rnOptT").textContent = m === "pub" ? "Ajouter un message sur la carte" : "Choisir les amis et la durée";
+  $("rnMsgBox").hidden = m !== "pub";
+}
+function rnHoist() {
+  var m = rnMode();
+  if (!rPos() && navigator.geolocation) $("rnGps").onclick();
+  rnSet($("rnOpen"), m === "pub"); rnSet($("rnFr"), m === "ami");
+  if (!rPos() && watchId != null && !/amis/.test($("rnErr").textContent)) rErr("");
+  if ($("rnOpen").checked || $("rnFr").checked) { $("rnOpts").hidden = false; $("rnOptT").hidden = true; }
+  stat(); frPick();
+}
 $("rnHisse").onclick = function () {
-  var c = $("rnOpen"); c.checked = !c.checked;
-  if (c.checked && !rPos() && navigator.geolocation) $("rnGps").onclick();
-  c.onchange.call(c);
-  if (c.checked && !rPos() && watchId != null) rErr("");
-  if (c.checked) { $("rnOpts").hidden = false; $("rnOptT").hidden = true; }
+  if ($("rnOpen").checked || $("rnFr").checked) { rnSet($("rnOpen"), false); rnSet($("rnFr"), false); stat(); frPick(); return; }
+  rnHoist();
 };
+[$("rnModePub"), $("rnModeAmi")].forEach(function (b) { b.onclick = function () {
+  if (rnMode() === b.dataset.m) return; ls("nc-rn-mode", b.dataset.m);
+  if ($("rnOpen").checked || $("rnFr").checked) rnHoist(); else { stat(); frPick(); }
+}; });
 $("rnOptT").onclick = function () { $("rnOpts").hidden = false; this.hidden = true; };
 function code() { return "amitie"; }
 function rel(id) { for (var i = 0; i < FS.length; i++) { var f = FS[i]; if ((f.de === uid && f.a === id) || (f.a === uid && f.de === id)) return f.statut === "ok" ? "ami" : f.de === uid ? "envoye" : "recu"; } return ""; }
@@ -1493,7 +1512,7 @@ $("rnFr").onchange = function () {
 function frPick() {
   var B = $("rnFrPick"); if (!B) return; B.textContent = "";
   var ids = friendIds().filter(function (id) { return P[id]; });
-  B.hidden = !$("rnFr").checked || !ids.length; if (B.hidden) return;
+  B.hidden = rnMode() !== "ami" || !ids.length; if (B.hidden) { if (rnMode() === "ami" && !ids.length) { B.hidden = false; B.appendChild(el("div", "mu", "Ajoutez d'abord des amis dans l'onglet Amis.")); } return; }
   var sel0 = frPour(), on = function (id) { return !sel0 || sel0.indexOf(id) >= 0; };
   var dl = el("label", "l", "Durée du partage"), ds = el("select", "f"); ds.setAttribute("aria-label", "Durée du partage");
   [[SHARE_MS, "2 heures"], [2 * SHARE_MS, "4 heures"], [-1, "Jusqu'à ce que je l'arrête"]].forEach(function (x) { var op = el("option", 0, x[1]); op.value = String(x[0]); ds.appendChild(op); });

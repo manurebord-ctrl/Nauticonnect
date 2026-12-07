@@ -1655,3 +1655,6 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 .rn-err{min-height:0;margin:4px 0}.rn-err:empty{display:none}
 .rn-h{margin:12px 0 4px}
 .rn-act [hidden],#paneEau .sw[hidden]{display:none}
+.rn-mode{display:flex;gap:8px;margin-bottom:10px}
+.rn-mode button{flex:1;padding:11px 6px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--tx);font-weight:700;font-size:14px}
+.rn-mode button.on{border-color:var(--ac);background:rgba(27,143,201,.12);color:var(--ac)}
