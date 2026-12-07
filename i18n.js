@@ -3141,7 +3141,7 @@
   var W = [["Voilier", "Segelboot"], ["Bateau à moteur", "Motorboot"], ["Jet / semi-rigide", "Jet / Festrumpf"], ["Planche / paddle", "Brett / Paddle"], ["Voile légère (dériveur, catamaran)", "Jollen & Katamarane"], ["Kayak / canoë", "Kajak / Kanu"], ["Kite / wing / planche à voile", "Kite / Wing / Windsurf"], ["Aviron", "Rudern"],
     ["janv.", "Jan."], ["févr.", "Feb."], ["mars", "März"], ["avr.", "Apr."], ["mai", "Mai"], ["juin", "Juni"], ["juil.", "Juli"], ["août", "Aug."], ["sept.", "Sept."], ["oct.", "Okt."], ["nov.", "Nov."], ["déc.", "Dez."]];
   var R = [
-    [/^Valider · tous mes amis \((\d+)\)$/, "Bestätigen · alle meine Freunde ($1)"], [/^Valider · (\d+) amis?$/, function (m, n) { return "Bestätigen · " + n + (n === "1" ? " Freund" : " Freunde"); }],
+    [/^OK · tous mes amis \((\d+)\)$/, "OK · alle meine Freunde ($1)"], [/^OK · (\d+) amis?$/, function (m, n) { return "OK · " + n + (n === "1" ? " Freund" : " Freunde"); }], [/^OK · personne pour l'instant$/, "OK · noch niemand"],
     [/^tous mes amis \((\d+)\)$/, "alle meine Freunde ($1)"], [/^(\d+) amis$/, "$1 Freunde"], [/^(\S+) et (\S+)$/, "$1 und $2"],
     /* Sur l'eau (8 déc. 2026) */
     [/^Hisser pour tous mes amis \((\d+)\)$/, "Für alle meine Freunde hissen ($1)"], [/^Hisser pour (\d+) amis$/, "Für $1 Freunde hissen"], [/^Hisser pour aucun ami$/, "Flagge hissen"], [/^Hisser pour (.+?)(?: et (.+))?$/, function (m, a, b) { return "Hissen für " + a + (b ? " und " + b : ""); }],

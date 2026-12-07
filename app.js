@@ -1565,23 +1565,21 @@ function rnFrSheet() {
     ids.forEach(function (id) {
       if (w && norm(P[id].pseudo).indexOf(w) < 0) return;
       var l = el("label", "chk rn-fri"), c = el("input"); c.type = "checkbox"; c.checked = pick.indexOf(id) >= 0;
-      c.onchange = function () { pick = c.checked ? pick.concat([id]) : pick.filter(function (k) { return k !== id; }); cnt(); };
+      c.onchange = function () { pick = c.checked ? pick.concat([id]) : pick.filter(function (k) { return k !== id; }); save(); };
       l.appendChild(c); l.appendChild(putPhoto(el("span", "av", initial(id)), id)); l.appendChild(document.createTextNode(P[id].pseudo)); L.appendChild(l);
     });
   }
-  q.oninput = draw; bA.onclick = function () { pick = ids.slice(); draw(); cnt(); }; bN.onclick = function () { pick = []; draw(); cnt(); };
+  /* chaque changement est enregistré tout de suite (pas besoin de valider) */
+  function save() { ls("nc-fr-pour", pick.length === ids.length ? "" : JSON.stringify(pick)); rErr(""); push(); frPick(); stat(); cnt(); }
+  q.oninput = draw; bA.onclick = function () { pick = ids.slice(); draw(); save(); }; bN.onclick = function () { pick = []; draw(); save(); };
   var dr = el("div", "rn-dur"); dr.appendChild(el("span", "mu", "Durée"));
   var ds = el("select", "f"); ds.setAttribute("aria-label", "Durée du partage");
   [[SHARE_MS, "2 heures"], [2 * SHARE_MS, "4 heures"], [-1, "Jusqu'à ce que je l'arrête"]].forEach(function (x) { var op = el("option", 0, x[1]); op.value = String(x[0]); ds.appendChild(op); });
   ds.value = String(frDur()); dr.appendChild(ds); bx.appendChild(dr);
+  ds.onchange = function () { ls("nc-fr-dur", ds.value); ls("nc-fr-t", String(Date.now())); rErr(ds.value === "-1" && frDur() === -1 ? "Partage sans limite : pensez à le couper en rentrant au port." : ""); frPick(); stat(); };
   var ok = el("button", "btn", ""); ok.type = "button"; ok.style.marginTop = "12px"; bx.appendChild(ok);
-  function cnt() { ok.textContent = pick.length ? "Valider · " + (pick.length === ids.length ? "tous mes amis (" + ids.length + ")" : pick.length + (pick.length > 1 ? " amis" : " ami")) : "Cochez au moins un ami"; ok.disabled = !pick.length; }
-  ok.onclick = function () {
-    ls("nc-fr-pour", pick.length === ids.length ? "" : JSON.stringify(pick));
-    if (ds.value !== String(frDur())) { ls("nc-fr-dur", ds.value); ls("nc-fr-t", String(Date.now())); }
-    rErr(ds.value === "-1" && frDur() === -1 ? "Partage sans limite : pensez à le couper en rentrant au port." : "");
-    md.close(); push(); frPick(); stat();
-  };
+  function cnt() { ok.textContent = pick.length ? "OK · " + (pick.length === ids.length ? "tous mes amis (" + ids.length + ")" : pick.length + (pick.length > 1 ? " amis" : " ami")) : "OK · personne pour l'instant"; }
+  ok.onclick = md.close;
   draw(); cnt();
 }
 /* ---- trouver des plaisanciers & amis ---- */
@@ -2137,7 +2135,7 @@ function renderPonton() {
         var a = el("a", "btn g sm", "Itinéraire"); a.href = "https://www.google.com/maps/dir/?api=1&destination=" + x.lat + "," + x.lon; a.target = "_blank"; a.rel = "noopener"; ex.appendChild(a); }
       Fr.appendChild(memberCard(id, ex)); });
     if ($("rnFrH")) $("rnFrH").hidden = !Fr.firstChild;
-    var Lo = $("rnOpenList"); Lo.textContent = ""; openOthers().sort(function (a, b) { return ts(b.maj) - ts(a.maj); }).forEach(function (x) { Lo.appendChild(personCard(x.id, x)); });
+    var Lo = $("rnOpenList"); Lo.textContent = ""; if ($("rnOpenH")) $("rnOpenH").hidden = !openOthers().length; /* vide : le marin parle seul, sans titre */ openOthers().sort(function (a, b) { return ts(b.maj) - ts(a.maj); }).forEach(function (x) { Lo.appendChild(personCard(x.id, x)); });
     if (!Lo.firstChild) Lo.appendChild(el("p", "mu vide", $("rnOpen").checked || $("rnFr").checked ? "Ton pavillon est hissé ! Personne d'autre sur l'eau pour l'instant." : "Personne sur l'eau en ce moment. Hisse le pavillon !"));
   }
 }
