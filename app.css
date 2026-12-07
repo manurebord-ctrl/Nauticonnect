@@ -1658,3 +1658,29 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 .rn-mode{display:flex;gap:8px;margin-bottom:10px}
 .rn-mode button{flex:1;padding:11px 6px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--tx);font-weight:700;font-size:14px}
 .rn-mode button.on{border-color:var(--ac);background:rgba(27,143,201,.12);color:var(--ac)}
+/* Sur l'eau ludique (8 déc. 2026) : pavillon qui monte, étiquettes, pavillons sur la carte */
+.rn-hisse{display:flex;align-items:center;justify-content:center;gap:10px}
+.rn-flag{display:inline-flex;width:26px;height:26px;flex:none}.rn-flag svg{width:100%;height:100%;overflow:visible}
+.rn-hisse .pf{transform:translateY(8px)}
+.rn-up{display:flex;align-items:center;gap:12px;background:var(--ok);color:#fff;border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.rn-up .rn-flag{width:34px;height:34px}.rn-up b{display:block;font-size:17px}.rn-up span{font-size:13px;opacity:.92}
+.rn-up[hidden]{display:none}
+.rn-flag.rise .pf{animation:rnRise .7s ease-out}
+@keyframes rnRise{0%{transform:translateY(12px)}70%{transform:translateY(-2px)}100%{transform:translateY(0)}}
+@keyframes rnWave{0%,100%{transform:skewY(0)}50%{transform:skewY(-6deg)}}
+.rn-up .pf{transform-origin:7px 8px;animation:rnWave 2.4s ease-in-out infinite}
+.rn-up .rn-flag.rise .pf{animation:rnRise .7s ease-out,rnWave 2.4s ease-in-out .7s infinite}
+.rn-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.rn-chip{border:1.5px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:7px 12px;font-size:13.5px;font-weight:600}
+.rn-chip.on{border-color:var(--ac);background:rgba(27,143,201,.12);color:var(--ac)}
+.rn-chip.am.on{border-color:var(--ok);background:rgba(31,138,76,.13);color:var(--ok)}
+.rn-msg{margin-top:6px}
+.rn-frp{margin-top:8px}.rn-frt{display:block;font-size:14px;margin-top:4px}
+.rn-dur{display:flex;align-items:center;gap:10px;margin-top:8px}.rn-dur .f{margin:0;padding:8px;flex:1}
+.rn-links{display:flex;justify-content:space-between;gap:10px;margin-top:2px}
+.rn-lgd span{display:inline-flex;align-items:center;gap:4px}.rn-lgd svg{width:16px;height:16px;color:#12212b}
+@media (prefers-color-scheme:dark){.rn-lgd svg{color:#e8f0f5}}
+.rm-ic svg{width:100%;height:100%;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+.leaflet-marker-icon.rm-ic{border-radius:0;background:none}
+@media (prefers-reduced-motion:reduce){.rn-flag .pf{animation:none!important;transition:none!important}}
+#rnChips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-2px;padding:2px}#rnChips::-webkit-scrollbar{display:none}#rnChips .rn-chip{flex:none}

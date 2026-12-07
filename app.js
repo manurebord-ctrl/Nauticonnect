@@ -1451,25 +1451,50 @@ function rErr(t) { $("rnErr").textContent = t || ""; }
 $("rnCode").value = ls("nc-code"); $("rnMsgTxt").value = ls("nc-msg");
 $("rnOpen").checked = ls("nc-isopen") === "1"; $("rnFr").checked = ls("nc-isfr") === "1"; setTimeout(shareExpire, 4000);
 function openOthers() { return openNow().filter(function (x) { return x.id !== uid; }); }
-function stat() { var o = $("rnOpen").checked, f = $("rnFr").checked, b = $("rnStt"); b.hidden = !(o || f); b.className = "stt" + (o || f ? " on" : ""); b.textContent = o && f ? "Pavillon hissé · amis et membres" : o ? "Pavillon hissé · visible par les membres (position arrondie)" : f ? "Position partagée avec mes amis uniquement" : "";
-  rnUI(); }
-/* choix « Tout le monde » (pavillon public, ~250 m) ou « Mes amis seulement » (position exacte) + gros bouton hisser/baisser */
+function stat() { rnUI(); }
+/* choix « Tout le monde » (pavillon public, ~250 m) ou « Mes amis seulement » (position exacte, amis choisis) + gros bouton hisser/baisser */
 function rnMode() { return ls("nc-rn-mode") === "ami" ? "ami" : "pub"; }
 function rnSet(box, on) { if (box.checked === on) return; box.checked = on; box.onchange.call(box); }
+function rnFrIds() { return friendIds().filter(function (id) { return P[id]; }); }
+function rnFrSel() { var ids = rnFrIds(), s0 = frPour(); return s0 ? ids.filter(function (id) { return s0.indexOf(id) >= 0; }) : ids; }
+function rnWho() { var ids = rnFrIds(), s = rnFrSel(); if (!ids.length) return "aucun ami"; if (s.length === ids.length) return ids.length > 1 ? "tous mes amis (" + ids.length + ")" : P[s[0]].pseudo; return s.length > 2 ? s.length + " amis" : s.map(function (id) { return P[id].pseudo; }).join(" et "); }
+/* temps restant avant que le pavillon descende tout seul */
+function rnLeft() {
+  var n = Date.now(), L = [];
+  if ($("rnOpen").checked) L.push(SHARE_MS - (n - (+ls("nc-open-t") || n)));
+  if ($("rnFr").checked) { var fd = frDur(); if (fd === -1) L.push(-1); else L.push(fd - (n - (+ls("nc-fr-t") || n))); }
+  if (!L.length) return ""; var v = Math.max.apply(null, L); if (L.indexOf(-1) >= 0) return "sans limite";
+  var mn = Math.max(1, Math.round(v / 6e4)); return "encore " + (mn >= 60 ? Math.floor(mn / 60) + " h " + String(mn % 60).padStart(2, "0") : mn + " min");
+}
+var rnWas = false;
 function rnUI() {
-  var m = rnMode(), on = $("rnOpen").checked || $("rnFr").checked, H = $("rnHisse"); if (!H || !$("rnModePub")) return;
+  var m = rnMode(), o = $("rnOpen").checked, f = $("rnFr").checked, on = o || f, H = $("rnHisse"); if (!H || !$("rnModePub") || !$("rnHisseT")) return;
   $("rnModePub").classList.toggle("on", m === "pub"); $("rnModeAmi").classList.toggle("on", m === "ami");
-  H.textContent = on ? "Baisser le pavillon" : "Hisser le pavillon"; H.classList.toggle("g", on);
-  $("rnSafe").textContent = m === "pub" ? "Visible de tous les membres pendant 2 h. Position arrondie à 250 m : retrouvez-vous dans un port ou un lieu public." : "Position exacte, visible seulement par vos amis, pendant la durée choisie.";
-  $("rnOptT").textContent = m === "pub" ? "Ajouter un message sur la carte" : "Choisir les amis et la durée";
-  if ($("rnMsgBox")) $("rnMsgBox").hidden = m !== "pub";
+  $("rnHisseT").textContent = on ? "Baisser le pavillon" : m === "pub" || !rnFrIds().length ? "Hisser le pavillon" : "Hisser pour " + rnWho();
+  H.classList.toggle("g", on); H.classList.toggle("down", on);
+  $("rnUp").hidden = !on;
+  if (on) $("rnUpS").textContent = rnLeft() + " · " + (o && f ? "visible par tous les membres et vos amis" : o ? "visible par tous les membres" : "visible par " + rnWho());
+  if (on && !rnWas) { var fl = $("rnUpFlag"); fl.classList.remove("rise"); void fl.offsetWidth; fl.classList.add("rise"); }
+  rnWas = on;
+  $("rnSafe").textContent = m === "pub" ? "Visible 2 h par tous les membres · position à 250 m près" : "Position exacte · seulement pour les amis que vous cochez, même un seul";
+  $("rnMsgBox").hidden = m !== "pub"; rnChips();
+}
+setInterval(function () { if (!document.hidden && cur() === "ponton" && ($("rnOpen").checked || $("rnFr").checked)) rnUI(); }, 30000);
+/* messages tout prêts pour la carte */
+var RN_MSG = ["Apéro ?", "Balade", "Baignade", "Je cherche un équipier", "Besoin d'un coup de main"];
+function rnChips() {
+  var C = $("rnChips"); if (!C) return; C.textContent = ""; var cur1 = $("rnMsgTxt").value.trim(), own = cur1 && RN_MSG.indexOf(cur1) < 0;
+  RN_MSG.forEach(function (t) { var b = el("button", "rn-chip" + (cur1 === t ? " on" : ""), t); b.type = "button";
+    b.onclick = function () { var v = cur1 === t ? "" : t; $("rnMsgTxt").value = v; $("rnMsgTxt").hidden = true; $("rnMsgTxt").onchange.call($("rnMsgTxt")); rnChips(); }; C.appendChild(b); });
+  var w = el("button", "rn-chip" + (own || !$("rnMsgTxt").hidden ? " on" : ""), own ? "« " + cur1 + " »" : "Écrire…"); w.type = "button";
+  w.onclick = function () { var I = $("rnMsgTxt"); if (RN_MSG.indexOf(I.value.trim()) >= 0) I.value = ""; I.hidden = false; I.focus(); rnChips(); }; C.appendChild(w);
 }
 function rnHoist() {
   var m = rnMode();
+  if (m === "ami" && rnFrIds().length && !rnFrSel().length) { rErr("Cochez au moins un ami (un seul suffit)."); return; }
   if (!rPos() && navigator.geolocation) $("rnGps").onclick();
   rnSet($("rnOpen"), m === "pub"); rnSet($("rnFr"), m === "ami");
   if (!rPos() && watchId != null && !/amis/.test($("rnErr").textContent)) rErr("");
-  if ($("rnOpen").checked || $("rnFr").checked) { $("rnOpts").hidden = false; $("rnOptT").hidden = true; }
   stat(); frPick(); renderPonton();
 }
 if ($("rnHisse")) $("rnHisse").onclick = function () {
@@ -1477,10 +1502,15 @@ if ($("rnHisse")) $("rnHisse").onclick = function () {
   rnHoist();
 };
 [$("rnModePub"), $("rnModeAmi")].forEach(function (b) { if (b) b.onclick = function () {
-  if (rnMode() === b.dataset.m) return; ls("nc-rn-mode", b.dataset.m);
+  if (rnMode() === b.dataset.m) return; ls("nc-rn-mode", b.dataset.m); rErr("");
   if ($("rnOpen").checked || $("rnFr").checked) rnHoist(); else { stat(); frPick(); }
 }; });
-if ($("rnOptT")) $("rnOptT").onclick = function () { $("rnOpts").hidden = false; this.hidden = true; };
+/* le marin explique en 3 bulles */
+if ($("rnHow")) $("rnHow").onclick = function () {
+  var md = modal("Hisser le pavillon"), bx = md.bx;
+  ["1. Choisis qui te voit : tous les membres, ou seulement les amis que tu coches. Un seul ami, c'est possible.", "2. Hisse le pavillon : tu apparais sur la carte pendant 2 h, puis il redescend tout seul.", "3. Les autres voient où tu es et peuvent t'écrire. Retrouvez-vous dans un port ou un lieu public !"].forEach(function (t) { bx.appendChild(el("p", "mu vide", t)); });
+  var ok = el("button", "btn", "Compris !"); ok.type = "button"; ok.onclick = md.close; bx.appendChild(ok);
+};
 function code() { return "amitie"; }
 function rel(id) { for (var i = 0; i < FS.length; i++) { var f = FS[i]; if ((f.de === uid && f.a === id) || (f.a === uid && f.de === id)) return f.statut === "ok" ? "ami" : f.de === uid ? "envoye" : "recu"; } return ""; }
 function friendIds() { return FS.filter(function (f) { return f.statut === "ok"; }).map(function (f) { return f.de === uid ? f.a : f.de; }); }
@@ -1511,24 +1541,25 @@ $("rnFr").onchange = function () {
 /* choisir les amis qui voient ma position (tous par défaut) */
 function frPick() {
   var B = $("rnFrPick"); if (!B) return; B.textContent = "";
-  var ids = friendIds().filter(function (id) { return P[id]; });
-  B.hidden = rnMode() !== "ami" || !ids.length; if (B.hidden) { if (rnMode() === "ami" && !ids.length) { B.hidden = false; B.appendChild(el("div", "mu", "Ajoutez d'abord des amis dans l'onglet Amis.")); } return; }
-  var sel0 = frPour(), on = function (id) { return !sel0 || sel0.indexOf(id) >= 0; };
-  var dl = el("label", "l", "Durée du partage"), ds = el("select", "f"); ds.setAttribute("aria-label", "Durée du partage");
-  [[SHARE_MS, "2 heures"], [2 * SHARE_MS, "4 heures"], [-1, "Jusqu'à ce que je l'arrête"]].forEach(function (x) { var op = el("option", 0, x[1]); op.value = String(x[0]); ds.appendChild(op); });
-  ds.value = String(frDur()); ds.onchange = function () { ls("nc-fr-dur", this.value); ls("nc-fr-t", String(Date.now())); rErr(this.value === "-1" ? "Partage sans limite : pensez à le couper en rentrant au port." : ""); };
-  B.appendChild(dl); B.appendChild(ds);
-  B.appendChild(el("div", "mu", "Visible par :"));
-  ids.sort(function (a, b) { return norm(P[a].pseudo).localeCompare(norm(P[b].pseudo)); }).forEach(function (id) {
-    var l = el("label", "chk"), c = el("input"); c.type = "checkbox"; c.checked = on(id);
-    c.onchange = function () {
-      var cur1 = ids.filter(function (k) { return k === id ? c.checked : on(k); });
-      sel0 = cur1.length === ids.length ? null : cur1; ls("nc-fr-pour", sel0 ? JSON.stringify(sel0) : "");
-      if (!cur1.length) rErr("Aucun ami coché : personne ne voit votre position."); else rErr("");
-      push();
-    };
-    l.appendChild(c); l.appendChild(document.createTextNode(" " + P[id].pseudo)); B.appendChild(l);
+  var ids = rnFrIds();
+  B.hidden = rnMode() !== "ami"; if (B.hidden) return;
+  if (!ids.length) { B.appendChild(el("div", "mu", "Ajoutez d'abord des amis dans l'onglet Amis.")); return; }
+  B.appendChild(el("b", "rn-frt", "Qui me voit ? Touchez pour choisir"));
+  var W = el("div", "rn-chips"), sel = rnFrSel();
+  function save(list) { ls("nc-fr-pour", list.length === ids.length ? "" : JSON.stringify(list)); rErr(""); push(); frPick(); stat(); }
+  var all = el("button", "rn-chip" + (sel.length === ids.length ? " on" : ""), "Tous"); all.type = "button";
+  all.onclick = function () { save(sel.length === ids.length ? [] : ids.slice()); }; W.appendChild(all);
+  ids.slice().sort(function (a, b) { return norm(P[a].pseudo).localeCompare(norm(P[b].pseudo)); }).forEach(function (id) {
+    var on = sel.indexOf(id) >= 0, b = el("button", "rn-chip am" + (on ? " on" : ""), P[id].pseudo); b.type = "button";
+    b.onclick = function () { save(on ? sel.filter(function (k) { return k !== id; }) : sel.concat([id])); }; W.appendChild(b);
   });
+  B.appendChild(W);
+  if (!sel.length) B.appendChild(el("div", "mu", "Personne n'est coché : cochez au moins un ami."));
+  var r = el("div", "rn-dur"); r.appendChild(el("span", "mu", "Durée"));
+  var ds = el("select", "f"); ds.setAttribute("aria-label", "Durée du partage");
+  [[SHARE_MS, "2 heures"], [2 * SHARE_MS, "4 heures"], [-1, "Jusqu'à ce que je l'arrête"]].forEach(function (x) { var op = el("option", 0, x[1]); op.value = String(x[0]); ds.appendChild(op); });
+  ds.value = String(frDur()); ds.onchange = function () { ls("nc-fr-dur", this.value); ls("nc-fr-t", String(Date.now())); rErr(this.value === "-1" ? "Partage sans limite : pensez à le couper en rentrant au port." : ""); stat(); };
+  r.appendChild(ds); B.appendChild(r);
 };
 /* ---- trouver des plaisanciers & amis ---- */
 function befriend(id) {
@@ -1606,6 +1637,8 @@ $("rnGps").onclick = function () {
     function () { watchId = null; rErr("GPS refusé ou indisponible : touchez la carte pour vous placer."); }, { enableHighAccuracy: true });
 };
 $("rnMap").onclick = function (e) { if (rgp) return; rman = svgPoint(this, e); rman.t = Date.now(); ls("nc-man", JSON.stringify(rman)); push(); renderPonton(); };
+function rnFlag(col) { return '<svg viewBox="0 0 24 24"><path d="M6 23V2.5" stroke="#12212b" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M7 3.5h12l-3.2 4.2L19 12H7z" fill="' + col + '" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>'; }
+var RN_BOAT = '<svg viewBox="0 0 24 24"><path d="M11 3v11H4.5z" fill="#2d7ff9" stroke="#fff" stroke-width="1"/><path d="M12.5 6l5 8h-5z" fill="#7fb3ff" stroke="#fff" stroke-width="1"/><path d="M2.5 16h19l-3 4.5h-13z" fill="#2d7ff9" stroke="#fff" stroke-width="1"/></svg>';
 function drawRnMap() {
   var s = $("rnMap"), mk = baseMap(s, true);
   function pt(x, fill, lab, onc) { var cx2 = X(x.lon), cy2 = Y(x.lat); mk("circle", { cx: cx2, cy: cy2, r: 9 }, "fill:" + fill + ";stroke:#fff;stroke-width:3");
@@ -1615,10 +1648,11 @@ function drawRnMap() {
   FR.forEach(function (x) { pt(x, "var(--ok)", (P[x.auteur] && P[x.auteur].pseudo) || "Ami"); });
   var p = rPos(); if (p) pt(p, "#2d7ff9", null);
   realMap(s, function (m, LF) {
-    function dot(x, col, lab, onc) { var k = rmPin(m, LF, x.lat, x.lon, "rm-dot", '<i style="background:' + col + '"></i>', 20, onc, lab || ""); if (lab) k.bindTooltip(lab, { permanent: true, direction: "top", offset: [0, -10], className: "rm-lab" }); }
-    openOthers().forEach(function (x) { dot(x, "var(--or)", sel === x.id ? nameOf(x.id) : null, function () { sel = x.id; renderPonton(); }); });
-    FR.forEach(function (x) { dot(x, "var(--ok)", (P[x.auteur] && P[x.auteur].pseudo) || "Ami"); });
-    var q = rPos(); if (q) dot(q, "#2d7ff9", null);
+    /* pavillons (orange : membres, vert : amis) et petit bateau bleu pour moi */
+    function dot(x, col, lab, onc, boat) { var k = rmPin(m, LF, x.lat, x.lon, "rm-ic", boat ? RN_BOAT : rnFlag(col), 30, onc, lab || ""); if (lab) k.bindTooltip(lab, { permanent: true, direction: "top", offset: [0, -14], className: "rm-lab" }); }
+    openOthers().forEach(function (x) { dot(x, "#e08a00", sel === x.id ? nameOf(x.id) : null, function () { sel = x.id; renderPonton(); }); });
+    FR.forEach(function (x) { dot(x, "#1f8a4c", (P[x.auteur] && P[x.auteur].pseudo) || "Ami"); });
+    var q = rPos(); if (q) dot(q, "", null, null, true);
   }, function (la, lo) { if (rgp) return; rman = { lat: la, lon: lo, t: Date.now() }; ls("nc-man", JSON.stringify(rman)); push(); renderPonton(); });
 }
 function personCard(id, x) {
