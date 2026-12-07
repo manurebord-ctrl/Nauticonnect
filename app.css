@@ -1630,3 +1630,11 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 .cb-box{margin-top:14px}
 .cb-steps{margin:0 0 8px;padding-left:20px;font-size:.92rem;line-height:1.45}
 .cb-steps li{margin-bottom:3px}
+/* écran de chargement : phare dont le faisceau balaie le lac (déc. 2026, remplace la roue) */
+.nci{overflow:hidden}
+.nci-ph{width:300px;height:250px;overflow:visible;animation:nciIn .6s ease-out both}
+.nci .ph-beam{animation:phSweep 2.4s linear infinite}
+.nci .ph-glow{animation:phGlow 2.4s linear infinite;transform-origin:150px 66px}
+@keyframes phSweep{0%{transform:scaleX(1);opacity:1}22%{transform:scaleX(.08);opacity:.25}25%{transform:scaleX(0);opacity:0}28%{transform:scaleX(-.08);opacity:.25}50%{transform:scaleX(-1);opacity:1}72%{transform:scaleX(-.08);opacity:.25}75%{transform:scaleX(0);opacity:0}78%{transform:scaleX(.08);opacity:.25}100%{transform:scaleX(1);opacity:1}}
+@keyframes phGlow{0%,50%,100%{opacity:1;transform:scale(1.15)}25%,75%{opacity:.45;transform:scale(.8)}}
+@media (prefers-reduced-motion:reduce){.nci .ph-beam,.nci .ph-glow{animation:none}}
