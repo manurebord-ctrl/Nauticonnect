@@ -970,6 +970,54 @@ function renderQuizPage() {
   L.appendChild(el("p", "mu", n + " question" + (n > 1 ? "s" : "") + " sur " + QZ.length + " déjà vue" + (n > 1 ? "s" : "") + ". Une nouvelle chaque jour sur l'accueil."));
 }
 if ($("qzErrB")) $("qzErrB").onclick = function () { qzErr = !qzErr; renderQuizPage(); window.scrollTo(0, 0); };
+/* exercice SOS (admin) : alerte de test à des testeurs choisis + accusés de réception renvoyés par les téléphones */
+var exoPoll = 0;
+function exoDev(ua) { ua = ua || ""; return /iPhone|iPad/.test(ua) ? "iPhone" : /SamsungBrowser/.test(ua) ? "Samsung Internet" : /SM-|Samsung/i.test(ua) ? "Samsung · Chrome" : /Android/.test(ua) ? "Android · Chrome" : /Windows|Macintosh/.test(ua) ? "Ordinateur" : ""; }
+function exoSec(s) { return s < 90 ? s + " s" : Math.round(s / 60) + " min"; }
+function exoLoad() {
+  if (!sb || !isAdmin) return;
+  var keep = (ls("nc-exo-c") || "").split(",");
+  sb.rpc("exo_membres").then(function (r) {
+    var B = $("exoMb"); B.textContent = ""; (r.data || []).forEach(function (m) {
+      var l = el("label", "chk"), c = el("input"); c.type = "checkbox"; c.value = m.uid; c.checked = keep.indexOf(m.uid) > -1;
+      l.appendChild(c); l.appendChild(document.createTextNode(" " + m.pseudo + (m.n > 1 ? " (" + m.n + " appareils)" : ""))); B.appendChild(l);
+    });
+    if (!(r.data || []).length) B.appendChild(el("p", "mu", "Aucun membre n'a encore activé les notifications."));
+  });
+  sb.from("exercices").select("id,t,scenario").order("id", { ascending: false }).limit(20).then(function (r) {
+    var S = $("exoSel"), v = S.value; S.textContent = "";
+    (r.data || []).forEach(function (x) { S.appendChild(new Option(new Date(x.t).toLocaleString("fr-CH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + " · " + x.scenario, x.id)); });
+    if (v && S.querySelector('option[value="' + v + '"]')) S.value = v; exoShow();
+  });
+}
+function exoShow() {
+  var id = +$("exoSel").value, R = $("exoRes"); R.textContent = ""; if (!id) { R.appendChild(el("p", "mu", "Aucun exercice pour l'instant.")); return; }
+  sb.rpc("exo_resultats", { p_exo: id }).then(function (r) {
+    R.textContent = ""; var L = r.data || [], ok = L.filter(function (x) { return x.recu_s != null; }).length;
+    R.appendChild(el("p", "mu", ok + " appareil" + (ok > 1 ? "s" : "") + " sur " + L.length + " ont reçu l'alerte."));
+    L.forEach(function (x) {
+      var d = el("div", "exo-r " + (x.recu_s != null ? "ok" : x.envoi !== "ok" ? "ko" : "wait"));
+      d.appendChild(el("b", 0, x.pseudo + (exoDev(x.ua) ? " · " + exoDev(x.ua) : "")));
+      d.appendChild(el("span", 0, x.recu_s != null ? "✓ reçue en " + exoSec(Math.max(0, x.recu_s)) + (x.ouvert_s != null ? " · ouverte après " + exoSec(x.ouvert_s) : " · pas encore ouverte") : x.envoi !== "ok" ? "✗ " + x.envoi : "… pas encore reçue"));
+      R.appendChild(d);
+    });
+  });
+}
+if ($("exoGo")) {
+  $("exoSel").onchange = exoShow; $("exoRf").onclick = exoLoad;
+  $("exoGo").onclick = function () {
+    var ids = Array.prototype.map.call(document.querySelectorAll("#exoMb input:checked"), function (c) { return c.value; });
+    $("exoMsg").textContent = ""; if (!ids.length) { $("exoMsg").textContent = "Cochez au moins un testeur."; return; }
+    if (!confirm("Envoyer l'alerte d'exercice à " + ids.length + " testeur" + (ids.length > 1 ? "s" : "") + " ?")) return;
+    ls("nc-exo-c", ids.join(",")); $("exoGo").disabled = true;
+    sb.functions.invoke("exercice", { body: { uids: ids, scenario: $("exoSc").value } }).then(function (r) {
+      $("exoGo").disabled = false;
+      if (r.error || !r.data || !r.data.id) { $("exoMsg").textContent = "Envoi impossible. Réessayez."; return; }
+      toast("Exercice envoyé à " + r.data.envoyes + " appareil" + (r.data.envoyes > 1 ? "s" : "")); $("exoSel").value = "";
+      clearInterval(exoPoll); var n = 0; exoLoad(); exoPoll = setInterval(function () { if (++n > 18 || cur() !== "admin") { clearInterval(exoPoll); return; } exoShow(); }, 10000);
+    });
+  };
+}
 /* salon : 300 caractères pour les membres, 1000 pour l'admin (annonces @tous) — limite aussi vérifiée par la base */
 function slMax() { return isAdmin ? 1000 : 300; }
 /* déc. 2026 : Samsung Internet efface souvent la connexion et bloque les notifications → on guide vers Chrome */
@@ -3344,13 +3392,15 @@ function notifUI() {
   if ($("nfSum")) $("nfSum").textContent = on ? "Activées" : den ? "Bloquées" : "Désactivées";
   $("nfOn").hidden = on || !pushOk || den; $("nfPrefs").hidden = !on;
   if (on) { $("nfMsg").checked = myAbo.msg; $("nfSos").checked = myAbo.sos; $("nfVent").checked = myAbo.vent; $("nfAstuce").checked = myAbo.astuce !== false; }
-  var ask = $("notifAsk"); ask.hidden = !(pushOk && me() && !on && !den && !ls("nc-notif-later"));
+  /* accueil : rappel tant que les notifications sont coupées (le « Plus tard » ne vaut que 7 jours), aide si elles sont bloquées */
+  var ask = $("notifAsk"), later = +ls("nc-notif-later") || 0; ask.hidden = !(pushOk && me() && !on && (den || Date.now() - later > 7 * 864e5));
+  if (!ask.hidden) { $("notifAskGo").textContent = den ? "Comment les débloquer" : "Activer les notifications"; $("notifAskT").textContent = den ? "Notifications bloquées : pas d'alerte SOS" : "Sans notifications, pas d'alerte SOS"; $("notifAskNo").hidden = den; }
   if ($("waNotif")) $("waNotif").hidden = !(pushOk && me() && !on && !den);
   renderVd();
 }
 ["nfMsg", "nfSos", "nfVent", "nfAstuce"].forEach(function (id) { $(id).onchange = function () { if (!mySub) return; pushSave(mySub, { msg: $("nfMsg").checked, sos: $("nfSos").checked, vent: $("nfVent").checked, astuce: $("nfAstuce").checked }).then(function () { toast("Préférences enregistrées"); }); }; });
-$("nfOn").onclick = function () { pushEnable(); }; $("notifAskGo").onclick = function () { pushEnable(); }; $("waNotifGo").onclick = function () { pushEnable(); };
-$("notifAskNo").onclick = function () { ls("nc-notif-later", "1"); $("notifAsk").hidden = true; };
+$("nfOn").onclick = function () { pushEnable(); }; $("notifAskGo").onclick = function () { if (window.Notification && Notification.permission === "denied") toast(notifHelp(), 15000); else pushEnable(); }; $("waNotifGo").onclick = function () { pushEnable(); };
+$("notifAskNo").onclick = function () { ls("nc-notif-later", String(Date.now())); $("notifAsk").hidden = true; };
 $("nfOff").onclick = function () { ls("nc-push-off", "1"); pushDisable().then(function () { toast("Notifications désactivées"); }); };
 /* diagnostic : chaque étape est affichée et envoyée à l'admin */
 $("nfFix").onclick = function () {
@@ -3584,7 +3634,7 @@ function renderAll() {
   if (v === "panne") renderPanne(); else if (v === "ponton") renderPonton();
   else if (v === "avis") renderAvis(); else if (v === "ports") renderPorts(); else if (v === "meteo") { moDraw(); renderMeteoFeed(); renderPhotoMod(); loadWind(); wxRender(); loadLac(); renderLac(); fcLoad(); renderVpMeteo(); }
   else if (v === "profil") { notifUI(); renderMyBadges(); }
-  else if (v === "admin") { admGrid(); $("stBox").hidden = !isAdmin; $("chBox").hidden = !isAdmin; $("bkBox").hidden = !isAdmin; $("modBox").hidden = !isAdmin; $("mbBox").hidden = !isAdmin; drawPfQueue(); renderEvAdmin(); pdLoad(); }
+  else if (v === "admin") { admGrid(); $("stBox").hidden = !isAdmin; $("chBox").hidden = !isAdmin; $("bkBox").hidden = !isAdmin; $("modBox").hidden = !isAdmin; $("mbBox").hidden = !isAdmin; $("exoBox").hidden = !isAdmin; if (isAdmin) exoLoad(); drawPfQueue(); renderEvAdmin(); pdLoad(); }
   else if (v === "sorties") renderSorties(); else if (v === "carnet") renderCarnet(); else if (v === "aide") renderAide();
   else if (v === "webcams") renderWebcams(); else if (v === "restos") renderRestos(); else if (v === "epaves") renderEpaves();
   else if (v === "noeuds") renderNoeuds(); else if (v === "annonces") renderAnnonces(); else if (v === "location") renderLoc(); else if (v === "evenements") renderEvents(); else if (v === "prix") renderPrix(); else if (v === "quiz") renderQuizPage();

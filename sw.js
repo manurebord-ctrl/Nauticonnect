@@ -1,5 +1,5 @@
 /* Nauticonnect – service worker : l'appli s'ouvre même avec peu de réseau */
-const CACHE = "nauticonnect-v297";
+const CACHE = "nauticonnect-v298";
 const SHELL = ["./", "index.html", "app.css", "app.js", "config.js", "manifest.webmanifest", "confidentialite.html", "securite-enfants.html", "fond-accueil.svg", "i18n.js", "noel.js",
   "icon-192.png", "icon-512.png", "maskable-512.png", "apple-180.png", "favicon-64.png", "sc-sos.png", "sc-meteo.png", "sc-chat.png", "sc-ports.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
@@ -12,14 +12,23 @@ self.addEventListener("fetch", e => {
 });
 
 /* notifications push */
+/* exercice SOS : accusé de réception envoyé par le téléphone lui-même (réception, puis ouverture) */
+try { self.window = self; importScripts("config.js"); } catch (x) {}
+function exoRecu(exo, ouvert) {
+  const C = self.NC_CONFIG; if (!C || !exo) return Promise.resolve();
+  return self.registration.pushManager.getSubscription().then(s => s && fetch(C.url + "/rest/v1/rpc/push_recu", {
+    method: "POST", headers: { "Content-Type": "application/json", apikey: C.key, Authorization: "Bearer " + C.key },
+    body: JSON.stringify({ p_exo: exo, p_endpoint: s.endpoint, p_ua: navigator.userAgent, p_ouvert: !!ouvert }) })).catch(() => {});
+}
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title || "Nauticonnect", {
+  e.waitUntil(Promise.all([self.registration.showNotification(d.title || "Nauticonnect", {
     body: d.body || "", icon: "icon-192.png", badge: "badge-96.png?v=2", tag: d.tag || "nc", renotify: true,
-    data: { url: d.url || "#" }, vibrate: [120, 60, 120] }));
+    data: { url: d.url || "#", exo: d.exo || 0 }, vibrate: [120, 60, 120] }), d.exo ? exoRecu(d.exo, false) : null]));
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();
+  const ex = e.notification.data && e.notification.data.exo; if (ex) e.waitUntil(exoRecu(ex, true));
   const url = new URL("./" + (e.notification.data && e.notification.data.url || "#"), self.registration.scope).href;
   e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => {
     for (const w of ws) if (w.url.startsWith(self.registration.scope)) { w.focus(); return w.navigate(url); }

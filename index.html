@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;600;700&family=IBM+Plex+Mono:wght@500&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=171">
+<link rel="stylesheet" href="app.css?v=172">
 </head>
 <body>
 <div id="ncIntro" class="nci" hidden aria-hidden="true"><div class="nci-w"><svg class="nci-wheel" viewBox="0 0 260 260" aria-hidden="true"><g stroke="#B07A3E" stroke-width="9" stroke-linecap="round"><line x1="130.0" y1="64.0" x2="130.0" y2="18.0"/><line x1="176.7" y1="83.3" x2="209.2" y2="50.8"/><line x1="196.0" y1="130.0" x2="242.0" y2="130.0"/><line x1="176.7" y1="176.7" x2="209.2" y2="209.2"/><line x1="130.0" y1="196.0" x2="130.0" y2="242.0"/><line x1="83.3" y1="176.7" x2="50.8" y2="209.2"/><line x1="64.0" y1="130.0" x2="18.0" y2="130.0"/><line x1="83.3" y1="83.3" x2="50.8" y2="50.8"/></g><g fill="#C9934F" stroke="#7A4E22" stroke-width="2"><ellipse cx="130.0" cy="9.0" rx="7" ry="10" transform="rotate(0 130.0 9.0)"/><ellipse cx="215.6" cy="44.4" rx="7" ry="10" transform="rotate(45 215.6 44.4)"/><ellipse cx="251.0" cy="130.0" rx="7" ry="10" transform="rotate(90 251.0 130.0)"/><ellipse cx="215.6" cy="215.6" rx="7" ry="10" transform="rotate(135 215.6 215.6)"/><ellipse cx="130.0" cy="251.0" rx="7" ry="10" transform="rotate(180 130.0 251.0)"/><ellipse cx="44.4" cy="215.6" rx="7" ry="10" transform="rotate(225 44.4 215.6)"/><ellipse cx="9.0" cy="130.0" rx="7" ry="10" transform="rotate(270 9.0 130.0)"/><ellipse cx="44.4" cy="44.4" rx="7" ry="10" transform="rotate(315 44.4 44.4)"/></g><circle cx="130" cy="130" r="94" fill="none" stroke="#7A4E22" stroke-width="16"/><circle cx="130" cy="130" r="94" fill="none" stroke="#C9934F" stroke-width="10"/><circle cx="130" cy="130" r="94" fill="none" stroke="#E2B878" stroke-width="2" stroke-dasharray="4 10"/><circle cx="130" cy="130" r="68" fill="none" stroke="#C9934F" stroke-width="6"/></svg><img src="marin-face-300.png" alt="" class="nci-marin"></div><b>Nauticonnect Léman</b><span>46°24′N 6°51′E · LE LÉMAN</span></div>
@@ -85,7 +85,7 @@
 <div id="feed"></div>
 </section>
 
-<div class="card nbox" id="notifAsk" hidden><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><div><b>Ne ratez rien sur l'eau</b><span class="mu">Messages du Ponton, bateaux en panne près de vous, alertes vaudaire et coups de vent.</span><button class="btn sm" id="notifAskGo">Activer les notifications</button><button class="linkb" id="notifAskNo">Plus tard</button></div></div>
+<div class="card nbox" id="notifAsk" hidden><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><div><b id="notifAskT">Sans notifications, pas d'alerte SOS</b><span class="mu" id="notifAskS">Si un bateau est en difficulté près de vous, vous ne serez pas prévenu. Activez-les aussi pour les messages du Ponton, la vaudaire et les coups de vent.</span><button class="btn sm" id="notifAskGo">Activer les notifications</button><button class="linkb" id="notifAskNo">Plus tard</button></div></div>
 
 <a class="card windbar" id="homeMod" href="#meteo" hidden></a>
 <a class="card windbar" id="homeWind" href="#meteo" hidden></a>
@@ -192,6 +192,15 @@
 <p class="lead">Réservé à votre compte admin.</p>
 <div class="card adm-todo" id="admTodo" hidden></div>
 <div class="adm-grid" id="admGrid"></div>
+<details class="card acc" id="exoBox" hidden><summary><b>Exercice SOS</b><span class="mu">Tester la réception des alertes sur les téléphones</span></summary>
+<p class="mu" style="margin:4px 0 10px">Envoie une fausse alerte « EXERCICE » seulement aux testeurs cochés, avec la même urgence qu'un vrai SOS. Chaque téléphone confirme tout seul la réception, puis l'ouverture.</p>
+<div id="exoMb"></div>
+<label class="l" for="exoSc">Situation testée</label><select class="f" id="exoSc"><option>Appli ouverte</option><option>Appli fermée</option><option>Téléphone en veille depuis 30 min</option></select>
+<button class="btn" id="exoGo" type="button" style="margin-top:10px">Envoyer l'exercice</button>
+<div class="err" id="exoMsg"></div>
+<h3 class="dh">Résultats</h3>
+<div class="row"><select class="f" id="exoSel" aria-label="Exercice"></select><button class="btn g sm" id="exoRf" type="button">Actualiser</button></div>
+<div id="exoRes"></div></details>
 <details class="card acc" id="stBox" hidden><summary><b>Tableau de bord et rubriques</b><span class="mu">Membres, activité, fréquentation par jour</span></summary><div class="st-tabs" id="stTabs"><button class="btn sm" type="button" data-st="dash">Tableau de bord</button><button class="btn g sm" type="button" data-st="rb">Rubriques</button></div><div id="stDash"><div id="dash"></div></div><div id="stRb" hidden><div class="rb-per" id="rbPer"><button class="btn sm" data-j="1">Aujourd'hui</button><button class="btn g sm" data-j="2">Hier</button><button class="btn g sm" data-j="7">7 jours</button><button class="btn g sm" data-j="30">30 jours</button></div><div id="rbOut"></div></div></details>
 <details class="card acc" id="evAdmin" hidden><summary><b>Événements à valider</b><span class="mu" id="evAdmSum">Admin · propositions des organisateurs</span></summary>
 <h2 style="margin-top:6px">Demandes à valider</h2>
@@ -794,11 +803,11 @@
 <a data-v="profil" href="#profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>Profil</a>
 </nav>
 
-<script src="i18n.js?v=90"></script>
+<script src="i18n.js?v=91"></script>
 <script src="config.js?v=40"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.78.0"></script>
 <script>if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.78.0/dist/umd/supabase.js"><\/script>')</script>
-<script src="app.js?v=229"></script>
+<script src="app.js?v=230"></script>
 <script src="noel.js?v=3"></script>
 </body>
 </html>

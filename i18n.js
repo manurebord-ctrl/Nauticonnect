@@ -14,6 +14,10 @@
   /* textes exacts */
   var D = {
     /* ajouts 7 déc. 2026 */
+    "Sans notifications, pas d'alerte SOS": "Ohne Benachrichtigungen kein SOS-Alarm",
+    "Notifications bloquées : pas d'alerte SOS": "Benachrichtigungen blockiert: kein SOS-Alarm",
+    "Si un bateau est en difficulté près de vous, vous ne serez pas prévenu. Activez-les aussi pour les messages du Ponton, la vaudaire et les coups de vent.": "Wenn ein Boot in Ihrer Nähe in Not ist, werden Sie nicht gewarnt. Aktivieren Sie sie auch für Nachrichten auf dem Ponton, die Vaudaire und Sturmwarnungen.",
+    "Comment les débloquer": "So heben Sie die Sperre auf",
     "Quiz du lac": "Seequiz",
     "Réviser les règles et le Léman": "Regeln und Genfersee üben",
     "Louer, À vendre, Événements, Prix du lac, Quiz, Vitesse, Nœuds, Épaves": "Mieten, Zu verkaufen, Anlässe, Seepreise, Quiz, Tempo, Knoten, Wracks",

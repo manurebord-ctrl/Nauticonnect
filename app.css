@@ -1620,3 +1620,10 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 .qzl{margin-top:0;margin-bottom:10px}
 .qz-okk{color:var(--ok)}.qz-kok{color:var(--red)}
 .qz-r a{color:var(--ac);font-weight:700;text-decoration:none;white-space:nowrap}
+/* exercice SOS */
+#exoMb{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+#exoMb .chk{display:flex;align-items:center;gap:6px;font-size:.95rem}
+.exo-r{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:10px;margin-top:6px;border:1px solid var(--bd)}
+.exo-r span{font-size:.9rem;color:var(--mu)}
+.exo-r.ok{border-color:var(--ok)}.exo-r.ok span{color:var(--ok)}
+.exo-r.ko{border-color:var(--red)}.exo-r.ko span{color:var(--red)}
