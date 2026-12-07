@@ -1457,12 +1457,12 @@ function stat() { var o = $("rnOpen").checked, f = $("rnFr").checked, b = $("rnS
 function rnMode() { return ls("nc-rn-mode") === "ami" ? "ami" : "pub"; }
 function rnSet(box, on) { if (box.checked === on) return; box.checked = on; box.onchange.call(box); }
 function rnUI() {
-  var m = rnMode(), on = $("rnOpen").checked || $("rnFr").checked, H = $("rnHisse"); if (!H) return;
+  var m = rnMode(), on = $("rnOpen").checked || $("rnFr").checked, H = $("rnHisse"); if (!H || !$("rnModePub")) return;
   $("rnModePub").classList.toggle("on", m === "pub"); $("rnModeAmi").classList.toggle("on", m === "ami");
   H.textContent = on ? "Baisser le pavillon" : "Hisser le pavillon"; H.classList.toggle("g", on);
   $("rnSafe").textContent = m === "pub" ? "Visible de tous les membres pendant 2 h. Position arrondie à 250 m : retrouvez-vous dans un port ou un lieu public." : "Position exacte, visible seulement par vos amis, pendant la durée choisie.";
   $("rnOptT").textContent = m === "pub" ? "Ajouter un message sur la carte" : "Choisir les amis et la durée";
-  $("rnMsgBox").hidden = m !== "pub";
+  if ($("rnMsgBox")) $("rnMsgBox").hidden = m !== "pub";
 }
 function rnHoist() {
   var m = rnMode();
@@ -1472,15 +1472,15 @@ function rnHoist() {
   if ($("rnOpen").checked || $("rnFr").checked) { $("rnOpts").hidden = false; $("rnOptT").hidden = true; }
   stat(); frPick();
 }
-$("rnHisse").onclick = function () {
+if ($("rnHisse")) $("rnHisse").onclick = function () {
   if ($("rnOpen").checked || $("rnFr").checked) { rnSet($("rnOpen"), false); rnSet($("rnFr"), false); stat(); frPick(); return; }
   rnHoist();
 };
-[$("rnModePub"), $("rnModeAmi")].forEach(function (b) { b.onclick = function () {
+[$("rnModePub"), $("rnModeAmi")].forEach(function (b) { if (b) b.onclick = function () {
   if (rnMode() === b.dataset.m) return; ls("nc-rn-mode", b.dataset.m);
   if ($("rnOpen").checked || $("rnFr").checked) rnHoist(); else { stat(); frPick(); }
 }; });
-$("rnOptT").onclick = function () { $("rnOpts").hidden = false; this.hidden = true; };
+if ($("rnOptT")) $("rnOptT").onclick = function () { $("rnOpts").hidden = false; this.hidden = true; };
 function code() { return "amitie"; }
 function rel(id) { for (var i = 0; i < FS.length; i++) { var f = FS[i]; if ((f.de === uid && f.a === id) || (f.a === uid && f.de === id)) return f.statut === "ok" ? "ami" : f.de === uid ? "envoye" : "recu"; } return ""; }
 function friendIds() { return FS.filter(function (f) { return f.statut === "ok"; }).map(function (f) { return f.de === uid ? f.a : f.de; }); }
