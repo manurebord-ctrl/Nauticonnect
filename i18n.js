@@ -14,6 +14,14 @@
   /* textes exacts */
   var D = {
     /* ajouts 7 déc. 2026 */
+    "🔊 Corne de brume pour les alertes": "🔊 Nebelhorn für Alarme",
+    "Appli ouverte, un SOS sonne déjà comme une corne de brume. Pour l'entendre aussi appli fermée, choisissez ce son pour les notifications de Nauticonnect :": "Bei geöffneter App klingt ein SOS bereits wie ein Nebelhorn. Damit Sie es auch bei geschlossener App hören, wählen Sie diesen Ton für die Benachrichtigungen von Nauticonnect:",
+    "Téléchargez le son ci-dessous.": "Laden Sie den Ton unten herunter.",
+    "Ouvrez les Paramètres du téléphone › Applications › Nauticonnect › Notifications.": "Öffnen Sie Einstellungen › Apps › Nauticonnect › Benachrichtigungen.",
+    "Touchez la catégorie de notifications, puis « Son », et choisissez « corne-de-brume » (sur Samsung : « + » ou « Ajouter » pour le prendre dans vos fichiers).": "Tippen Sie auf die Benachrichtigungskategorie, dann auf « Ton », und wählen Sie « corne-de-brume » (bei Samsung: « + » oder « Hinzufügen », um ihn aus Ihren Dateien zu wählen).",
+    "Ce son s'appliquera à toutes les notifications de Nauticonnect, messages compris.": "Dieser Ton gilt für alle Benachrichtigungen von Nauticonnect, auch für Nachrichten.",
+    "▶ Écouter": "▶ Anhören",
+    "Télécharger le son": "Ton herunterladen",
     "Sans notifications, pas d'alerte SOS": "Ohne Benachrichtigungen kein SOS-Alarm",
     "Notifications bloquées : pas d'alerte SOS": "Benachrichtigungen blockiert: kein SOS-Alarm",
     "Si un bateau est en difficulté près de vous, vous ne serez pas prévenu. Activez-les aussi pour les messages du Ponton, la vaudaire et les coups de vent.": "Wenn ein Boot in Ihrer Nähe in Not ist, werden Sie nicht gewarnt. Aktivieren Sie sie auch für Nachrichten auf dem Ponton, die Vaudaire und Sturmwarnungen.",

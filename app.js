@@ -3326,6 +3326,11 @@ $("loQ").oninput = renderLoc;
 var pushOk = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && !!CFG.vapid;
 var mySub = null, myAbo = null;
 function b64u(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; var r = atob(s), a = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; }
+/* corne de brume : jouée par l'appli quand un SOS (ou un exercice) arrive pendant qu'elle est ouverte */
+var CB = null;
+function corne() { try { if (!CB) CB = new Audio("corne-de-brume.mp3"); CB.currentTime = 0; var p = CB.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", function (e) { if (e.data && e.data.nc === "sos" && document.visibilityState === "visible") corne(); });
+if ($("cbPlay")) $("cbPlay").onclick = corne;
 function swReg() { return navigator.serviceWorker.getRegistration().then(function (r) { return r || navigator.serviceWorker.register("sw.js"); }).then(function () { return navigator.serviceWorker.ready; }); }
 var pushKnown = false;
 function pushRefresh() {

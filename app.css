@@ -1627,3 +1627,6 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 .exo-r span{font-size:.9rem;color:var(--mu)}
 .exo-r.ok{border-color:var(--ok)}.exo-r.ok span{color:var(--ok)}
 .exo-r.ko{border-color:var(--red)}.exo-r.ko span{color:var(--red)}
+.cb-box{margin-top:14px}
+.cb-steps{margin:0 0 8px;padding-left:20px;font-size:.92rem;line-height:1.45}
+.cb-steps li{margin-bottom:3px}

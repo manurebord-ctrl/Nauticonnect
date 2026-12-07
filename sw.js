@@ -1,7 +1,7 @@
 /* Nauticonnect – service worker : l'appli s'ouvre même avec peu de réseau */
-const CACHE = "nauticonnect-v298";
+const CACHE = "nauticonnect-v299";
 const SHELL = ["./", "index.html", "app.css", "app.js", "config.js", "manifest.webmanifest", "confidentialite.html", "securite-enfants.html", "fond-accueil.svg", "i18n.js", "noel.js",
-  "icon-192.png", "icon-512.png", "maskable-512.png", "apple-180.png", "favicon-64.png", "sc-sos.png", "sc-meteo.png", "sc-chat.png", "sc-ports.png"];
+  "icon-192.png", "icon-512.png", "maskable-512.png", "apple-180.png", "favicon-64.png", "sc-sos.png", "sc-meteo.png", "sc-chat.png", "sc-ports.png", "corne-de-brume.mp3"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
@@ -24,7 +24,8 @@ self.addEventListener("push", e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data && e.data.text() }; }
   e.waitUntil(Promise.all([self.registration.showNotification(d.title || "Nauticonnect", {
     body: d.body || "", icon: "icon-192.png", badge: "badge-96.png?v=2", tag: d.tag || "nc", renotify: true,
-    data: { url: d.url || "#", exo: d.exo || 0 }, vibrate: [120, 60, 120] }), d.exo ? exoRecu(d.exo, false) : null]));
+    data: { url: d.url || "#", exo: d.exo || 0 }, vibrate: [120, 60, 120] }), d.exo ? exoRecu(d.exo, false) : null,
+    /^(sos|sig|exo)-/.test(d.tag || "") ? clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => ws.forEach(w => w.postMessage({ nc: "sos" }))) : null]));
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();
