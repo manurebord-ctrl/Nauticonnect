@@ -1473,7 +1473,7 @@ function rnHoist() {
   stat(); frPick();
 }
 if ($("rnHisse")) $("rnHisse").onclick = function () {
-  if ($("rnOpen").checked || $("rnFr").checked) { rnSet($("rnOpen"), false); rnSet($("rnFr"), false); stat(); frPick(); return; }
+  if ($("rnOpen").checked || $("rnFr").checked) { rnSet($("rnOpen"), false); rnSet($("rnFr"), false); rnGpsOff(); stat(); frPick(); renderPonton(); return; } /* pavillon baissé : GPS coupé (batterie) */
   rnHoist();
 };
 [$("rnModePub"), $("rnModeAmi")].forEach(function (b) { if (b) b.onclick = function () {
@@ -1598,9 +1598,10 @@ function renderMembers() {
 }
 Array.prototype.forEach.call(document.querySelectorAll("#mbChips button"), function (b) { b.onclick = function () { mbF = b.dataset.f; mbMore = false; renderMembers(); }; });
 $("rnMsgTxt").onchange = function () { ls("nc-msg", this.value.trim()); push(); };
+function rnGpsOff() { if (watchId != null) { try { navigator.geolocation.clearWatch(watchId); } catch (e) {} } watchId = null; rgp = null; $("rnGps").textContent = "Me localiser (GPS)"; }
 $("rnGps").onclick = function () {
   rErr(); if (!navigator.geolocation) { rErr("GPS indisponible : touchez la carte pour vous placer."); return; }
-  if (watchId != null) return;
+  if (watchId != null) { rnGpsOff(); renderPonton(); return; } /* 2e appui : coupe le GPS */
   watchId = navigator.geolocation.watchPosition(function (p) { rgp = { lat: p.coords.latitude, lon: p.coords.longitude }; $("rnGps").textContent = "Position GPS active"; if (Date.now() - lastPush > 20000) { lastPush = Date.now(); push(); } renderPonton(); },
     function () { watchId = null; rErr("GPS refusé ou indisponible : touchez la carte pour vous placer."); }, { enableHighAccuracy: true });
 };
