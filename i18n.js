@@ -14,6 +14,9 @@
   /* textes exacts */
   var D = {
     /* ajouts 7 déc. 2026 */
+    "Valais : confirmez votre inscription": "Wallis: Bestätigen Sie Ihre Anmeldung",
+    "En fin d'année, le port vous demande si vous restez sur la liste d'attente. Répondez à temps pour garder votre rang.": "Ende Jahr fragt der Hafen, ob Sie auf der Warteliste bleiben. Antworten Sie rechtzeitig, um Ihren Platz zu behalten.",
+    "Port du Bouveret": "Hafen Le Bouveret",
     "Prix du lac": "Seepreise",
     "Hivernage, chantiers : qui paie combien": "Winterlager, Werften: wer zahlt wie viel",
     "Louer, À vendre, Événements, Prix du lac, Vitesse, Nœuds, Épaves": "Mieten, Zu verkaufen, Anlässe, Seepreise, Tempo, Knoten, Wracks",

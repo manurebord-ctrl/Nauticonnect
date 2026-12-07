@@ -691,6 +691,7 @@ function ngList() {
     var lt = LAC && LAC.temp && LAC.temp.length ? (function () { var z = ngPort(), pn = z ? z[0] : ""; return LAC.temp.filter(function (t) { return t.n && pn && t.n.indexOf(pn.split(" ")[0]) >= 0; })[0] || LAC.temp[0]; })() : null;
     L.push({ id: "baignade", k: "Nageurs d'hiver", t: lt ? "Eau à " + String(lt.t).replace(".", ",") + " °C · " + lt.n : "La saison de la baignade d'hiver", s: "Qui se baigne demain matin ? Donnez-vous rendez-vous sur le Ponton. Jamais seul dans l'eau froide.", b: "Proposer sur le Ponton", go: "ponton", tab: "salon" });
   }
+  if (mo === 11) L.push({ id: "amarrage-vs", k: "Liste d'attente au port", t: "Valais : confirmez votre inscription", s: "En fin d'année, le port vous demande si vous restez sur la liste d'attente. Répondez à temps pour garder votre rang.", b: "Port du Bouveret", go: "https://www.port-valais.ch" });
   if (mo <= 1) L.push({ id: "amarrage", k: "Liste d'attente au port", t: "Genève : renouvelez avant le 1er mars", s: "Les demandes de place non renouvelées entre le 1er janvier et fin février sont rayées. Faites-le chaque année.", b: "Renouveler en ligne", go: "https://www.ge.ch/c/edem/terrenouvplaceamarrage" });
   if (mo >= 9 || mo <= 2) L.push({ id: "prix", k: "Hivernage", t: "Combien payez-vous votre hivernage ?", s: "Partagez votre prix (sans nom) et comparez les chantiers du lac.", b: "Voir les prix du lac", go: "prix" });
   L = L.filter(function (x) { return ls("nc-ngx-" + x.id) !== td; });
