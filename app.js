@@ -1545,23 +1545,45 @@ function frPick() {
   var ids = rnFrIds();
   B.hidden = rnMode() !== "ami"; if (B.hidden) return;
   if (!ids.length) { B.appendChild(el("div", "mu", "Ajoutez d'abord des amis dans l'onglet Amis.")); return; }
-  B.appendChild(el("b", "rn-frt", "Qui me voit ? Touchez pour choisir"));
-  var W = el("div", "rn-chips"), sel = rnFrSel();
-  function save(list) { ls("nc-fr-pour", list.length === ids.length ? "" : JSON.stringify(list)); rErr(""); push(); frPick(); stat(); }
-  var all = el("button", "rn-chip" + (sel.length === ids.length ? " on" : ""), "Tous"); all.type = "button";
-  all.onclick = function () { save(sel.length === ids.length ? [] : ids.slice()); }; W.appendChild(all);
-  ids.slice().sort(function (a, b) { return norm(P[a].pseudo).localeCompare(norm(P[b].pseudo)); }).forEach(function (id) {
-    var on = sel.indexOf(id) >= 0, b = el("button", "rn-chip am" + (on ? " on" : ""), P[id].pseudo); b.type = "button";
-    b.onclick = function () { save(on ? sel.filter(function (k) { return k !== id; }) : sel.concat([id])); }; W.appendChild(b);
-  });
-  B.appendChild(W);
-  if (!sel.length) B.appendChild(el("div", "mu", "Personne n'est coché : cochez au moins un ami."));
-  var r = el("div", "rn-dur"); r.appendChild(el("span", "mu", "Durée"));
+  /* une seule ligne de résumé ; « Modifier » ouvre le volet de choix */
+  var sel = rnFrSel(), fd = frDur(), r = el("button", "rn-sum" + (sel.length ? "" : " none")); r.type = "button";
+  var t = el("span", "rn-sumt"); t.appendChild(el("small", 0, "Visible par"));
+  t.appendChild(el("b", 0, sel.length ? rnWho() : "personne pour l'instant"));
+  r.appendChild(t); r.appendChild(el("span", "rn-sumd", fd === -1 ? "sans limite" : fd > SHARE_MS ? "4 h" : "2 h"));
+  r.appendChild(el("span", "rn-sumb", "Modifier")); r.onclick = rnFrSheet; B.appendChild(r);
+};
+/* volet « Qui me voit ? » : recherche, Tous / Aucun, une case par ami, durée */
+function rnFrSheet() {
+  var ids = rnFrIds().slice().sort(function (a, b) { return norm(P[a].pseudo).localeCompare(norm(P[b].pseudo)); });
+  var pick = rnFrSel().slice(), md = modal("Qui me voit ?"), bx = md.bx;
+  bx.appendChild(el("p", "mu", "Cochez les amis qui verront votre position exacte. Un seul suffit : les autres ne sont pas prévenus."));
+  var q = el("input", "f"); q.type = "search"; q.placeholder = "Chercher un ami"; q.setAttribute("aria-label", "Chercher un ami"); if (ids.length > 8) bx.appendChild(q);
+  var tb = el("div", "rn-tb"), bA = el("button", "btn g sm", "Tous"), bN = el("button", "btn g sm", "Aucun"); bA.type = bN.type = "button"; tb.appendChild(bA); tb.appendChild(bN); bx.appendChild(tb);
+  var L = el("div", "rn-frl"); bx.appendChild(L);
+  function draw() {
+    L.textContent = ""; var w = norm(q.value || "");
+    ids.forEach(function (id) {
+      if (w && norm(P[id].pseudo).indexOf(w) < 0) return;
+      var l = el("label", "chk rn-fri"), c = el("input"); c.type = "checkbox"; c.checked = pick.indexOf(id) >= 0;
+      c.onchange = function () { pick = c.checked ? pick.concat([id]) : pick.filter(function (k) { return k !== id; }); cnt(); };
+      l.appendChild(c); l.appendChild(putPhoto(el("span", "av", initial(id)), id)); l.appendChild(document.createTextNode(P[id].pseudo)); L.appendChild(l);
+    });
+  }
+  q.oninput = draw; bA.onclick = function () { pick = ids.slice(); draw(); cnt(); }; bN.onclick = function () { pick = []; draw(); cnt(); };
+  var dr = el("div", "rn-dur"); dr.appendChild(el("span", "mu", "Durée"));
   var ds = el("select", "f"); ds.setAttribute("aria-label", "Durée du partage");
   [[SHARE_MS, "2 heures"], [2 * SHARE_MS, "4 heures"], [-1, "Jusqu'à ce que je l'arrête"]].forEach(function (x) { var op = el("option", 0, x[1]); op.value = String(x[0]); ds.appendChild(op); });
-  ds.value = String(frDur()); ds.onchange = function () { ls("nc-fr-dur", this.value); ls("nc-fr-t", String(Date.now())); rErr(this.value === "-1" ? "Partage sans limite : pensez à le couper en rentrant au port." : ""); stat(); };
-  r.appendChild(ds); B.appendChild(r);
-};
+  ds.value = String(frDur()); dr.appendChild(ds); bx.appendChild(dr);
+  var ok = el("button", "btn", ""); ok.type = "button"; ok.style.marginTop = "12px"; bx.appendChild(ok);
+  function cnt() { ok.textContent = pick.length ? "Valider · " + (pick.length === ids.length ? "tous mes amis (" + ids.length + ")" : pick.length + (pick.length > 1 ? " amis" : " ami")) : "Cochez au moins un ami"; ok.disabled = !pick.length; }
+  ok.onclick = function () {
+    ls("nc-fr-pour", pick.length === ids.length ? "" : JSON.stringify(pick));
+    if (ds.value !== String(frDur())) { ls("nc-fr-dur", ds.value); ls("nc-fr-t", String(Date.now())); }
+    rErr(ds.value === "-1" && frDur() === -1 ? "Partage sans limite : pensez à le couper en rentrant au port." : "");
+    md.close(); push(); frPick(); stat();
+  };
+  draw(); cnt();
+}
 /* ---- trouver des plaisanciers & amis ---- */
 function befriend(id) {
   var r = rel(id);
@@ -4162,9 +4184,12 @@ function realMap(svg, draw, click) {
     if (fresh) { /* la carte reste sur la région du Léman : on zoome librement mais on ne peut pas partir à perpète */
       m.setMinZoom(9); m.setMaxBounds(LEMAN_MAX); m.options.maxBoundsViscosity = 1;
       if (click) m.on("click", function (e) { click(e.latlng.lat, e.latlng.lng); });
+      ["pointerdown", "wheel", "touchstart"].forEach(function (ev) { box.addEventListener(ev, function () { m._ncUser = 1; }, { passive: true }); }); /* tant qu'on n'a pas déplacé la carte, elle reste cadrée sur le lac */
+      if (window.ResizeObserver) { var lastH = 0; new ResizeObserver(function () { var h = box.clientHeight; if (h && h !== lastH) { lastH = h; if (m._ncFitFn) m._ncFitFn(); } }).observe(box); }
     }
     var b = draw(m, LF);
-    var fit = function () { if (!box.clientWidth || !box.clientHeight) return false; m.invalidateSize(); if (b) m.fitBounds(b, { padding: [24, 24], maxZoom: 15, animate: false }); else if (!m._ncFit) m.fitBounds(LEMAN_B, { animate: false }); m._ncFit = 1; return true; };
+    var fit = function () { if (!box.clientWidth || !box.clientHeight) return false; m.invalidateSize(); if (b) m.fitBounds(b, { padding: [24, 24], maxZoom: 15, animate: false }); else if (!m._ncUser) m.fitBounds(LEMAN_B, { animate: false }); m._ncFit = 1; return true; };
+    m._ncFitFn = fit;
     if (!fit()) setTimeout(fit, 300);
     /* la page peut encore bouger (images, polices) après l'affichage : on recalcule la taille pour éviter une moitié de carte grise */
     [250, 800, 1600].forEach(function (d) { setTimeout(function () { try { if (box.clientWidth) m.invalidateSize(); } catch (e) {} }, d); });

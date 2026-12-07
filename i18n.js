@@ -44,6 +44,15 @@
     "1. Choisis qui te voit : tous les membres, ou seulement les amis que tu coches. Un seul ami, c'est possible.": "1. Wähl, wer dich sieht: alle Mitglieder oder nur die Freunde, die du auswählst. Auch nur ein Freund ist möglich.",
     "2. Hisse le pavillon : tu apparais sur la carte pendant 2 h, puis il redescend tout seul.": "2. Hiss die Flagge: Du erscheinst 2 Std. auf der Karte, dann wird sie automatisch eingeholt.",
     "3. Les autres voient où tu es et peuvent t'écrire. Retrouvez-vous dans un port ou un lieu public !": "3. Die anderen sehen, wo du bist, und können dir schreiben. Trefft euch in einem Hafen oder an einem öffentlichen Ort!",
+    "Visible par": "Sichtbar für",
+    "personne pour l'instant": "noch niemand",
+    "Modifier": "Ändern",
+    "sans limite": "unbegrenzt",
+    "Qui me voit ?": "Wer sieht mich?",
+    "Cochez les amis qui verront votre position exacte. Un seul suffit : les autres ne sont pas prévenus.": "Wählen Sie die Freunde, die Ihre genaue Position sehen. Einer genügt: Die anderen werden nicht benachrichtigt.",
+    "Chercher un ami": "Freund suchen",
+    "Aucun": "Keiner",
+    "Cochez au moins un ami": "Mindestens einen Freund wählen",
     /* bulles du marin (il tutoie) */
     "Ton pavillon est hissé ! Personne d'autre sur l'eau pour l'instant.": "Deine Flagge ist gehisst! Sonst ist gerade niemand auf dem Wasser.",
     "Dis bonjour !": "Sag Hallo!",
@@ -3132,6 +3141,8 @@
   var W = [["Voilier", "Segelboot"], ["Bateau à moteur", "Motorboot"], ["Jet / semi-rigide", "Jet / Festrumpf"], ["Planche / paddle", "Brett / Paddle"], ["Voile légère (dériveur, catamaran)", "Jollen & Katamarane"], ["Kayak / canoë", "Kajak / Kanu"], ["Kite / wing / planche à voile", "Kite / Wing / Windsurf"], ["Aviron", "Rudern"],
     ["janv.", "Jan."], ["févr.", "Feb."], ["mars", "März"], ["avr.", "Apr."], ["mai", "Mai"], ["juin", "Juni"], ["juil.", "Juli"], ["août", "Aug."], ["sept.", "Sept."], ["oct.", "Okt."], ["nov.", "Nov."], ["déc.", "Dez."]];
   var R = [
+    [/^Valider · tous mes amis \((\d+)\)$/, "Bestätigen · alle meine Freunde ($1)"], [/^Valider · (\d+) amis?$/, function (m, n) { return "Bestätigen · " + n + (n === "1" ? " Freund" : " Freunde"); }],
+    [/^tous mes amis \((\d+)\)$/, "alle meine Freunde ($1)"], [/^(\d+) amis$/, "$1 Freunde"], [/^(\S+) et (\S+)$/, "$1 und $2"],
     /* Sur l'eau (8 déc. 2026) */
     [/^Hisser pour tous mes amis \((\d+)\)$/, "Für alle meine Freunde hissen ($1)"], [/^Hisser pour (\d+) amis$/, "Für $1 Freunde hissen"], [/^Hisser pour aucun ami$/, "Flagge hissen"], [/^Hisser pour (.+?)(?: et (.+))?$/, function (m, a, b) { return "Hissen für " + a + (b ? " und " + b : ""); }],
     [/^encore (\d+) h (\d+)/, "noch $1 Std. $2"], [/^encore (\d+) min/, "noch $1 Min."], [/^sans limite/, "unbegrenzt"],

@@ -1707,3 +1707,14 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 .rn-upt{flex:1;min-width:0}
 .rn-prog{height:5px;border-radius:5px;background:rgba(255,255,255,.3);margin-top:7px;overflow:hidden}.rn-prog i{display:block;height:100%;background:#fff;border-radius:5px;transition:width .6s}
 .rn-mapc{border-radius:18px}
+/* résumé « Visible par » + volet de choix des amis */
+.rn-sum{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:10px 12px;border-radius:14px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;text-align:left}
+.rn-sum.none{border-color:#f5c542}
+.rn-sumt{flex:1;min-width:0}.rn-sumt small{display:block;font-size:12px;opacity:.72}.rn-sumt b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rn-sumd{font-size:13px;opacity:.8;flex:none}
+.rn-sumb{flex:none;background:#fff;color:#0a2740;font-weight:700;font-size:13px;border-radius:999px;padding:6px 12px}
+.rn-tb{display:flex;gap:8px;margin:8px 0}.rn-tb .btn{width:auto;margin:0}
+.rn-frl{display:flex;flex-direction:column;max-height:42vh;overflow:auto;border:1px solid var(--bd);border-radius:12px;padding:2px 10px}
+.rn-fri{margin:0;padding:9px 0;border-bottom:1px solid var(--bd);gap:10px}.rn-fri:last-child{border-bottom:0}
+.rn-fri .av{width:30px;height:30px;font-size:13px;background-size:cover;background-position:center}
+.ph-box .rn-dur{margin-top:12px}
