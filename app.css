@@ -1644,3 +1644,14 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 .mcarte{position:relative;overflow:hidden}
 .mcarte::after{content:"";position:absolute;right:-34px;bottom:-34px;width:190px;height:190px;background:#fff;-webkit-mask:url(filigrane-marin.png?v=1) center/contain no-repeat;mask:url(filigrane-marin.png?v=1) center/contain no-repeat;opacity:.11;pointer-events:none}
 .mcarte>*{position:relative;z-index:1}
+/* onglet Sur l'eau compact (7 déc. 2026) */
+.rn-act{margin-top:8px}.rn-act .stt{margin-bottom:10px}
+.rn-hisse{font-size:17px;padding:15px}
+.rn-safe{margin:8px 2px 2px;font-size:12.5px;line-height:1.35}
+.rn-act .linkbtn{display:block;margin-top:4px}
+#rnOpts{margin-top:6px}
+.rn-mapc{padding-top:10px;padding-bottom:10px}
+#rnMapL{height:190px}
+.rn-err{min-height:0;margin:4px 0}.rn-err:empty{display:none}
+.rn-h{margin:12px 0 4px}
+.rn-act [hidden],#paneEau .sw[hidden]{display:none}

@@ -15,6 +15,9 @@
   var D = {
     /* ajouts 7 déc. 2026 */
     "Mes amis sur l'eau": "Meine Freunde auf dem Wasser",
+    "Baisser le pavillon": "Flagge einholen",
+    "Visible de tous les membres pendant 2 h. Position arrondie à 1 km : retrouvez-vous dans un port ou un lieu public.": "2 Std. für alle Mitglieder sichtbar. Position auf 1 km gerundet: Treffen Sie sich in einem Hafen oder an einem öffentlichen Ort.",
+    "Message ou partage avec mes amis": "Nachricht oder mit Freunden teilen",
     /* bulles du marin (il tutoie) */
     "Dis bonjour !": "Sag Hallo!",
     "Aucun prix pour l'instant. Partage le premier : combien as-tu payé ton hivernage cette année ?": "Noch keine Preise. Teil den ersten: Wie viel hast du dieses Jahr fürs Winterlager bezahlt?",

@@ -1451,7 +1451,17 @@ function rErr(t) { $("rnErr").textContent = t || ""; }
 $("rnCode").value = ls("nc-code"); $("rnMsgTxt").value = ls("nc-msg");
 $("rnOpen").checked = ls("nc-isopen") === "1"; $("rnFr").checked = ls("nc-isfr") === "1"; setTimeout(shareExpire, 4000);
 function openOthers() { return openNow().filter(function (x) { return x.id !== uid; }); }
-function stat() { var o = $("rnOpen").checked, f = $("rnFr").checked, b = $("rnStt"); b.className = "stt" + (o || f ? " on" : ""); b.textContent = o && f ? "Pavillon hissé · amis et membres" : o ? "Pavillon hissé · visible par les membres (position arrondie)" : f ? "Position partagée avec mes amis uniquement" : "Pavillon baissé : votre position n'est pas partagée"; }
+function stat() { var o = $("rnOpen").checked, f = $("rnFr").checked, b = $("rnStt"); b.hidden = !(o || f); b.className = "stt" + (o || f ? " on" : ""); b.textContent = o && f ? "Pavillon hissé · amis et membres" : o ? "Pavillon hissé · visible par les membres (position arrondie)" : f ? "Position partagée avec mes amis uniquement" : "";
+  var H = $("rnHisse"); if (H) { H.textContent = o ? "Baisser le pavillon" : "Hisser le pavillon"; H.classList.toggle("g", o); } }
+/* gros bouton : hisse ou baisse le pavillon (lance le GPS si besoin) ; options repliées tant qu'on n'en a pas besoin */
+$("rnHisse").onclick = function () {
+  var c = $("rnOpen"); c.checked = !c.checked;
+  if (c.checked && !rPos() && navigator.geolocation) $("rnGps").onclick();
+  c.onchange.call(c);
+  if (c.checked && !rPos() && watchId != null) rErr("");
+  if (c.checked) { $("rnOpts").hidden = false; $("rnOptT").hidden = true; }
+};
+$("rnOptT").onclick = function () { $("rnOpts").hidden = false; this.hidden = true; };
 function code() { return "amitie"; }
 function rel(id) { for (var i = 0; i < FS.length; i++) { var f = FS[i]; if ((f.de === uid && f.a === id) || (f.a === uid && f.de === id)) return f.statut === "ok" ? "ami" : f.de === uid ? "envoye" : "recu"; } return ""; }
 function friendIds() { return FS.filter(function (f) { return f.statut === "ok"; }).map(function (f) { return f.de === uid ? f.a : f.de; }); }
