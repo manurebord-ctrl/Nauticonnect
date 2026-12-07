@@ -14,6 +14,7 @@
   /* textes exacts */
   var D = {
     /* ajouts 7 déc. 2026 */
+    "Personne sur l'eau en ce moment. Hissez le pavillon !": "Gerade ist niemand auf dem Wasser. Hissen Sie die Flagge!",
     "🔊 Corne de brume pour les alertes": "🔊 Nebelhorn für Alarme",
     "Appli ouverte, un SOS sonne déjà comme une corne de brume. Pour l'entendre aussi appli fermée, choisissez ce son pour les notifications de Nauticonnect :": "Bei geöffneter App klingt ein SOS bereits wie ein Nebelhorn. Damit Sie es auch bei geschlossener App hören, wählen Sie diesen Ton für die Benachrichtigungen von Nauticonnect:",
     "Téléchargez le son ci-dessous.": "Laden Sie den Ton unten herunter.",

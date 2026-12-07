@@ -1555,7 +1555,8 @@ function renderMembers() {
   Array.prototype.forEach.call(C.querySelectorAll("button"), function (b) { b.classList.toggle("on", b.dataset.f === mbF); });
   $("mbHead").textContent = words.length ? (res.length ? res.length + " résultat" + (res.length > 1 ? "s" : "") : "") : "Tous les membres (" + Object.keys(P).length + ")"; foldUI();
   $("mbHint").textContent = words.length && !res.length ? "Aucun plaisancier trouvé. Essayez un prénom, un bateau ou un port (ex. « bouveret », « voilier »)."
-    : !words.length && !res.length ? (mbF === "port" ? (my.port ? "Personne d'autre à " + my.port + " pour l'instant." : "Indiquez votre port d'attache dans votre profil.") : mbF === "eau" ? "Personne n'a hissé le pavillon en ce moment." : "Pas encore d'autres membres.") : "";
+    : !words.length && !res.length ? (mbF === "port" ? (my.port ? "Personne d'autre à " + my.port + " pour l'instant." : "Indiquez votre port d'attache dans votre profil.") : mbF === "eau" ? "Personne sur l'eau en ce moment. Hissez le pavillon !" : "Pas encore d'autres membres.") : "";
+  var mbV = !words.length && !res.length && mbF === "eau"; $("mbHint").classList.toggle("vide", mbV); $("mbHint").style.margin = mbV ? "" : "4px 2px";
   var max = mbMore || words.length ? 60 : 15;
   res.slice(0, max).forEach(function (id) { L.appendChild(memberRow(id)); });
   if (res.length > max) { var m = el("button", "linkb", "Voir les " + res.length + " membres"); m.onclick = function () { mbMore = true; renderMembers(); }; L.appendChild(m); }
@@ -2049,7 +2050,7 @@ function renderPonton() {
       Fr.appendChild(memberCard(id, ex)); });
     if (!Fr.firstChild) Fr.appendChild(el("p", "mu", "Pas encore d'amis. Allez dans l'onglet Amis pour en trouver."));
     var Lo = $("rnOpenList"); Lo.textContent = ""; openOthers().sort(function (a, b) { return ts(b.maj) - ts(a.maj); }).forEach(function (x) { Lo.appendChild(personCard(x.id, x)); });
-    if (!Lo.firstChild) Lo.appendChild(el("p", "mu", "Personne n'a hissé le pavillon pour l'instant."));
+    if (!Lo.firstChild) Lo.appendChild(el("p", "mu vide", "Personne sur l'eau en ce moment. Hissez le pavillon !"));
   }
 }
 
