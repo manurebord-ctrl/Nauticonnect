@@ -220,14 +220,15 @@ function skel(n, label) { var w = el("div", "sk-box"); w.setAttribute("aria-labe
 })();
 
 /* ---------------- navigation ---------------- */
-var VIEWS = ["accueil", "compte", "profil", "panne", "ponton", "avis", "ports", "meteo", "webcams", "restos", "epaves", "vitesse", "noeuds", "boussole", "carnet", "aide", "annonces", "location", "evenements", "admin", "loueur", "suivi"].concat(SORTIES_ON ? ["sorties"] : []);
-var NEEDS_AUTH = { loueur: 1, profil: 1, admin: 1, location: 1, annonces: 1, vitesse: 1, epaves: 1, noeuds: 1 };
+var VIEWS = ["accueil", "compte", "profil", "panne", "ponton", "avis", "ports", "meteo", "webcams", "restos", "epaves", "vitesse", "noeuds", "boussole", "carnet", "aide", "annonces", "location", "evenements", "admin", "loueur", "suivi", "prix"].concat(SORTIES_ON ? ["sorties"] : []);
+var NEEDS_AUTH = { loueur: 1, profil: 1, admin: 1, location: 1, annonces: 1, vitesse: 1, epaves: 1, noeuds: 1, prix: 1 };
 var WHYV = {
   location: "La location de bateaux chez les loueurs du lac est réservée aux membres. Créez votre compte gratuit pour voir les bateaux et réserver.",
   annonces: "Les petites annonces (vente, troc, dons) sont réservées aux membres. Créez votre compte gratuit pour les voir.",
   vitesse: "Le compteur de vitesse est réservé aux membres. Créez votre compte gratuit pour l'utiliser.",
   epaves: "La carte des épaves du Léman est réservée aux membres. Créez votre compte gratuit pour la découvrir.",
-  noeuds: "Le guide des nœuds marins est réservé aux membres. Créez votre compte gratuit pour y accéder."
+  noeuds: "Le guide des nœuds marins est réservé aux membres. Créez votre compte gratuit pour y accéder.",
+  prix: "Les prix du lac (hivernage, chantiers, places) sont partagés entre membres. Créez votre compte gratuit pour les voir et comparer."
 };
 function cur() { var h = location.hash.slice(1); if (h.indexOf("suivi=") === 0) { SVCODE = decodeURIComponent(h.slice(6)).toUpperCase(); return "suivi"; } return VIEWS.indexOf(h) < 0 ? "accueil" : h; }
 function goAuth(ret, why) { try { sessionStorage.setItem("nc-ret", ret || cur()); sessionStorage.setItem("nc-why", why || ""); } catch (e) {} location.hash = "compte"; }
@@ -616,7 +617,7 @@ function renderHome() {
   Array.prototype.forEach.call(document.querySelectorAll("a.tile"), function (a) { a.classList.toggle("locked", !!NEEDS_AUTH[a.getAttribute("href").slice(1)] && !real()); }); var ph = document.querySelector(".p-how"); if (ph) ph.hidden = !!me();
   var op = openNow();
   var nm = Object.keys(P).length; $("stMembers").textContent = !sb ? "–" : nm; $("stMembers").classList.toggle("sk-in", !!sb && !nm); $("stMembers").nextElementSibling.textContent = nm === 1 ? "membre" : "membres"; $("stOpen").textContent = sb ? op.length : "–"; if ($("stOpenW")) $("stOpenW").hidden = !!sb && !op.length; if ($("stCnt")) $("stCnt").hidden = !sb || nm < 50; if ($("phcFoot")) $("phcFoot").hidden = !sb || nm < 50; /* déc. 2026 : nombre de membres affiché à partir de 50 */ /* « 0 sur l'eau » masqué : plus accueillant en hiver */
-  renderFav(); renderSbWarn(); renderJoinBar(nm); if ($("phcInv")) $("phcInv").hidden = !real(); renderNudge();
+  renderFav(); renderSbWarn(); renderJoinBar(nm); if ($("phcInv")) $("phcInv").hidden = !real(); renderNudge(); renderQuiz();
   var HS = $("heroStat"); HS.hidden = !sb || !nm; HS.textContent = ""; HS.appendChild(el("b", 0, String(nm))); HS.appendChild(document.createTextNode(" plaisancier" + (nm > 1 ? "s" : "") + " inscrit" + (nm > 1 ? "s" : "")));
   if (op.length) { HS.appendChild(el("i")); HS.appendChild(el("b", 0, String(op.length))); HS.appendChild(document.createTextNode(" sur l\u2019eau")); }
   var N = $("pNow"); N.textContent = "";
@@ -684,6 +685,14 @@ function ngList() {
   if (real() && !favGet().length && !ls("nc-fav-tip")) L.push({ id: "fav", k: "Nouveau", t: "Choisissez vos raccourcis", s: "Mettez vos rubriques préférées en haut de l'accueil. Facultatif.", b: "Personnaliser", go: "profil" });
   /* un ami sur l'eau */
   if (real()) { var fo = friendIds().filter(function (id) { return P[id] && onWater(id); }); if (fo.length) L.push({ id: "ami", k: "Sur le lac en ce moment", t: fo.length === 1 ? P[fo[0]].pseudo + " est sur le lac" : fo.length + " amis sont sur le lac", s: "Allez voir où ils sont et dites-leur bonjour.", b: "Voir qui est sur l'eau", go: "ponton", tab: "eau" }); }
+  /* saison d'hiver : baignade, liste d'attente au port, prix de l'hivernage */
+  var mo = d.getMonth();
+  if ((mo >= 10 || mo <= 3) && h >= 6 && h < 12) {
+    var lt = LAC && LAC.temp && LAC.temp.length ? (function () { var z = ngPort(), pn = z ? z[0] : ""; return LAC.temp.filter(function (t) { return t.n && pn && t.n.indexOf(pn.split(" ")[0]) >= 0; })[0] || LAC.temp[0]; })() : null;
+    L.push({ id: "baignade", k: "Nageurs d'hiver", t: lt ? "Eau à " + String(lt.t).replace(".", ",") + " °C · " + lt.n : "La saison de la baignade d'hiver", s: "Qui se baigne demain matin ? Donnez-vous rendez-vous sur le Ponton. Jamais seul dans l'eau froide.", b: "Proposer sur le Ponton", go: "ponton", tab: "salon" });
+  }
+  if (mo <= 1) L.push({ id: "amarrage", k: "Liste d'attente au port", t: "Genève : renouvelez avant le 1er mars", s: "Les demandes de place non renouvelées entre le 1er janvier et fin février sont rayées. Faites-le chaque année.", b: "Renouveler en ligne", go: "https://www.ge.ch/c/edem/terrenouvplaceamarrage" });
+  if (mo >= 9 || mo <= 2) L.push({ id: "prix", k: "Hivernage", t: "Combien payez-vous votre hivernage ?", s: "Partagez votre prix (sans nom) et comparez les chantiers du lac.", b: "Voir les prix du lac", go: "prix" });
   L = L.filter(function (x) { return ls("nc-ngx-" + x.id) !== td; });
   /* astuce de la semaine ou carte publiée par l'admin : la carte admin passe en premier */
   var w = typeof nwShow === "function" ? nwShow() : null;
@@ -693,7 +702,7 @@ function ngList() {
 function renderNudge() {
   var C = $("nudge"); if (!C) return;
   var L = ngList(); NGCUR = L.length ? L[(NGI || 0) % L.length] : null; C.hidden = !NGCUR; if (!NGCUR) return;
-  C.dataset.k = NGCUR.id; $("ngK").textContent = NGCUR.k; $("ngT").textContent = NGCUR.t; $("ngS").textContent = NGCUR.s; $("ngB").textContent = NGCUR.b; $("ngB").href = "#" + NGCUR.go;
+  C.dataset.k = NGCUR.id; $("ngK").textContent = NGCUR.k; $("ngT").textContent = NGCUR.t; $("ngS").textContent = NGCUR.s; $("ngB").textContent = NGCUR.b; var ext = /^https?:/.test(NGCUR.go); $("ngB").href = ext ? NGCUR.go : "#" + NGCUR.go; if (ext) { $("ngB").target = "_blank"; $("ngB").rel = "noopener"; } else $("ngB").removeAttribute("target");
 }
 if ($("ngB")) $("ngB").onclick = function () { if (NGCUR && NGCUR.tab) { waTab = NGCUR.tab; ls("nc-watab", NGCUR.tab); } if (NGCUR && NGCUR.nw) nwClose(); if (NGCUR && NGCUR.id === "fav") { ls("nc-fav-tip", "1"); favOpen(); } };
 if ($("ngX")) $("ngX").onclick = function () { if (!NGCUR) return; if (NGCUR.nw) nwClose(); else if (NGCUR.id === "fav") ls("nc-fav-tip", "1"); else ls("nc-ngx-" + NGCUR.id, today()); renderNudge(); };
@@ -737,6 +746,116 @@ if ($("favReset")) $("favReset").onclick = function () { favSet([]); toast("Accu
 if ($("favCard")) $("favCard").addEventListener("toggle", favListDraw);
 function favOpen() { setTimeout(function () { var c = $("favCard"); if (!c) return; c.open = true; favListDraw(); c.scrollIntoView({ behavior: "smooth", block: "start" }); }, 350); }
 if ($("favLink")) $("favLink").addEventListener("click", favOpen);
+/* ===== saison d'hiver (déc. 2026) : prix du lac (hivernage, chantiers) et question du jour ===== */
+var PXC = [["hiv_terre", "Hivernage à terre (sortie, stockage, remise à l'eau)"], ["hiv_eau", "Hivernage ou gardiennage à flot"], ["grutage", "Grutage, sortie ou mise à l'eau"], ["antifouling", "Carénage et antifouling"], ["moteur", "Service moteur annuel"], ["reparation", "Réparation (coque, gelcoat, électricité…)"], ["expertise", "Expertise ou contrôle"], ["place", "Place au port (par année)"], ["autre", "Autre prestation"]];
+var PX = [], pxAt = 0, pxBusy = false;
+function pxCat(k) { var c = PXC.filter(function (x) { return x[0] === k; })[0]; return c ? c[1] : k; }
+function pxChf(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "’") + " CHF"; }
+function pxMed(a) { if (!a.length) return 0; a = a.slice().sort(function (x, y) { return x - y; }); var m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; }
+function pxLoad(force) {
+  if (!sb || !real() || pxBusy || (!force && Date.now() - pxAt < 60000)) return;
+  pxBusy = true; sb.rpc("prix_liste").then(function (r) { pxBusy = false; if (r.error) return; PX = r.data || []; pxAt = Date.now(); if (cur() === "prix") renderPrix(); });
+}
+function pxInit() {
+  var F = $("pxFc"), C = $("pxCt"), A = $("pxAn"), D = $("pxLiL"); if (!F || F.options.length) return;
+  F.appendChild(new Option("Toutes les prestations", "")); PXC.forEach(function (c) { F.appendChild(new Option(c[1], c[0])); C.appendChild(new Option(c[1], c[0])); });
+  var y = new Date().getFullYear(); for (var i = y; i >= y - 4; i--) A.appendChild(new Option(String(i), String(i)));
+  Z.forEach(function (z) { D.appendChild(new Option(z[0])); });
+}
+function renderPrix() {
+  pxInit(); pxLoad();
+  var fc = $("pxFc").value, q = norm($("pxQ").value), S = $("pxStat"), L = $("pxList"); S.textContent = ""; L.textContent = "";
+  var R = PX.filter(function (p) { return (!fc || p.cat === fc) && norm(p.lieu + " " + p.com).indexOf(q) > -1; });
+  /* repères : médiane par prestation, et au mètre quand la longueur est connue */
+  PXC.forEach(function (c) {
+    var r = R.filter(function (p) { return p.cat === c[0]; }); if (!r.length) return;
+    var m = r.map(function (p) { return +p.montant; }), pm = r.filter(function (p) { return +p.longueur > 0; }).map(function (p) { return p.montant / p.longueur; });
+    var d = el("div", "card pxs"); d.appendChild(el("b", 0, c[1]));
+    d.appendChild(el("div", "price", (r.length > 1 ? "Médiane " : "") + pxChf(pxMed(m)) + (pm.length > 1 ? " · env. " + pxChf(pxMed(pm)) + " le mètre" : "")));
+    d.appendChild(el("div", "mu", r.length + " prix partagé" + (r.length > 1 ? "s" : "") + (r.length > 1 ? " · de " + pxChf(Math.min.apply(null, m)) + " à " + pxChf(Math.max.apply(null, m)) : "")));
+    d.onclick = function () { $("pxFc").value = c[0]; renderPrix(); }; S.appendChild(d);
+  });
+  if (!PX.length) S.appendChild(el("p", "mu", pxAt ? "Aucun prix pour l'instant. Partagez le premier : combien avez-vous payé votre hivernage cette année ?" : "Chargement…"));
+  else if (!R.length) S.appendChild(el("p", "mu", "Aucun prix ne correspond à votre recherche."));
+  if (fc || q) R.forEach(function (p) {
+    var c = el("div", "card"); c.appendChild(el("div", "price", pxChf(p.montant)));
+    c.appendChild(el("b", 0, pxCat(p.cat)));
+    c.appendChild(el("div", "mu", [p.lieu, +p.longueur ? "bateau de " + String(+p.longueur).replace(".", ",") + " m" : "", String(p.annee)].filter(Boolean).join(" · ")));
+    if (p.note) c.appendChild(el("div", "pxst", "★★★★★".slice(0, p.note) + "☆☆☆☆☆".slice(0, 5 - p.note)));
+    if (p.com) c.appendChild(el("div", 0, p.com));
+    if (p.mien || isAdmin) { var d = el("button", "btn g sm", p.mien ? "Retirer mon prix" : "Retirer (modération)"); d.onclick = function () { if (!confirm("Retirer ce prix ?")) return; sb.from("prix").delete().eq("id", p.id).then(function (r) { if (r.error) toast("Suppression impossible."); else { toast("Prix retiré"); pxLoad(true); } }); }; c.appendChild(d); }
+    else { var k = el("button", "btn g sm", "Signaler"); k.onclick = function () { if (!confirm("Signaler ce prix à l'admin (faux, insultant…) ?")) return; sb.from("signalements").insert({ quoi: "prix", ref: String(p.id) }).then(function () { k.textContent = "Signalé"; k.disabled = true; }); }; c.appendChild(k); }
+    L.appendChild(c);
+  });
+  else if (R.length) { var h = el("p", "mu", "Touchez une prestation pour voir le détail de chaque prix."); L.appendChild(h); }
+}
+function pxMsg(t) { var m = $("pxMsg"); if (m) m.textContent = t || ""; }
+if ($("pxFc")) {
+  $("pxFc").onchange = renderPrix; $("pxQ").oninput = renderPrix;
+  $("pxAdd").onclick = function () { pxMsg(); if (!memberOk($("pxMsg"), "Pour partager un prix, créez votre compte gratuit.")) return; pxInit(); if ($("pxFc").value) $("pxCt").value = $("pxFc").value; $("pxForm").hidden = false; $("pxForm").scrollIntoView({ behavior: "smooth" }); };
+  $("pxCx").onclick = function () { $("pxForm").hidden = true; pxMsg(); };
+  $("pxSv").onclick = function () {
+    pxMsg(); var li = $("pxLi").value.trim(), mt = Math.round(+$("pxMt").value), lg = +String($("pxLg").value).replace(",", ".");
+    if (li.length < 2) { pxMsg("Indiquez le chantier ou le port."); return; }
+    if (!(mt >= 1 && mt <= 300000)) { pxMsg("Indiquez le prix payé en francs."); return; }
+    if ($("pxLg").value && !(lg >= 1 && lg <= 40)) { pxMsg("Longueur du bateau : entre 1 et 40 m."); return; }
+    var o = { cat: $("pxCt").value, lieu: li, montant: mt, longueur: lg || null, annee: +$("pxAn").value, note: +$("pxNt").value || null, com: $("pxCo").value.trim() };
+    $("pxSv").disabled = true;
+    sb.from("prix").insert(o).then(function (r) {
+      $("pxSv").disabled = false;
+      if (r.error) { pxMsg(/Trop/.test(r.error.message) ? "Vous avez déjà partagé beaucoup de prix aujourd'hui. Réessayez demain." : "Publication impossible. Réessayez."); return; }
+      $("pxForm").hidden = true; ["pxLi", "pxMt", "pxLg", "pxCo"].forEach(function (id) { $(id).value = ""; }); $("pxNt").value = "";
+      $("pxFc").value = o.cat; toast("Merci ! Votre prix aide tous les plaisanciers."); pxLoad(true);
+    });
+  };
+}
+/* question du jour : règles de navigation en Suisse et culture du Léman. Une par jour, pour réviser le permis pendant l'hiver */
+var QZ = [
+  ["Un feu orange clignote environ 40 fois par minute sur la rive. Qu'est-ce que cela signifie ?", ["Avis de prudence", "Avis de tempête", "Port fermé"], 0, "Environ 40 éclats par minute : avis de prudence. Environ 90 éclats par minute : avis de tempête, il faut rentrer au port."],
+  ["Un feu orange clignote environ 90 fois par minute. Que faites-vous ?", ["Je continue, c'est un avis de prudence", "Je gagne l'abri le plus proche : avis de tempête", "Je réduis seulement ma vitesse"], 1, "Environ 90 éclats par minute, c'est l'avis de tempête : on rejoint l'abri le plus proche."],
+  ["Jusqu'à quelle distance de la rive s'étend la zone riveraine intérieure ?", ["50 m", "150 m", "500 m"], 1, "Zone riveraine intérieure : jusqu'à 150 m de la rive. Zone riveraine extérieure : de 150 à 300 m."],
+  ["Quelle est la vitesse maximale dans les zones riveraines (jusqu'à 300 m de la rive) ?", ["10 km/h", "20 km/h", "30 km/h"], 0, "10 km/h dans les deux zones riveraines, intérieure et extérieure."],
+  ["En bateau à moteur, dans la zone riveraine intérieure (0 à 150 m), vous pouvez…", ["Longer la rive à 10 km/h", "Seulement accoster ou partir, par le chemin le plus court", "Naviguer librement"], 1, "Dans les 150 premiers mètres, on ne fait qu'accoster, partir ou stationner, par la voie la plus courte. Longer la rive se fait dans la zone extérieure."],
+  ["À partir de quel taux d'alcool le conducteur d'un bateau de plaisance est-il en infraction ?", ["0,2 ‰", "0,5 ‰", "0,8 ‰"], 1, "0,5 ‰, comme sur la route."],
+  ["Un bateau arbore le pavillon de plongée (blanc et bleu). Quelle distance gardez-vous ?", ["10 m", "50 m", "150 m"], 1, "Au moins 50 m : des plongeurs sont peut-être sous l'eau."],
+  ["Le permis de catégorie A (bateau à moteur) est obligatoire dès quelle puissance ?", ["Plus de 6 kW (8 CV)", "Plus de 15 kW", "Dès 1 CV"], 0, "Dès 6 kW, soit environ 8 CV, il faut le permis A."],
+  ["Le permis de catégorie D (voile) est obligatoire quand la surface de voile dépasse…", ["8 m²", "15 m²", "25 m²"], 1, "Au-delà de 15 m² de voilure, il faut le permis D."],
+  ["Deux bateaux à moteur se croisent. Qui doit céder le passage ?", ["Celui qui voit l'autre sur sa droite (tribord)", "Celui qui voit l'autre sur sa gauche (bâbord)", "Le plus petit"], 0, "Celui qui a l'autre bateau à tribord, sur sa droite, s'écarte."],
+  ["Deux bateaux à moteur arrivent face à face. Que font-ils ?", ["Ils s'écartent tous les deux sur leur droite", "Ils s'écartent tous les deux sur leur gauche", "Le plus rapide s'arrête"], 0, "Chacun vient sur sa droite (tribord) pour se croiser bâbord contre bâbord."],
+  ["Vous dépassez un autre bateau. Qui doit faire attention à l'autre ?", ["Le bateau dépassé", "Le bateau qui dépasse", "Aucun des deux"], 1, "C'est toujours au bateau qui dépasse de rester à l'écart."],
+  ["Un bateau à moteur croise un voilier qui navigue à la voile. Qui s'écarte ?", ["Le voilier", "Le bateau à moteur", "Le plus grand"], 1, "Le bateau à moteur cède le passage au voilier."],
+  ["Un voilier avance au moteur, voiles hautes ou non. Pour les règles de priorité, c'est…", ["Un voilier", "Un bateau à moteur", "Un bateau prioritaire"], 1, "Dès qu'il utilise son moteur, un voilier est considéré comme un bateau à moteur."],
+  ["La nuit, de quelle couleur est le feu de côté à tribord (droite) ?", ["Rouge", "Vert", "Blanc"], 1, "Tribord (à droite) : feu vert. Bâbord (à gauche) : feu rouge."],
+  ["Quel âge faut-il au minimum pour passer le permis de bateau à moteur (catégorie A) ?", ["14 ans", "16 ans", "18 ans"], 2, "18 ans pour la catégorie A. Le permis de voile (catégorie D) est possible dès 14 ans."],
+  ["Un petit engin gonflable ou un bateau de moins de 2,50 m peut naviguer…", ["Partout sur le lac", "Seulement dans la zone riveraine intérieure (150 m)", "Seulement au port"], 1, "Les engins de plage, gonflables et bateaux de moins de 2,50 m restent dans les 150 premiers mètres."],
+  ["La bise souffle de quelle direction sur le Léman ?", ["Du nord-est", "Du sud-ouest", "Du sud-est"], 0, "La bise vient du nord-est, froide et sèche, souvent plusieurs jours."],
+  ["Le joran est un vent…", ["Chaud qui vient du Valais", "Qui descend du Jura, du nord-ouest, souvent soudain", "Qui ne souffle qu'en hiver"], 1, "Le joran tombe du Jura (nord-ouest), souvent en fin de journée et sans prévenir."],
+  ["La vaudaire est un vent du sud-est qui souffle surtout…", ["Sur le Petit-Lac, vers Genève", "Sur le Haut-Lac, depuis la vallée du Rhône", "Au milieu du Grand-Lac seulement"], 1, "La vaudaire est le foehn du Haut-Lac : elle descend de la vallée du Rhône et peut être violente."],
+  ["Quelle est la profondeur maximale du Léman ?", ["Environ 110 m", "Environ 310 m", "Environ 750 m"], 1, "Environ 310 m, entre Évian et Lausanne."],
+  ["Avec quel nœud fait-on une boucle fixe qui ne coulisse pas, par exemple pour passer sur un taquet ?", ["Le nœud de chaise", "Le nœud plat", "Le demi-nœud"], 0, "Le nœud de chaise : une boucle solide qui ne se resserre pas. Il est dans la rubrique Nœuds."],
+  ["Quel canal VHF est le canal de détresse et d'appel ?", ["Canal 9", "Canal 16", "Canal 72"], 1, "Le canal 16. En cas de danger pour des personnes, appelez aussi le 117, 144 ou 112."],
+  ["Côté bâbord, c'est…", ["La gauche du bateau en regardant vers l'avant", "La droite du bateau en regardant vers l'avant", "L'arrière du bateau"], 0, "Bâbord à gauche, tribord à droite, quand on regarde vers l'avant (la proue)."]
+];
+function qzDay() { var d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); }
+function qzSc() { try { return JSON.parse(ls("nc-qz") || "{}"); } catch (e) { return {}; } }
+function renderQuiz() {
+  var C = $("qzHome"); if (!C) return;
+  var dn = qzDay(), q = QZ[dn % QZ.length], s = qzSc(), ans = s.d === dn ? s.c : null;
+  if (ls("nc-qz-x") === String(dn)) { C.hidden = true; return; }
+  C.hidden = false; $("qzQ").textContent = q[0];
+  $("qzSc").textContent = s.n ? s.ok + " / " + s.n + " bonnes réponses" + (s.st > 1 ? " · série de " + s.st + " jours" : "") : "";
+  var O = $("qzO"); O.textContent = "";
+  q[1].forEach(function (t, i) {
+    var b = el("button", "qz-b" + (ans != null ? (i === q[2] ? " ok" : i === ans ? " ko" : "") : ""), t); b.type = "button"; b.disabled = ans != null;
+    b.onclick = function () {
+      var s = qzSc(), good = i === q[2]; s.st = s.d === dn - 1 ? (s.st || 0) + 1 : 1; s.d = dn; s.c = i; s.n = (s.n || 0) + 1; s.ok = (s.ok || 0) + (good ? 1 : 0);
+      ls("nc-qz", JSON.stringify(s)); renderQuiz(); vue("quiz");
+    };
+    O.appendChild(b);
+  });
+  var R = $("qzR"); R.hidden = ans == null;
+  if (ans != null) { R.textContent = (ans === q[2] ? "Bravo ! " : "Pas tout à fait. ") + q[3] + " Nouvelle question demain."; }
+}
 /* salon : 300 caractères pour les membres, 1000 pour l'admin (annonces @tous) — limite aussi vérifiée par la base */
 function slMax() { return isAdmin ? 1000 : 300; }
 /* déc. 2026 : Samsung Internet efface souvent la connexion et bloque les notifications → on guide vers Chrome */
@@ -799,7 +918,7 @@ $("phReset").onclick = function () {
   sb.from("reglages").upsert({ k: "banniere", v: "" }).then(function (r) { if (r.error) { toast("Action impossible."); return; } REG.banniere = ""; applyBanner(); toast("Image par défaut remise"); if (old && old.indexOf(uid + "/") === 0) sb.storage.from("photos").remove([old]); });
 };
 /* carte « Nouveau » de l'accueil (réglée par l'admin, fermable par chacun) */
-var TIPS = [["En panne sur le lac ? Le bouton SOS prévient tout de suite les bateaux proches.", "panne"], ["Créez votre alerte vent sur mesure : votre port, la force et la direction qui vous intéressent.", "profil"], ["Lancez « Mes sorties » en quittant le port : trajet, distance et vitesse sont enregistrés.", "carnet"], ["Vous avez fait le plein ? Indiquez le prix dans Ports, ça aide tous les plaisanciers.", "ports"], ["La boussole vous donne le cap et la direction du port le plus proche.", "boussole"], ["14 webcams pour regarder le lac avant de partir.", "webcams"], ["Envie d'une escale ? Les restos avec ponton sont dans Escales.", "restos"], ["Hissez le pavillon sur Le Ponton : les autres voient que vous êtes sur l'eau.", "ponton"], ["Partagez votre position avec vos amis le temps d'une sortie, puis elle s'arrête toute seule.", "ponton"], ["Ajoutez vos ports dans Météo pour voir les prévisions de vent des prochains jours.", "meteo"], ["Révisez les 12 nœuds marins essentiels, expliqués pas à pas.", "noeuds"], ["Une question sur une fonction ? Tout est expliqué dans le mode d'emploi de l'appli.", "aide"], ["Vous voyez un bateau qui coule, abîmé ou mal amarré ? Signalez-le depuis le bouton SOS, le propriétaire est prévenu.", "panne"], ["Grue ou rampe de mise à l'eau ? Filtrez « Mise à l'eau » dans Ports pour trouver où sortir ou mettre votre bateau.", "ports"], ["Envoyez une photo dans vos messages privés : seuls vous et votre contact peuvent la voir.", "ponton"], ["Touchez « Boussole » sur un port ou une escale : l'appli vous guide jusqu'à lui, même sans réseau mobile.", "ports"]];
+var TIPS = [["En panne sur le lac ? Le bouton SOS prévient tout de suite les bateaux proches.", "panne"], ["Créez votre alerte vent sur mesure : votre port, la force et la direction qui vous intéressent.", "profil"], ["Lancez « Mes sorties » en quittant le port : trajet, distance et vitesse sont enregistrés.", "carnet"], ["Vous avez fait le plein ? Indiquez le prix dans Ports, ça aide tous les plaisanciers.", "ports"], ["La boussole vous donne le cap et la direction du port le plus proche.", "boussole"], ["14 webcams pour regarder le lac avant de partir.", "webcams"], ["Envie d'une escale ? Les restos avec ponton sont dans Escales.", "restos"], ["Hissez le pavillon sur Le Ponton : les autres voient que vous êtes sur l'eau.", "ponton"], ["Partagez votre position avec vos amis le temps d'une sortie, puis elle s'arrête toute seule.", "ponton"], ["Ajoutez vos ports dans Météo pour voir les prévisions de vent des prochains jours.", "meteo"], ["Révisez les 12 nœuds marins essentiels, expliqués pas à pas.", "noeuds"], ["Une question sur une fonction ? Tout est expliqué dans le mode d'emploi de l'appli.", "aide"], ["Vous voyez un bateau qui coule, abîmé ou mal amarré ? Signalez-le depuis le bouton SOS, le propriétaire est prévenu.", "panne"], ["Grue ou rampe de mise à l'eau ? Filtrez « Mise à l'eau » dans Ports pour trouver où sortir ou mettre votre bateau.", "ports"], ["Envoyez une photo dans vos messages privés : seuls vous et votre contact peuvent la voir.", "ponton"], ["Touchez « Boussole » sur un port ou une escale : l'appli vous guide jusqu'à lui, même sans réseau mobile.", "ports"], ["Combien avez-vous payé votre hivernage ? Partagez-le dans Prix du lac et comparez les chantiers.", "prix"]];
 /* astuce de la semaine : la même que la notification du dimanche 10h03, affichée jusqu'au dimanche suivant */
 function tipNow() {
   var d = new Date(), z = new Date(d.toLocaleString("en-US", { timeZone: "Europe/Zurich" })), back = z.getDay();
@@ -3354,7 +3473,7 @@ function renderAll() {
   else if (v === "admin") { admGrid(); $("stBox").hidden = !isAdmin; $("chBox").hidden = !isAdmin; $("bkBox").hidden = !isAdmin; $("modBox").hidden = !isAdmin; $("mbBox").hidden = !isAdmin; drawPfQueue(); renderEvAdmin(); pdLoad(); }
   else if (v === "sorties") renderSorties(); else if (v === "carnet") renderCarnet(); else if (v === "aide") renderAide();
   else if (v === "webcams") renderWebcams(); else if (v === "restos") renderRestos(); else if (v === "epaves") renderEpaves();
-  else if (v === "noeuds") renderNoeuds(); else if (v === "annonces") renderAnnonces(); else if (v === "location") renderLoc(); else if (v === "evenements") renderEvents();
+  else if (v === "noeuds") renderNoeuds(); else if (v === "annonces") renderAnnonces(); else if (v === "location") renderLoc(); else if (v === "evenements") renderEvents(); else if (v === "prix") renderPrix();
 }
 if (!configured || !sb) {
   var warn = el("div", "card warn"); warn.style.margin = "16px";
@@ -3705,9 +3824,9 @@ function loadDash() {
 }
 
 /* ================= RUBRIQUES LES PLUS UTILISÉES (admin) ================= */
-var RBN = { accueil: "Accueil", compte: "Connexion / inscription", profil: "Mon profil", panne: "SOS / signalement", "ponton:salon": "Chat · salon", "ponton:prive": "Chat · messages privés", "ponton:amis": "Chat · amis", "ponton:eau": "Chat · sur l'eau", avis: "Boîte à idées", ports: "Ports", meteo: "Météo", webcams: "Webcams", restos: "Escales gourmandes", epaves: "Épaves", vitesse: "Compteur de vitesse", noeuds: "Nœuds marins", boussole: "Boussole", carnet: "Mes sorties", aide: "Mode d'emploi", annonces: "À vendre / recherche", location: "Louer un bateau", evenements: "Événements", sorties: "Places à bord" };
+var RBN = { accueil: "Accueil", compte: "Connexion / inscription", profil: "Mon profil", panne: "SOS / signalement", "ponton:salon": "Chat · salon", "ponton:prive": "Chat · messages privés", "ponton:amis": "Chat · amis", "ponton:eau": "Chat · sur l'eau", avis: "Boîte à idées", ports: "Ports", meteo: "Météo", webcams: "Webcams", restos: "Escales gourmandes", epaves: "Épaves", vitesse: "Compteur de vitesse", noeuds: "Nœuds marins", boussole: "Boussole", carnet: "Mes sorties", aide: "Mode d'emploi", annonces: "À vendre / recherche", location: "Louer un bateau", evenements: "Événements", sorties: "Places à bord", prix: "Prix du lac", quiz: "Question du jour" };
 
-var RBV = { accueil: "ouvert l'accueil", compte: "ouvert la page connexion / inscription", profil: "ouvert leur profil", panne: "ouvert SOS / signalement", chat: "utilisé le chat", "ponton:salon": "lu le salon", "ponton:prive": "ouvert les messages privés", "ponton:amis": "regardé les amis et membres", "ponton:eau": "regardé qui est sur l'eau", avis: "ouvert la boîte à idées", ports: "consulté les ports", meteo: "regardé la météo", webcams: "regardé les webcams", restos: "consulté les escales gourmandes", epaves: "regardé les épaves", vitesse: "utilisé le compteur de vitesse", noeuds: "regardé les nœuds marins", boussole: "utilisé la boussole", carnet: "ouvert Mes sorties", aide: "lu le mode d'emploi", annonces: "regardé les annonces", location: "regardé la location entre membres", evenements: "regardé les événements", sorties: "regardé les places à bord" };
+var RBV = { accueil: "ouvert l'accueil", compte: "ouvert la page connexion / inscription", profil: "ouvert leur profil", panne: "ouvert SOS / signalement", chat: "utilisé le chat", "ponton:salon": "lu le salon", "ponton:prive": "ouvert les messages privés", "ponton:amis": "regardé les amis et membres", "ponton:eau": "regardé qui est sur l'eau", avis: "ouvert la boîte à idées", ports: "consulté les ports", meteo: "regardé la météo", webcams: "regardé les webcams", restos: "consulté les escales gourmandes", epaves: "regardé les épaves", vitesse: "utilisé le compteur de vitesse", noeuds: "regardé les nœuds marins", boussole: "utilisé la boussole", carnet: "ouvert Mes sorties", aide: "lu le mode d'emploi", annonces: "regardé les annonces", location: "regardé la location entre membres", evenements: "regardé les événements", sorties: "regardé les places à bord", prix: "consulté les prix du lac", quiz: "répondu à la question du jour" };
 function vue(r) {
   if (!sb || !r || r === "admin" || realAdmin || ls("nc-adm")) return;
   var now = Date.now(); if (vueLast[r] && now - vueLast[r] < 30000) return; vueLast[r] = now;
@@ -5965,6 +6084,8 @@ var AIDE = [
  ["Escales gourmandes", "escale restaurant resto manger bord du lac", ["Ouvrez Escales (menu) : restaurants au bord de l'eau, accessibles en bateau.", "Certains partenaires proposent des offres aux membres."], "restos"]
 ]],
 ["Découvrir", [
+ ["Prix du lac", "prix hivernage chantier naval antifouling grutage service moteur place port devis", ["Ouvrez Prix du lac (accueil › Plus de rubriques, ou menu).", "Chaque prestation affiche le prix médian payé par les membres, et le prix au mètre quand la longueur du bateau est connue.", "Touchez une prestation pour voir chaque prix, le chantier et ce qui était compris.", "Touchez « + Partager un prix » pour ajouter le vôtre. Personne ne voit qui l'a publié."], "prix"],
+ ["Question du jour", "question quiz permis bateau reviser regles", ["Une nouvelle question sur les règles de navigation et le Léman chaque jour, sur l'accueil.", "Touchez une réponse pour voir l'explication. Votre score et votre série de jours restent sur votre téléphone."], ""],
  ["Nœuds marins", "noeuds apprendre", ["Ouvrez Nœuds (menu) et apprenez les 12 nœuds essentiels pas à pas.", "Cochez ceux que vous maîtrisez pour suivre vos progrès."], "noeuds"],
  ["Épaves du Léman", "epaves carte histoire", ["Ouvrez Épaves (menu, membres) pour découvrir les épaves du lac sur la carte."], "epaves"]
 ]],
