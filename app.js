@@ -2078,7 +2078,7 @@ function renderPonton() {
       if (x) { ex = el("div"); ex.appendChild(el("div", "okm", (p ? km(p.lat, p.lon, x.lat, x.lon).toFixed(1) + " km · " : "") + "position partagée " + ago(x.maj)));
         var a = el("a", "btn g sm", "Itinéraire"); a.href = "https://www.google.com/maps/dir/?api=1&destination=" + x.lat + "," + x.lon; a.target = "_blank"; a.rel = "noopener"; ex.appendChild(a); }
       Fr.appendChild(memberCard(id, ex)); });
-    $("rnFrH").hidden = !Fr.firstChild;
+    if ($("rnFrH")) $("rnFrH").hidden = !Fr.firstChild;
     var Lo = $("rnOpenList"); Lo.textContent = ""; openOthers().sort(function (a, b) { return ts(b.maj) - ts(a.maj); }).forEach(function (x) { Lo.appendChild(personCard(x.id, x)); });
     if (!Lo.firstChild) Lo.appendChild(el("p", "mu vide", "Personne sur l'eau en ce moment. Hisse le pavillon !"));
   }
