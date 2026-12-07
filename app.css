@@ -1638,9 +1638,9 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 @keyframes phSweep{0%{transform:scaleX(1);opacity:1}22%{transform:scaleX(.08);opacity:.25}25%{transform:scaleX(0);opacity:0}28%{transform:scaleX(-.08);opacity:.25}50%{transform:scaleX(-1);opacity:1}72%{transform:scaleX(-.08);opacity:.25}75%{transform:scaleX(0);opacity:0}78%{transform:scaleX(.08);opacity:.25}100%{transform:scaleX(1);opacity:1}}
 @keyframes phGlow{0%,50%,100%{opacity:1;transform:scale(1.15)}25%,75%{opacity:.45;transform:scale(.8)}}
 @media (prefers-reduced-motion:reduce){.nci .ph-beam,.nci .ph-glow{animation:none}}
-/* filigrane « tête de marin » (7 déc. 2026) : écrans vides et carte membre */
-.vide{text-align:center;padding:14px 10px 18px}
-.vide::before{content:"";display:block;width:88px;height:88px;margin:0 auto 12px;background:var(--tx);-webkit-mask:url(filigrane-marin.png?v=1) center/contain no-repeat;mask:url(filigrane-marin.png?v=1) center/contain no-repeat;opacity:.11;pointer-events:none}
+/* le marin qui parle sur les écrans vides + filigrane de la carte membre (7 déc. 2026) */
+.vide{position:relative;align-self:stretch;margin:14px 4px 14px 66px;padding:12px 14px;background:var(--card);border:1px solid var(--bd);border-radius:18px 18px 18px 4px;color:var(--tx);font-size:14px;line-height:1.4;text-align:left}
+.vide::before{content:"";position:absolute;left:-62px;bottom:-2px;width:52px;height:52px;border-radius:50%;background:#0b2a3d url(marin-face-300.png?v=1) center/cover no-repeat;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .mcarte{position:relative;overflow:hidden}
 .mcarte::after{content:"";position:absolute;right:-34px;bottom:-34px;width:190px;height:190px;background:#fff;-webkit-mask:url(filigrane-marin.png?v=1) center/contain no-repeat;mask:url(filigrane-marin.png?v=1) center/contain no-repeat;opacity:.11;pointer-events:none}
 .mcarte>*{position:relative;z-index:1}
