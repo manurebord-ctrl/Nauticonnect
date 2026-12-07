@@ -220,7 +220,7 @@ function skel(n, label) { var w = el("div", "sk-box"); w.setAttribute("aria-labe
 })();
 
 /* ---------------- navigation ---------------- */
-var VIEWS = ["accueil", "compte", "profil", "panne", "ponton", "avis", "ports", "meteo", "webcams", "restos", "epaves", "vitesse", "noeuds", "boussole", "carnet", "aide", "annonces", "location", "evenements", "admin", "loueur", "suivi", "prix"].concat(SORTIES_ON ? ["sorties"] : []);
+var VIEWS = ["accueil", "compte", "profil", "panne", "ponton", "avis", "ports", "meteo", "webcams", "restos", "epaves", "vitesse", "noeuds", "boussole", "carnet", "aide", "annonces", "location", "evenements", "admin", "loueur", "suivi", "prix", "quiz"].concat(SORTIES_ON ? ["sorties"] : []);
 var NEEDS_AUTH = { loueur: 1, profil: 1, admin: 1, location: 1, annonces: 1, vitesse: 1, epaves: 1, noeuds: 1, prix: 1 };
 var WHYV = {
   location: "La location de bateaux chez les loueurs du lac est réservée aux membres. Créez votre compte gratuit pour voir les bateaux et réserver.",
@@ -839,24 +839,56 @@ var QZ = [
 ];
 function qzDay() { var d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); }
 function qzSc() { try { return JSON.parse(ls("nc-qz") || "{}"); } catch (e) { return {}; } }
-function renderQuiz() {
-  var C = $("qzHome"); if (!C) return;
-  var dn = qzDay(), q = QZ[dn % QZ.length], s = qzSc(), ans = s.d === dn ? s.c : null;
-  if (ls("nc-qz-x") === String(dn)) { C.hidden = true; return; }
-  C.hidden = false; $("qzQ").textContent = q[0];
-  $("qzSc").textContent = s.n ? s.ok + " / " + s.n + " bonnes réponses" + (s.st > 1 ? " · série de " + s.st + " jours" : "") : "";
-  var O = $("qzO"); O.textContent = "";
+/* historique des réponses, par question : { index: { c: réponse, ok: 0/1, d: jour } } — reste sur le téléphone */
+function qzHist() { var h; try { h = JSON.parse(ls("nc-qz-h") || "{}"); } catch (e) { h = {}; } var s = qzSc(); if (s.d != null && s.c != null) { var k = s.d % QZ.length; if (!h[k]) { h[k] = { c: s.c, ok: s.c === QZ[k][2] ? 1 : 0, d: s.d }; ls("nc-qz-h", JSON.stringify(h)); } } return h; }
+function qzAnswer(k, i, daily) {
+  var h = qzHist(), good = i === QZ[k][2];
+  if (daily) { var s = qzSc(), dn = qzDay(); s.st = s.d === dn - 1 ? (s.st || 0) + 1 : 1; s.d = dn; s.c = i; s.n = (s.n || 0) + 1; s.ok = (s.ok || 0) + (good ? 1 : 0); ls("nc-qz", JSON.stringify(s)); vue("quiz"); }
+  h[k] = { c: i, ok: good ? 1 : 0, d: qzDay(), r: daily ? 0 : 1 }; ls("nc-qz-h", JSON.stringify(h));
+}
+var qzJust = false; /* la carte reste visible juste après la réponse, puis disparaît jusqu'au lendemain */
+window.addEventListener("hashchange", function () { qzJust = false; });
+function qzOpts(box, k, ans, onPick) {
+  var q = QZ[k]; box.textContent = "";
   q[1].forEach(function (t, i) {
     var b = el("button", "qz-b" + (ans != null ? (i === q[2] ? " ok" : i === ans ? " ko" : "") : ""), t); b.type = "button"; b.disabled = ans != null;
-    b.onclick = function () {
-      var s = qzSc(), good = i === q[2]; s.st = s.d === dn - 1 ? (s.st || 0) + 1 : 1; s.d = dn; s.c = i; s.n = (s.n || 0) + 1; s.ok = (s.ok || 0) + (good ? 1 : 0);
-      ls("nc-qz", JSON.stringify(s)); renderQuiz(); vue("quiz");
-    };
-    O.appendChild(b);
+    b.onclick = function () { onPick(i); }; box.appendChild(b);
   });
-  var R = $("qzR"); R.hidden = ans == null;
-  if (ans != null) { R.textContent = (ans === q[2] ? "Bravo ! " : "Pas tout à fait. ") + q[3] + " Nouvelle question demain."; }
 }
+function renderQuiz() {
+  var C = $("qzHome"); if (!C) return;
+  var dn = qzDay(), k = dn % QZ.length, q = QZ[k], s = qzSc(), ans = s.d === dn ? s.c : null;
+  if (ans != null && !qzJust) { C.hidden = true; return; }
+  C.hidden = false; $("qzQ").textContent = q[0];
+  $("qzSc").textContent = s.n ? s.ok + " / " + s.n + " bonnes réponses" + (s.st > 1 ? " · série de " + s.st + " jours" : "") : "";
+  qzOpts($("qzO"), k, ans, function (i) { qzAnswer(k, i, true); qzJust = true; renderQuiz(); });
+  var R = $("qzR"); R.hidden = ans == null; R.textContent = "";
+  if (ans != null) { R.appendChild(document.createTextNode((ans === q[2] ? "Bravo ! " : "Pas tout à fait. ") + q[3] + " Nouvelle question demain. ")); var a = el("a", 0, "Toutes mes questions ›"); a.href = "#quiz"; R.appendChild(a); }
+}
+/* rubrique Quiz du lac : score, questions déjà vues, revoir ses erreurs */
+var qzErr = false;
+function renderQuizPage() {
+  var h = qzHist(), s = qzSc(), K = Object.keys(h).map(Number).filter(function (k) { return QZ[k]; }).sort(function (a, b) { return h[b].d - h[a].d || b - a; });
+  var S = $("qzStat"); S.textContent = "";
+  var n = K.length, ok = K.filter(function (k) { return h[k].ok; }).length, ko = n - ok;
+  [[s.n ? s.ok + " / " + s.n : "–", "bonnes réponses (question du jour)"], [s.st && s.d >= qzDay() - 1 ? s.st + " j" : "–", "série en cours"], [n ? Math.round(ok / n * 100) + " %" : "–", "questions maîtrisées"]].forEach(function (x) { var d = el("div", "qzs"); d.appendChild(el("b", 0, x[0])); d.appendChild(el("span", 0, x[1])); S.appendChild(d); });
+  $("qzErrB").hidden = !ko; $("qzErrB").textContent = qzErr ? "Voir toutes les questions" : "Revoir mes erreurs (" + ko + ")";
+  if (!ko) qzErr = false;
+  var L = $("qzList"); L.textContent = "";
+  if (!n) { L.appendChild(el("p", "mu", "Répondez à la question du jour sur l'accueil : vos questions s'ajoutent ici, avec les explications.")); return; }
+  K.filter(function (k) { return !qzErr || !h[k].ok; }).forEach(function (k) {
+    var q = QZ[k], e = h[k], c = el("div", "card qz qzl");
+    var hd = el("div", "qz-hd"); hd.appendChild(el("span", "ng-k" + (e.ok ? " qz-okk" : " qz-kok"), e.ok ? (e.r ? "✓ Rattrapée" : "✓ Bonne réponse") : "✗ À revoir")); c.appendChild(hd);
+    c.appendChild(el("b", 0, q[0]));
+    var O = el("div", "qz-o"); c.appendChild(O);
+    var R = el("p", "qz-r");
+    if (qzErr && !e.ok) { qzOpts(O, k, null, function (i) { qzAnswer(k, i, false); toast(i === q[2] ? "Bravo, c'est juste !" : "Pas encore, regardez l'explication."); qzErr = !!Object.keys(qzHist()).filter(function (x) { return !qzHist()[x].ok; }).length && qzErr; renderQuizPage(); }); R.hidden = true; }
+    else { qzOpts(O, k, e.c, function () {}); R.textContent = q[3]; }
+    c.appendChild(R); L.appendChild(c);
+  });
+  L.appendChild(el("p", "mu", n + " question" + (n > 1 ? "s" : "") + " sur " + QZ.length + " déjà vue" + (n > 1 ? "s" : "") + ". Une nouvelle chaque jour sur l'accueil."));
+}
+if ($("qzErrB")) $("qzErrB").onclick = function () { qzErr = !qzErr; renderQuizPage(); window.scrollTo(0, 0); };
 /* salon : 300 caractères pour les membres, 1000 pour l'admin (annonces @tous) — limite aussi vérifiée par la base */
 function slMax() { return isAdmin ? 1000 : 300; }
 /* déc. 2026 : Samsung Internet efface souvent la connexion et bloque les notifications → on guide vers Chrome */
@@ -3474,7 +3506,7 @@ function renderAll() {
   else if (v === "admin") { admGrid(); $("stBox").hidden = !isAdmin; $("chBox").hidden = !isAdmin; $("bkBox").hidden = !isAdmin; $("modBox").hidden = !isAdmin; $("mbBox").hidden = !isAdmin; drawPfQueue(); renderEvAdmin(); pdLoad(); }
   else if (v === "sorties") renderSorties(); else if (v === "carnet") renderCarnet(); else if (v === "aide") renderAide();
   else if (v === "webcams") renderWebcams(); else if (v === "restos") renderRestos(); else if (v === "epaves") renderEpaves();
-  else if (v === "noeuds") renderNoeuds(); else if (v === "annonces") renderAnnonces(); else if (v === "location") renderLoc(); else if (v === "evenements") renderEvents(); else if (v === "prix") renderPrix();
+  else if (v === "noeuds") renderNoeuds(); else if (v === "annonces") renderAnnonces(); else if (v === "location") renderLoc(); else if (v === "evenements") renderEvents(); else if (v === "prix") renderPrix(); else if (v === "quiz") renderQuizPage();
 }
 if (!configured || !sb) {
   var warn = el("div", "card warn"); warn.style.margin = "16px";
@@ -3825,9 +3857,9 @@ function loadDash() {
 }
 
 /* ================= RUBRIQUES LES PLUS UTILISÉES (admin) ================= */
-var RBN = { accueil: "Accueil", compte: "Connexion / inscription", profil: "Mon profil", panne: "SOS / signalement", "ponton:salon": "Chat · salon", "ponton:prive": "Chat · messages privés", "ponton:amis": "Chat · amis", "ponton:eau": "Chat · sur l'eau", avis: "Boîte à idées", ports: "Ports", meteo: "Météo", webcams: "Webcams", restos: "Escales gourmandes", epaves: "Épaves", vitesse: "Compteur de vitesse", noeuds: "Nœuds marins", boussole: "Boussole", carnet: "Mes sorties", aide: "Mode d'emploi", annonces: "À vendre / recherche", location: "Louer un bateau", evenements: "Événements", sorties: "Places à bord", prix: "Prix du lac", quiz: "Question du jour" };
+var RBN = { accueil: "Accueil", compte: "Connexion / inscription", profil: "Mon profil", panne: "SOS / signalement", "ponton:salon": "Chat · salon", "ponton:prive": "Chat · messages privés", "ponton:amis": "Chat · amis", "ponton:eau": "Chat · sur l'eau", avis: "Boîte à idées", ports: "Ports", meteo: "Météo", webcams: "Webcams", restos: "Escales gourmandes", epaves: "Épaves", vitesse: "Compteur de vitesse", noeuds: "Nœuds marins", boussole: "Boussole", carnet: "Mes sorties", aide: "Mode d'emploi", annonces: "À vendre / recherche", location: "Louer un bateau", evenements: "Événements", sorties: "Places à bord", prix: "Prix du lac", quiz: "Quiz du lac" };
 
-var RBV = { accueil: "ouvert l'accueil", compte: "ouvert la page connexion / inscription", profil: "ouvert leur profil", panne: "ouvert SOS / signalement", chat: "utilisé le chat", "ponton:salon": "lu le salon", "ponton:prive": "ouvert les messages privés", "ponton:amis": "regardé les amis et membres", "ponton:eau": "regardé qui est sur l'eau", avis: "ouvert la boîte à idées", ports: "consulté les ports", meteo: "regardé la météo", webcams: "regardé les webcams", restos: "consulté les escales gourmandes", epaves: "regardé les épaves", vitesse: "utilisé le compteur de vitesse", noeuds: "regardé les nœuds marins", boussole: "utilisé la boussole", carnet: "ouvert Mes sorties", aide: "lu le mode d'emploi", annonces: "regardé les annonces", location: "regardé la location entre membres", evenements: "regardé les événements", sorties: "regardé les places à bord", prix: "consulté les prix du lac", quiz: "répondu à la question du jour" };
+var RBV = { accueil: "ouvert l'accueil", compte: "ouvert la page connexion / inscription", profil: "ouvert leur profil", panne: "ouvert SOS / signalement", chat: "utilisé le chat", "ponton:salon": "lu le salon", "ponton:prive": "ouvert les messages privés", "ponton:amis": "regardé les amis et membres", "ponton:eau": "regardé qui est sur l'eau", avis: "ouvert la boîte à idées", ports: "consulté les ports", meteo: "regardé la météo", webcams: "regardé les webcams", restos: "consulté les escales gourmandes", epaves: "regardé les épaves", vitesse: "utilisé le compteur de vitesse", noeuds: "regardé les nœuds marins", boussole: "utilisé la boussole", carnet: "ouvert Mes sorties", aide: "lu le mode d'emploi", annonces: "regardé les annonces", location: "regardé la location entre membres", evenements: "regardé les événements", sorties: "regardé les places à bord", prix: "consulté les prix du lac", quiz: "utilisé le quiz du lac" };
 function vue(r) {
   if (!sb || !r || r === "admin" || realAdmin || ls("nc-adm")) return;
   var now = Date.now(); if (vueLast[r] && now - vueLast[r] < 30000) return; vueLast[r] = now;
@@ -6086,7 +6118,7 @@ var AIDE = [
 ]],
 ["Découvrir", [
  ["Prix du lac", "prix hivernage chantier naval antifouling grutage service moteur place port devis", ["Ouvrez Prix du lac (accueil › Plus de rubriques, ou menu).", "Chaque prestation affiche le prix médian payé par les membres, et le prix au mètre quand la longueur du bateau est connue.", "Touchez une prestation pour voir chaque prix, le chantier et ce qui était compris.", "Touchez « + Partager un prix » pour ajouter le vôtre. Personne ne voit qui l'a publié."], "prix"],
- ["Question du jour", "question quiz permis bateau reviser regles", ["Une nouvelle question sur les règles de navigation et le Léman chaque jour, sur l'accueil.", "Touchez une réponse pour voir l'explication. Votre score et votre série de jours restent sur votre téléphone."], ""],
+ ["Question du jour", "question quiz permis bateau reviser regles", ["Une nouvelle question sur les règles de navigation et le Léman chaque jour, sur l'accueil.", "Touchez une réponse pour voir l'explication. La carte disparaît ensuite jusqu'au lendemain.", "Retrouvez toutes vos questions dans Quiz du lac (menu › Découvrir) et touchez « Revoir mes erreurs » pour réviser.", "Votre score et votre série de jours restent sur votre téléphone."], "quiz"],
  ["Nœuds marins", "noeuds apprendre", ["Ouvrez Nœuds (menu) et apprenez les 12 nœuds essentiels pas à pas.", "Cochez ceux que vous maîtrisez pour suivre vos progrès."], "noeuds"],
  ["Épaves du Léman", "epaves carte histoire", ["Ouvrez Épaves (menu, membres) pour découvrir les épaves du lac sur la carte."], "epaves"]
 ]],

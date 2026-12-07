@@ -1614,3 +1614,9 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 .pxs .price{color:var(--ac)}
 .pxst{color:var(--or);letter-spacing:1px}
 #pxAdd{margin:4px 0 6px}
+.qzst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}
+.qzs{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 8px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.qzs b{font-size:1.25rem;color:var(--ac)}.qzs span{font-size:12px;color:var(--mu);line-height:1.25}
+.qzl{margin-top:0;margin-bottom:10px}
+.qz-okk{color:var(--ok)}.qz-kok{color:var(--red)}
+.qz-r a{color:var(--ac);font-weight:700;text-decoration:none;white-space:nowrap}

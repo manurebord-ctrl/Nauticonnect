@@ -14,6 +14,16 @@
   /* textes exacts */
   var D = {
     /* ajouts 7 déc. 2026 */
+    "Quiz du lac": "Seequiz",
+    "Réviser les règles et le Léman": "Regeln und Genfersee üben",
+    "Louer, À vendre, Événements, Prix du lac, Quiz, Vitesse, Nœuds, Épaves": "Mieten, Zu verkaufen, Anlässe, Seepreise, Quiz, Tempo, Knoten, Wracks",
+    "Les questions du jour auxquelles vous avez répondu, avec les explications. Idéal pour réviser le permis pendant l'hiver.": "Die beantworteten Fragen des Tages, mit Erklärungen. Ideal, um im Winter für die Bootsprüfung zu üben.",
+    "Pour l'examen, référez-vous toujours au manuel officiel du permis bateau.": "Für die Prüfung gilt immer das offizielle Lehrmittel.",
+    "Toutes mes questions ›": "Alle meine Fragen ›",
+    "bonnes réponses (question du jour)": "richtige Antworten (Frage des Tages)",
+    "série en cours": "aktuelle Serie",
+    "questions maîtrisées": "beherrschte Fragen",
+    "Voir toutes les questions": "Alle Fragen anzeigen",
     "Valais : confirmez votre inscription": "Wallis: Bestätigen Sie Ihre Anmeldung",
     "En fin d'année, le port vous demande si vous restez sur la liste d'attente. Répondez à temps pour garder votre rang.": "Ende Jahr fragt der Hafen, ob Sie auf der Warteliste bleiben. Antworten Sie rechtzeitig, um Ihren Platz zu behalten.",
     "Port du Bouveret": "Hafen Le Bouveret",
