@@ -776,7 +776,7 @@ function renderPrix() {
     d.appendChild(el("div", "mu", r.length + " prix partagé" + (r.length > 1 ? "s" : "") + (r.length > 1 ? " · de " + pxChf(Math.min.apply(null, m)) + " à " + pxChf(Math.max.apply(null, m)) : "")));
     d.onclick = function () { $("pxFc").value = c[0]; renderPrix(); }; S.appendChild(d);
   });
-  if (!PX.length) S.appendChild(el("p", "mu", pxAt ? "Aucun prix pour l'instant. Partagez le premier : combien avez-vous payé votre hivernage cette année ?" : "Chargement…"));
+  if (!PX.length) S.appendChild(el("p", pxAt ? "mu vide" : "mu", pxAt ? "Aucun prix pour l'instant. Partagez le premier : combien avez-vous payé votre hivernage cette année ?" : "Chargement…"));
   else if (!R.length) S.appendChild(el("p", "mu", "Aucun prix ne correspond à votre recherche."));
   if (fc || q) R.forEach(function (p) {
     var c = el("div", "card"); c.appendChild(el("div", "price", pxChf(p.montant)));
@@ -1303,7 +1303,7 @@ function renderPanne() {
   var L = $("pnList"); L.textContent = ""; var pos = pnPos();
   {
     var r = activeAlerts().map(function (a) { return { a: a, d: km(pos.lat, pos.lon, a.lat, a.lon) }; }).sort(function (x, y) { return (x.a.auteur === uid ? 0 : 1) - (y.a.auteur === uid ? 0 : 1) || x.d - y.d; });
-    if (!r.length) L.appendChild(el("p", "mu", "Aucune alerte active. Bonne navigation !"));
+    if (!r.length) L.appendChild(el("p", "mu vide", "Aucune alerte active. Bonne navigation !"));
     r.forEach(function (o) {
       var a = o.a, m = a.auteur === uid, sg = a.genre === "signal", c = el("div", "card" + (m ? " mine" : "") + (sg ? " sgc" + (a.urgent ? " urg" : "") : ""));
       c.appendChild(el("b", 0, sg ? (m ? "Mon signalement · " : (a.urgent ? "Urgent · " : "") + "Bateau signalé · ") + a.probleme : (m ? "Mon alerte · " : "") + a.probleme));
@@ -1664,7 +1664,7 @@ function drawBubbles(box, list, group) {
   var atBottom = box.dataset.n !== String(list.length) ? null : true;
   box.textContent = ""; var lastDay = "", lastDe = "", lastT = 0;
   if (group) box.appendChild(pinBlock());
-  if (!list.length) { box.appendChild(el("div", "wa-empty", group ? "Le salon est calme. Lancez la conversation !" : "Dites bonjour !")); }
+  if (!list.length) { box.appendChild(el("div", "wa-empty vide", group ? "Le salon est calme. Lancez la conversation !" : "Dites bonjour !")); }
   list.forEach(function (m) {
     var dk = dayKey(m.t); if (dk !== lastDay) { box.appendChild(el("div", "wa-day", dayLabel(m.t))); lastDay = dk; lastDe = ""; }
     var mine = m.de === uid, cont = m.de === lastDe && ts(m.t) - lastT < 5 * 6e4;
@@ -1920,7 +1920,7 @@ function renderThreads() {
   var W = $("rnThreads"); W.textContent = ""; var T = threads();
   var nb0 = el("button", "btn sm wa-newmsg", "+ Nouveau message"); nb0.type = "button"; nb0.style.margin = "4px 0 10px"; nb0.onclick = newMsgPicker; W.appendChild(nb0);
   var keys = Object.keys(T).sort(function (a, b) { var ua = unreadOf(a, T[a]) ? 1 : 0, ub = unreadOf(b, T[b]) ? 1 : 0; return ub - ua || ts(T[b][T[b].length - 1].t) - ts(T[a][T[a].length - 1].t); });
-  if (!keys.length) { W.appendChild(el("p", "mu wa-empty", "Pas encore de discussion privée. Touchez « Nouveau message » pour écrire à un membre.")); return; }
+  if (!keys.length) { W.appendChild(el("p", "mu wa-empty vide", "Pas encore de discussion privée. Touchez « Nouveau message » pour écrire à un membre.")); return; }
   keys.forEach(function (k) {
     var L = T[k], last = L[L.length - 1], n = unreadOf(k, L), it = el("button", "wa-it" + (n ? " unr" : ""));
     it.appendChild(avatar(k));
@@ -2078,7 +2078,7 @@ function renderAvis() {
   var c = {}, mine = {}; VO.forEach(function (v) { c[v.avis_id] = (c[v.avis_id] || 0) + 1; if (v.auteur === uid) mine[v.avis_id] = 1; });
   var L = $("avList"); L.textContent = "";
   var items = AV.filter(function (x) { return avFilt === "tout" || x.ty === avFilt; }).sort(function (a, b) { return (c[b.id] || 0) - (c[a.id] || 0) || ts(b.t) - ts(a.t); });
-  if (!items.length) { L.appendChild(el("p", "mu", AV.length ? "Rien dans cette catégorie pour l'instant." : "Aucun avis pour l'instant. Le premier avis est le plus utile !")); return; }
+  if (!items.length) { L.appendChild(el("p", "mu vide", AV.length ? "Rien dans cette catégorie pour l'instant." : "Aucun avis pour l'instant. Le premier avis est le plus utile !")); return; }
   items.forEach(function (x) {
     var d = el("div", "avi"), on = !!mine[x.id], vb = el("button", "vote" + (on ? " on" : ""), String(c[x.id] || 0)); vb.appendChild(el("small", 0, on ? "voté" : "+1")); vb.setAttribute("aria-label", "Voter pour cet avis");
     vb.onclick = function () { if (!memberOk(null, "Pour voter, créez votre compte gratuit.")) return; vb.disabled = true; (on ? sb.from("votes").delete().eq("avis_id", x.id).eq("auteur", uid) : sb.from("votes").insert({ avis_id: x.id })).then(function () { load("votes"); }); };
@@ -2395,7 +2395,7 @@ function apoBlock(p) {
       it.appendChild(hd); if (a.txt) it.appendChild(el("p", 0, a.txt)); bx.appendChild(it);
     });
     if (L.length > 3) { var mo = el("button", "btn g sm", all ? "Masquer" : "Voir tous les avis (" + L.length + ")"); mo.type = "button"; mo.onclick = function (e) { e.stopPropagation(); apoAll = all ? null : p.id; renderPorts(); }; bx.appendChild(mo); }
-  } else bx.appendChild(el("p", "mu", "Aucun avis pour l'instant. Soyez le premier à noter ce port."));
+  } else bx.appendChild(el("p", "mu vide", "Aucun avis pour l'instant. Soyez le premier à noter ce port."));
   if (apoForm !== p.id) {
     var gb = el("button", "btn sm", mine ? "Modifier mon avis" : "Donner mon avis"); gb.type = "button";
     gb.onclick = function (e) { e.stopPropagation(); if (!memberOk(null, "Pour donner votre avis sur un port, créez votre compte gratuit.")) return; apoForm = p.id; renderPorts(); };
@@ -2718,7 +2718,7 @@ function renderRestos() {
   realMap($("reMap"), function (m, LF) { S.forEach(function (x) { if (x.la == null) return; var on = x.id === reCur;
     rmPin(m, LF, x.la, x.lo, "rm-resto" + (x.u ? " user" : "") + (x.pa ? " star" : "") + (on ? " on" : ""), "", on ? 22 : 16, function () { reCur = x.id; renderRestos(); var c = $("r-" + x.id); if (c) c.scrollIntoView({ behavior: "smooth", block: "center" }); }, x.n); }); });
   var L = $("reList"); L.textContent = "";
-  if (!S.length) L.appendChild(el("p", "mu", reFilt === "offres" ? "Pas encore d'offre membres. Les restos partenaires arrivent bientôt !" : reFilt === "user" ? "Aucune adresse ajoutée pour l'instant. Soyez le premier !" : "Aucune adresse."));
+  if (!S.length) L.appendChild(el("p", "mu vide", reFilt === "offres" ? "Pas encore d'offre membres. Les restos partenaires arrivent bientôt !" : reFilt === "user" ? "Aucune adresse ajoutée pour l'instant. Soyez le premier !" : "Aucune adresse."));
   S.forEach(function (x) {
     var c = el("div", "card rcard" + (x.pa ? " partner" : "") + (x.id === reCur ? " on" : "")); c.id = "r-" + x.id;
     if (x.pa && x.pa.photo) { var hp = el("img", "rc-hero"); hp.alt = x.n; hp.loading = "lazy"; hp.src = photoUrl(x.pa.photo); hp.onclick = function (e) { e.stopPropagation(); window.open(hp.src, "_blank"); }; c.appendChild(hp); }
@@ -2922,7 +2922,7 @@ function renderEpaves() {
     if (uid && (w.auteur === uid || isAdmin)) { var b = el("button", "btn g sm", "Modifier"); b.onclick = function () { epOpen(w); }; c.appendChild(b); } return c; }
   EP.filter(function (w) { return w.id === epSel; }).forEach(function (w) { D.appendChild(card(w)); });
   EP.slice().sort(function (a, b) { return (+a.pm || 0) - (+b.pm || 0); }).forEach(function (w) { L.appendChild(card(w)); });
-  if (!EP.length) L.appendChild(el("p", "mu", "Aucune épave pour l’instant."));
+  if (!EP.length) L.appendChild(el("p", "mu vide", "Aucune épave pour l’instant."));
 }
 $("epMap").onclick = function (e) { if ($("epForm").hidden) return; epPend = svgPoint(this, e); $("epPs").textContent = "Position choisie : " + epPend.lat.toFixed(4) + ", " + epPend.lon.toFixed(4); renderEpaves(); };
 function epOpen(w) { epEd = w ? w.id : null; $("epN").value = w ? w.nom : ""; $("epA").value = w ? w.annee || "" : ""; $("epP").value = w ? w.pm || "" : ""; $("epT").value = w ? w.note || "" : ""; $("epAp").checked = w ? !!w.approx : true; epPend = w ? { lat: w.lat, lon: w.lon } : null; $("epPs").textContent = w ? "Touchez la carte pour déplacer l’épave." : "Touchez la carte pour placer l’épave."; $("epForm").hidden = false; renderEpaves(); $("epMap").scrollIntoView({ behavior: "smooth" }); }
@@ -3017,7 +3017,7 @@ function renderAnnonces() {
     }
     L.appendChild(c);
   });
-  if (!L.firstChild) L.appendChild(el("p", "mu", "Aucune annonce pour l’instant. Publiez la première !"));
+  if (!L.firstChild) L.appendChild(el("p", "mu vide", "Aucune annonce pour l’instant. Publiez la première !"));
 }
 function anOpen(a) { anEd = a ? a.id : null; $("anTi").value = a ? a.titre : ""; $("anTy").value = a ? a.type : "Vente"; $("anPr").value = a ? a.prix || "" : ""; $("anCt").value = a ? a.cat : CATS[0]; $("anEt").value = a ? a.etat : "Bon"; $("anLo").value = a ? a.lieu || "" : ""; $("anDs").value = a ? a.descr || "" : ""; $("anForm").hidden = false; anTyUI(); $("anForm").scrollIntoView({ behavior: "smooth" }); }
 $("anAdd").onclick = function () { anMsg(); if (!memberOk($("anMsg"), "Pour publier une annonce, créez votre compte gratuit.")) return; anOpen(null); };
@@ -3537,7 +3537,7 @@ function moDraw() {
   var W = $("moBox"); if (!W) return; W.textContent = "";
   var go = el("button", "btn mo-go", "Signaler ce que je vis sur l'eau"); go.type = "button"; go.onclick = moForm; W.appendChild(go);
   var L = MO.filter(function (o) { return Date.now() - ts(o.t) < 3 * 36e5; });
-  if (!L.length) { W.appendChild(el("p", "mu", "Aucun signalement depuis 3 heures. Vous êtes sur l'eau ? Dites aux autres ce que vous vivez : ça vaut toutes les prévisions.")); return; }
+  if (!L.length) { W.appendChild(el("p", "mu vide", "Aucun signalement depuis 3 heures. Vous êtes sur l'eau ? Dites aux autres ce que vous vivez : ça vaut toutes les prévisions.")); return; }
   L.slice(0, 20).forEach(function (o) {
     var c = el("div", "card mo-it mo-" + o.type), h = el("div", "mo-h");
     h.appendChild(el("b", 0, moLab(o.type))); h.appendChild(el("span", "mu", (o.zone ? o.zone + " · " : "") + ago(o.t))); c.appendChild(h);
@@ -3707,7 +3707,7 @@ function renderEvents() {
   var d = today(), L = $("evList"); L.textContent = "";
   var pub = EV.filter(function (e) { return e.statut === "publie" && e.fin >= d; });
   pub.forEach(function (e) { L.appendChild(evCard(e)); });
-  if (!pub.length) L.appendChild(el("p", "mu", "Aucun événement à venir pour l'instant."));
+  if (!pub.length) L.appendChild(el("p", "mu vide", "Aucun événement à venir pour l'instant."));
   var M = $("evMine"); M.textContent = "";
   EV.filter(function (e) { return uid && e.auteur === uid && e.statut !== "publie"; }).forEach(function (e) { M.appendChild(evCard(e)); });
   $("evMineH").hidden = !M.firstChild; payBox();
