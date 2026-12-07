@@ -14,7 +14,16 @@
   /* textes exacts */
   var D = {
     /* ajouts 7 déc. 2026 */
-    "Personne sur l'eau en ce moment. Hissez le pavillon !": "Gerade ist niemand auf dem Wasser. Hissen Sie die Flagge!",
+    /* bulles du marin (il tutoie) */
+    "Dis bonjour !": "Sag Hallo!",
+    "Aucun prix pour l'instant. Partage le premier : combien as-tu payé ton hivernage cette année ?": "Noch keine Preise. Teil den ersten: Wie viel hast du dieses Jahr fürs Winterlager bezahlt?",
+    "Le salon est calme. Lance la conversation !": "Im Salon ist es ruhig. Fang das Gespräch an!",
+    "Pas encore de discussion privée. Touche « Nouveau message » pour écrire à un membre.": "Noch keine private Unterhaltung. Tipp auf « Neue Nachricht », um einem Mitglied zu schreiben.",
+    "Aucun avis pour l'instant. Sois le premier à noter ce port.": "Noch keine Bewertung. Bewerte diesen Hafen als Erste(r).",
+    "Aucune adresse ajoutée pour l'instant. Sois le premier !": "Noch keine Adresse hinzugefügt. Sei der Erste!",
+    "Aucune annonce pour l’instant. Publie la première !": "Noch keine Anzeige. Veröffentliche die erste!",
+    "Aucun signalement depuis 3 heures. Tu es sur l'eau ? Dis aux autres ce que tu vis : ça vaut toutes les prévisions.": "Keine Meldung seit 3 Stunden. Du bist auf dem Wasser? Sag den anderen, was du erlebst: Das ist mehr wert als jede Prognose.",
+    "Personne sur l'eau en ce moment. Hisse le pavillon !": "Gerade ist niemand auf dem Wasser. Hiss die Flagge!",
     "🔊 Corne de brume pour les alertes": "🔊 Nebelhorn für Alarme",
     "Appli ouverte, un SOS sonne déjà comme une corne de brume. Pour l'entendre aussi appli fermée, choisissez ce son pour les notifications de Nauticonnect :": "Bei geöffneter App klingt ein SOS bereits wie ein Nebelhorn. Damit Sie es auch bei geschlossener App hören, wählen Sie diesen Ton für die Benachrichtigungen von Nauticonnect:",
     "Téléchargez le son ci-dessous.": "Laden Sie den Ton unten herunter.",

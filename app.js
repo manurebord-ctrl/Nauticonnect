@@ -776,7 +776,7 @@ function renderPrix() {
     d.appendChild(el("div", "mu", r.length + " prix partagé" + (r.length > 1 ? "s" : "") + (r.length > 1 ? " · de " + pxChf(Math.min.apply(null, m)) + " à " + pxChf(Math.max.apply(null, m)) : "")));
     d.onclick = function () { $("pxFc").value = c[0]; renderPrix(); }; S.appendChild(d);
   });
-  if (!PX.length) S.appendChild(el("p", pxAt ? "mu vide" : "mu", pxAt ? "Aucun prix pour l'instant. Partagez le premier : combien avez-vous payé votre hivernage cette année ?" : "Chargement…"));
+  if (!PX.length) S.appendChild(el("p", pxAt ? "mu vide" : "mu", pxAt ? "Aucun prix pour l'instant. Partage le premier : combien as-tu payé ton hivernage cette année ?" : "Chargement…"));
   else if (!R.length) S.appendChild(el("p", "mu", "Aucun prix ne correspond à votre recherche."));
   if (fc || q) R.forEach(function (p) {
     var c = el("div", "card"); c.appendChild(el("div", "price", pxChf(p.montant)));
@@ -1555,7 +1555,7 @@ function renderMembers() {
   Array.prototype.forEach.call(C.querySelectorAll("button"), function (b) { b.classList.toggle("on", b.dataset.f === mbF); });
   $("mbHead").textContent = words.length ? (res.length ? res.length + " résultat" + (res.length > 1 ? "s" : "") : "") : "Tous les membres (" + Object.keys(P).length + ")"; foldUI();
   $("mbHint").textContent = words.length && !res.length ? "Aucun plaisancier trouvé. Essayez un prénom, un bateau ou un port (ex. « bouveret », « voilier »)."
-    : !words.length && !res.length ? (mbF === "port" ? (my.port ? "Personne d'autre à " + my.port + " pour l'instant." : "Indiquez votre port d'attache dans votre profil.") : mbF === "eau" ? "Personne sur l'eau en ce moment. Hissez le pavillon !" : "Pas encore d'autres membres.") : "";
+    : !words.length && !res.length ? (mbF === "port" ? (my.port ? "Personne d'autre à " + my.port + " pour l'instant." : "Indiquez votre port d'attache dans votre profil.") : mbF === "eau" ? "Personne sur l'eau en ce moment. Hisse le pavillon !" : "Pas encore d'autres membres.") : "";
   var mbV = !words.length && !res.length && mbF === "eau"; $("mbHint").classList.toggle("vide", mbV); $("mbHint").style.margin = mbV ? "" : "4px 2px";
   var max = mbMore || words.length ? 60 : 15;
   res.slice(0, max).forEach(function (id) { L.appendChild(memberRow(id)); });
@@ -1665,7 +1665,7 @@ function drawBubbles(box, list, group) {
   var atBottom = box.dataset.n !== String(list.length) ? null : true;
   box.textContent = ""; var lastDay = "", lastDe = "", lastT = 0;
   if (group) box.appendChild(pinBlock());
-  if (!list.length) { box.appendChild(el("div", "wa-empty vide", group ? "Le salon est calme. Lancez la conversation !" : "Dites bonjour !")); }
+  if (!list.length) { box.appendChild(el("div", "wa-empty vide", group ? "Le salon est calme. Lance la conversation !" : "Dis bonjour !")); }
   list.forEach(function (m) {
     var dk = dayKey(m.t); if (dk !== lastDay) { box.appendChild(el("div", "wa-day", dayLabel(m.t))); lastDay = dk; lastDe = ""; }
     var mine = m.de === uid, cont = m.de === lastDe && ts(m.t) - lastT < 5 * 6e4;
@@ -1921,7 +1921,7 @@ function renderThreads() {
   var W = $("rnThreads"); W.textContent = ""; var T = threads();
   var nb0 = el("button", "btn sm wa-newmsg", "+ Nouveau message"); nb0.type = "button"; nb0.style.margin = "4px 0 10px"; nb0.onclick = newMsgPicker; W.appendChild(nb0);
   var keys = Object.keys(T).sort(function (a, b) { var ua = unreadOf(a, T[a]) ? 1 : 0, ub = unreadOf(b, T[b]) ? 1 : 0; return ub - ua || ts(T[b][T[b].length - 1].t) - ts(T[a][T[a].length - 1].t); });
-  if (!keys.length) { W.appendChild(el("p", "mu wa-empty vide", "Pas encore de discussion privée. Touchez « Nouveau message » pour écrire à un membre.")); return; }
+  if (!keys.length) { W.appendChild(el("p", "mu wa-empty vide", "Pas encore de discussion privée. Touche « Nouveau message » pour écrire à un membre.")); return; }
   keys.forEach(function (k) {
     var L = T[k], last = L[L.length - 1], n = unreadOf(k, L), it = el("button", "wa-it" + (n ? " unr" : ""));
     it.appendChild(avatar(k));
@@ -2050,7 +2050,7 @@ function renderPonton() {
       Fr.appendChild(memberCard(id, ex)); });
     if (!Fr.firstChild) Fr.appendChild(el("p", "mu", "Pas encore d'amis. Allez dans l'onglet Amis pour en trouver."));
     var Lo = $("rnOpenList"); Lo.textContent = ""; openOthers().sort(function (a, b) { return ts(b.maj) - ts(a.maj); }).forEach(function (x) { Lo.appendChild(personCard(x.id, x)); });
-    if (!Lo.firstChild) Lo.appendChild(el("p", "mu vide", "Personne sur l'eau en ce moment. Hissez le pavillon !"));
+    if (!Lo.firstChild) Lo.appendChild(el("p", "mu vide", "Personne sur l'eau en ce moment. Hisse le pavillon !"));
   }
 }
 
@@ -2396,7 +2396,7 @@ function apoBlock(p) {
       it.appendChild(hd); if (a.txt) it.appendChild(el("p", 0, a.txt)); bx.appendChild(it);
     });
     if (L.length > 3) { var mo = el("button", "btn g sm", all ? "Masquer" : "Voir tous les avis (" + L.length + ")"); mo.type = "button"; mo.onclick = function (e) { e.stopPropagation(); apoAll = all ? null : p.id; renderPorts(); }; bx.appendChild(mo); }
-  } else bx.appendChild(el("p", "mu vide", "Aucun avis pour l'instant. Soyez le premier à noter ce port."));
+  } else bx.appendChild(el("p", "mu vide", "Aucun avis pour l'instant. Sois le premier à noter ce port."));
   if (apoForm !== p.id) {
     var gb = el("button", "btn sm", mine ? "Modifier mon avis" : "Donner mon avis"); gb.type = "button";
     gb.onclick = function (e) { e.stopPropagation(); if (!memberOk(null, "Pour donner votre avis sur un port, créez votre compte gratuit.")) return; apoForm = p.id; renderPorts(); };
@@ -2719,7 +2719,7 @@ function renderRestos() {
   realMap($("reMap"), function (m, LF) { S.forEach(function (x) { if (x.la == null) return; var on = x.id === reCur;
     rmPin(m, LF, x.la, x.lo, "rm-resto" + (x.u ? " user" : "") + (x.pa ? " star" : "") + (on ? " on" : ""), "", on ? 22 : 16, function () { reCur = x.id; renderRestos(); var c = $("r-" + x.id); if (c) c.scrollIntoView({ behavior: "smooth", block: "center" }); }, x.n); }); });
   var L = $("reList"); L.textContent = "";
-  if (!S.length) L.appendChild(el("p", "mu vide", reFilt === "offres" ? "Pas encore d'offre membres. Les restos partenaires arrivent bientôt !" : reFilt === "user" ? "Aucune adresse ajoutée pour l'instant. Soyez le premier !" : "Aucune adresse."));
+  if (!S.length) L.appendChild(el("p", "mu vide", reFilt === "offres" ? "Pas encore d'offre membres. Les restos partenaires arrivent bientôt !" : reFilt === "user" ? "Aucune adresse ajoutée pour l'instant. Sois le premier !" : "Aucune adresse."));
   S.forEach(function (x) {
     var c = el("div", "card rcard" + (x.pa ? " partner" : "") + (x.id === reCur ? " on" : "")); c.id = "r-" + x.id;
     if (x.pa && x.pa.photo) { var hp = el("img", "rc-hero"); hp.alt = x.n; hp.loading = "lazy"; hp.src = photoUrl(x.pa.photo); hp.onclick = function (e) { e.stopPropagation(); window.open(hp.src, "_blank"); }; c.appendChild(hp); }
@@ -3018,7 +3018,7 @@ function renderAnnonces() {
     }
     L.appendChild(c);
   });
-  if (!L.firstChild) L.appendChild(el("p", "mu vide", "Aucune annonce pour l’instant. Publiez la première !"));
+  if (!L.firstChild) L.appendChild(el("p", "mu vide", "Aucune annonce pour l’instant. Publie la première !"));
 }
 function anOpen(a) { anEd = a ? a.id : null; $("anTi").value = a ? a.titre : ""; $("anTy").value = a ? a.type : "Vente"; $("anPr").value = a ? a.prix || "" : ""; $("anCt").value = a ? a.cat : CATS[0]; $("anEt").value = a ? a.etat : "Bon"; $("anLo").value = a ? a.lieu || "" : ""; $("anDs").value = a ? a.descr || "" : ""; $("anForm").hidden = false; anTyUI(); $("anForm").scrollIntoView({ behavior: "smooth" }); }
 $("anAdd").onclick = function () { anMsg(); if (!memberOk($("anMsg"), "Pour publier une annonce, créez votre compte gratuit.")) return; anOpen(null); };
@@ -3538,7 +3538,7 @@ function moDraw() {
   var W = $("moBox"); if (!W) return; W.textContent = "";
   var go = el("button", "btn mo-go", "Signaler ce que je vis sur l'eau"); go.type = "button"; go.onclick = moForm; W.appendChild(go);
   var L = MO.filter(function (o) { return Date.now() - ts(o.t) < 3 * 36e5; });
-  if (!L.length) { W.appendChild(el("p", "mu vide", "Aucun signalement depuis 3 heures. Vous êtes sur l'eau ? Dites aux autres ce que vous vivez : ça vaut toutes les prévisions.")); return; }
+  if (!L.length) { W.appendChild(el("p", "mu vide", "Aucun signalement depuis 3 heures. Tu es sur l'eau ? Dis aux autres ce que tu vis : ça vaut toutes les prévisions.")); return; }
   L.slice(0, 20).forEach(function (o) {
     var c = el("div", "card mo-it mo-" + o.type), h = el("div", "mo-h");
     h.appendChild(el("b", 0, moLab(o.type))); h.appendChild(el("span", "mu", (o.zone ? o.zone + " · " : "") + ago(o.t))); c.appendChild(h);
