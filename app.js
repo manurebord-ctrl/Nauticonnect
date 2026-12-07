@@ -835,15 +835,96 @@ var QZ = [
   ["Quelle est la profondeur maximale du Léman ?", ["Environ 110 m", "Environ 310 m", "Environ 750 m"], 1, "Environ 310 m, entre Évian et Lausanne."],
   ["Avec quel nœud fait-on une boucle fixe qui ne coulisse pas, par exemple pour passer sur un taquet ?", ["Le nœud de chaise", "Le nœud plat", "Le demi-nœud"], 0, "Le nœud de chaise : une boucle solide qui ne se resserre pas. Il est dans la rubrique Nœuds."],
   ["Quel canal VHF est le canal de détresse et d'appel ?", ["Canal 9", "Canal 16", "Canal 72"], 1, "Le canal 16. En cas de danger pour des personnes, appelez aussi le 117, 144 ou 112."],
-  ["Côté bâbord, c'est…", ["La gauche du bateau en regardant vers l'avant", "La droite du bateau en regardant vers l'avant", "L'arrière du bateau"], 0, "Bâbord à gauche, tribord à droite, quand on regarde vers l'avant (la proue)."]
+  ["Côté bâbord, c'est…", ["La gauche du bateau en regardant vers l'avant", "La droite du bateau en regardant vers l'avant", "L'arrière du bateau"], 0, "Bâbord à gauche, tribord à droite, quand on regarde vers l'avant (la proue)."],
+  ["L'avis de prudence (feu orange, environ 40 éclats par minute) annonce des rafales de…", ["25 à 33 nœuds", "Plus de 45 nœuds", "15 à 20 nœuds"], 0, "Avis de prudence : rafales de 25 à 33 nœuds (46 à 61 km/h). Au-delà, c'est l'avis de tempête."],
+  ["L'avis de tempête (environ 90 éclats par minute) annonce des rafales de…", ["Plus de 33 nœuds (environ 61 km/h)", "10 nœuds", "20 nœuds"], 0, "Plus de 33 nœuds, soit environ 61 km/h : petites embarcations, au port !"],
+  ["Quelle distance minimale garder avec les roseaux, joncs et nénuphars ?", ["100 m", "5 m", "25 m"], 2, "Au moins 25 m, et il est interdit de naviguer dans ces champs de végétation : ce sont des zones de nidification."],
+  ["Le ski nautique et le wakeboard sont autorisés…", ["De 8 h à 21 h au plus tard, de jour et par bonne visibilité", "Seulement le week-end", "À toute heure"], 0, "De 8 h à 21 h au plus tard, de jour et par bonne visibilité."],
+  ["Combien de personnes peut-on tracter en même temps derrière un bateau (ski, wakeboard, bouée) ?", ["Quatre", "Une seule", "Deux au maximum"], 2, "Deux personnes au maximum en même temps."],
+  ["Pour tracter un skieur, qui doit être à bord en plus du conducteur ?", ["Un moniteur diplômé", "Personne", "Une personne compétente qui surveille le skieur"], 2, "Une deuxième personne compétente surveille le skieur pendant que le conducteur regarde devant."],
+  ["Quelle distance un skieur nautique et son bateau doivent-ils garder avec les autres bateaux et les personnes ?", ["10 m", "50 m", "300 m"], 1, "Au moins 50 m des autres bateaux et des personnes."],
+  ["Un bateau porte un ballon jaune (de nuit, un feu jaune). C'est…", ["Un pêcheur professionnel", "Un bateau à vendre", "Un bateau de police"], 0, "Ballon ou feu jaune : pêcheur professionnel. Gardez au moins 50 m, et 200 m si vous passez derrière lui (ses filets traînent)."],
+  ["Vous passez derrière un pêcheur professionnel (ballon jaune). Quelle distance gardez-vous ?", ["200 m", "50 m", "20 m"], 0, "200 m quand on croise par l'arrière, car ses filets s'étendent loin derrière lui."],
+  ["Un ballon blanc sur un bateau de plaisance signale…", ["Un bateau en panne", "Un bateau qui pêche à la traîne", "Un bateau-école"], 1, "Ballon blanc : pêche à la traîne. Gardez 50 m si possible, 200 m en passant derrière."],
+  ["Un ballon vert (de nuit, un feu vert en haut) signale…", ["Un bateau prioritaire, comme un bateau CGN en service régulier", "Un bateau qui peut être dépassé", "Un bateau de location"], 0, "Le ballon vert signale un bateau prioritaire : les bateaux à passagers en service régulier passent avant tout le monde."],
+  ["Un bateau à moteur et un stand-up paddle se croisent. Qui cède le passage ?", ["Celui qui va le plus vite", "Le bateau à moteur", "Le paddle"], 1, "Rames et paddle passent avant les bateaux à moteur. Le bateau à moteur s'écarte."],
+  ["Une planche à voile ou un kitesurf doit céder le passage…", ["À personne", "À tous les autres bateaux", "Seulement aux voiliers"], 1, "Planche à voile et kitesurf sont tout en bas de l'ordre de priorité : ils s'écartent de tous les autres."],
+  ["Un voilier croise un bateau de pêche professionnelle (ballon jaune). Qui s'écarte ?", ["Le voilier", "Le plus petit", "Le pêcheur"], 0, "Le pêcheur professionnel est prioritaire sur le voilier."],
+  ["Un bateau montre un pavillon rouge ou un feu rouge. Cela veut dire…", ["Il est incapable de manœuvrer ou en détresse", "Il fait une régate", "Il transporte de l'essence"], 0, "Pavillon ou feu rouge : bateau en détresse ou incapable de manœuvrer. Allez voir si vous pouvez aider."],
+  ["De nuit, quel feu doit montrer au minimum une petite embarcation (barque, paddle) ?", ["Un feu blanc visible de tous les côtés", "Un feu rouge à l'arrière", "Aucun"], 0, "Un feu blanc visible tout autour, de nuit et par mauvaise visibilité."],
+  ["En stand-up paddle, au-delà de 300 m de la rive, il faut…", ["Un sifflet seulement", "Un permis", "Une aide à la flottaison d'au moins 50 newtons"], 2, "Au-delà de 300 m (et sur les rivières) : aide à la flottaison d'au moins 50 N à bord."],
+  ["Des bouées jaunes délimitent une zone. Qu'est-ce que c'est ?", ["Une zone de mouillage libre", "Une piste de ski nautique", "Une zone de baignade ou une zone naturelle protégée : on n'y entre pas"], 2, "Bouées jaunes : zone de nageurs ou réserve naturelle. Entrée interdite aux bateaux."],
+  ["Ancré hors d'un lieu autorisé, un bateau peut rester plus de 24 heures…", ["Jamais", "Sans condition", "Seulement si une personne est à bord"], 2, "Plus de 24 heures, seulement si quelqu'un reste à bord."],
+  ["Quelle est la vitesse maximale sur les rivières ?", ["30 km/h", "15 km/h", "10 km/h"], 1, "15 km/h sur les rivières (des règles locales peuvent être plus strictes)."],
+  ["En dehors des zones riveraines (au-delà de 300 m), la vitesse est en général…", ["Libre, mais adaptée aux conditions", "Limitée à 50 km/h", "Limitée à 20 km/h"], 0, "En règle générale libre, mais toujours adaptée au trafic, à la visibilité et au vent. Des limites locales existent, par exemple dans la rade de Genève."],
+  ["Contrôle de l'alcool dans l'air expiré : à partir de quelle valeur le conducteur est-il en infraction ?", ["0,25 mg/l", "0,50 mg/l", "0,10 mg/l"], 0, "0,25 mg/l dans l'air expiré, l'équivalent de 0,5 ‰ dans le sang."],
+  ["Un engin de moins de 2,50 m (gonflable, engin de plage) peut s'éloigner jusqu'à…", ["150 m de la rive ou du bateau qui l'accompagne", "1 km", "300 m"], 0, "150 m de la rive, ou 150 m du bateau qui l'accompagne."],
+  ["Un bateau émet un son bref. Que signifie-t-il ?", ["Je viens sur tribord (à droite)", "Je viens sur bâbord (à gauche)", "Je recule"], 0, "Un son bref : je viens sur tribord."],
+  ["Deux sons brefs signifient…", ["Attention", "Je suis en détresse", "Je viens sur bâbord (à gauche)"], 2, "Deux sons brefs : je viens sur bâbord."],
+  ["Trois sons brefs signifient…", ["Bonjour", "Je bats en arrière (je recule)", "J'arrive au port"], 1, "Trois sons brefs : je bats en arrière."],
+  ["Quatre sons brefs signifient…", ["Je suis incapable de manœuvrer", "Je viens sur tribord", "Fin de la manœuvre"], 0, "Quatre sons brefs : je suis incapable de manœuvrer."],
+  ["Un son prolongé signifie…", ["Attention", "Je m'arrête", "Je recule"], 0, "Un son prolongé : attention. C'est aussi le signal de brume et de sortie de port."],
+  ["Une série de sons prolongés répétés, c'est…", ["Un signal de détresse", "Un salut amical", "Un départ de régate"], 0, "Des sons prolongés répétés : détresse. Quelqu'un a besoin d'aide."],
+  ["De nuit, vous voyez droit devant un feu rouge et un feu vert côte à côte. Le bateau…", ["Vient droit sur vous", "Est au mouillage", "S'éloigne de vous"], 0, "Vous voyez ses deux feux de côté : il vient vers vous. Chacun vient sur sa droite."],
+  ["De nuit, un bateau à moteur qui croise votre route vous montre son feu vert. Qui doit s'écarter ?", ["Lui", "Vous", "Personne"], 0, "Il vous montre son côté tribord : vous êtes sur sa droite, c'est donc lui qui cède. Restez prudent quand même."],
+  ["Quelle est la profondeur moyenne du Léman ?", ["Environ 300 m", "Environ 150 m", "Environ 50 m"], 1, "Environ 150 m. Le Petit-Lac, côté Genève, ne fait en moyenne qu'une quarantaine de mètres."],
+  ["Le « permis de navigation » d'un bateau, c'est…", ["L'assurance", "L'équivalent du permis de circulation (carte grise) du bateau", "Le permis de conduire"], 1, "Le permis de navigation concerne le bateau, comme une carte grise. Le permis de conduire concerne le pilote."],
+  ["L'immatriculation d'un bateau suisse commence par…", ["Le nom du port", "Les lettres du canton (VS, VD, GE…)", "CH"], 1, "Les lettres du canton, suivies d'un numéro, sur chaque côté du bateau."],
+  ["Dans le canton de Vaud, l'examen théorique du permis bateau comprend…", ["100 questions en 2 heures", "20 questions en 15 minutes", "60 questions en 50 minutes"], 2, "60 questions en 50 minutes, sur ordinateur."],
+  ["Quelle est la superficie du Léman ?", ["Environ 1500 km²", "Environ 580 km²", "Environ 180 km²"], 1, "Environ 580 km². C'est le plus grand lac d'Europe occidentale par son volume d'eau."],
+  ["Quelle est la longueur du Léman, de Genève à Villeneuve ?", ["Environ 42 km", "Environ 120 km", "Environ 72 km"], 2, "Environ 72 km, en forme de croissant."],
+  ["Comment le Léman est-il partagé entre la Suisse et la France ?", ["Environ 80 % suisse", "Moitié-moitié", "Environ 60 % suisse, 40 % français"], 2, "Environ 60 % en Suisse et 40 % en France."],
+  ["Combien d'eau contient le Léman ?", ["Environ 9 milliards de m³", "Environ 89 milliards de m³", "Environ 890 milliards de m³"], 1, "Environ 89 milliards de m³ : la plus grande réserve d'eau douce d'Europe continentale."],
+  ["À quelle altitude se trouve la surface du Léman ?", ["Environ 572 m", "Environ 272 m", "Environ 372 m"], 2, "Environ 372 m. Le fond du lac n'est donc qu'à une soixantaine de mètres au-dessus du niveau de la mer."],
+  ["Où se trouve le point le plus profond du Léman ?", ["Entre Évian et Lausanne", "Devant Villeneuve", "Devant Genève"], 0, "Au milieu du Grand-Lac, entre Évian et Lausanne : environ 310 m."],
+  ["Le Petit-Lac, c'est la partie du Léman…", ["Autour de Lausanne", "Côté Valais", "Côté Genève"], 2, "Le Petit-Lac est à l'ouest, côté Genève. Il est bien moins profond que le Grand-Lac."],
+  ["Combien de temps faut-il, en moyenne, pour que l'eau du Léman se renouvelle ?", ["Environ 100 ans", "Environ 11 ans", "Environ 1 an"], 1, "Environ 11 à 12 ans."],
+  ["Où le Rhône entre-t-il dans le Léman ?", ["À Lausanne", "Près du Bouveret, dans le Haut-Lac", "À Genève"], 1, "Il entre près du Bouveret et ressort à Genève."],
+  ["Où le Léman est-il le plus large (environ 14 km) ?", ["Entre Morges et Amphion", "Entre Montreux et Saint-Gingolph", "Entre Nyon et Yvoire"], 0, "Environ 13,8 km entre la baie de Morges et Amphion."],
+  ["D'où vient le Léman ?", ["D'un barrage construit au Moyen Âge", "D'un volcan", "Du retrait du glacier du Rhône, il y a environ 15'000 ans"], 2, "Il s'est formé au retrait du glacier du Rhône, après la dernière glaciation."],
+  ["Combien de cantons suisses bordent le Léman ?", ["Trois", "Quatre", "Deux"], 0, "Trois : Genève, Vaud et Valais. Côté français, la Haute-Savoie."],
+  ["Le Haut-Lac, c'est la partie du Léman…", ["Côté Genève", "Côté Montreux, Villeneuve et Le Bouveret", "Au milieu, devant Lausanne"], 1, "Le Haut-Lac est à l'est, vers l'embouchure du Rhône."],
+  ["Quelle hauteur atteint le Jet d'eau de Genève ?", ["Environ 140 m", "Environ 40 m", "Environ 300 m"], 0, "Environ 140 m."],
+  ["Depuis quand nage-t-on la Coupe de Noël à Genève ?", ["2001", "1978", "1934"], 2, "Depuis 1934 : 100 m dans l'eau glacée de la rade, souvent déguisé."],
+  ["Le Bol d'Or Mirabaud, grande régate du Léman, se court…", ["De Lausanne à Évian", "Autour de l'île de Peilz", "De Genève au Bouveret et retour"], 2, "Genève – Le Bouveret – Genève, en juin. C'est l'une des plus grandes régates en lac fermé du monde."],
+  ["Les bateaux Belle Époque de la CGN avancent grâce à…", ["Des voiles", "Des hélices de hors-bord", "Des roues à aubes"], 2, "Des roues à aubes, sur les côtés, longtemps actionnées par la vapeur."],
+  ["La SISL, c'est…", ["La Société internationale de sauvetage du Léman", "Une école de voile", "Le service des ports"], 0, "La Société internationale de sauvetage du Léman, des sauveteurs bénévoles suisses et français, fondée en 1885."],
+  ["En hiver, à quelle température l'eau du Léman en surface descend-elle en général ?", ["Vers 0 °C, le lac gèle", "Vers 12 °C", "Vers 5 à 7 °C"], 2, "Vers 5 à 7 °C. Le Léman ne gèle pas : il est bien trop grand et trop profond."],
+  ["À quelle température l'eau douce est-elle la plus lourde ?", ["10 °C", "0 °C", "4 °C"], 2, "À 4 °C. C'est pourquoi le fond du lac reste froid et que le brassage complet des eaux n'arrive que lors des hivers très froids."],
+  ["La « féra » du Léman, c'est…", ["Un corégone", "Une perche", "Un brochet"], 0, "La féra est un corégone. Avec la perche, c'est le poisson le plus pêché du lac."],
+  ["Quel poisson les pêcheurs ont-ils sorti en plus grande quantité du Léman en 2022 ?", ["La perche", "L'omble-chevalier", "Le brochet"], 0, "La perche : 438 tonnes en 2022, devant la féra (170 tonnes)."],
+  ["Côté suisse, peut-on pêcher depuis la rive sans permis ?", ["Oui, avec une ligne flottante, un flotteur fixe et un hameçon simple", "Non, jamais", "Oui, avec autant de lignes qu'on veut"], 0, "Oui, côté suisse : une ligne flottante avec flotteur fixe et un hameçon simple."],
+  ["Depuis 2026, un pêcheur de loisir qui attrape une perche, une truite ou un omble-chevalier…", ["Doit le garder", "Doit le relâcher", "Peut choisir"], 0, "Il doit le conserver : la remise à l'eau de ces poissons n'est plus permise."],
+  ["Sur le Léman, quand on dit « le vent » tout court, il vient…", ["Du sud-ouest", "Du nord-est", "Du sud-est"], 0, "« Le vent », c'est le sud-ouest, souvent avec la pluie. La bise vient du nord-est."],
+  ["La « bise noire », c'est…", ["Une tempête d'été", "Un vent du sud chaud", "La bise avec un ciel couvert et gris"], 2, "La bise noire souffle sous un ciel bas et gris. Elle est encore plus froide que la bise claire."],
+  ["Quel vent tombe du Jura sans prévenir, souvent en fin de journée ?", ["Le joran", "La vaudaire", "La bise"], 0, "Le joran, du nord-ouest. Il peut passer de rien à plus de 30 nœuds en quelques minutes."],
+  ["La proue, c'est…", ["L'arrière du bateau", "L'avant du bateau", "Le côté gauche"], 1, "Proue : l'avant. Poupe : l'arrière."],
+  ["La poupe, c'est…", ["L'arrière du bateau", "Le mât", "L'avant du bateau"], 0, "La poupe est l'arrière, la proue l'avant."],
+  ["Le tirant d'eau, c'est…", ["La vitesse maximale", "La quantité d'eau dans la cale", "La profondeur de la partie immergée du bateau"], 2, "La hauteur entre la ligne de flottaison et le point le plus bas : il faut au moins cette profondeur d'eau pour passer."],
+  ["À quoi servent les pare-battages (défenses) ?", ["À protéger la coque contre le quai ou les autres bateaux", "À éclairer le bateau la nuit", "À flotter si on tombe à l'eau"], 0, "Ils amortissent les chocs contre le quai, le ponton ou le bateau voisin."],
+  ["Quel nœud permet d'amarrer vite un bateau à un piquet ou une bitte ?", ["Le nœud en huit", "Le nœud de vache", "Le nœud de cabestan"], 2, "Le nœud de cabestan : rapide à faire et à défaire."],
+  ["Quel nœud sert à joindre deux cordages de même diamètre ?", ["Le nœud de chaise", "Le nœud plat", "Le nœud de cabestan"], 1, "Le nœud plat, pour deux bouts de même grosseur."],
+  ["Quel nœud empêche une écoute de s'échapper d'une poulie ?", ["Le nœud de chaise", "Le nœud en huit", "Le nœud plat"], 1, "Le nœud en huit est le nœud d'arrêt classique."],
+  ["Un nœud (vitesse), c'est…", ["1 km/h", "1,852 km/h", "3,6 km/h"], 1, "1 nœud = 1 mille marin par heure = 1,852 km/h."],
+  ["Un mille marin mesure…", ["1000 m", "1852 m", "1609 m"], 1, "1852 m. Le mille terrestre anglais, lui, mesure 1609 m."],
+  ["Pour jeter l'ancre, quelle longueur de ligne faut-il au minimum ?", ["3 à 5 fois la profondeur de l'eau", "10 m quelle que soit la profondeur", "La profondeur de l'eau"], 0, "3 à 5 fois la profondeur : plus il y a de vent, plus on en met."],
+  ["Pour accoster au ponton, on arrive de préférence…", ["En marche arrière toute", "Face au vent, à petite vitesse", "Vent dans le dos, assez vite"], 1, "Face au vent (ou au courant), lentement : le vent freine le bateau au lieu de le pousser contre le quai."],
+  ["Quelqu'un tombe à l'eau. Quel est le premier réflexe ?", ["Crier « un homme à la mer », lancer une bouée et ne jamais le quitter des yeux", "Appeler d'abord ses amis", "Faire demi-tour à pleine vitesse"], 0, "Crier, lancer une bouée, désigner une personne qui ne le quitte pas des yeux, puis revenir lentement, moteur au point mort près de lui."],
+  ["Avant de démarrer un moteur in-bord à essence, il faut…", ["Couper la radio", "Aérer le compartiment moteur", "Accélérer à fond"], 1, "Aérer la cale : des vapeurs d'essence peuvent exploser au démarrage."],
+  ["En tombant dans une eau à moins de 10 °C, le plus grand danger dans la première minute, c'est…", ["Le choc froid : on halète et on peut avaler de l'eau", "Les crampes aux pieds", "L'hypothermie"], 0, "Le choc froid. Règle 1-10-1 : 1 minute pour calmer sa respiration, 10 minutes de mouvements utiles, environ 1 heure avant de perdre connaissance."],
+  ["Un bateau CGN manœuvre à un débarcadère. Vous…", ["Vous amarrez au débarcadère en attendant", "Vous écartez et ne gênez pas sa manœuvre", "Passez juste devant pour la photo"], 1, "Les bateaux en service régulier sont prioritaires. Leurs remous et leurs hélices sont dangereux de près."],
+  ["En Suisse, quel numéro appelle-t-on pour la police, y compris pour un accident sur le lac ?", ["118", "117", "1414"], 1, "117 pour la police. 118 : pompiers, 144 : ambulance, 112 : numéro d'urgence européen."],
+  ["Vous faites le plein. Que faut-il faire ?", ["Arrêter le moteur et ne pas fumer", "Faire le plein en navigant", "Laisser tourner le moteur pour gagner du temps"], 0, "Moteur arrêté, pas de flamme ni de cigarette, et on essuie les gouttes : l'essence sur l'eau pollue."],
+  ["Où vider les eaux usées des toilettes du bateau ?", ["Dans le lac, loin de la rive", "Dans une station de vidange au port", "Dans un ruisseau"], 1, "Jamais dans le lac : on utilise les stations de vidange des ports."]
 ];
 function qzDay() { var d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); }
-function qzSc() { try { return JSON.parse(ls("nc-qz") || "{}"); } catch (e) { return {}; } }
+function qzSc() { var s; try { s = JSON.parse(ls("nc-qz") || "{}"); } catch (e) { s = {}; } if (s.d != null && s.k == null) s.k = s.d % 24; /* réponses d'avant l'ajout des 80 questions */ return s; }
+function qzToday() { var s = qzSc(), dn = qzDay(); return s.d === dn ? s.k : dn % QZ.length; }
 /* historique des réponses, par question : { index: { c: réponse, ok: 0/1, d: jour } } — reste sur le téléphone */
-function qzHist() { var h; try { h = JSON.parse(ls("nc-qz-h") || "{}"); } catch (e) { h = {}; } var s = qzSc(); if (s.d != null && s.c != null) { var k = s.d % QZ.length; if (!h[k]) { h[k] = { c: s.c, ok: s.c === QZ[k][2] ? 1 : 0, d: s.d }; ls("nc-qz-h", JSON.stringify(h)); } } return h; }
+function qzHist() { var h; try { h = JSON.parse(ls("nc-qz-h") || "{}"); } catch (e) { h = {}; } var s = qzSc(); if (s.d != null && s.c != null) { var k = s.k; if (!h[k]) { h[k] = { c: s.c, ok: s.c === QZ[k][2] ? 1 : 0, d: s.d }; ls("nc-qz-h", JSON.stringify(h)); } } return h; }
 function qzAnswer(k, i, daily) {
   var h = qzHist(), good = i === QZ[k][2];
-  if (daily) { var s = qzSc(), dn = qzDay(); s.st = s.d === dn - 1 ? (s.st || 0) + 1 : 1; s.d = dn; s.c = i; s.n = (s.n || 0) + 1; s.ok = (s.ok || 0) + (good ? 1 : 0); ls("nc-qz", JSON.stringify(s)); vue("quiz"); }
+  if (daily) { var s = qzSc(), dn = qzDay(); s.st = s.d === dn - 1 ? (s.st || 0) + 1 : 1; s.d = dn; s.k = k; s.c = i; s.n = (s.n || 0) + 1; s.ok = (s.ok || 0) + (good ? 1 : 0); ls("nc-qz", JSON.stringify(s)); vue("quiz"); }
   h[k] = { c: i, ok: good ? 1 : 0, d: qzDay(), r: daily ? 0 : 1 }; ls("nc-qz-h", JSON.stringify(h));
 }
 var qzJust = false; /* la carte reste visible juste après la réponse, puis disparaît jusqu'au lendemain */
@@ -857,7 +938,7 @@ function qzOpts(box, k, ans, onPick) {
 }
 function renderQuiz() {
   var C = $("qzHome"); if (!C) return;
-  var dn = qzDay(), k = dn % QZ.length, q = QZ[k], s = qzSc(), ans = s.d === dn ? s.c : null;
+  var dn = qzDay(), k = qzToday(), q = QZ[k], s = qzSc(), ans = s.d === dn ? s.c : null;
   if (ans != null && !qzJust) { C.hidden = true; return; }
   C.hidden = false; $("qzQ").textContent = q[0];
   $("qzSc").textContent = s.n ? s.ok + " / " + s.n + " bonnes réponses" + (s.st > 1 ? " · série de " + s.st + " jours" : "") : "";
