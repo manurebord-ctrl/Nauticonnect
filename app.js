@@ -1470,7 +1470,7 @@ function push() {
   var p = rPos(); if (!p || !uid || !me()) return;
   shareExpire();
   if (!nearLeman(p)) { if ($("rnOpen").checked || $("rnFr").checked) shareOff(true, true, FAR_MSG); return; }
-  if ($("rnOpen").checked) sb.from("ouverts").upsert({ id: uid, msg: $("rnMsgTxt").value.trim().slice(0, 60), lat: Math.round(p.lat * 100) / 100, lon: Math.round(p.lon * 100) / 100, maj: nowIso() }).then(function (r) { if (r.error) rErr("Partage refusé."); else load("ouverts"); });
+  if ($("rnOpen").checked) sb.from("ouverts").upsert({ id: uid, msg: $("rnMsgTxt").value.trim().slice(0, 60), lat: Math.round(p.lat * 400) / 400, lon: Math.round(p.lon * 400) / 400 /* arrondi ~250 m */, maj: nowIso() }).then(function (r) { if (r.error) rErr("Partage refusé."); else load("ouverts"); });
   var c = code(); if ($("rnFr").checked) sb.from("amis").upsert({ code: c, auteur: uid, lat: p.lat, lon: p.lon, maj: nowIso(), pour: frPour() }, { onConflict: "code,auteur" }).then(function () { loadFriends(); });
 }
 function loadFriends() { if (!real()) { FR = []; return; } sb.rpc("positions_amis").then(function (r) { FR = (r.data || []).filter(function (x) { return x.auteur !== uid; }); if (cur() === "ponton") renderPonton(); }); }
