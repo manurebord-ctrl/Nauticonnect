@@ -766,6 +766,7 @@ function pxInit() {
 function renderPrix() {
   pxInit(); pxLoad();
   var fc = $("pxFc").value, q = norm($("pxQ").value), S = $("pxStat"), L = $("pxList"); S.textContent = ""; L.textContent = "";
+  $("pxQ").parentNode.hidden = !PX.length; /* pas de filtres tant qu'aucun prix n'est partagé */
   var R = PX.filter(function (p) { return (!fc || p.cat === fc) && norm(p.lieu + " " + p.com).indexOf(q) > -1; });
   /* repères : médiane par prestation, et au mètre quand la longueur est connue */
   PXC.forEach(function (c) {
@@ -3091,6 +3092,7 @@ CATS.forEach(function (c) { $("anFc").appendChild(el("option", 0, c)); $("anCt")
 function anMsg(t) { $("anMsg").textContent = t || ""; }
 function renderAnnonces() {
   var L = $("anList"); L.textContent = ""; var q = norm($("anQ").value), ft = $("anFt").value, fc = $("anFc").value;
+  $("anQ").hidden = !AN.length; $("anFt").parentNode.hidden = !AN.length; /* pas de recherche tant qu'aucune annonce */
   AN.filter(function (a) { return (!ft || a.type === ft) && (!fc || a.cat === fc) && norm([a.titre, a.descr, a.lieu, a.cat].join(" ")).indexOf(q) > -1; }).forEach(function (a) {
     var c = el("div", "card an"), h = el("div"), b = el("span", "bdg", anTyL(a.type)), R = a.type === "Recherche"; b.style.background = COL[a.type] || "#555"; h.appendChild(b); h.appendChild(el("b", "an-t", a.titre)); c.appendChild(h);
     c.appendChild(el("div", "price", R ? (+a.prix ? "Budget : " + a.prix + " CHF" : "Budget à discuter") : a.type === "Vente" ? (+a.prix ? a.prix + " CHF" : "Prix à discuter") : a.type === "Don" ? "Gratuit" : "Troc"));

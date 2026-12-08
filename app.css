@@ -1732,3 +1732,6 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 #loQ[hidden],#loChips[hidden]{display:none}
 /* badge Vente / Troc / Don / Je recherche : texte blanc sur la couleur */
 .an .bdg{color:#fff;font-weight:700;padding:3px 10px;margin-right:8px;vertical-align:2px}
+/* nom + photo d'un membre bien aligné avec le texte autour, dans toutes les rubriques */
+.badge{vertical-align:middle}
+.row[hidden],#anQ[hidden]{display:none}
