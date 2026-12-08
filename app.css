@@ -1764,3 +1764,17 @@ body:has(#v-ponton:not([hidden])){padding-bottom:calc(64px + env(safe-area-inset
 .eaub-i{width:38px;height:38px;border-radius:11px}.eaub-i svg{width:22px;height:22px}
 .eaub-tx b{font-size:17px;font-weight:700;line-height:1.2}.eaub-tx small{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .eaub .arr{font-size:22px}
+
+/* sondage avant l'ouverture (8 déc. 2026) */
+#sdHome[hidden]{display:none}
+.sdcard{margin-top:12px}
+.sdcard .nw-x{position:absolute;top:2px;right:2px}
+.sdcard b{padding-right:36px}
+.sd-s{font-size:13.5px;color:#41525C}
+.sd-ch{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.sd-o{border:1.5px solid #d9c48a;background:#fff;color:#0E2A3B;border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px;min-height:44px}
+.sd-o.on{background:#0E2A3B;border-color:#0E2A3B;color:#fff}
+.sd-t{margin:4px 0 6px;resize:vertical}
+.sd-r{margin:10px 0}.sd-rl{font-weight:700;font-size:14px;margin-bottom:4px}
+.sd-bar{height:10px;border-radius:6px;background:#e3ebf1;overflow:hidden}.sd-bar i{display:block;height:100%;background:#0b6fa4;border-radius:6px}
+.sd-m{margin:8px 0;padding:10px 12px}.sd-m p{margin:0 0 4px}

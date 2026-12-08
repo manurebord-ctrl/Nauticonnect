@@ -13,6 +13,25 @@
 
   /* textes exacts */
   var D = {
+    /* ajouts 8 déc. 2026 : sondage avant l'ouverture */
+    "Sondage avant l'ouverture": "Umfrage vor dem Start",
+    "Sondage arrêté (visible par vous seul)": "Umfrage beendet (nur für Sie sichtbar)",
+    "Qu'aimeriez-vous voir sur la page d'accueil ?": "Was möchten Sie auf der Startseite sehen?",
+    "Plusieurs choix possibles. Votre avis décide de la suite !": "Mehrere Antworten möglich. Ihre Meinung entscheidet!",
+    "Balises vent et météo": "Wind- und Wetterstationen",
+    "Webcams du lac": "Webcams am See",
+    "Photos de l'état du lac": "Fotos vom Zustand des Sees",
+    "Qui est sur l'eau": "Wer ist auf dem Wasser",
+    "Événements du week-end": "Veranstaltungen am Wochenende",
+    "Restos partenaires": "Partnerrestaurants",
+    "Autre chose à changer ? (facultatif)": "Sonst etwas zu ändern? (freiwillig)",
+    "Envoyer mon avis": "Meinung senden",
+    "Cochez au moins un choix ou écrivez un mot.": "Wählen Sie mindestens eine Antwort oder schreiben Sie ein Wort.",
+    "Merci pour votre avis !": "Danke für Ihre Meinung!",
+    "Vous avez déjà répondu, merci !": "Sie haben schon geantwortet, danke!",
+    "On en tient compte pour la sortie officielle.": "Wir berücksichtigen sie für den offiziellen Start.",
+    "Vous avez répondu au sondage.": "Sie haben an der Umfrage teilgenommen.",
+    "Envoi impossible, réessayez.": "Senden nicht möglich, bitte erneut versuchen.",
     /* ajouts 8 déc. 2026 : pavillon depuis l'accueil */
     "Touchez « Rencontrer des amis » sur l'accueil : les autres voient que vous êtes sur l'eau.": "Tippen Sie auf der Startseite auf « Freunde treffen »: Die anderen sehen, dass Sie auf dem Wasser sind.",
     "Vous n'êtes plus sur la carte, ni pour les membres ni pour vos amis": "Sie sind nicht mehr auf der Karte, weder für Mitglieder noch für Freunde",

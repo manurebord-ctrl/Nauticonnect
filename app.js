@@ -122,7 +122,7 @@ function store(t, rows) {
   else if (t === "amities") FS = rows;
   else if (t === "evenements") EV = rows;
   else if (t === "photos") PH = rows; else if (t === "sauvetages") SC = rows;
-  else if (t === "reglages") { var g = {}; rows.forEach(function (r) { g[r.k] = r.v; }); REG = g; applyBanner(); renderNw(); if ($("modWel") && document.activeElement !== $("modWel")) $("modWel").value = welText(); }
+  else if (t === "reglages") { var g = {}; rows.forEach(function (r) { g[r.k] = r.v; }); REG = g; applyBanner(); renderNw(); renderSondage(); if ($("modWel") && document.activeElement !== $("modWel")) $("modWel").value = welText(); }
 }
 var pending = {}, reloadT = {};
 function load(t, again) {
@@ -620,7 +620,7 @@ function renderHome() {
   Array.prototype.forEach.call(document.querySelectorAll("a.tile"), function (a) { a.classList.toggle("locked", !!NEEDS_AUTH[a.getAttribute("href").slice(1)] && !real()); }); var ph = document.querySelector(".p-how"); if (ph) ph.hidden = !!me();
   var op = openNow();
   var nm = Object.keys(P).length; $("stMembers").textContent = !sb ? "–" : nm; $("stMembers").classList.toggle("sk-in", !!sb && !nm); $("stMembers").nextElementSibling.textContent = nm === 1 ? "membre" : "membres"; $("stOpen").textContent = sb ? op.length : "–"; if ($("stOpenW")) $("stOpenW").hidden = !!sb && !op.length; if ($("stCnt")) $("stCnt").hidden = !sb || nm < 50; if ($("phcFoot")) $("phcFoot").hidden = !sb || nm < 50; /* déc. 2026 : nombre de membres affiché à partir de 50 */ /* « 0 sur l'eau » masqué : plus accueillant en hiver */
-  renderFav(); renderSbWarn(); renderJoinBar(nm); if ($("phcInv")) $("phcInv").hidden = !real(); renderNudge(); renderQuiz();
+  renderFav(); renderSbWarn(); renderJoinBar(nm); renderSondage(); if ($("phcInv")) $("phcInv").hidden = !real(); renderNudge(); renderQuiz();
   var HS = $("heroStat"); HS.hidden = !sb || !nm; HS.textContent = ""; HS.appendChild(el("b", 0, String(nm))); HS.appendChild(document.createTextNode(" plaisancier" + (nm > 1 ? "s" : "") + " inscrit" + (nm > 1 ? "s" : "")));
   if (op.length) { HS.appendChild(el("i")); HS.appendChild(el("b", 0, String(op.length))); HS.appendChild(document.createTextNode(" sur l\u2019eau")); }
   var N = $("pNow"); N.textContent = "";
@@ -2871,6 +2871,68 @@ function reMove(x) {
     var q = x.pa ? sb.from("partenaires").update({ la: pk.la, lo: pk.lo }).eq("id", x.pa.id).then(function (r) { return !r.error; }) : sb.rpc("resto_pos", { p: x.dbid, la: pk.la, lo: pk.lo }).then(function (r) { return !r.error && r.data === true; });
     q.then(function (good) { ok.disabled = false; if (!good) { msg.textContent = "Enregistrement impossible. Réessayez."; return; } md.close(); toast("Position enregistrée."); reCur = x.id; load(x.pa ? "partenaires" : "restos"); });
   };
+}
+/* ---- sondage avant l'ouverture (déc. 2026) : une carte sur l'accueil, résultats pour l'admin ---- */
+var SD_CH = [["balises", "Balises vent et météo"], ["webcams", "Webcams du lac"], ["photos", "Photos de l'état du lac"], ["eau", "Qui est sur l'eau"], ["evenements", "Événements du week-end"], ["restos", "Restos partenaires"]], sdSel = {};
+function sdDev() { var d = ls("nc-dev"); if (!d) { d = "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); ls("nc-dev", d); } return d; }
+function renderSondage() {
+  var W = $("sdHome"); if (!W) return;
+  var on = REG.sondage === "1", done = ls("nc-sd") === "1" || ls("nc-sd") === "x";
+  if (!isAdmin && (!on || done)) { W.hidden = true; return; }
+  if (W.dataset.built === (on ? "1" : "0") + (done ? "d" : "") && W.children.length) { W.hidden = false; return; }
+  W.dataset.built = (on ? "1" : "0") + (done ? "d" : ""); W.textContent = ""; W.hidden = false; W.className = "card nwcard sdcard";
+  W.appendChild(el("span", "nw-k", on ? "Sondage avant l'ouverture" : "Sondage arrêté (visible par vous seul)"));
+  if (!done && on) {
+    var x = el("button", "nw-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Fermer"); x.onclick = function () { ls("nc-sd", "x"); renderSondage(); }; W.appendChild(x);
+    W.appendChild(el("b", 0, "Qu'aimeriez-vous voir sur la page d'accueil ?"));
+    W.appendChild(el("span", "sd-s", "Plusieurs choix possibles. Votre avis décide de la suite !"));
+    var G = el("div", "sd-ch");
+    SD_CH.forEach(function (c) { var b = el("button", "sd-o" + (sdSel[c[0]] ? " on" : ""), c[1]); b.type = "button"; b.onclick = function () { sdSel[c[0]] = !sdSel[c[0]]; b.classList.toggle("on", !!sdSel[c[0]]); }; G.appendChild(b); });
+    W.appendChild(G);
+    var T = el("textarea", "f sd-t"); T.maxLength = 300; T.rows = 2; T.placeholder = "Autre chose à changer ? (facultatif)"; W.appendChild(T);
+    var M = el("div", "err"); W.appendChild(M);
+    var go = el("button", "btn", "Envoyer mon avis"); go.type = "button"; W.appendChild(go);
+    go.onclick = function () {
+      var ch = SD_CH.filter(function (c) { return sdSel[c[0]]; }).map(function (c) { return c[0]; }), tx = T.value.trim().slice(0, 300);
+      if (!ch.length && !tx) { M.textContent = "Cochez au moins un choix ou écrivez un mot."; return; }
+      if (!sb) { M.textContent = "Pas de connexion internet ?"; return; }
+      go.disabled = true; M.textContent = "";
+      var d = { appareil: sdDev(), choix: ch, texte: tx }; if (uid && !guest) d.auteur = uid;
+      sb.from("sondage").insert(d).then(function (r) {
+        go.disabled = false;
+        if (r.error && r.error.code !== "23505") { M.textContent = "Envoi impossible, réessayez."; return; }
+        ls("nc-sd", "1"); W.dataset.built = ""; W.textContent = "";
+        W.appendChild(el("span", "nw-k", "Sondage avant l'ouverture")); W.appendChild(el("b", 0, r.error ? "Vous avez déjà répondu, merci !" : "Merci pour votre avis !"));
+        W.appendChild(el("span", "sd-s", "On en tient compte pour la sortie officielle."));
+        setTimeout(function () { if (!isAdmin) { W.hidden = true; } else renderSondage(); }, 4000);
+      });
+    };
+  } else if (done && on) W.appendChild(el("b", 0, "Vous avez répondu au sondage."));
+  if (isAdmin) {
+    var R = el("div", "row"); R.style.marginTop = "8px";
+    var rs = el("button", "btn g sm", "Voir les résultats"); rs.type = "button"; rs.onclick = sdResults; R.appendChild(rs);
+    var st = el("button", "btn g sm", on ? "Arrêter le sondage" : "Relancer le sondage"); st.type = "button";
+    st.onclick = function () { if (on && !st.dataset.ok) { st.dataset.ok = "1"; st.textContent = "Confirmer l'arrêt"; return; } sb.from("reglages").upsert({ k: "sondage", v: on ? "0" : "1" }).then(function (r) { if (r.error) { toast("Action impossible."); return; } REG.sondage = on ? "0" : "1"; W.dataset.built = ""; renderSondage(); toast(on ? "Sondage arrêté." : "Sondage relancé."); }); };
+    R.appendChild(st); W.appendChild(R);
+  }
+}
+function sdResults() {
+  var md = modal("Résultats du sondage"), bx = md.bx; bx.appendChild(el("div", "mu", "Chargement…"));
+  sb.from("sondage").select("*").order("t", { ascending: false }).limit(2000).then(function (r) {
+    while (bx.children.length > 1) bx.removeChild(bx.lastChild);
+    if (r.error) { bx.appendChild(el("p", "err", "Lecture impossible.")); return; }
+    var L = r.data || [], n = L.length;
+    bx.appendChild(el("p", "mu", n + " réponse" + (n > 1 ? "s" : "") + (n ? " · la dernière " + ago(L[0].t) : "")));
+    SD_CH.map(function (c) { return [c[1], L.filter(function (x) { return (x.choix || []).indexOf(c[0]) >= 0; }).length]; }).sort(function (a, b) { return b[1] - a[1]; }).forEach(function (c) {
+      var row = el("div", "sd-r"), pc = n ? Math.round(c[1] / n * 100) : 0;
+      row.appendChild(el("div", "sd-rl", c[0] + " · " + c[1] + " (" + pc + " %)"));
+      var bar = el("div", "sd-bar"), f = el("i"); f.style.width = pc + "%"; bar.appendChild(f); row.appendChild(bar); bx.appendChild(row);
+    });
+    var tx = L.filter(function (x) { return x.texte; });
+    bx.appendChild(el("h3", 0, "Messages écrits (" + tx.length + ")"));
+    if (!tx.length) bx.appendChild(el("p", "mu", "Aucun pour l'instant."));
+    tx.forEach(function (x) { var c = el("div", "card sd-m"); c.appendChild(el("p", 0, x.texte)); c.appendChild(el("span", "mu", ((x.auteur && P[x.auteur] && P[x.auteur].pseudo) || "Visiteur") + " · " + ago(x.t))); bx.appendChild(c); });
+  });
 }
 /* ---- demande de partenariat par un restaurateur (sans compte) ---- */
 var PD_ACC = [["ponton", "Ponton du restaurant pour les bateaux"], ["port", "Au port, à pied depuis les places visiteurs"], ["non", "Pas d'accès en bateau"]];
