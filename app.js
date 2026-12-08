@@ -612,7 +612,9 @@ function condRender() {
   var w = null; if (LAC && LAC.temp && LAC.temp.length) { var zone = z[2] > 6.75 ? "Haut-Lac" : z[2] < 6.36 ? "Petit-Lac" : "Grand-Lac"; w = LAC.temp.filter(function (t) { return t.n && t.n.indexOf(pn.split(" ")[0]) >= 0; })[0] || LAC.temp.filter(function (t) { return t.n && t.n.indexOf(zone) >= 0; })[0] || LAC.temp[0]; }
   CONDNOW = { pn: pn.replace(/ \(F\)$/, ""), s: s, al: al.length > 0 }; $("condW").textContent = s; $("condW").style.background = knCol(s);
   $("condT").textContent = pn.replace(/ \(F\)$/, "") + " · " + s + (s > 1 ? " nœuds" : " nœud") + (v.d != null ? " " + dirTxt(v.d) : "") + (g >= s + 4 ? " · rafales " + g : "");
-  $("condS").textContent = (w ? "Eau " + String(w.t).replace(".", ",") + " °C · " : "") + q;
+  /* température de l'eau en grosse pastille à droite (8 déc. 2026) ; sans donnée, la pastille est cachée */
+  $("condS").textContent = q; var WT = $("condWt");
+  if (WT) { WT.hidden = !w; if (w) $("condWtV").textContent = String(Math.round(w.t * 10) / 10).replace(".", ",") + "°"; }
   A.classList.toggle("warn", s >= 16 || al.length > 0); A.hidden = false;
   condMap(best);
 }

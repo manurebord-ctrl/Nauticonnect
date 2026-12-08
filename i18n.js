@@ -16,6 +16,7 @@
     /* ajouts 8 déc. 2026 : alertes = prévisions, pas les feux officiels */
     "Prévision Nauticonnect. Sur le lac, ce sont les feux d'avis de tempête qui font foi.": "Prognose von Nauticonnect. Auf dem See gelten immer die Sturmwarnleuchten.",
     "Pas de vent fort prévu": "Kein starker Wind erwartet",
+    "eau": "Wasser",
     /* ajouts 8 déc. 2026 : ouvrir dans Chrome */
     "Ouvrir dans Chrome": "In Chrome öffnen",
     "Dans Chrome, connectez-vous une fois, puis menu ⋮ › « Installer l'appli ». Si le bouton ne marche pas :": "Melden Sie sich in Chrome einmal an, dann Menü ⋮ › « App installieren ». Falls der Knopf nicht funktioniert:",
