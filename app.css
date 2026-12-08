@@ -1743,3 +1743,10 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 body:has(#v-ponton:not([hidden])){padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 /* nombre de réactions lisible aussi sur mes propres messages (bulle foncée) */
 .wa-rc{color:var(--tx)}
+
+/* bandeau SOS de l'accueil, version sobre (8 déc. 2026) : rouge uni, une ligne */
+.sosbar.sosbar2{background:#C8341A;border:0;outline:0;border-radius:14px;padding:12px 14px;gap:12px;min-height:52px;box-sizing:border-box;box-shadow:0 4px 12px rgba(200,52,26,.22)}
+.sosbar2 .sos-i{width:26px;height:26px;flex:none;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
+.sosbar2 b{flex:1;font-family:var(--fd);font-size:17px;font-weight:700;line-height:1.2}
+.sosbar2 .sos-w{font-weight:800;letter-spacing:.5px}
+.sosbar2 .arr{font-size:24px;opacity:.85}
