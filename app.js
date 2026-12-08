@@ -2721,13 +2721,14 @@ function wxAlertsCalc() {
   if (so && so.hit.length >= 2) { var g4 = maxG(so); A.push({ k: "vent", lv: g4 >= 30 ? 2 : 1, t: "Vent du sud-ouest " + when(so), d: "Le « vent » souffle fort sur le Grand-Lac (" + where(so) + "), rafales jusqu'à " + g4 + " nœuds, souvent avec la pluie." }); }
   var cov = {}; [v, bi, jo, so].forEach(function (r) { if (r) r.hit.forEach(function (x) { cov[x[0].id] = 1; }); });
   var cv = scan(function (b, x) { return x.g >= 25 && !cov[b.id]; });
-  if (cv) { var g5 = maxG(cv); A.push({ k: "fort", lv: g5 >= 34 ? 2 : 1, t: (g5 >= 34 ? "Tempête " : "Coup de vent ") + when(cv), d: "Rafales jusqu'à " + g5 + " nœuds (" + where(cv) + "). Petites embarcations : restez au port ou près de la rive." }); }
+  if (cv) { var g5 = maxG(cv); A.push({ k: "fort", lv: g5 >= 34 ? 2 : 1, t: (g5 >= 34 ? "Rafales de tempête prévues " : "Coup de vent prévu ") + when(cv), d: "Rafales jusqu'à " + g5 + " nœuds (" + where(cv) + "). Petites embarcations : restez au port ou près de la rive." }); }
   return A.sort(function (a, b) { return b.lv - a.lv; });
 }
 function arrow(g, d, k, sz) { /* flèche dans le sens où va le vent */
   var a = svgEl("g", { transform: "rotate(" + ((d + 180) % 360) + ")" }, g);
   svgEl("path", { d: "M0,-" + sz + " L" + (sz * .55) + "," + (sz * .5) + " L0," + (sz * .2) + " L-" + (sz * .55) + "," + (sz * .5) + "Z", style: "fill:" + knCol(k) + ";stroke:var(--card);stroke-width:1" }, a);
 }
+var WX_OFF = "Prévision Nauticonnect. Sur le lac, ce sont les feux d'avis de tempête qui font foi.";
 function wxRender() { try { condRender(); } catch (e) {}
   var AL = $("wxAlerts"), hb = $("homeWind");
   if (!WX || WX.err || !WX.st) {
@@ -2737,12 +2738,12 @@ function wxRender() { try { condRender(); } catch (e) {}
   var A = wxAlertsCalc();
   /* bandeau accueil */
   hb.textContent = "";
-  if (A.length) { hb.hidden = false; hb.className = "card windbar" + (A[0].lv === 2 ? " red" : ""); var hi = el("span", "ic"); hi.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h16a3 3 0 1 1-3 3"/><path d="M3 16h8"/></svg>'; hb.appendChild(hi); var d = el("div"); d.appendChild(el("b", 0, A[0].t)); d.appendChild(el("span", "mu", A.length > 1 ? "+ " + (A.length - 1) + " autre" + (A.length > 2 ? "s" : "") + " alerte" + (A.length > 2 ? "s" : "") + " · voir les balises ›" : "Voir les balises vent ›")); hb.appendChild(d); }
+  if (A.length) { hb.hidden = false; hb.className = "card windbar" + (A[0].lv === 2 ? " red" : ""); var hi = el("span", "ic"); hi.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h16a3 3 0 1 1-3 3"/><path d="M3 16h8"/></svg>'; hb.appendChild(hi); var d = el("div"); d.appendChild(el("b", 0, A[0].t)); d.appendChild(el("span", "mu", "Prévision Nauticonnect · " + (A.length > 1 ? "+ " + (A.length - 1) + " autre" + (A.length > 2 ? "s" : "") + " alerte" + (A.length > 2 ? "s" : "") + " ›" : "voir les balises ›"))); hb.appendChild(d); }
   else hb.hidden = true;
   if (!AL) return;
   AL.textContent = "";
-  if (!A.length) { var c0 = el("div", "card wxal ok"); c0.appendChild(el("b", 0, "Pas d'alerte vent")); c0.appendChild(el("div", "mu", "Aucun vent fort prévu sur le lac dans les 12 prochaines heures.")); AL.appendChild(c0); }
-  A.forEach(function (a) { var c = el("div", "card wxal" + (a.lv === 2 ? " red" : "")); c.appendChild(el("b", 0, a.t)); c.appendChild(el("div", "mu", a.d)); AL.appendChild(c); });
+  if (!A.length) { var c0 = el("div", "card wxal ok"); c0.appendChild(el("b", 0, "Pas de vent fort prévu")); c0.appendChild(el("div", "mu", "Aucun vent fort prévu sur le lac dans les 12 prochaines heures.")); c0.appendChild(el("div", "wx-off", WX_OFF)); AL.appendChild(c0); }
+  A.forEach(function (a) { var c = el("div", "card wxal" + (a.lv === 2 ? " red" : "")); c.appendChild(el("b", 0, a.t)); c.appendChild(el("div", "mu", a.d)); c.appendChild(el("div", "wx-off", WX_OFF)); AL.appendChild(c); });
   /* échéances */
   var W = $("wxWhen"); W.textContent = "";
   [0, 3, 6, 9, 12].forEach(function (h) { var b = el("button", h === wxH ? "on" : "", h ? "+" + h + " h · " + hourTxt(wxAt(0, h).t) : "Maintenant"); b.onclick = function () { wxH = h; wxRender(); }; W.appendChild(b); });
