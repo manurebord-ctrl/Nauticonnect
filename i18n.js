@@ -13,6 +13,13 @@
 
   /* textes exacts */
   var D = {
+    /* ajouts 8 déc. 2026 : pavillon depuis l'accueil */
+    "Pavillon baissé.": "Flagge eingeholt.",
+    "Choisissez les amis qui vous voient.": "Wählen Sie die Freunde, die Sie sehen.",
+    "Qui peut vous voir ?": "Wer kann Sie sehen?",
+    "Votre choix est gardé pour les prochaines fois. Vous pourrez le changer dans Chat › Sur l'eau.": "Ihre Wahl wird für die nächsten Male gespeichert. Sie können sie unter Chat › Auf dem Wasser ändern.",
+    "Visible 2 h par tous les membres, position à 250 m près": "2 Std. für alle Mitglieder sichtbar, Position auf 250 m genau",
+    "Position exacte, seulement pour vos amis": "Genaue Position, nur für Ihre Freunde",
     /* ajouts 8 déc. 2026 : placer le resto sur la carte */
     "Touchez la carte à l'endroit exact du restaurant.": "Tippen Sie auf die Karte, genau dort, wo sich das Restaurant befindet.",
     "Touchez la carte pour déplacer le point.": "Tippen Sie auf die Karte, um den Punkt zu verschieben.",
