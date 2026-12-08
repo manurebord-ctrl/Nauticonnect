@@ -662,11 +662,12 @@ function renderPontonHome() {
   if (!fo.length) { var A = $("pNow"); A.textContent = ""; who.slice(0, 3).forEach(function (id, j) { var s = el("span", 0, initial(id)); s.style.background = AVC[j % AVC.length]; A.appendChild(putPhoto(s, id)); }); }
 }
 /* « Rencontrer des amis » ouvre le Chat › Sur l'eau ; la première fois, l'explication s'affiche */
-$("ctaMain").addEventListener("click", function () { if (me()) { waTab = "eau"; ls("nc-watab", "eau"); } });
+var eauReq = 0; /* le navigateur remet le Salon en arrivant sur #ponton : on retient qu'on veut l'onglet Sur l'eau */
+$("ctaMain").addEventListener("click", function () { if (me()) { eauReq = Date.now(); waTab = "eau"; ls("nc-watab", "eau"); } });
 Array.prototype.forEach.call(document.querySelectorAll("#ctaMain,#flagChip"), function (a) { a.addEventListener("click", function () {
   if (!me() || ls("nc-eau-how")) return; ls("nc-eau-how", "1"); setTimeout(function () { if (cur() === "ponton" && $("rnHow")) $("rnHow").onclick(); }, 400); }); });
 /* « Qui est sur l'eau ? » ouvre directement l'onglet Sur l'eau */
-Array.prototype.forEach.call(document.querySelectorAll("[data-eau]"), function (a) { a.addEventListener("click", function () { if (me()) { waTab = "eau"; ls("nc-watab", "eau"); } }); });
+Array.prototype.forEach.call(document.querySelectorAll("[data-eau]"), function (a) { a.addEventListener("click", function () { if (me()) { eauReq = Date.now(); waTab = "eau"; ls("nc-watab", "eau"); } }); });
 Array.prototype.forEach.call(document.querySelectorAll("[data-sal]"), function (a) { a.addEventListener("click", function () { if (a.getAttribute("href") === "#ponton") { waTab = "salon"; ls("nc-watab", "salon"); } }); });
 
 /* ===== accueil : messages « coup de pouce » qui changent selon le moment (déc. 2026) ===== */
@@ -1726,7 +1727,7 @@ window.addEventListener("popstate", function () {
   if (cur() !== "ponton") return; var st = chSt();
   if (st && st.nc === "thr") return; /* revenu sur une conversation (rare) : on laisse tel quel */
   openWith = null; ls("nc-open", ""); if (typeof setReply === "function") try { setReply("prive", null); } catch (e) {}
-  waTab = st ? st.t || "prive" : "salon"; ls("nc-watab", waTab); renderPonton(); if (waTab === "salon") slBottom(true);
+  waTab = st ? st.t || "prive" : Date.now() - eauReq < 2000 ? "eau" : "salon"; ls("nc-watab", waTab); renderPonton(); if (waTab === "salon") slBottom(true);
 });
 var waTab = ls("nc-watab") || "salon"; openWith = null; ls("nc-open", ""); if (["salon", "prive", "amis", "eau"].indexOf(waTab) < 0) waTab = "salon";
 Array.prototype.forEach.call(document.querySelectorAll(".wa-tabs button"), function (b) { b.onclick = function () { if (b.dataset.t === "salon") chToSalon(); else chPushTab(b.dataset.t); waTab = b.dataset.t; ls("nc-watab", waTab); vue("ponton:" + waTab); openWith = null; ls("nc-open", ""); renderPonton(); if (waTab === "salon") slBottom(true); }; });
