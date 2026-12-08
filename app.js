@@ -2463,7 +2463,8 @@ var PTEL = { gen: GEC, her: GEC, ver: GEC, gpa: GEC, ven: GEC, gth: GEC, cel: GE
   spx: ["+41 79 542 18 64", "Garde-port"], mor: ["+41 21 823 03 45", "Capitainerie, port du Petit-Bois"],
   evi: ["+33 4 56 30 11 33", "Capitainerie du port des Mouettes"], tho: ["+33 4 50 71 24 00", "Capitainerie du port de Rives"],
   rip: ["+33 4 50 71 60 62", "Bureau d'accueil de Port Ripaille"], yvo: ["+33 4 50 72 83 28", "Capitainerie"],
-  ner: ["+33 4 50 72 82 26", "Capitainerie"], sci: ["+33 4 50 72 60 33", "Capitainerie"] };
+  ner: ["+33 4 50 72 82 26", "Capitainerie"], sci: ["+33 4 50 72 60 33", "Capitainerie"],
+  bou: ["+41 79 397 67 71", "Garde-port du Bouveret", "mai à sept. : 9 h 30 – 11 h et 16 h 30 – 18 h 30"] };
 /* ---- fiche port : grande photo, itinéraire, avis des membres (table avis_ports) ---- */
 var APO = [], apoForm = null, apoAll = null, APOC = [["accueil", "Accueil au port"], ["proprete", "Propreté"], ["amarrage", "Facilité pour amarrer"]];
 function apoMoy(a) { return (a.accueil + a.proprete + a.amarrage) / 3; }
