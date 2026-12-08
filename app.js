@@ -2975,6 +2975,23 @@ function sdResults() {
     bx.appendChild(el("h3", 0, "Messages écrits (" + tx.length + ")"));
     if (!tx.length) bx.appendChild(el("p", "mu", "Aucun pour l'instant."));
     tx.forEach(function (x) { var c = el("div", "card sd-m"); c.appendChild(el("p", 0, x.texte)); c.appendChild(el("span", "mu", ((x.auteur && P[x.auteur] && P[x.auteur].pseudo) || "Visiteur") + " · " + ago(x.t))); bx.appendChild(c); });
+    /* qui a voté (admin seulement, fait partie des résultats du sondage) */
+    bx.appendChild(el("h3", 0, "Qui a voté (" + n + ")"));
+    if (!n) { bx.appendChild(el("p", "mu", "Personne pour l'instant.")); return; }
+    var QV = el("div"); bx.appendChild(QV);
+    var lab = {}; SD_CH.forEach(function (c) { lab[c[0]] = c[1]; });
+    var draw = function (NM) {
+      QV.textContent = "";
+      L.forEach(function (x) {
+        var nm = x.auteur ? (NM[x.auteur] || (P[x.auteur] && P[x.auteur].pseudo) || "Membre") : "Visiteur sans compte";
+        var c = el("div", "card sd-m"); c.appendChild(el("b", 0, nm));
+        c.appendChild(el("p", 0, (x.choix || []).map(function (k) { return lab[k] || k; }).join(", ") || "Aucun choix coché"));
+        c.appendChild(el("span", "mu", ago(x.t))); QV.appendChild(c);
+      });
+    };
+    var miss = L.filter(function (x) { return x.auteur && !(P[x.auteur] && P[x.auteur].pseudo); }).map(function (x) { return x.auteur; });
+    if (!miss.length) { draw({}); return; }
+    sb.from("profils").select("id,pseudo").in("id", miss).then(function (q) { var NM = {}; (q.data || []).forEach(function (p) { NM[p.id] = p.pseudo; }); draw(NM); });
   });
 }
 /* ---- demande de partenariat par un restaurateur (sans compte) ---- */
