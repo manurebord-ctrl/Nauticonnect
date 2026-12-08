@@ -1052,16 +1052,27 @@ function slMax() { return isAdmin ? 1000 : 300; }
 function renderSbWarn() {
   var C = $("sbWarn"); if (!C) return;
   C.hidden = !isSamsung() || Date.now() - (+ls("nc-sbwarn") || 0) < 14 * 864e5;
+  if (!C.hidden && $("sbWarnGo")) $("sbWarnGo").textContent = sbTwa() ? "Comment faire ?" : "Ouvrir dans Chrome";
 }
+function sbTwa() { return isTwa() || matchMedia("(display-mode: standalone)").matches; }
+/* ouvre Nauticonnect dans Chrome d'un geste (lien spécial Android) ; sans Chrome, on propose de l'installer */
+var CHROME_URL = "intent://nauticonnect.ch/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent("https://play.google.com/store/apps/details?id=com.android.chrome") + ";end";
 if ($("sbWarnGo")) $("sbWarnGo").onclick = function () {
-  var md = modal("Utiliser Nauticonnect avec Chrome"), bx = md.bx, twa = isTwa() || matchMedia("(display-mode: standalone)").matches;
+  var twa = sbTwa();
+  if (!twa) { location.href = CHROME_URL; setTimeout(sbHelp, 1500); return; } /* si Chrome ne s'est pas ouvert, on montre la marche à suivre */
+  sbHelp();
+};
+function sbHelp() {
+  if (document.hidden) return; /* Chrome s'est ouvert : rien à montrer */
+  var md = modal("Utiliser Nauticonnect avec Chrome"), bx = md.bx, twa = sbTwa();
   bx.appendChild(el("p", "mu", "Samsung Internet efface souvent la connexion et bloque les alertes. Avec Chrome, vous restez connecté et recevez les SOS et l'alerte vaudaire."));
+  if (!twa) { var go = el("a", "btn", "Ouvrir dans Chrome"); go.href = CHROME_URL; go.style.cssText = "display:block;text-align:center;margin:10px 0"; bx.appendChild(go); bx.appendChild(el("p", "mu", "Dans Chrome, connectez-vous une fois, puis menu ⋮ › « Installer l'appli ». Si le bouton ne marche pas :")); }
   var ol = el("ol", "sb-steps");
   (twa ? ["Ouvrez les Réglages du téléphone › Applications › Choisir les applications par défaut.", "Application de navigation : choisissez Chrome.", "Fermez complètement Nauticonnect, puis rouvrez-la.", "Connectez-vous une dernière fois, puis Profil › Notifications › Activer."]
     : ["Ouvrez Chrome et allez sur nauticonnect.ch.", "Connectez-vous avec votre e-mail et votre mot de passe.", "Menu ⋮ › « Ajouter à l'écran d'accueil » (ou « Installer l'appli »).", "Supprimez l'ancienne icône Nauticonnect de Samsung Internet."]).forEach(function (t) { ol.appendChild(el("li", 0, t)); });
   bx.appendChild(ol);
-  var ok = el("button", "btn", "J'ai compris"); ok.onclick = md.close; bx.appendChild(ok);
-};
+  var ok = el("button", "btn g", "J'ai compris"); ok.onclick = md.close; bx.appendChild(ok);
+}
 if ($("sbWarnX")) $("sbWarnX").onclick = function () { ls("nc-sbwarn", String(Date.now())); renderSbWarn(); };
 /* bannière animée */
 var heroRunning = false;

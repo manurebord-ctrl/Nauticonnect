@@ -13,6 +13,9 @@
 
   /* textes exacts */
   var D = {
+    /* ajouts 8 déc. 2026 : ouvrir dans Chrome */
+    "Ouvrir dans Chrome": "In Chrome öffnen",
+    "Dans Chrome, connectez-vous une fois, puis menu ⋮ › « Installer l'appli ». Si le bouton ne marche pas :": "Melden Sie sich in Chrome einmal an, dann Menü ⋮ › « App installieren ». Falls der Knopf nicht funktioniert:",
     /* ajouts 8 déc. 2026 : mini-carte des vents */
     /* ajouts 8 déc. 2026 : sondage avant l'ouverture */
     "Sondage en cours · voir les résultats ›": "Laufende Umfrage · Ergebnisse ansehen ›",
