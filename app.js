@@ -2456,6 +2456,14 @@ PZ.forEach(function (z) { var b = el("button", 0, PZL[z] || z); b.dataset.z = z;
 if (poZone === "Près de moi") poZone = "Tous";
 $("poQ").oninput = function () { poQ = pnorm(this.value); renderPorts(); };
 var LBL = { libre: "Places libres", peu: "Peu de places", complet: "Complet" };
+/* téléphone de la capitainerie (sources officielles : canton, commune ou office du tourisme, vérifiées déc. 2026) ; [numéro, qui répond, horaires] */
+var GEC = ["+41 22 388 55 50", "Capitainerie cantonale de Genève", "lun, mar, jeu, ven 9 h – 12 h 30"];
+var PTEL = { gen: GEC, her: GEC, ver: GEC, gpa: GEC, ven: GEC, gth: GEC, cel: GEC, ani: GEC, cbe: GEC,
+  vid: ["+41 21 315 32 35", "Bureau du lac, Lausanne"], ouc: ["+41 21 315 32 35", "Bureau du lac, Lausanne"],
+  spx: ["+41 79 542 18 64", "Garde-port"], mor: ["+41 21 823 03 45", "Capitainerie, port du Petit-Bois"],
+  evi: ["+33 4 56 30 11 33", "Capitainerie du port des Mouettes"], tho: ["+33 4 50 71 24 00", "Capitainerie du port de Rives"],
+  rip: ["+33 4 50 71 60 62", "Bureau d'accueil de Port Ripaille"], yvo: ["+33 4 50 72 83 28", "Capitainerie"],
+  ner: ["+33 4 50 72 82 26", "Capitainerie"], sci: ["+33 4 50 72 60 33", "Capitainerie"] };
 /* ---- fiche port : grande photo, itinéraire, avis des membres (table avis_ports) ---- */
 var APO = [], apoForm = null, apoAll = null, APOC = [["accueil", "Accueil au port"], ["proprete", "Propreté"], ["amarrage", "Facilité pour amarrer"]];
 function apoMoy(a) { return (a.accueil + a.proprete + a.amarrage) / 3; }
@@ -2549,6 +2557,8 @@ function renderPorts() {
     it.href = PGPS[p.id] ? "https://www.google.com/maps/dir/?api=1&destination=" + PGPS[p.id][0] + "," + PGPS[p.id][1] : mapsSearch(p.id === "nov" ? "Chantier Naval du Vieux-Rhône, Noville" : "port " + p.n.replace(" – ", " ")); it.target = "_blank"; it.rel = "noopener"; go.appendChild(it);
     var fv2 = el("button", "btn g", favs[p.id] ? "En favori" : "Favori"); fv2.type = "button"; fv2.onclick = function (e) { e.stopPropagation(); fv.onclick(e); }; go.appendChild(fv2);
     c.appendChild(go);
+    var tl = PTEL[p.id];
+    if (tl) { var ca = el("a", "btn g pcall", "Appeler la capitainerie"); ca.href = "tel:" + tl[0].replace(/\s/g, ""); c.appendChild(ca); c.appendChild(el("div", "mu pcall-i", tl[1] + " · " + tl[0] + (tl[2] ? " · " + tl[2] : ""))); }
     c.appendChild(el("h4", "pst", "Places visiteurs maintenant"));
     c.appendChild(el("div", "st " + (s ? s.s : "none"), s ? LBL[s.s] + " · " + ago(s.t) + (s.n > 1 ? " · " + s.n + " signalements" : "") : "Pas de signalement récent"));
     var a = el("div", "act"), mine = PL.filter(function (r) { return r.port === p.id && r.auteur === uid && ts(r.t) > Date.now() - 12 * 36e5; })[0];

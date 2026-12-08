@@ -14,6 +14,7 @@
   /* textes exacts */
   var D = {
     /* ajouts 8 déc. 2026 : règles du lac */
+    "Appeler la capitainerie": "Hafenmeister anrufen",
     "← Retour": "← Zurück",
     "Les règles du lac": "Die Regeln auf dem See",
     "Les 6 règles à connaître avant de partir sur le Léman.": "Die 6 Regeln, die Sie vor der Ausfahrt auf dem Genfersee kennen sollten.",

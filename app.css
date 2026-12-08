@@ -1735,3 +1735,7 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 /* nom + photo d'un membre bien aligné avec le texte autour, dans toutes les rubriques */
 .badge{vertical-align:middle}
 .row[hidden],#anQ[hidden]{display:none}
+
+/* fiche port : appeler la capitainerie */
+.pcall{display:flex;align-items:center;justify-content:center;min-height:48px;margin:4px 0 0;text-decoration:none;font-weight:700;font-size:15px}
+.pcall-i{text-align:center;font-size:13px;margin:4px 0 6px}
