@@ -337,8 +337,8 @@
 <div class="wa-pane" id="paneEau" hidden>
 <div class="card rn-act">
 <div class="rn-mode" role="group" aria-label="Qui me voit"><button type="button" id="rnModePub" data-m="pub">Tout le monde</button><button type="button" id="rnModeAmi" data-m="ami">Mes amis seulement</button></div>
-<div class="rn-up" id="rnUp" hidden><span class="rn-flag" id="rnUpFlag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22V2.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><path class="pf" d="M7 3.5h12l-3.2 4.2L19 12H7z" fill="currentColor"/></svg></span><div class="rn-upt"><b>Pavillon hissé</b><span id="rnUpS"></span><div class="rn-prog"><i id="rnProg"></i></div></div></div>
-<button class="btn rn-hisse" id="rnHisse" type="button"><span class="rn-flag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22V2.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><path class="pf" d="M7 3.5h12l-3.2 4.2L19 12H7z" fill="currentColor"/></svg></span><span id="rnHisseT">Hisser le pavillon</span></button>
+<div class="rn-up" id="rnUp" hidden><span class="rn-flag" id="rnUpFlag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22V2.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><path class="pf" d="M7 3.5h12l-3.2 4.2L19 12H7z" fill="currentColor"/></svg></span><div class="rn-upt"><b>Vous êtes sur la carte</b><span id="rnUpS"></span><div class="rn-prog"><i id="rnProg"></i></div></div></div>
+<button class="btn rn-hisse" id="rnHisse" type="button"><span class="rn-flag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22V2.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><path class="pf" d="M7 3.5h12l-3.2 4.2L19 12H7z" fill="currentColor"/></svg></span><span id="rnHisseT">Rencontrer des amis</span></button>
 <div class="mu rn-safe" id="rnSafe"></div>
 <div id="rnFrPick" class="rn-frp" hidden></div>
 <div id="rnMsgBox"><div class="rn-chips" id="rnChips"></div><input class="f rn-msg" id="rnMsgTxt" maxlength="60" placeholder="Mon message sur la carte (60 car.)" aria-label="Mon message sur la carte" hidden></div>
@@ -346,8 +346,8 @@
 <div hidden><input type="checkbox" id="rnOpen"><input type="checkbox" id="rnFr"><input id="rnCode" type="hidden"></div>
 </div>
 <div class="err rn-err" id="rnErr"></div><div id="rnDet"></div>
-<h2 class="rn-h" id="rnOpenH">Pavillons hissés</h2><div id="rnOpenList"></div>
-<div class="card rn-mapc"><div class="lgd rn-lgd"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3v11H4.5z" fill="#2d7ff9"/><path d="M12.5 6l5 8h-5z" fill="#7fb3ff"/><path d="M2.5 16h19l-3 4.5h-13z" fill="#2d7ff9"/></svg>Moi</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22V2.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M7 3.5h12l-3.2 4.2L19 12H7z" fill="var(--or)"/></svg>Pavillon hissé</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22V2.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M7 3.5h12l-3.2 4.2L19 12H7z" fill="var(--ok)"/></svg>Amis</span></div>
+<h2 class="rn-h" id="rnOpenH">Sur l'eau en ce moment</h2><div id="rnOpenList"></div>
+<div class="card rn-mapc"><div class="lgd rn-lgd"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3v11H4.5z" fill="#2d7ff9"/><path d="M12.5 6l5 8h-5z" fill="#7fb3ff"/><path d="M2.5 16h19l-3 4.5h-13z" fill="#2d7ff9"/></svg>Moi</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22V2.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M7 3.5h12l-3.2 4.2L19 12H7z" fill="var(--or)"/></svg>Membre sur l'eau</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22V2.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M7 3.5h12l-3.2 4.2L19 12H7z" fill="var(--ok)"/></svg>Amis</span></div>
 <svg id="rnMap" class="map" viewBox="0 0 680 410"></svg>
 <div class="mu">Sans GPS, touchez la carte pour indiquer où vous êtes.</div></div>
 <h2 class="rn-h" id="rnFrH" hidden>Mes amis sur l'eau</h2><div id="rnFriends"></div>
@@ -831,7 +831,7 @@
 <script src="config.js?v=40"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.78.0"></script>
 <script>if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.78.0/dist/umd/supabase.js"><\/script>')</script>
-<script src="app.js?v=261"></script>
+<script src="app.js?v=262"></script>
 <script src="noel.js?v=3"></script>
 </body>
 </html>

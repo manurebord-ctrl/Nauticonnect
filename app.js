@@ -1114,7 +1114,7 @@ $("phReset").onclick = function () {
   sb.from("reglages").upsert({ k: "banniere", v: "" }).then(function (r) { if (r.error) { toast("Action impossible."); return; } REG.banniere = ""; applyBanner(); toast("Image par défaut remise"); if (old && old.indexOf(uid + "/") === 0) sb.storage.from("photos").remove([old]); });
 };
 /* carte « Nouveau » de l'accueil (réglée par l'admin, fermable par chacun) */
-var TIPS = [["En panne sur le lac ? Le bouton SOS prévient tout de suite les bateaux proches.", "panne"], ["Créez votre alerte vent sur mesure : votre port, la force et la direction qui vous intéressent.", "profil"], ["Lancez « Mes sorties » en quittant le port : trajet, distance et vitesse sont enregistrés.", "carnet"], ["Vous avez fait le plein ? Indiquez le prix dans Ports, ça aide tous les plaisanciers.", "ports"], ["La boussole vous donne le cap et la direction du port le plus proche.", "boussole"], ["14 webcams pour regarder le lac avant de partir.", "webcams"], ["Envie d'une escale ? Les restos avec ponton sont dans Escales.", "restos"], ["Hissez le pavillon sur Le Ponton : les autres voient que vous êtes sur l'eau.", "ponton"], ["Partagez votre position avec vos amis le temps d'une sortie, puis elle s'arrête toute seule.", "ponton"], ["Ajoutez vos ports dans Météo pour voir les prévisions de vent des prochains jours.", "meteo"], ["Révisez les 12 nœuds marins essentiels, expliqués pas à pas.", "noeuds"], ["Une question sur une fonction ? Tout est expliqué dans le mode d'emploi de l'appli.", "aide"], ["Vous voyez un bateau qui coule, abîmé ou mal amarré ? Signalez-le depuis le bouton SOS, le propriétaire est prévenu.", "panne"], ["Grue ou rampe de mise à l'eau ? Filtrez « Mise à l'eau » dans Ports pour trouver où sortir ou mettre votre bateau.", "ports"], ["Envoyez une photo dans vos messages privés : seuls vous et votre contact peuvent la voir.", "ponton"], ["Touchez « Boussole » sur un port ou une escale : l'appli vous guide jusqu'à lui, même sans réseau mobile.", "ports"], ["Combien avez-vous payé votre hivernage ? Partagez-le dans Prix du lac et comparez les chantiers.", "prix"]];
+var TIPS = [["En panne sur le lac ? Le bouton SOS prévient tout de suite les bateaux proches.", "panne"], ["Créez votre alerte vent sur mesure : votre port, la force et la direction qui vous intéressent.", "profil"], ["Lancez « Mes sorties » en quittant le port : trajet, distance et vitesse sont enregistrés.", "carnet"], ["Vous avez fait le plein ? Indiquez le prix dans Ports, ça aide tous les plaisanciers.", "ports"], ["La boussole vous donne le cap et la direction du port le plus proche.", "boussole"], ["14 webcams pour regarder le lac avant de partir.", "webcams"], ["Envie d'une escale ? Les restos avec ponton sont dans Escales.", "restos"], ["Touchez « Rencontrer des amis » sur l'accueil : les autres voient que vous êtes sur l'eau.", "ponton"], ["Partagez votre position avec vos amis le temps d'une sortie, puis elle s'arrête toute seule.", "ponton"], ["Ajoutez vos ports dans Météo pour voir les prévisions de vent des prochains jours.", "meteo"], ["Révisez les 12 nœuds marins essentiels, expliqués pas à pas.", "noeuds"], ["Une question sur une fonction ? Tout est expliqué dans le mode d'emploi de l'appli.", "aide"], ["Vous voyez un bateau qui coule, abîmé ou mal amarré ? Signalez-le depuis le bouton SOS, le propriétaire est prévenu.", "panne"], ["Grue ou rampe de mise à l'eau ? Filtrez « Mise à l'eau » dans Ports pour trouver où sortir ou mettre votre bateau.", "ports"], ["Envoyez une photo dans vos messages privés : seuls vous et votre contact peuvent la voir.", "ponton"], ["Touchez « Boussole » sur un port ou une escale : l'appli vous guide jusqu'à lui, même sans réseau mobile.", "ports"], ["Combien avez-vous payé votre hivernage ? Partagez-le dans Prix du lac et comparez les chantiers.", "prix"]];
 /* astuce de la semaine : la même que la notification du dimanche 10h03, affichée jusqu'au dimanche suivant */
 function tipNow() {
   var d = new Date(), z = new Date(d.toLocaleString("en-US", { timeZone: "Europe/Zurich" })), back = z.getDay();
@@ -1478,7 +1478,7 @@ function shareOff(open, fr, msg) {
 function shareExpire() {
   var n = Date.now(), fd = frDur(), o = $("rnOpen").checked && n - (+ls("nc-open-t") || 0) > SHARE_MS, f = $("rnFr").checked && fd > 0 && n - (+ls("nc-fr-t") || 0) > fd;
   if (rman && rman.t && n - rman.t > SHARE_MS && !rgp) { rman = null; ls("nc-man", ""); }
-  if (o || f) shareOff(o, f, (o && f ? "Pavillon amené et partage avec vos amis arrêté" : o ? "Pavillon amené" : "Partage avec vos amis arrêté") + " automatiquement" + (o ? " après 2 h" : "") + ". Réactivez-le si vous êtes encore sur l'eau.");
+  if (o || f) shareOff(o, f, (o && f ? "Vous n'êtes plus sur la carte, ni pour les membres ni pour vos amis" : o ? "Vous n'êtes plus sur la carte" : "Partage avec vos amis arrêté") + " automatiquement" + (o ? " après 2 h" : "") + ". Réactivez-le si vous êtes encore sur l'eau.");
 }
 function rPos() { return rgp || rman; }
 function rErr(t) { $("rnErr").textContent = t || ""; }
@@ -1504,7 +1504,7 @@ var rnWas = false;
 function rnUI() {
   var m = rnMode(), o = $("rnOpen").checked, f = $("rnFr").checked, on = o || f, H = $("rnHisse"); if (!H || !$("rnModePub") || !$("rnHisseT")) return;
   $("rnModePub").classList.toggle("on", m === "pub"); $("rnModeAmi").classList.toggle("on", m === "ami");
-  $("rnHisseT").textContent = on ? "Baisser le pavillon" : m === "pub" || !rnFrIds().length ? "Hisser le pavillon" : "Hisser pour " + rnWho();
+  $("rnHisseT").textContent = on ? "Je suis rentré" : m === "pub" || !rnFrIds().length ? "Rencontrer des amis" : "Me montrer à " + rnWho();
   H.classList.toggle("g", on); H.classList.toggle("down", on);
   $("rnUp").hidden = !on;
   if (on && $("rnProg")) { var n0 = Date.now(), fd0 = frDur(), pc = o ? 1 - (n0 - (+ls("nc-open-t") || n0)) / SHARE_MS : fd0 === -1 ? 1 : 1 - (n0 - (+ls("nc-fr-t") || n0)) / fd0; $("rnProg").style.width = Math.max(4, Math.min(100, pc * 100)) + "%"; }
@@ -1542,8 +1542,8 @@ if ($("rnHisse")) $("rnHisse").onclick = function () {
 }; });
 /* le marin explique en 3 bulles */
 if ($("rnHow")) $("rnHow").onclick = function () {
-  var md = modal("Hisser le pavillon"), bx = md.bx;
-  ["1. Choisis qui te voit : tous les membres, ou seulement les amis que tu coches. Un seul ami, c'est possible.", "2. Hisse le pavillon : tu apparais sur la carte pendant 2 h, puis il redescend tout seul.", "3. Les autres voient où tu es et peuvent t'écrire. Retrouvez-vous dans un port ou un lieu public !"].forEach(function (t) { bx.appendChild(el("p", "mu vide", t)); });
+  var md = modal("Comment ça marche ?"), bx = md.bx;
+  ["1. Choisis qui te voit : tous les membres, ou seulement les amis que tu coches. Un seul ami, c'est possible.", "2. Touche « Rencontrer des amis » : tu apparais sur la carte pendant 2 h, puis tu disparais tout seul.", "3. Les autres voient où tu es et peuvent t'écrire. Retrouvez-vous dans un port ou un lieu public !"].forEach(function (t) { bx.appendChild(el("p", "mu vide", t)); });
   var ok = el("button", "btn", "Compris !"); ok.type = "button"; ok.onclick = md.close; bx.appendChild(ok);
 };
 function code() { return "amitie"; }
@@ -1670,7 +1670,7 @@ function renderMembers() {
   Array.prototype.forEach.call(C.querySelectorAll("button"), function (b) { b.classList.toggle("on", b.dataset.f === mbF); });
   $("mbHead").textContent = words.length ? (res.length ? res.length + " résultat" + (res.length > 1 ? "s" : "") : "") : "Tous les membres (" + Object.keys(P).length + ")"; foldUI();
   $("mbHint").textContent = words.length && !res.length ? "Aucun plaisancier trouvé. Essayez un prénom, un bateau ou un port (ex. « bouveret », « voilier »)."
-    : !words.length && !res.length ? (mbF === "port" ? (my.port ? "Personne d'autre à " + my.port + " pour l'instant." : "Indiquez votre port d'attache dans votre profil.") : mbF === "eau" ? "Personne sur l'eau en ce moment. Hisse le pavillon !" : "Pas encore d'autres membres.") : "";
+    : !words.length && !res.length ? (mbF === "port" ? (my.port ? "Personne d'autre à " + my.port + " pour l'instant." : "Indiquez votre port d'attache dans votre profil.") : mbF === "eau" ? "Personne sur l'eau en ce moment. Touche « Rencontrer des amis » !" : "Pas encore d'autres membres.") : "";
   var mbV = !words.length && !res.length && mbF === "eau"; $("mbHint").classList.toggle("vide", mbV); $("mbHint").style.margin = mbV ? "" : "4px 2px";
   var max = mbMore || words.length ? 60 : 15;
   res.slice(0, max).forEach(function (id) { L.appendChild(memberRow(id)); });
@@ -1774,7 +1774,7 @@ function pavBanners(box) {
   soBanners(box); ckBanners(box);
   openOthers().filter(function (x) { return P[x.id] && !isBl(x.id); }).sort(function (a, b) { return ts(b.maj) - ts(a.maj); }).slice(0, 3).forEach(function (x) {
     var b = el("button", "wa-pav"); b.type = "button";
-    b.appendChild(el("i", 0, "")); var t = el("span"); t.appendChild(el("b", 0, P[x.id].pseudo)); t.appendChild(document.createTextNode(" a hissé le pavillon près de " + nearPort(x.lat, x.lon)));
+    b.appendChild(el("i", 0, "")); var t = el("span"); t.appendChild(el("b", 0, P[x.id].pseudo)); t.appendChild(document.createTextNode(" est sur l'eau près de " + nearPort(x.lat, x.lon)));
     if (x.msg) t.appendChild(el("em", 0, "« " + x.msg + " »")); t.appendChild(el("small", 0, ago(x.maj))); b.appendChild(t);
     b.onclick = function () { var tb = document.querySelector('.wa-tabs button[data-t="eau"]'); if (tb) tb.click(); window.scrollTo(0, 0); };
     box.appendChild(b);
@@ -2170,7 +2170,7 @@ function renderPonton() {
       Fr.appendChild(memberCard(id, ex)); });
     if ($("rnFrH")) $("rnFrH").hidden = !Fr.firstChild;
     var Lo = $("rnOpenList"); Lo.textContent = ""; if ($("rnOpenH")) $("rnOpenH").hidden = !openOthers().length; /* vide : le marin parle seul, sans titre */ openOthers().sort(function (a, b) { return ts(b.maj) - ts(a.maj); }).forEach(function (x) { Lo.appendChild(personCard(x.id, x)); });
-    if (!Lo.firstChild) Lo.appendChild(el("p", "mu vide", $("rnOpen").checked || $("rnFr").checked ? "Ton pavillon est hissé ! Personne d'autre sur l'eau pour l'instant." : "Personne sur l'eau en ce moment. Hisse le pavillon !"));
+    if (!Lo.firstChild) Lo.appendChild(el("p", "mu vide", $("rnOpen").checked || $("rnFr").checked ? "Tu es sur la carte ! Personne d'autre sur l'eau pour l'instant." : "Personne sur l'eau en ce moment. Touche « Rencontrer des amis » !"));
   }
 }
 
@@ -3662,7 +3662,7 @@ function renderLac() {
 /* ================= FIL « SUR LE LAC » ================= */
 function feedItems() {
   var I = [], wk = Date.now() - 7 * 864e5, today = new Date().toISOString().slice(0, 10);
-  openNow().forEach(function (x) { I.push({ t: ts(x.maj), who: x.id, txt: ((P[x.id] && P[x.id].pseudo) || "Un plaisancier") + " a hissé le pavillon" + (x.msg ? " : « " + x.msg + " »" : ""), go: "ponton", k: "on" }); });
+  openNow().forEach(function (x) { I.push({ t: ts(x.maj), who: x.id, txt: ((P[x.id] && P[x.id].pseudo) || "Un plaisancier") + " est sur l'eau" + (x.msg ? " : « " + x.msg + " »" : ""), go: "ponton", k: "on" }); });
   PH.filter(function (x) { return pub(x) && ts(x.t) > wk; }).slice(0, 4).forEach(function (x) { I.push({ t: ts(x.t), who: x.auteur, txt: ((P[x.auteur] && P[x.auteur].pseudo) || "Un membre") + " a partagé une photo du lac" + (x.c ? " : " + x.c : ""), go: "meteo", img: photoUrl(x.chemin), k: "ph" }); });
   RU.filter(function (x) { return ts(x.t) > wk; }).forEach(function (x) { I.push({ t: ts(x.t), who: x.auteur, txt: "Nouvelle escale : " + x.nom + (x.lieu ? " (" + x.lieu + ")" : ""), go: "restos", k: "re" }); });
   EV.filter(function (e) { return e.statut === "publie" && e.fin >= today && e.debut <= new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10); }).forEach(function (e) { I.push({ t: Date.now() - 1, txt: e.titre + " · " + evDates(e) + " · " + e.lieu, go: "evenements", k: "ev" }); });
@@ -5989,7 +5989,7 @@ var WEL_DEF = "Bienvenue sur Le Ponton, le chat de tous ceux qui vont sur le Lé
   "• Appui long sur un de vos messages pour le sélectionner et le supprimer.\n" +
   "• Tapez @ suivi d'un prénom pour interpeller un membre : il reçoit une notification.\n" +
   "• L'appareil photo à gauche permet de partager une photo du lac.\n" +
-  "• Onglet Privé : vos discussions personnelles. Onglet Amis : cherchez un plaisancier, ajoutez-le en ami et retrouvez vos amis. Onglet Sur l'eau : hissez le pavillon pour montrer que vous naviguez.\n" +
+  "• Onglet Privé : vos discussions personnelles. Onglet Amis : cherchez un plaisancier, ajoutez-le en ami et retrouvez vos amis. Onglet Sur l'eau : touchez « Rencontrer des amis » pour montrer que vous naviguez.\n" +
   "• En panne ou en difficulté sur le lac, en bateau comme en paddle ? Bouton rouge SOS : les membres proches sont alertés. En cas de danger, appelez d'abord le 117.\n\n" +
   "Restons courtois et bienveillants : les messages déplacés sont supprimés.\n\nBon vent ! L'équipe Nauticonnect";
 function welText() { return (REG.salon_bienvenue || "").trim() || WEL_DEF; }
@@ -6417,12 +6417,12 @@ var AIDE = [
  ["Compteur de vitesse", "vitesse noeuds gps compteur", ["Ouvrez Vitesse (menu) et autorisez le GPS.", "Vous voyez votre vitesse en nœuds et en km/h, la vitesse max et la moyenne."], "vitesse"],
  ["Boussole", "boussole cap compas nord port", ["Ouvrez Boussole (menu, ou depuis Météo) et tenez le téléphone à plat.", "Le cap s'affiche en grand ; touchez « Repère vers mon port » pour voir la direction et la distance de votre port d'attache.", "Si le cap semble faux, éloignez-vous du moteur et dessinez quelques 8 avec le téléphone. Indicatif seulement."], "boussole"],
  ["Mes sorties", "carnet sortie trajet gps distance saison gpx", ["Ouvrez Mes sorties (accueil ou menu) et touchez « Démarrer ma sortie » en partant.", "Gardez l'appli ouverte : l'écran reste allumé. Si vous la quittez, l'enregistrement reprend à votre retour.", "Au retour, « Terminer la sortie » (deux fois), ajoutez un titre et des photos, puis enregistrez.", "La sortie est privée ; cochez « Partager avec les membres » pour la montrer (début et fin masqués).", "« Ma saison » résume votre année ; « Exporter (GPX) » envoie le trajet vers Google Earth ou Navionics."], "carnet"],
- ["Hisser le pavillon et partager sa position", "pavillon position amis partager sur l'eau carte", ["Dans Chat, onglet « Sur l'eau ».", "« Hisser le pavillon » : vous apparaissez pour tous les membres pendant 2 h (position arrondie), ouvert à la rencontre.", "« Partager avec mes amis » : position exacte, seulement pour les amis cochés, pendant la durée choisie (2 h, 4 h ou sans limite).", "Activez le GPS ou touchez la carte pour indiquer où vous êtes. Fonctionne seulement sur le Léman."], "ponton"]
+ ["Rencontrer des amis et partager sa position", "pavillon position amis partager sur l'eau carte", ["Dans Chat, onglet « Sur l'eau ».", "« Rencontrer des amis » : vous apparaissez pour tous les membres pendant 2 h (position arrondie), ouvert à la rencontre.", "« Partager avec mes amis » : position exacte, seulement pour les amis cochés, pendant la durée choisie (2 h, 4 h ou sans limite).", "Activez le GPS ou touchez la carte pour indiquer où vous êtes. Fonctionne seulement sur le Léman."], "ponton"]
 ]],
 ["Entre membres", [
  ["Espace loueur : suivre ses bateaux loués", "loueur location suivi locataire position qr code", ["Réservé aux loueurs de bateaux, activé sur demande : écrivez à info@nauticonnect.ch.", "Mon profil › Espace loueur : créez une location (bateau, départ, retour prévu) et montrez le QR code au locataire.", "Le locataire le scanne et accepte le partage de sa position. Il peut l'arrêter à tout moment.", "Vous voyez vos bateaux sur la carte, avec la dernière position, l'heure et la batterie. Vous êtes prévenu en cas de SOS, de retard ou si plus aucune position n'arrive.", "La position vient du téléphone du locataire quand l'appli est ouverte : ce n'est pas une balise antivol. Tout est effacé 48 h après la location."], "loueur"],
  ["Suivi de location (locataire)", "location suivi code qr loueur partage position", ["Scannez le QR code du loueur, ou ouvrez le menu › Suivi de location et tapez le code.", "Acceptez le partage : votre position est envoyée au loueur pendant la location, tant que l'appli est ouverte.", "En cas de problème, touchez SOS : le loueur et les membres proches sont prévenus.", "Vous pouvez arrêter le partage à tout moment."], "suivi"],
- ["Le salon (chat de tous les membres)", "chat salon ponton message photo mention", ["Ouvrez Chat, onglet « Salon ».", "Écrivez en bas ; ajoutez une photo avec l'appareil photo.", "Tapez @ et un prénom pour citer quelqu'un : il reçoit une notification.", "Les bandeaux en bas du salon montrent les pavillons hissés, les places à bord et les sorties partagées."], "ponton"],
+ ["Le salon (chat de tous les membres)", "chat salon ponton message photo mention", ["Ouvrez Chat, onglet « Salon ».", "Écrivez en bas ; ajoutez une photo avec l'appareil photo.", "Tapez @ et un prénom pour citer quelqu'un : il reçoit une notification.", "Les bandeaux en bas du salon montrent qui est sur l'eau, les places à bord et les sorties partagées."], "ponton"],
  ["Réagir, répondre, supprimer, signaler", "reaction smiley repondre supprimer signaler appui long", ["Faites un appui long sur un message.", "Touchez un smiley pour réagir (un seul par personne, retouchez pour l'enlever).", "« Répondre » cite le message ; « Sélectionner » permet d'en effacer plusieurs.", "« Signaler » prévient la modération ; « Bloquer ce membre » cache ses messages."], "ponton"],
  ["Messages privés", "prive message ecrire nouveau message", ["Chat › onglet « Privé » › « Nouveau message ».", "Cherchez un prénom, un bateau ou un port, puis touchez le membre.", "Dans une discussion, le bouton ⋮ en haut à droite permet d'ajouter en ami, d'effacer la discussion ou de bloquer."], "ponton"],
  ["Effacer une discussion de ma liste", "effacer supprimer balayer glisser discussion liste", ["Dans Chat, faites glisser une discussion vers la gauche (ou gardez le doigt appuyé dessus).", "Touchez « Effacer » : elle disparaît de votre liste seulement, l'autre personne la garde.", "Si cette personne vous réécrit, la discussion revient."], "ponton"],

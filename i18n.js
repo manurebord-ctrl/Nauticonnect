@@ -14,6 +14,17 @@
   /* textes exacts */
   var D = {
     /* ajouts 8 déc. 2026 : pavillon depuis l'accueil */
+    "Touchez « Rencontrer des amis » sur l'accueil : les autres voient que vous êtes sur l'eau.": "Tippen Sie auf der Startseite auf « Freunde treffen »: Die anderen sehen, dass Sie auf dem Wasser sind.",
+    "Vous n'êtes plus sur la carte, ni pour les membres ni pour vos amis": "Sie sind nicht mehr auf der Karte, weder für Mitglieder noch für Freunde",
+    "Vous n'êtes plus sur la carte": "Sie sind nicht mehr auf der Karte",
+    "Comment ça marche ?": "Wie funktioniert das?",
+    "2. Touche « Rencontrer des amis » : tu apparais sur la carte pendant 2 h, puis tu disparais tout seul.": "2. Tippe auf « Freunde treffen »: Du erscheinst 2 Std. auf der Karte, danach verschwindest du automatisch.",
+    "Personne sur l'eau en ce moment. Touche « Rencontrer des amis » !": "Gerade niemand auf dem Wasser. Tippe auf « Freunde treffen »!",
+    "Tu es sur la carte ! Personne d'autre sur l'eau pour l'instant.": "Du bist auf der Karte! Sonst ist gerade niemand auf dem Wasser.",
+    "Vous êtes sur la carte": "Sie sind auf der Karte",
+    "Sur l'eau en ce moment": "Gerade auf dem Wasser",
+    "Membre sur l'eau": "Mitglied auf dem Wasser",
+    "Rencontrer des amis et partager sa position": "Freunde treffen und Position teilen",
     "Je suis sur l'eau": "Ich bin auf dem Wasser",
     "Je suis rentré": "Ich bin zurück",
     "Rencontrer des amis": "Freunde treffen",
