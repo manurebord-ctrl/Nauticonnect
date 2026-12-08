@@ -488,6 +488,7 @@
 <div class="card">
 <input class="f" id="reN" maxlength="50" placeholder="Nom du restaurant" aria-label="Nom du restaurant">
 <input class="f" id="reL" maxlength="40" placeholder="Lieu (ex. Le Bouveret)" aria-label="Lieu">
+<div id="rePos" hidden></div>
 <select class="f" id="reA" aria-label="Accès en bateau"><option value="ponton">Accès en bateau : ponton du restaurant</option><option value="port">Au port, à pied depuis les places visiteurs</option><option value="non">Pas d'accès en bateau</option></select>
 <input class="f" id="reD" maxlength="140" placeholder="Pourquoi y aller ? (spécialité, vue, ambiance…)" aria-label="Description">
 <button class="btn" id="reAdd" style="background:#e0662b;color:#fff">Ajouter</button><div class="err" id="reMsg"></div>
@@ -829,7 +830,7 @@
 <script src="config.js?v=40"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.78.0"></script>
 <script>if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.78.0/dist/umd/supabase.js"><\/script>')</script>
-<script src="app.js?v=256"></script>
+<script src="app.js?v=257"></script>
 <script src="noel.js?v=3"></script>
 </body>
 </html>

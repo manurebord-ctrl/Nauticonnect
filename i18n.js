@@ -13,6 +13,17 @@
 
   /* textes exacts */
   var D = {
+    /* ajouts 8 déc. 2026 : placer le resto sur la carte */
+    "Touchez la carte à l'endroit exact du restaurant.": "Tippen Sie auf die Karte, genau dort, wo sich das Restaurant befindet.",
+    "Touchez la carte pour déplacer le point.": "Tippen Sie auf die Karte, um den Punkt zu verschieben.",
+    "Point posé. Touchez ailleurs pour le déplacer.": "Punkt gesetzt. Tippen Sie woanders hin, um ihn zu verschieben.",
+    "Déplacer sur la carte": "Auf der Karte verschieben",
+    "Enregistrer la position": "Position speichern",
+    "Position enregistrée.": "Position gespeichert.",
+    "Enregistrement impossible. Réessayez.": "Speichern nicht möglich. Bitte erneut versuchen.",
+    "Emplacement sur la carte *": "Standort auf der Karte *",
+    "Touchez la carte pour placer votre restaurant.": "Tippen Sie auf die Karte, um Ihr Restaurant zu platzieren.",
+    "Touchez la carte pour placer le restaurant.": "Tippen Sie auf die Karte, um das Restaurant zu platzieren.",
     /* ajouts 8 déc. 2026 : règles du lac */
     "Appeler la capitainerie": "Hafenmeister anrufen",
     "← Retour": "← Zurück",

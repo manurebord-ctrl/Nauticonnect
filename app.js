@@ -2807,7 +2807,7 @@ function paActive(x) { return x.jusqu >= today(); }
 function allRestos() {
   var on = PA.filter(function (x) { return paActive(x) || isAdmin; });
   var taken = {}; on.forEach(function (x) { if (paActive(x)) taken[norm(x.nom)] = 1; });
-  var pa = on.map(function (x) { var p = placeOf(x.lieu), j = (x.id % 7) - 3; return { id: "p" + x.id, pa: x, n: x.nom, l: x.lieu, a: x.acces, d: x.descr, r: p ? p[3] : "", la: p ? p[1] + j * .0012 : null, lo: p ? p[2] - j * .0018 : null }; });
+  var pa = on.map(function (x) { var p = placeOf(x.lieu), j = (x.id % 7) - 3, ok = x.la != null && x.lo != null; return { id: "p" + x.id, pa: x, n: x.nom, l: x.lieu, a: x.acces, d: x.descr, r: p ? p[3] : "", la: ok ? x.la : p ? p[1] + j * .0012 : null, lo: ok ? x.lo : p ? p[2] - j * .0018 : null }; });
   return pa.concat(RESTOS.concat(RU.map(function (x) { var p = placeOf(x.lieu), j = (x.id % 7) - 3; var ok = x.la != null && x.lo != null; /* position exacte si l'admin l'a renseignée */ return { id: "u" + x.id, dbid: x.id, u: x.auteur, n: x.nom, l: x.lieu, a: x.acces, d: x.descr, r: p ? p[3] : "", la: ok ? x.la : p ? p[1] + j * .0015 : null, lo: ok ? x.lo : p ? p[2] + j * .002 : null }; })).filter(function (x) { return !taken[norm(x.n)]; }));
 }
 function renderRestos() {
@@ -2843,11 +2843,23 @@ function renderRestos() {
     if (x.pa && /^https?:\/\//.test(x.pa.site)) { var st = el("a", 0, "Site"); st.href = x.pa.site; st.target = "_blank"; st.rel = "noopener"; st.addEventListener("click", function () { paHit(x.pa, "site"); }); A2.appendChild(st); }
     var sh = el("button", 0, "Partager"); sh.onclick = function () { if (x.pa) paHit(x.pa, "partage"); shareIt(x.n + " (" + x.l + ") : une escale à découvrir sur le Léman, repérée sur Nauticonnect.", "restos", "Partager cette escale"); }; A2.appendChild(sh);
     if (x.pa && isAdmin) { var ed = el("button", 0, "Modifier"); ed.onclick = function () { paFill(x.pa); }; A2.appendChild(ed); }
+    if ((x.u && (x.u === uid || isAdmin)) || (x.pa && isAdmin)) { var mv = el("button", 0, "Déplacer sur la carte"); mv.onclick = function () { reMove(x); }; A2.appendChild(mv); }
     if (x.u && (x.u === uid || isAdmin)) { var rm = el("button", 0, "Retirer"); rm.onclick = function () { sb.from("restos").delete().eq("id", x.dbid).then(function () { load("restos"); }); }; A2.appendChild(rm); }
     if (x.pa && isAdmin) c.appendChild(el("div", "mu", "Partenaire jusqu'au " + x.pa.jusqu.split("-").reverse().join(".")));
     c.appendChild(A2); c.onclick = function (e) { if (e.target.closest("a,button,.ph-thumb")) return; reCur = x.id; renderRestos(); }; L.appendChild(c);
   });
   $("paAdmin").hidden = !isAdmin;
+}
+/* déplacer le point d'un resto (membre qui l'a ajouté, ou admin) */
+function reMove(x) {
+  var md = modal("Déplacer " + x.n), bx = md.bx, pk = posPicker(bx, function () { return x.l; }, [x.la, x.lo]);
+  var msg = el("div", "err"); bx.appendChild(msg);
+  var ok = el("button", "btn", "Enregistrer la position"); ok.type = "button"; ok.style.marginTop = "10px"; bx.appendChild(ok);
+  ok.onclick = function () {
+    ok.disabled = true; msg.textContent = "";
+    var q = x.pa ? sb.from("partenaires").update({ la: pk.la, lo: pk.lo }).eq("id", x.pa.id).then(function (r) { return !r.error; }) : sb.rpc("resto_pos", { p: x.dbid, la: pk.la, lo: pk.lo }).then(function (r) { return !r.error && r.data === true; });
+    q.then(function (good) { ok.disabled = false; if (!good) { msg.textContent = "Enregistrement impossible. Réessayez."; return; } md.close(); toast("Position enregistrée."); reCur = x.id; load(x.pa ? "partenaires" : "restos"); });
+  };
 }
 /* ---- demande de partenariat par un restaurateur (sans compte) ---- */
 var PD_ACC = [["ponton", "Ponton du restaurant pour les bateaux"], ["port", "Au port, à pied depuis les places visiteurs"], ["non", "Pas d'accès en bateau"]];
@@ -2855,6 +2867,7 @@ $("pdGo").onclick = function () {
   var md = modal("Devenir restaurant partenaire"), bx = md.bx, F = {};
   bx.appendChild(el("div", "mu", "Remplissez ce formulaire : l'équipe Nauticonnect vous recontacte pour les conditions. Rien n'est publié avant notre accord."));
   [["nom", "Nom du restaurant *", "ex. Restaurant du Port", 60], ["lieu", "Lieu *", "ex. Le Bouveret", 50]].forEach(function (x) { bx.appendChild(el("label", "l", x[1])); var i = el("input", "f"); i.maxLength = x[3]; i.placeholder = x[2]; bx.appendChild(i); F[x[0]] = i; });
+  bx.appendChild(el("label", "l", "Emplacement sur la carte *")); var pk = posPicker(bx, function () { return F.lieu.value; }); F.lieu.addEventListener("change", pk.center);
   bx.appendChild(el("label", "l", "Accès en bateau")); var ac = el("select", "f"); PD_ACC.forEach(function (a) { var o = el("option", 0, a[1]); o.value = a[0]; ac.appendChild(o); }); bx.appendChild(ac); F.acces = ac;
   [["descr", "Description", "Spécialités, vue, terrasse…", 200], ["offre", "Offre réservée aux membres Nauticonnect", "ex. apéritif offert sur présentation de l'appli", 160], ["tel", "Téléphone pour les réservations", "ex. 024 123 45 67", 20], ["site", "Site web", "ex. www.monrestaurant.ch", 200], ["contact", "Votre e-mail ou téléphone pour vous recontacter *", "ex. info@monrestaurant.ch", 120]].forEach(function (x) { bx.appendChild(el("label", "l", x[1])); var i = el("input", "f"); i.maxLength = x[3]; i.placeholder = x[2]; bx.appendChild(i); F[x[0]] = i; });
   bx.appendChild(el("label", "l", "Photo de votre restaurant (terrasse, salle, vue…)"));
@@ -2866,6 +2879,8 @@ $("pdGo").onclick = function () {
   ok.onclick = function () {
     var d = {}; Object.keys(F).forEach(function (k) { d[k] = F[k].value.trim(); });
     if (d.nom.length < 2 || d.lieu.length < 2) { msg.textContent = "Indiquez le nom et le lieu du restaurant."; return; }
+    if (pk.la == null) { msg.textContent = "Touchez la carte pour placer votre restaurant."; return; }
+    d.la = pk.la; d.lo = pk.lo;
     if (d.contact.length < 5) { msg.textContent = "Indiquez un e-mail ou un téléphone pour vous recontacter."; return; }
     if (d.tel && !/^[+0-9 ().\/-]{7,20}$/.test(d.tel)) { msg.textContent = "Numéro de téléphone invalide."; return; }
     if (d.site && !/^https?:\/\//.test(d.site)) d.site = "https://" + d.site;
@@ -2955,7 +2970,7 @@ function pdLoad() {
       if (x.statut === "nouvelle") {
         var row = el("div", "pd-acc"), j = el("input", "f"); j.type = "date"; var dd = new Date(); dd.setFullYear(dd.getFullYear() + 1); j.value = dd.toISOString().slice(0, 10); j.setAttribute("aria-label", "Partenaire jusqu'au");
         var ok = el("button", "btn sm", "Accepter (jusqu'à la date)"), no = el("button", "btn g sm", "Refuser"); ok.type = no.type = "button";
-        ok.onclick = function () { ok.disabled = true; pdPhotoCopy(x.photo).then(function (pp) { return sb.from("partenaires").insert({ nom: x.nom, lieu: x.lieu, acces: x.acces, offre: x.offre, descr: x.descr, tel: x.tel, site: x.site, jusqu: j.value, photo: pp, contact: x.contact }); }).then(function (r) { if (r.error) { ok.disabled = false; toast("Ajout impossible : " + r.error.message); return; } return sb.from("partenaire_demandes").update({ statut: "acceptee" }).eq("id", x.id).then(function () { toast(x.nom + " est maintenant partenaire."); load("partenaires"); pdLoad(); paPrevenir(x.nom, x.contact, j.value); }); }); };
+        ok.onclick = function () { ok.disabled = true; pdPhotoCopy(x.photo).then(function (pp) { return sb.from("partenaires").insert({ nom: x.nom, lieu: x.lieu, acces: x.acces, offre: x.offre, descr: x.descr, tel: x.tel, site: x.site, jusqu: j.value, photo: pp, contact: x.contact, la: x.la, lo: x.lo }); }).then(function (r) { if (r.error) { ok.disabled = false; toast("Ajout impossible : " + r.error.message); return; } return sb.from("partenaire_demandes").update({ statut: "acceptee" }).eq("id", x.id).then(function () { toast(x.nom + " est maintenant partenaire."); load("partenaires"); pdLoad(); paPrevenir(x.nom, x.contact, j.value); }); }); };
         no.onclick = function () { if (!no.dataset.ok) { no.dataset.ok = "1"; no.textContent = "Confirmer le refus"; return; } sb.from("partenaire_demandes").update({ statut: "refusee" }).eq("id", x.id).then(function () { pdLoad(); }); };
         row.appendChild(el("label", "l", "Partenaire jusqu'au")); row.appendChild(j); var bt = el("div", "row"); bt.appendChild(ok); bt.appendChild(no); row.appendChild(bt); c.appendChild(row);
       } else { var del = el("button", "linkb", "Effacer la demande"); del.type = "button"; del.onclick = function () { sb.from("partenaire_demandes").delete().eq("id", x.id).then(function () { pdLoad(); }); }; c.appendChild(del); }
@@ -3000,12 +3015,18 @@ $("paDel").onclick = function () {
   sb.from("partenaires").delete().eq("id", paEdit).then(function () { paFill(null); paMsg("Partenaire supprimé.", true); load("partenaires"); });
 };
 paFill(null);
+/* la carte pour placer le resto s'ouvre quand on commence à remplir le formulaire */
+var rePk = null;
+function rePkOpen() { if (rePk) return; var w = $("rePos"); w.textContent = ""; w.hidden = false; rePk = posPicker(w, function () { return $("reL").value; }); }
+["reN", "reL"].forEach(function (k) { $(k).addEventListener("focus", rePkOpen); });
+$("reL").addEventListener("change", function () { if (rePk) rePk.center(); });
 $("reAdd").onclick = function () {
   var m = $("reMsg"); m.className = "err"; m.textContent = ""; if (!memberOk(m, "Pour ajouter un restaurant, créez votre compte gratuit.")) return;
   var n = $("reN").value.trim(), l = $("reL").value.trim(); if (n.length < 2 || l.length < 2) { m.textContent = "Indiquez au moins le nom et le lieu."; return; }
+  rePkOpen(); if (rePk.la == null) { m.textContent = "Touchez la carte pour placer le restaurant."; return; }
   $("reAdd").disabled = true;
-  sb.from("restos").insert({ nom: n, lieu: l, acces: $("reA").value, descr: $("reD").value.trim().slice(0, 140) }).then(function (r) {
-    if (r.error) m.textContent = "Ajout impossible. Réessayez."; else { m.className = "okm"; m.textContent = "Merci ! L'adresse est visible par tous."; $("reN").value = $("reL").value = $("reD").value = ""; reFilt = "user"; load("restos"); }
+  sb.from("restos").insert({ nom: n, lieu: l, acces: $("reA").value, descr: $("reD").value.trim().slice(0, 140), la: rePk.la, lo: rePk.lo }).then(function (r) {
+    if (r.error) m.textContent = "Ajout impossible. Réessayez."; else { m.className = "okm"; m.textContent = "Merci ! L'adresse est visible par tous."; $("reN").value = $("reL").value = $("reD").value = ""; if (rePk.m) try { rePk.m.remove(); } catch (e) {} rePk = null; $("rePos").hidden = true; $("rePos").textContent = ""; reFilt = "user"; load("restos"); }
   }).then(function () { $("reAdd").disabled = false; });
 };
 
@@ -4218,6 +4239,24 @@ function rmPin(m, LF, la, lo, cls, html, sz, onc, title) {
   var k = LF.marker([la, lo], { icon: LF.divIcon({ className: "rm-pin " + cls, html: html || "", iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2] }), title: title || "", keyboard: !!onc }).addTo(m);
   if (onc) k.on("click", function (e) { if (e.originalEvent) LF.DomEvent.stopPropagation(e.originalEvent); onc(); });
   return k;
+}
+/* poser le point d'un resto sur la carte : on touche la carte, on peut toucher ailleurs pour le déplacer */
+function posPicker(parent, getLieu, init) {
+  var st = { la: init && init[0] != null ? init[0] : null, lo: init && init[1] != null ? init[1] : null, m: null, k: null };
+  var hint = el("div", "mu", st.la != null ? "Touchez la carte pour déplacer le point." : "Touchez la carte à l'endroit exact du restaurant.");
+  var box = el("div", "rmap pospk"); parent.appendChild(hint); parent.appendChild(box);
+  function put() { if (!st.m) return; if (st.k) st.k.setLatLng([st.la, st.lo]); else st.k = rmPin(st.m, window.L, st.la, st.lo, "rm-resto on", "", 22); }
+  st.center = function () { if (!st.m || st.la != null) return; var p = placeOf(getLieu ? getLieu() : ""); if (p) st.m.setView([p[1], p[2]], 15); };
+  leafLoad(function () {
+    var LF = window.L; if (!LF || !LF.map || !box.isConnected) return;
+    var m = st.m = LF.map(box, { zoomControl: true, attributionControl: true }).setView(st.la != null ? [st.la, st.lo] : [46.43, 6.55], st.la != null ? 17 : 10);
+    LF.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(m);
+    m.setMinZoom(9); m.setMaxBounds(LEMAN_MAX); m.options.maxBoundsViscosity = 1;
+    if (st.la != null) put(); else st.center();
+    m.on("click", function (e) { st.la = +e.latlng.lat.toFixed(5); st.lo = +e.latlng.lng.toFixed(5); put(); hint.textContent = "Point posé. Touchez ailleurs pour le déplacer."; if (st.onset) st.onset(); });
+    [250, 800].forEach(function (d) { setTimeout(function () { try { m.invalidateSize(); } catch (e) {} }, d); });
+  });
+  return st;
 }
 function lrPortOpts(sel, cur) { sel.textContent = ""; var o0 = el("option", 0, "— Aucun —"); o0.value = ""; sel.appendChild(o0); ZA().forEach(function (z) { var o = el("option", 0, z[0]); o.value = z[0]; sel.appendChild(o); }); sel.value = cur || ""; }
 function lrSettings() {
