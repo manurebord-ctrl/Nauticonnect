@@ -499,6 +499,8 @@ function actDraw() {
   Array.prototype.forEach.call(G.children, function (b) { b.classList.toggle("on", b.dataset.v === v); });
   var nh = NOHULL.indexOf(v) >= 0; $("pBoatW").hidden = nh && !$("pBoat").value; $("pImmW").hidden = nh && !$("pImm").value;
 }
+/* provenance du nouveau membre (invitation, qr, partage, play-store, direct) : visible seulement par l'admin */
+function noteOrigine() { try { sb.rpc("noter_origine", { s: ls("nc-src") || (ls("nc-twa") ? "play-store" : "direct") }).then(function () {}); } catch (e) {} }
 $("pSave").onclick = function () {
   var m = $("pMsg"); m.className = "err"; m.textContent = "";
   if (!real()) { goAuth("profil"); return; }
@@ -511,6 +513,7 @@ $("pSave").onclick = function () {
   $("pSave").disabled = true;
   sb.from("profils").upsert(d).then(function (r) {
     if (r.error) { m.textContent = "Enregistrement impossible : " + r.error.message; return; }
+    if (first) noteOrigine();
     P[uid] = Object.assign({}, P[uid], d); m.className = "okm"; m.textContent = first ? "Bienvenue à bord, " + ps + " !" : "Fiche mise à jour.";
     renderAll();
     var ret = ""; try { ret = sessionStorage.getItem("nc-ret") || ""; sessionStorage.removeItem("nc-ret"); sessionStorage.removeItem("nc-why"); } catch (e) {}
@@ -2001,7 +2004,7 @@ function drawJoin() {
   f.onsubmit = function (e) {
     e.preventDefault(); var ps = i.value.trim().slice(0, 24); if (ps.length < 2) { m.textContent = "Au moins 2 lettres."; return; }
     b.disabled = true; var d = { id: uid, pseudo: ps, maj: nowIso() };
-    sb.from("profils").upsert(d).then(function (r) { b.disabled = false; if (r.error) { m.textContent = "Enregistrement impossible, réessayez."; return; } P[uid] = Object.assign({}, P[uid], d); toast("Bienvenue à bord, " + ps + " !"); renderAll(); slBottom(true); });
+    sb.from("profils").upsert(d).then(function (r) { b.disabled = false; if (r.error) { m.textContent = "Enregistrement impossible, réessayez."; return; } noteOrigine(); P[uid] = Object.assign({}, P[uid], d); toast("Bienvenue à bord, " + ps + " !"); renderAll(); slBottom(true); });
   };
 }
 function renderThreads() {
@@ -4047,8 +4050,9 @@ function renderMyBadges() {
   try { src = (new URLSearchParams(location.search).get("src") || "").slice(0, 20); } catch (e) {}
   if (src) { ls("nc-src", src); try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {} }
   if (ls("nc-vis") === d) return;
-  var neuf = !ls("nc-seen"); ls("nc-vis", d); ls("nc-seen", "1");
-  sb.rpc("visite", { src: neuf ? (src || "direct") : "retour", nouveau: neuf }).then(function () {});
+  /* nouveau = ce téléphone n'a jamais été compté (avant : on regardait « nc-seen », que le chat pose dès le démarrage → tout le monde passait pour un « retour ») */
+  var neuf = !ls("nc-vis"); ls("nc-vis", d);
+  sb.rpc("visite", { src: neuf ? (src || (ls("nc-twa") ? "play-store" : "direct")) : "retour", nouveau: neuf }).then(function () {});
 })();
 
 /* ================= TABLEAU DE BORD ADMIN ================= */
@@ -5717,6 +5721,8 @@ function renderMb() {
     c.appendChild(t);
     c.appendChild(el("div", "mu", [m.bateau, m.type, m.port].filter(Boolean).join(" · ") || "Profil pas encore créé"));
     c.appendChild(el("div", "mu", (m.email || "") + " · inscrit le " + mbDate(m.inscrit) + " · vu le " + mbDate(m.vu)));
+    var ORI = { invitation: "lien d'invitation", qr: "QR code", partage: "lien partagé", "play-store": "Play Store", direct: "visite directe" };
+    c.appendChild(el("div", "mu", "Arrivé par : " + (m.origine ? (ORI[m.origine] || m.origine) : "inconnu (avant le 8 déc.)")));
     var row = el("div", "row"); row.style.marginTop = "8px";
     var be = el("button", "btn g sm", mbOpen === m.id ? "Fermer" : "Modifier");
     be.onclick = function () { mbOpen = mbOpen === m.id ? null : m.id; mbDel = null; renderMb(); };
