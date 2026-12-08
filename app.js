@@ -3415,8 +3415,8 @@ var mySub = null, myAbo = null;
 function b64u(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; var r = atob(s), a = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; }
 /* corne de brume : jouée par l'appli quand un SOS (ou un exercice) arrive pendant qu'elle est ouverte */
 /* même corne que celle des SOS détectés en direct (horn) ; pas deux fois de suite si les deux arrivent ensemble */
-var cbLast = 0;
-function corne(force) { if (!force && (!hornOn() || Date.now() - cbLast < 15000)) return; cbLast = Date.now(); horn(); }
+var hornLast = 0;
+function corne(force) { if (!force && (!hornOn() || Date.now() - hornLast < 15000)) return; hornLast = Date.now(); horn(); }
 if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", function (e) { if (e.data && e.data.nc === "sos" && document.visibilityState === "visible") corne(); });
 if ($("cbPlay")) $("cbPlay").onclick = function () { corne(true); };
 function swReg() { return navigator.serviceWorker.getRegistration().then(function (r) { return r || navigator.serviceWorker.register("sw.js"); }).then(function () { return navigator.serviceWorker.ready; }); }
