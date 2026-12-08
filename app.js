@@ -1053,7 +1053,7 @@ function slMax() { return isAdmin ? 1000 : 300; }
 /* déc. 2026 : Samsung Internet efface souvent la connexion et bloque les notifications → on guide vers Chrome */
 function renderSbWarn() {
   var C = $("sbWarn"); if (!C) return;
-  C.hidden = !isSamsung() || Date.now() - (+ls("nc-sbwarn") || 0) < 14 * 864e5;
+  C.hidden = !isSamsung() || Date.now() - (+ls("nc-sbwarn2") || 0) < 14 * 864e5;
   if (!C.hidden && $("sbWarnGo")) $("sbWarnGo").textContent = sbTwa() ? "Comment faire ?" : "Ouvrir dans Chrome";
 }
 function sbTwa() { return isTwa() || matchMedia("(display-mode: standalone)").matches; }
@@ -1075,7 +1075,7 @@ function sbHelp() {
   bx.appendChild(ol);
   var ok = el("button", "btn g", "J'ai compris"); ok.onclick = md.close; bx.appendChild(ok);
 }
-if ($("sbWarnX")) $("sbWarnX").onclick = function () { ls("nc-sbwarn", String(Date.now())); renderSbWarn(); };
+if ($("sbWarnX")) $("sbWarnX").onclick = function () { ls("nc-sbwarn2", String(Date.now())); renderSbWarn(); };
 /* bannière animée */
 var heroRunning = false;
 function heroStart() { if (document.querySelector(".hero").classList.contains("photo")) return; if (!heroRunning && !$("v-accueil").hidden) { heroRunning = true; heroSize(); requestAnimationFrame(heroDraw); } }
