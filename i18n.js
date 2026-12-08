@@ -14,6 +14,9 @@
   /* textes exacts */
   var D = {
     /* ajouts 8 déc. 2026 : sondage avant l'ouverture */
+    "Sondage en cours · voir les résultats ›": "Laufende Umfrage · Ergebnisse ansehen ›",
+    "Sondage arrêté · voir les résultats ›": "Beendete Umfrage · Ergebnisse ansehen ›",
+    "Réafficher": "Wieder anzeigen",
     "Merci ! Voici ce que les autres ont répondu": "Danke! Das haben die anderen geantwortet",
     "Résultats indisponibles pour l'instant.": "Ergebnisse im Moment nicht verfügbar.",
     "Sondage avant l'ouverture": "Umfrage vor dem Start",

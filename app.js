@@ -2879,6 +2879,13 @@ function renderSondage() {
   var W = $("sdHome"); if (!W) return;
   var on = REG.sondage === "1", sv = ls("nc-sd"), done = sv === "1" || sv === "x" || sv === "v";
   if (!isAdmin && (!on || sv === "x" || sv === "v")) { W.hidden = true; return; }
+  if (isAdmin && (sv === "x" || sv === "v")) { /* admin : carte fermée, il garde juste une petite ligne vers les résultats */
+    if (W.dataset.built === "mini" + on) { W.hidden = false; return; }
+    W.dataset.built = "mini" + on; W.textContent = ""; W.hidden = false; W.className = "sd-mini";
+    var lk = el("button", "linkb", (on ? "Sondage en cours" : "Sondage arrêté") + " · voir les résultats ›"); lk.type = "button"; lk.onclick = sdResults; W.appendChild(lk);
+    var ro = el("button", "linkb", "Réafficher"); ro.type = "button"; ro.onclick = function () { ls("nc-sd", ls("nc-sd") === "v" ? "1" : ""); W.dataset.built = ""; renderSondage(); }; W.appendChild(ro);
+    return;
+  }
   if (W.dataset.built === (on ? "1" : "0") + (done ? "d" : "") && W.children.length) { W.hidden = false; return; }
   W.dataset.built = (on ? "1" : "0") + (done ? "d" : ""); W.textContent = ""; W.hidden = false; W.className = "card nwcard sdcard";
   W.appendChild(el("span", "nw-k", on ? "Sondage avant l'ouverture" : "Sondage arrêté (visible par vous seul)"));
@@ -2905,7 +2912,7 @@ function renderSondage() {
       });
     };
   } else if (done && on) {
-    if (!isAdmin) { var x2 = el("button", "nw-x", "✕"); x2.type = "button"; x2.setAttribute("aria-label", "Fermer"); x2.onclick = function () { ls("nc-sd", "v"); renderSondage(); }; W.appendChild(x2); }
+    { var x2 = el("button", "nw-x", "✕"); x2.type = "button"; x2.setAttribute("aria-label", "Fermer"); x2.onclick = function () { ls("nc-sd", "v"); renderSondage(); }; W.appendChild(x2); }
     W.appendChild(el("b", 0, "Merci ! Voici ce que les autres ont répondu"));
     var RB = el("div"); RB.appendChild(el("span", "sd-s", "Chargement…")); W.appendChild(RB);
     if (sb) sb.rpc("sondage_resultats").then(function (r) { RB.textContent = ""; if (r.error || !r.data) { RB.appendChild(el("span", "sd-s", "Résultats indisponibles pour l'instant.")); return; } sdBars(RB, r.data.n || 0, r.data.c || {}); });
