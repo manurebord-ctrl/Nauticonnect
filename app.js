@@ -3092,10 +3092,10 @@ function anMsg(t) { $("anMsg").textContent = t || ""; }
 function renderAnnonces() {
   var L = $("anList"); L.textContent = ""; var q = norm($("anQ").value), ft = $("anFt").value, fc = $("anFc").value;
   AN.filter(function (a) { return (!ft || a.type === ft) && (!fc || a.cat === fc) && norm([a.titre, a.descr, a.lieu, a.cat].join(" ")).indexOf(q) > -1; }).forEach(function (a) {
-    var c = el("div", "card"), h = el("div"), b = el("span", "bdg", anTyL(a.type)), R = a.type === "Recherche"; b.style.background = COL[a.type] || "#555"; h.appendChild(b); h.appendChild(el("b", 0, a.titre)); c.appendChild(h);
+    var c = el("div", "card an"), h = el("div"), b = el("span", "bdg", anTyL(a.type)), R = a.type === "Recherche"; b.style.background = COL[a.type] || "#555"; h.appendChild(b); h.appendChild(el("b", "an-t", a.titre)); c.appendChild(h);
     c.appendChild(el("div", "price", R ? (+a.prix ? "Budget : " + a.prix + " CHF" : "Budget à discuter") : a.type === "Vente" ? (+a.prix ? a.prix + " CHF" : "Prix à discuter") : a.type === "Don" ? "Gratuit" : "Troc"));
     c.appendChild(el("div", "mu", [a.cat, R ? "" : a.etat, a.lieu].filter(Boolean).join(" · "))); if (a.descr) c.appendChild(el("div", 0, a.descr));
-    var by = el("div", "mu"); by.style.marginTop = "6px"; by.appendChild(document.createTextNode("Par ")); by.appendChild(badge(a.auteur)); by.appendChild(document.createTextNode(" · " + ago(a.maj))); c.appendChild(by);
+    var by = el("div", "mu an-by"); by.appendChild(document.createTextNode("Par ")); by.appendChild(badge(a.auteur)); by.appendChild(document.createTextNode(" · " + ago(a.maj))); c.appendChild(by);
     if (a.auteur === uid || isAdmin) {
       var e = el("button", "btn g sm", "Modifier"); e.onclick = function () { anOpen(a); }; c.appendChild(e);
       var d = el("button", "btn g sm", R ? "Retirer (trouvé)" : "Retirer (vendu / donné)"); d.onclick = function () { sb.from("annonces").delete().eq("id", a.id).then(function () { load("annonces"); }); }; c.appendChild(d);
@@ -3209,6 +3209,8 @@ var LOATT = false, LOATTK = false;
 function renderLoc() {
   if (!LOATTK && sb && real()) { LOATTK = true; sb.from("lo_attente").select("uid").eq("uid", uid).maybeSingle().then(function (r) { if (r.data) { LOATT = true; if (cur() === "location") renderLoc(); } }); }
   var q = norm($("loQ").value), L = $("loList"), M2 = $("loMod"); L.textContent = ""; M2.textContent = ""; loChips();
+  var loAny = LO.some(function (x) { return x.actif && !x.signale && LOPRO[x.auteur]; }); /* pas de recherche ni de filtres tant qu'aucun bateau n'est publié */
+  $("loQ").hidden = !loAny; $("loChips").hidden = !loAny;
   $("loAdd").style.display = loIsPro() ? "" : "none";
   resaDraw(M2);
   var rep = LO.filter(function (x) { return x.signale; });

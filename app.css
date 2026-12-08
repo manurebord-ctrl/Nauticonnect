@@ -1724,3 +1724,9 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 .rg p{margin:4px 0 0}
 .rg-n{flex:0 0 32px;height:32px;border-radius:50%;background:var(--ac);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
 .rg-go{margin-top:8px;display:inline-block}
+
+/* annonces : l'objet d'abord, le prix ensuite ; ligne auteur alignée */
+.an .an-t{font-size:19px;font-weight:800;line-height:1.25}
+.an .price{font-size:16px;color:var(--ac);margin:4px 0 2px}
+.an-by{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:8px}
+#loQ[hidden],#loChips[hidden]{display:none}
