@@ -611,7 +611,7 @@ function condRender() {
   var al = typeof wxAlertsCalc === "function" ? (wxAlertsCalc() || []) : []; if (al.length && al[0] && al[0].t) q = al[0].t;
   var w = null; if (LAC && LAC.temp && LAC.temp.length) { var zone = z[2] > 6.75 ? "Haut-Lac" : z[2] < 6.36 ? "Petit-Lac" : "Grand-Lac"; w = LAC.temp.filter(function (t) { return t.n && t.n.indexOf(pn.split(" ")[0]) >= 0; })[0] || LAC.temp.filter(function (t) { return t.n && t.n.indexOf(zone) >= 0; })[0] || LAC.temp[0]; }
   CONDNOW = { pn: pn.replace(/ \(F\)$/, ""), s: s, al: al.length > 0 }; $("condW").textContent = s; $("condW").style.background = knCol(s);
-  $("condT").textContent = pn.replace(/ \(F\)$/, "") + " · vent " + s + " nœuds" + (g >= s + 4 ? " (rafales " + g + ")" : "") + (v.d != null ? " " + dirTxt(v.d) : "");
+  $("condT").textContent = pn.replace(/ \(F\)$/, "") + " · " + s + (s > 1 ? " nœuds" : " nœud") + (v.d != null ? " " + dirTxt(v.d) : "") + (g >= s + 4 ? " · rafales " + g : "");
   $("condS").textContent = (w ? "Eau " + String(w.t).replace(".", ",") + " °C · " : "") + q;
   A.classList.toggle("warn", s >= 16 || al.length > 0); A.hidden = false;
   condMap(best);
@@ -625,7 +625,7 @@ function condMap(best) {
   BAL.forEach(function (b, i) { if (b.hide || !WX.st[i] || !WX.st[i].now) return; var k = Math.round(WX.st[i].now.s || 0); if (k > tv) { tv = k; top = i; }
     var c = svgEl("circle", { cx: X2(b.lo).toFixed(0), cy: Y2(b.la).toFixed(0), r: i === best ? 13 : 11, stroke: i === best ? "#0E2A3B" : "#fff", "stroke-width": i === best ? 5 : 4 }, M); c.style.fill = knCol(k); });
   var mn = Math.max(1, Math.round((Date.now() - WX.at) / 6e4)), x = $("condX");
-  if (x) x.textContent = (top >= 0 && tv >= 8 && top !== best ? "Plus fort : " + BAL[top].n + " " + tv + " nœuds · " : "") + "il y a " + (mn < 60 ? mn + " min" : Math.round(mn / 60) + " h");
+  if (x) x.textContent = (top >= 0 && tv >= 8 && top !== best ? "Plus fort : " + BAL[top].n + " " + tv + " nœuds · " : "") + "Mis à jour il y a " + (mn < 60 ? mn + " min" : Math.round(mn / 60) + " h");
 }
 function renderHome() {
   renderChip(); loadWind(); loadLac(); condRender();

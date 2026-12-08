@@ -3183,7 +3183,7 @@
     ["• Touchez un message pour y répondre, écrire en privé à son auteur ou le signaler.\n", "• Tippen Sie auf eine Nachricht, um zu antworten, dem Absender privat zu schreiben oder sie zu melden.\n"],
     ["• Écrivez ici pour discuter avec tous les membres : météo, bons plans, rendez-vous au port ou sur l'eau.\n", "• Schreiben Sie hier, um mit allen Mitgliedern zu chatten: Wetter, Tipps, Treffpunkte im Hafen oder auf dem Wasser.\n"],
     ["✏️ Nouveau message", "✏️ Neue Nachricht"],
-    ["il y a ", "vor "], ["Plus fort : ", "Am stärksten: "], [" avis · donner le vôtre ›", " Meinungen · Ihre abgeben ›"], [" à vérifier ›", " zu prüfen ›"],
+    ["il y a ", "vor "], ["Plus fort : ", "Am stärksten: "], ["Mis à jour il y a ", "Aktualisiert vor "], [" · rafales ", " · Böen "], [" avis · donner le vôtre ›", " Meinungen · Ihre abgeben ›"], [" à vérifier ›", " zu prüfen ›"],
     [" hissé le pavillon.", " hat die Flagge gehisst."], ["Bienvenue à bord, ", "Willkommen an Bord, "], ["Connecté avec ", "Angemeldet mit "],
     ["Lien de confirmation envoyé à ", "Bestätigungslink gesendet an "], ["Enregistrement impossible : ", "Speichern nicht möglich: "],
     ["Suppression impossible : ", "Löschen nicht möglich: "], ["Erreur : ", "Fehler: "], ["Zone : ", "Zone: "],
