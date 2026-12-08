@@ -1739,3 +1739,7 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 /* fiche port : appeler la capitainerie */
 .pcall{display:flex;align-items:center;justify-content:center;min-height:48px;margin:4px 0 0;text-decoration:none;font-weight:700;font-size:15px}
 .pcall-i{text-align:center;font-size:13px;margin:4px 0 6px}
+/* chat : la barre de saisie reste collée à la barre du bas (pas d'espace vide) */
+body:has(#v-ponton:not([hidden])){padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+/* nombre de réactions lisible aussi sur mes propres messages (bulle foncée) */
+.wa-rc{color:var(--tx)}
