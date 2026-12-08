@@ -16,6 +16,7 @@
     /* ajouts 8 déc. 2026 : pavillon depuis l'accueil */
     "Je suis sur l'eau": "Ich bin auf dem Wasser",
     "Je suis rentré": "Ich bin zurück",
+    "Rencontrer des amis": "Freunde treffen",
     "Les membres vous voient sur la carte pendant 2 h": "Die Mitglieder sehen Sie 2 Std. auf der Karte",
     "Vos amis vous voient sur la carte": "Ihre Freunde sehen Sie auf der Karte",
     "Bon retour ! Vous n'êtes plus sur la carte.": "Willkommen zurück! Sie sind nicht mehr auf der Karte.",

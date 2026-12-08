@@ -632,9 +632,9 @@ function renderHome() {
   var c = $("ctaMain"), p = me();
   var fUp = $("rnOpen").checked || $("rnFr").checked;
   $("flagChip").hidden = !p; $("flagChip").classList.toggle("up", fUp);
-  $("flagChipT").textContent = fUp ? "Je suis rentré" : "Je suis sur l'eau";
+  $("flagChipT").textContent = fUp ? "Je suis rentré" : "Rencontrer des amis";
   $("flagChipS").textContent = fUp ? "Vous êtes sur la carte, " + rnLeft() + " · touchez pour vous retirer" : rnMode() === "ami" && ls("nc-rn-mode") ? "Vos amis vous voient sur la carte" : "Les membres vous voient sur la carte pendant 2 h";
-  c.textContent = !p ? "Rejoindre l'équipage" : fUp ? "Je suis rentré" : "Je suis sur l'eau"; c.href = p ? "#ponton" : real() ? "#profil" : "#compte";
+  c.textContent = !p ? "Rejoindre l'équipage" : fUp ? "Je suis rentré" : "Rencontrer des amis"; c.href = p ? "#ponton" : real() ? "#profil" : "#compte";
   var n = activeAlerts().length; $("alertPill").hidden = !n; $("alertPill").textContent = n + " alerte" + (n > 1 ? "s" : "") + " active" + (n > 1 ? "s" : "");
   var u = unread() + pendingIn().length; $("msgChip").hidden = !u; $("unreadHome").textContent = u; $("unreadNav").hidden = !u; $("unreadNav").textContent = u;
   if ($("avCount")) $("avCount").textContent = AV.length ? AV.length + " avis · donner le vôtre ›" : "Donner mon avis ›";

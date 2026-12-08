@@ -1752,7 +1752,7 @@ body:has(#v-ponton:not([hidden])){padding-bottom:calc(64px + env(safe-area-inset
 .sosbar2 .arr{font-size:24px;opacity:.85}
 
 /* accueil : gros bouton encadré « Je suis sur l'eau » (8 déc. 2026) */
-.eaub{display:flex;align-items:center;gap:14px;width:100%;margin-top:12px;padding:14px 16px;border-radius:20px;background:var(--card);border:2px solid color-mix(in srgb,var(--lakeX,#0b6fa4) 45%,transparent);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.eaub{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;margin-top:12px;padding:14px 16px;border-radius:20px;background:var(--card);border:2px solid color-mix(in srgb,var(--lakeX,#0b6fa4) 45%,transparent);color:inherit;font:inherit;text-align:left;cursor:pointer}
 .eaub[hidden]{display:none}
 .eaub-i{flex:none;width:48px;height:48px;border-radius:14px;background:#0b6fa4;display:flex;align-items:center;justify-content:center}
 .eaub-i svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
