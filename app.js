@@ -2877,8 +2877,8 @@ var SD_CH = [["balises", "Balises vent et météo"], ["webcams", "Webcams du lac
 function sdDev() { var d = ls("nc-dev"); if (!d) { d = "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); ls("nc-dev", d); } return d; }
 function renderSondage() {
   var W = $("sdHome"); if (!W) return;
-  var on = REG.sondage === "1", done = ls("nc-sd") === "1" || ls("nc-sd") === "x";
-  if (!isAdmin && (!on || done)) { W.hidden = true; return; }
+  var on = REG.sondage === "1", sv = ls("nc-sd"), done = sv === "1" || sv === "x" || sv === "v";
+  if (!isAdmin && (!on || sv === "x" || sv === "v")) { W.hidden = true; return; }
   if (W.dataset.built === (on ? "1" : "0") + (done ? "d" : "") && W.children.length) { W.hidden = false; return; }
   W.dataset.built = (on ? "1" : "0") + (done ? "d" : ""); W.textContent = ""; W.hidden = false; W.className = "card nwcard sdcard";
   W.appendChild(el("span", "nw-k", on ? "Sondage avant l'ouverture" : "Sondage arrêté (visible par vous seul)"));
@@ -2901,13 +2901,15 @@ function renderSondage() {
       sb.from("sondage").insert(d).then(function (r) {
         go.disabled = false;
         if (r.error && r.error.code !== "23505") { M.textContent = "Envoi impossible, réessayez."; return; }
-        ls("nc-sd", "1"); W.dataset.built = ""; W.textContent = "";
-        W.appendChild(el("span", "nw-k", "Sondage avant l'ouverture")); W.appendChild(el("b", 0, r.error ? "Vous avez déjà répondu, merci !" : "Merci pour votre avis !"));
-        W.appendChild(el("span", "sd-s", "On en tient compte pour la sortie officielle."));
-        setTimeout(function () { if (!isAdmin) { W.hidden = true; } else renderSondage(); }, 4000);
+        ls("nc-sd", "1"); W.dataset.built = ""; renderSondage(); toast(r.error ? "Vous avez déjà répondu, merci !" : "Merci pour votre avis !");
       });
     };
-  } else if (done && on) W.appendChild(el("b", 0, "Vous avez répondu au sondage."));
+  } else if (done && on) {
+    if (!isAdmin) { var x2 = el("button", "nw-x", "✕"); x2.type = "button"; x2.setAttribute("aria-label", "Fermer"); x2.onclick = function () { ls("nc-sd", "v"); renderSondage(); }; W.appendChild(x2); }
+    W.appendChild(el("b", 0, "Merci ! Voici ce que les autres ont répondu"));
+    var RB = el("div"); RB.appendChild(el("span", "sd-s", "Chargement…")); W.appendChild(RB);
+    if (sb) sb.rpc("sondage_resultats").then(function (r) { RB.textContent = ""; if (r.error || !r.data) { RB.appendChild(el("span", "sd-s", "Résultats indisponibles pour l'instant.")); return; } sdBars(RB, r.data.n || 0, r.data.c || {}); });
+  }
   if (isAdmin) {
     var R = el("div", "row"); R.style.marginTop = "8px";
     var rs = el("button", "btn g sm", "Voir les résultats"); rs.type = "button"; rs.onclick = sdResults; R.appendChild(rs);
@@ -2915,6 +2917,13 @@ function renderSondage() {
     st.onclick = function () { if (on && !st.dataset.ok) { st.dataset.ok = "1"; st.textContent = "Confirmer l'arrêt"; return; } sb.from("reglages").upsert({ k: "sondage", v: on ? "0" : "1" }).then(function (r) { if (r.error) { toast("Action impossible."); return; } REG.sondage = on ? "0" : "1"; W.dataset.built = ""; renderSondage(); toast(on ? "Sondage arrêté." : "Sondage relancé."); }); };
     R.appendChild(st); W.appendChild(R);
   }
+}
+function sdBars(B, n, C) {
+  B.appendChild(el("span", "sd-s", n + " réponse" + (n > 1 ? "s" : "") + " pour l'instant"));
+  SD_CH.map(function (c) { return [c[1], C[c[0]] || 0]; }).sort(function (a, b) { return b[1] - a[1]; }).forEach(function (c) {
+    var row = el("div", "sd-r"), pc = n ? Math.round(c[1] / n * 100) : 0;
+    row.appendChild(el("div", "sd-rl", c[0] + " · " + pc + " %")); var bar = el("div", "sd-bar"), f = el("i"); f.style.width = pc + "%"; bar.appendChild(f); row.appendChild(bar); B.appendChild(row);
+  });
 }
 function sdResults() {
   var md = modal("Résultats du sondage"), bx = md.bx; bx.appendChild(el("div", "mu", "Chargement…"));

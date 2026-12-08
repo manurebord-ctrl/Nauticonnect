@@ -14,6 +14,8 @@
   /* textes exacts */
   var D = {
     /* ajouts 8 déc. 2026 : sondage avant l'ouverture */
+    "Merci ! Voici ce que les autres ont répondu": "Danke! Das haben die anderen geantwortet",
+    "Résultats indisponibles pour l'instant.": "Ergebnisse im Moment nicht verfügbar.",
     "Sondage avant l'ouverture": "Umfrage vor dem Start",
     "Sondage arrêté (visible par vous seul)": "Umfrage beendet (nur für Sie sichtbar)",
     "Qu'aimeriez-vous voir sur la page d'accueil ?": "Was möchten Sie auf der Startseite sehen?",
