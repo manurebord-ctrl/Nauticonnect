@@ -2808,7 +2808,7 @@ function allRestos() {
   var on = PA.filter(function (x) { return paActive(x) || isAdmin; });
   var taken = {}; on.forEach(function (x) { if (paActive(x)) taken[norm(x.nom)] = 1; });
   var pa = on.map(function (x) { var p = placeOf(x.lieu), j = (x.id % 7) - 3; return { id: "p" + x.id, pa: x, n: x.nom, l: x.lieu, a: x.acces, d: x.descr, r: p ? p[3] : "", la: p ? p[1] + j * .0012 : null, lo: p ? p[2] - j * .0018 : null }; });
-  return pa.concat(RESTOS.concat(RU.map(function (x) { var p = placeOf(x.lieu), j = (x.id % 7) - 3; return { id: "u" + x.id, dbid: x.id, u: x.auteur, n: x.nom, l: x.lieu, a: x.acces, d: x.descr, r: p ? p[3] : "", la: p ? p[1] + j * .0015 : null, lo: p ? p[2] + j * .002 : null }; })).filter(function (x) { return !taken[norm(x.n)]; }));
+  return pa.concat(RESTOS.concat(RU.map(function (x) { var p = placeOf(x.lieu), j = (x.id % 7) - 3; var ok = x.la != null && x.lo != null; /* position exacte si l'admin l'a renseignée */ return { id: "u" + x.id, dbid: x.id, u: x.auteur, n: x.nom, l: x.lieu, a: x.acces, d: x.descr, r: p ? p[3] : "", la: ok ? x.la : p ? p[1] + j * .0015 : null, lo: ok ? x.lo : p ? p[2] + j * .002 : null }; })).filter(function (x) { return !taken[norm(x.n)]; }));
 }
 function renderRestos() {
   Array.prototype.forEach.call($("reChips").children, function (b) { b.classList.toggle("on", b.dataset.k === reFilt); });
