@@ -614,6 +614,18 @@ function condRender() {
   $("condT").textContent = pn.replace(/ \(F\)$/, "") + " · vent " + s + " nœuds" + (g >= s + 4 ? " (rafales " + g + ")" : "") + (v.d != null ? " " + dirTxt(v.d) : "");
   $("condS").textContent = (w ? "Eau " + String(w.t).replace(".", ",") + " °C · " : "") + q;
   A.classList.toggle("warn", s >= 16 || al.length > 0); A.hidden = false;
+  condMap(best);
+}
+/* mini-carte du lac dans le bandeau : une pastille de couleur par balise, ton port entouré */
+function condMap(best) {
+  var M = $("condMap"); if (!M || typeof SHORE === "undefined") return;
+  M.textContent = ""; $("condHome").classList.add("hasmap");
+  svgEl("path", { d: "M" + SHORE.map(function (p) { return X2(p[1]).toFixed(0) + "," + Y2(p[0]).toFixed(0); }).join(" L") + "Z", fill: "#9CCBEA", stroke: "#6FAED8", "stroke-width": 2 }, M);
+  var top = -1, tv = -1;
+  BAL.forEach(function (b, i) { if (b.hide || !WX.st[i] || !WX.st[i].now) return; var k = Math.round(WX.st[i].now.s || 0); if (k > tv) { tv = k; top = i; }
+    var c = svgEl("circle", { cx: X2(b.lo).toFixed(0), cy: Y2(b.la).toFixed(0), r: i === best ? 13 : 11, stroke: i === best ? "#0E2A3B" : "#fff", "stroke-width": i === best ? 5 : 4 }, M); c.style.fill = knCol(k); });
+  var mn = Math.max(1, Math.round((Date.now() - WX.at) / 6e4)), x = $("condX");
+  if (x) x.textContent = (top >= 0 && tv >= 8 && top !== best ? "Plus fort : " + BAL[top].n + " " + tv + " nœuds · " : "") + "il y a " + (mn < 60 ? mn + " min" : Math.round(mn / 60) + " h");
 }
 function renderHome() {
   renderChip(); loadWind(); loadLac(); condRender();

@@ -1779,3 +1779,9 @@ body:has(#v-ponton:not([hidden])){padding-bottom:calc(64px + env(safe-area-inset
 .sd-bar{height:10px;border-radius:6px;background:#e3ebf1;overflow:hidden}.sd-bar i{display:block;height:100%;background:#0b6fa4;border-radius:6px}
 .sd-m{margin:8px 0;padding:10px 12px}.sd-m p{margin:0 0 4px}
 .sd-mini{display:flex;justify-content:space-between;gap:10px;margin:10px 2px 0;font-size:14px}
+/* mini-carte des vents dans le bandeau de l'accueil (8 déc. 2026) */
+.cond-map{display:none;flex:none;width:132px;height:78px}
+.cond.hasmap .cond-map{display:block}.cond.hasmap .cond-w{display:none}
+.cond.hasmap{gap:10px;padding:10px 12px}
+.cond-tx .cond-x{font-size:11.5px;opacity:.9}.cond-x:empty{display:none}
+.cond.hasmap .cond-tx b{font-size:14.5px;line-height:1.25}
