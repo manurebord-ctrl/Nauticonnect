@@ -220,7 +220,7 @@ function skel(n, label) { var w = el("div", "sk-box"); w.setAttribute("aria-labe
 })();
 
 /* ---------------- navigation ---------------- */
-var VIEWS = ["accueil", "compte", "profil", "panne", "ponton", "avis", "ports", "meteo", "webcams", "restos", "epaves", "vitesse", "noeuds", "boussole", "carnet", "aide", "annonces", "location", "evenements", "admin", "loueur", "suivi", "prix", "quiz"].concat(SORTIES_ON ? ["sorties"] : []);
+var VIEWS = ["accueil", "compte", "profil", "panne", "ponton", "avis", "ports", "meteo", "webcams", "restos", "epaves", "vitesse", "noeuds", "boussole", "carnet", "aide", "annonces", "location", "evenements", "admin", "loueur", "suivi", "prix", "quiz", "regles"].concat(SORTIES_ON ? ["sorties"] : []);
 var NEEDS_AUTH = { loueur: 1, profil: 1, admin: 1, location: 1, annonces: 1, vitesse: 1, epaves: 1, noeuds: 1, prix: 1 };
 var WHYV = {
   location: "La location de bateaux chez les loueurs du lac est réservée aux membres. Créez votre compte gratuit pour voir les bateaux et réserver.",
@@ -969,6 +969,7 @@ function renderQuizPage() {
   });
   L.appendChild(el("p", "mu", n + " question" + (n > 1 ? "s" : "") + " sur " + QZ.length + " déjà vue" + (n > 1 ? "s" : "") + ". Une nouvelle chaque jour sur l'accueil."));
 }
+if ($("rgBack")) $("rgBack").onclick = function (e) { if (history.length > 1) { e.preventDefault(); history.back(); } };
 if ($("qzErrB")) $("qzErrB").onclick = function () { qzErr = !qzErr; renderQuizPage(); window.scrollTo(0, 0); };
 /* exercice SOS (admin) : alerte de test à des testeurs choisis + accusés de réception renvoyés par les téléphones */
 var exoPoll = 0;
@@ -3255,6 +3256,7 @@ function resaDraw(W) {
     c.appendChild(el("div", "mu", loProNom(r.loueur) + ((LOPRO[r.loueur] || {}).port_nom ? " · " + LOPRO[r.loueur].port_nom : "")));
     if (r.statut === "refusee" && r.reponse) c.appendChild(el("div", "mu", "Message du loueur : « " + r.reponse + " »"));
     if (r.statut === "acceptee") c.appendChild(el("div", "okm", "Présentez-vous au loueur à l'heure prévue. Il vous fera scanner le QR code du suivi de sécurité au départ."));
+    if (r.statut === "acceptee" && ts(r.fin) > Date.now()) { var rg = el("a", "btn sm rg-go", "Avant de partir : les 6 règles du lac"); rg.href = "#regles"; c.appendChild(rg); }
     var A = el("div", "resa-a"), tel = (LOPRO[r.loueur] || {}).tel;
     if (tel) { var a = el("a", "btn g sm", "Appeler le loueur"); a.href = "tel:" + tel.replace(/[^0-9+]/g, ""); A.appendChild(a); }
     if ((r.statut === "demande" || r.statut === "acceptee") && ts(r.debut) > Date.now()) {
@@ -4081,9 +4083,9 @@ function loadDash() {
 }
 
 /* ================= RUBRIQUES LES PLUS UTILISÉES (admin) ================= */
-var RBN = { accueil: "Accueil", compte: "Connexion / inscription", profil: "Mon profil", panne: "SOS / signalement", "ponton:salon": "Chat · salon", "ponton:prive": "Chat · messages privés", "ponton:amis": "Chat · amis", "ponton:eau": "Chat · sur l'eau", avis: "Boîte à idées", ports: "Ports", meteo: "Météo", webcams: "Webcams", restos: "Escales gourmandes", epaves: "Épaves", vitesse: "Compteur de vitesse", noeuds: "Nœuds marins", boussole: "Boussole", carnet: "Mes sorties", aide: "Mode d'emploi", annonces: "À vendre / recherche", location: "Louer un bateau", evenements: "Événements", sorties: "Places à bord", prix: "Prix du lac", quiz: "Quiz du lac" };
+var RBN = { accueil: "Accueil", compte: "Connexion / inscription", profil: "Mon profil", panne: "SOS / signalement", "ponton:salon": "Chat · salon", "ponton:prive": "Chat · messages privés", "ponton:amis": "Chat · amis", "ponton:eau": "Chat · sur l'eau", avis: "Boîte à idées", ports: "Ports", meteo: "Météo", webcams: "Webcams", restos: "Escales gourmandes", epaves: "Épaves", vitesse: "Compteur de vitesse", noeuds: "Nœuds marins", boussole: "Boussole", carnet: "Mes sorties", aide: "Mode d'emploi", annonces: "À vendre / recherche", location: "Louer un bateau", evenements: "Événements", sorties: "Places à bord", prix: "Prix du lac", quiz: "Quiz du lac", regles: "Règles du lac" };
 
-var RBV = { accueil: "ouvert l'accueil", compte: "ouvert la page connexion / inscription", profil: "ouvert leur profil", panne: "ouvert SOS / signalement", chat: "utilisé le chat", "ponton:salon": "lu le salon", "ponton:prive": "ouvert les messages privés", "ponton:amis": "regardé les amis et membres", "ponton:eau": "regardé qui est sur l'eau", avis: "ouvert la boîte à idées", ports: "consulté les ports", meteo: "regardé la météo", webcams: "regardé les webcams", restos: "consulté les escales gourmandes", epaves: "regardé les épaves", vitesse: "utilisé le compteur de vitesse", noeuds: "regardé les nœuds marins", boussole: "utilisé la boussole", carnet: "ouvert Mes sorties", aide: "lu le mode d'emploi", annonces: "regardé les annonces", location: "regardé la location entre membres", evenements: "regardé les événements", sorties: "regardé les places à bord", prix: "consulté les prix du lac", quiz: "utilisé le quiz du lac" };
+var RBV = { accueil: "ouvert l'accueil", compte: "ouvert la page connexion / inscription", profil: "ouvert leur profil", panne: "ouvert SOS / signalement", chat: "utilisé le chat", "ponton:salon": "lu le salon", "ponton:prive": "ouvert les messages privés", "ponton:amis": "regardé les amis et membres", "ponton:eau": "regardé qui est sur l'eau", avis: "ouvert la boîte à idées", ports: "consulté les ports", meteo: "regardé la météo", webcams: "regardé les webcams", restos: "consulté les escales gourmandes", epaves: "regardé les épaves", vitesse: "utilisé le compteur de vitesse", noeuds: "regardé les nœuds marins", boussole: "utilisé la boussole", carnet: "ouvert Mes sorties", aide: "lu le mode d'emploi", annonces: "regardé les annonces", location: "regardé la location entre membres", evenements: "regardé les événements", sorties: "regardé les places à bord", prix: "consulté les prix du lac", quiz: "utilisé le quiz du lac", regles: "lu les règles du lac" };
 function vue(r) {
   if (!sb || !r || r === "admin" || realAdmin || ls("nc-adm")) return;
   var now = Date.now(); if (vueLast[r] && now - vueLast[r] < 30000) return; vueLast[r] = now;

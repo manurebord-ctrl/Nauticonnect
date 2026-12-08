@@ -13,6 +13,29 @@
 
   /* textes exacts */
   var D = {
+    /* ajouts 8 déc. 2026 : règles du lac */
+    "← Retour": "← Zurück",
+    "Les règles du lac": "Die Regeln auf dem See",
+    "Les 6 règles à connaître avant de partir sur le Léman.": "Die 6 Regeln, die Sie vor der Ausfahrt auf dem Genfersee kennen sollten.",
+    "Les 150 premiers mètres": "Die ersten 150 Meter",
+    "Seulement pour accoster ou partir, par le chemin le plus court. Interdit de longer la rive. 10 km/h au maximum.": "Nur zum Anlegen oder Ablegen, auf dem kürzesten Weg. Parallel zum Ufer fahren ist verboten. Höchstens 10 km/h.",
+    "De 150 à 300 m de la rive": "150 bis 300 m vom Ufer",
+    "On peut longer la rive, à 10 km/h au maximum. Les distances se mesurent depuis la rive, les roseaux ou les digues des ports.": "Parallel zum Ufer fahren ist erlaubt, höchstens 10 km/h. Gemessen wird ab Ufer, Schilf oder Hafenmolen.",
+    "Au-delà de 300 m": "Mehr als 300 m vom Ufer",
+    "Pas de limite générale, mais une vitesse adaptée au trafic, au vent et à la visibilité. Rade de Genève : 30 km/h au maximum.": "Keine allgemeine Begrenzung, aber dem Verkehr, dem Wind und der Sicht angepasst. Genfer Bucht: höchstens 30 km/h.",
+    "Qui a la priorité": "Wer hat Vortritt",
+    "Les bateaux de la CGN passent avant tout le monde. Un bateau à moteur laisse passer les voiliers, les bateaux à rames et les paddles.": "Die Kursschiffe der CGN haben immer Vortritt. Motorboote lassen Segelboote, Ruderboote und Paddler vor.",
+    "Bouées jaunes : on n'entre pas": "Gelbe Bojen: nicht hineinfahren",
+    "Elles entourent une zone de baignade ou une réserve naturelle. Certaines réserves sont fermées seulement en hiver.": "Sie umgeben eine Badezone oder ein Naturschutzgebiet. Manche Schutzgebiete sind nur im Winter gesperrt.",
+    "Feux orange clignotants": "Orange Blinkleuchten",
+    "Lent (40 fois par minute) : prudence, le vent se lève. Rapide (90 fois par minute) : tempête, rejoignez tout de suite un abri ou un port.": "Langsam (40-mal pro Minute): Vorsicht, Wind kommt auf. Schnell (90-mal pro Minute): Sturm, sofort einen geschützten Ort oder Hafen aufsuchen.",
+    "À bord": "An Bord",
+    "Un gilet de sauvetage par personne. En paddle, une aide à la flottaison au-delà de 300 m de la rive.": "Eine Rettungsweste pro Person. Beim Paddeln eine Schwimmhilfe, wenn Sie mehr als 300 m vom Ufer entfernt sind.",
+    "Résumé simplifié, mis à jour en décembre 2026. Seul le règlement officiel fait foi :": "Vereinfachte Zusammenfassung, Stand Dezember 2026. Massgebend ist nur das offizielle Reglement:",
+    "canton de Vaud": "Kanton Waadt",
+    "canton de Genève": "Kanton Genf",
+    "Revoir les règles du lac": "Die Regeln auf dem See ansehen",
+    "Avant de partir : les 6 règles du lac": "Vor der Ausfahrt: die 6 Regeln auf dem See",
     /* ajouts 7 déc. 2026 */
     "Mes amis sur l'eau": "Meine Freunde auf dem Wasser",
     "Baisser le pavillon": "Flagge einholen",
