@@ -1,0 +1,66 @@
+name: Appli Android (Play Store)
+
+# Fabrique le paquet .aab signé de Nauticonnect (coquille Bubblewrap + « Chrome d'abord »).
+# Se lance quand android/version.txt change, ou à la main depuis l'onglet Actions.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['android/version.txt']
+
+permissions:
+  contents: write
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Version
+        id: v
+        run: |
+          read CODE NAME < android/version.txt
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+      - name: Projet Android (Bubblewrap)
+        run: |
+          npm install -g @bubblewrap/cli
+          mkdir -p ~/.bubblewrap build-twa
+          echo "{\"jdkPath\":\"$JAVA_HOME\",\"androidSdkPath\":\"$ANDROID_HOME\"}" > ~/.bubblewrap/config.json
+          jq --argjson c "${{ steps.v.outputs.code }}" --arg n "${{ steps.v.outputs.name }}" \
+            '.appVersionCode=$c | .appVersionName=$n | .appVersion=$n' android/twa-manifest.json > build-twa/twa-manifest.json
+          cd build-twa && bubblewrap update --skipVersionUpgrade
+      - name: Chrome en priorité
+        run: python3 android/chrome-first.py build-twa
+      - name: Fabrication
+        run: cd build-twa && chmod +x gradlew && ./gradlew bundleRelease --no-daemon
+      - name: Signature
+        env:
+          KS: ${{ secrets.NC_KEYSTORE_B64 }}
+          PW: ${{ secrets.NC_KEY_PASSWORD }}
+        run: |
+          test -n "$KS" || { echo "Secret NC_KEYSTORE_B64 manquant"; exit 1; }
+          echo "$KS" | base64 -d > ks.jks
+          OUT="Nauticonnect-${{ steps.v.outputs.name }}.aab"
+          cp build-twa/app/build/outputs/bundle/release/*.aab "$OUT"
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore ks.jks -storepass "$PW" -keypass "$PW" "$OUT" my-key-alias
+          jarsigner -verify "$OUT"
+          rm -f ks.jks
+      - name: Mettre le fichier dans « Releases »
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="android-${{ steps.v.outputs.code }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" Nauticonnect-*.aab --clobber
+          else
+            gh release create "$TAG" Nauticonnect-*.aab --title "Appli Android ${{ steps.v.outputs.name }} (code ${{ steps.v.outputs.code }})" \
+              --notes "Paquet signé pour la Play Console. Téléchargez le fichier .aab ci-dessous et importez-le dans une nouvelle version."
+          fi
