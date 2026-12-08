@@ -632,9 +632,9 @@ function renderHome() {
   var c = $("ctaMain"), p = me();
   var fUp = $("rnOpen").checked || $("rnFr").checked;
   $("flagChip").hidden = !p; $("flagChip").classList.toggle("up", fUp);
-  $("flagChipT").textContent = fUp ? "Je suis rentré" : "Rencontrer des amis";
-  $("flagChipS").textContent = fUp ? "Vous êtes sur la carte, " + rnLeft() + " · touchez pour vous retirer" : rnMode() === "ami" && ls("nc-rn-mode") ? "Vos amis vous voient sur la carte" : "Les membres vous voient sur la carte pendant 2 h";
-  c.textContent = !p ? "Rejoindre l'équipage" : fUp ? "Je suis rentré" : "Rencontrer des amis"; c.href = p ? "#ponton" : real() ? "#profil" : "#compte";
+  $("flagChipT").textContent = "Rencontrer des amis";
+  $("flagChipS").textContent = fUp ? "Vous êtes sur la carte, " + rnLeft() : rnMode() === "ami" && ls("nc-rn-mode") ? "Vos amis vous voient sur la carte" : "Les membres vous voient sur la carte pendant 2 h";
+  c.textContent = !p ? "Rejoindre l'équipage" : "Rencontrer des amis"; c.href = p ? "#ponton" : real() ? "#profil" : "#compte";
   var n = activeAlerts().length; $("alertPill").hidden = !n; $("alertPill").textContent = n + " alerte" + (n > 1 ? "s" : "") + " active" + (n > 1 ? "s" : "");
   var u = unread() + pendingIn().length; $("msgChip").hidden = !u; $("unreadHome").textContent = u; $("unreadNav").hidden = !u; $("unreadNav").textContent = u;
   if ($("avCount")) $("avCount").textContent = AV.length ? AV.length + " avis · donner le vôtre ›" : "Donner mon avis ›";
@@ -661,29 +661,10 @@ function renderPontonHome() {
   var fo = friendIds().filter(function (id) { return P[id] && onWater(id); });
   if (!fo.length) { var A = $("pNow"); A.textContent = ""; who.slice(0, 3).forEach(function (id, j) { var s = el("span", 0, initial(id)); s.style.background = AVC[j % AVC.length]; A.appendChild(putPhoto(s, id)); }); }
 }
-/* accueil : le bouton du haut hisse ou baisse le pavillon directement, sans passer par le Chat */
-function homeFlag() {
-  var c = $("ctaMain"), on = $("rnOpen").checked || $("rnFr").checked;
-  if (on) { $("rnHisse").onclick(); toast("Bon retour ! Vous n'êtes plus sur la carte."); renderHome(); return; }
-  if (rnMode() === "ami" && rnFrIds().length && !rnFrSel().length) { toast("Choisissez les amis qui vous voient."); waTab = "eau"; ls("nc-watab", "eau"); location.hash = "ponton"; return; }
-  rErr(""); $("rnHisse").onclick();
-  if ($("rnOpen").checked || $("rnFr").checked) toast(rnMode() === "pub" ? "Vous êtes sur la carte, visible 2 h par tous les membres." : "Vous êtes sur la carte, visible par " + rnWho() + ".");
-  renderHome();
-  setTimeout(function () { var t = $("rnErr").textContent; if (t) toast(t); }, 2500); /* GPS refusé, hors du Léman… */
-}
-function flagTap(e) {
-  if (!me()) return; e.preventDefault();
-  if ($("rnOpen").checked || $("rnFr").checked || ls("nc-rn-mode")) { homeFlag(); return; }
-  /* toute première fois : on demande qui peut voir, une seule fois */
-  var md = modal("Qui peut vous voir ?"), bx = md.bx;
-  bx.appendChild(el("p", "mu", "Votre choix est gardé pour les prochaines fois. Vous pourrez le changer dans Chat › Sur l'eau."));
-  [["pub", "Tout le monde", "Visible 2 h par tous les membres, position à 250 m près"], ["ami", "Mes amis seulement", "Position exacte, seulement pour vos amis"]].forEach(function (o) {
-    var b = el("button", "btn" + (o[0] === "ami" ? " g" : "")); b.type = "button"; b.style.cssText = "display:block;width:100%;margin-top:10px;text-align:left";
-    b.appendChild(el("b", 0, o[1])); b.appendChild(el("div", "mu", o[2]));
-    b.onclick = function () { ls("nc-rn-mode", o[0]); md.close(); rnUI(); homeFlag(); }; bx.appendChild(b);
-  });
-}
-$("ctaMain").addEventListener("click", flagTap); $("flagChip").addEventListener("click", flagTap);
+/* « Rencontrer des amis » ouvre le Chat › Sur l'eau ; la première fois, l'explication s'affiche */
+$("ctaMain").addEventListener("click", function () { if (me()) { waTab = "eau"; ls("nc-watab", "eau"); } });
+Array.prototype.forEach.call(document.querySelectorAll("#ctaMain,#flagChip"), function (a) { a.addEventListener("click", function () {
+  if (!me() || ls("nc-eau-how")) return; ls("nc-eau-how", "1"); setTimeout(function () { if (cur() === "ponton" && $("rnHow")) $("rnHow").onclick(); }, 400); }); });
 /* « Qui est sur l'eau ? » ouvre directement l'onglet Sur l'eau */
 Array.prototype.forEach.call(document.querySelectorAll("[data-eau]"), function (a) { a.addEventListener("click", function () { if (me()) { waTab = "eau"; ls("nc-watab", "eau"); } }); });
 Array.prototype.forEach.call(document.querySelectorAll("[data-sal]"), function (a) { a.addEventListener("click", function () { if (a.getAttribute("href") === "#ponton") { waTab = "salon"; ls("nc-watab", "salon"); } }); });
