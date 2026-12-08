@@ -633,7 +633,7 @@ function renderHome() {
   var fUp = $("rnOpen").checked || $("rnFr").checked;
   $("flagChip").hidden = !p; $("flagChip").classList.toggle("up", fUp);
   $("flagChipT").textContent = "Rencontrer des amis";
-  $("flagChipS").textContent = fUp ? "Vous êtes sur la carte, " + rnLeft() : rnMode() === "ami" && ls("nc-rn-mode") ? "Vos amis vous voient sur la carte" : "Les membres vous voient sur la carte pendant 2 h";
+  $("flagChipS").textContent = fUp ? "Vous êtes sur la carte, " + rnLeft() : rnMode() === "ami" && ls("nc-rn-mode") ? "Visible par vos amis sur la carte" : "Visible 2 h sur la carte";
   c.textContent = !p ? "Rejoindre l'équipage" : "Rencontrer des amis"; c.href = p ? "#ponton" : real() ? "#profil" : "#compte";
   var n = activeAlerts().length; $("alertPill").hidden = !n; $("alertPill").textContent = n + " alerte" + (n > 1 ? "s" : "") + " active" + (n > 1 ? "s" : "");
   var u = unread() + pendingIn().length; $("msgChip").hidden = !u; $("unreadHome").textContent = u; $("unreadNav").hidden = !u; $("unreadNav").textContent = u;
