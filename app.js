@@ -2889,9 +2889,10 @@ var SD_CH = [["balises", "Balises vent et météo"], ["webcams", "Webcams du lac
 function sdDev() { var d = ls("nc-dev"); if (!d) { d = "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); ls("nc-dev", d); } return d; }
 function renderSondage() {
   var W = $("sdHome"); if (!W) return;
-  var on = REG.sondage === "1", sv = ls("nc-sd"), done = sv === "1" || sv === "x" || sv === "v";
-  if (!isAdmin && (!on || sv === "x" || sv === "v")) { W.hidden = true; return; }
-  if (isAdmin && (sv === "x" || sv === "v")) { /* admin : carte fermée, il garde juste une petite ligne vers les résultats */
+  /* croix : cachée 2 jours, puis le sondage revient une dernière fois (« xx » = fermé pour de bon) */
+  var on = REG.sondage === "1", sv = ls("nc-sd"), shut = sv === "v" || sv === "xx" || (sv.indexOf("x1:") === 0 && Date.now() - (+sv.slice(3) || 0) < 2 * 864e5), done = sv === "1" || sv === "v";
+  if (!isAdmin && (!on || shut)) { W.hidden = true; return; }
+  if (isAdmin && shut) { /* admin : carte fermée, il garde juste une petite ligne vers les résultats */
     if (W.dataset.built === "mini" + on) { W.hidden = false; return; }
     W.dataset.built = "mini" + on; W.textContent = ""; W.hidden = false; W.className = "sd-mini";
     var lk = el("button", "linkb", (on ? "Sondage en cours" : "Sondage arrêté") + " · voir les résultats ›"); lk.type = "button"; lk.onclick = sdResults; W.appendChild(lk);
@@ -2902,7 +2903,7 @@ function renderSondage() {
   W.dataset.built = (on ? "1" : "0") + (done ? "d" : ""); W.textContent = ""; W.hidden = false; W.className = "card nwcard sdcard";
   W.appendChild(el("span", "nw-k", on ? "Sondage avant l'ouverture" : "Sondage arrêté (visible par vous seul)"));
   if (!done && on) {
-    var x = el("button", "nw-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Fermer"); x.onclick = function () { ls("nc-sd", "x"); renderSondage(); }; W.appendChild(x);
+    var x = el("button", "nw-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Fermer"); x.onclick = function () { ls("nc-sd", sv.indexOf("x1:") === 0 || sv === "x" ? "xx" : "x1:" + Date.now()); renderSondage(); }; W.appendChild(x);
     W.appendChild(el("b", 0, "Qu'aimeriez-vous voir sur la page d'accueil ?"));
     W.appendChild(el("span", "sd-s", "Plusieurs choix possibles. Votre avis décide de la suite !"));
     var G = el("div", "sd-ch");
