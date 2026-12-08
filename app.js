@@ -630,7 +630,9 @@ function renderHome() {
   renderPontonHome();
   $("pmT").textContent = fo.length === 1 ? ((P[fo[0]] && P[fo[0]].pseudo) || "Un ami") + " est sur le lac" : fo.length ? fo.length + " amis sur le lac" : "Le Ponton";
   var c = $("ctaMain"), p = me();
-  c.textContent = !p ? "Rejoindre l'équipage" : ($("rnOpen").checked || $("rnFr").checked) ? "Baisser le pavillon" : "Hisser le pavillon"; c.href = p ? "#ponton" : real() ? "#profil" : "#compte";
+  var fUp = $("rnOpen").checked || $("rnFr").checked;
+  $("flagChip").hidden = !p; $("flagChipT").textContent = fUp ? "Baisser le pavillon" : "Hisser le pavillon"; $("flagChip").classList.toggle("up", fUp);
+  c.textContent = !p ? "Rejoindre l'équipage" : fUp ? "Baisser le pavillon" : "Hisser le pavillon"; c.href = p ? "#ponton" : real() ? "#profil" : "#compte";
   var n = activeAlerts().length; $("alertPill").hidden = !n; $("alertPill").textContent = n + " alerte" + (n > 1 ? "s" : "") + " active" + (n > 1 ? "s" : "");
   var u = unread() + pendingIn().length; $("msgChip").hidden = !u; $("unreadHome").textContent = u; $("unreadNav").hidden = !u; $("unreadNav").textContent = u;
   if ($("avCount")) $("avCount").textContent = AV.length ? AV.length + " avis · donner le vôtre ›" : "Donner mon avis ›";
@@ -667,7 +669,7 @@ function homeFlag() {
   renderHome();
   setTimeout(function () { var t = $("rnErr").textContent; if (t) toast(t); }, 2500); /* GPS refusé, hors du Léman… */
 }
-$("ctaMain").addEventListener("click", function (e) {
+function flagTap(e) {
   if (!me()) return; e.preventDefault();
   if ($("rnOpen").checked || $("rnFr").checked || ls("nc-rn-mode")) { homeFlag(); return; }
   /* toute première fois : on demande qui peut voir, une seule fois */
@@ -678,7 +680,8 @@ $("ctaMain").addEventListener("click", function (e) {
     b.appendChild(el("b", 0, o[1])); b.appendChild(el("div", "mu", o[2]));
     b.onclick = function () { ls("nc-rn-mode", o[0]); md.close(); rnUI(); homeFlag(); }; bx.appendChild(b);
   });
-});
+}
+$("ctaMain").addEventListener("click", flagTap); $("flagChip").addEventListener("click", flagTap);
 /* « Qui est sur l'eau ? » ouvre directement l'onglet Sur l'eau */
 Array.prototype.forEach.call(document.querySelectorAll("[data-eau]"), function (a) { a.addEventListener("click", function () { if (me()) { waTab = "eau"; ls("nc-watab", "eau"); } }); });
 Array.prototype.forEach.call(document.querySelectorAll("[data-sal]"), function (a) { a.addEventListener("click", function () { if (a.getAttribute("href") === "#ponton") { waTab = "salon"; ls("nc-watab", "salon"); } }); });

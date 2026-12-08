@@ -1750,3 +1750,9 @@ body:has(#v-ponton:not([hidden])){padding-bottom:calc(64px + env(safe-area-inset
 .sosbar2 b{flex:1;font-family:var(--fd);font-size:17px;font-weight:700;line-height:1.2}
 .sosbar2 .sos-w{font-weight:800;letter-spacing:.5px}
 .sosbar2 .arr{font-size:24px;opacity:.85}
+
+/* accueil : gros bouton pavillon toujours visible (8 déc. 2026) */
+.hchip.flag{background:#fff;color:var(--navy);border-color:#fff;font-size:15px;font-weight:800;padding:11px 18px;gap:8px;box-shadow:0 6px 16px rgba(5,20,35,.3);cursor:pointer}
+.hchip.flag svg{width:20px;height:20px}
+.hchip.flag.up{background:rgba(10,39,64,.6);color:#fff;border-color:rgba(255,255,255,.5)}
+.hchip.flag[hidden]{display:none}
