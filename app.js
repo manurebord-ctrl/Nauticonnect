@@ -631,8 +631,10 @@ function renderHome() {
   $("pmT").textContent = fo.length === 1 ? ((P[fo[0]] && P[fo[0]].pseudo) || "Un ami") + " est sur le lac" : fo.length ? fo.length + " amis sur le lac" : "Le Ponton";
   var c = $("ctaMain"), p = me();
   var fUp = $("rnOpen").checked || $("rnFr").checked;
-  $("flagChip").hidden = !p; $("flagChipT").textContent = fUp ? "Baisser le pavillon" : "Hisser le pavillon"; $("flagChip").classList.toggle("up", fUp);
-  c.textContent = !p ? "Rejoindre l'équipage" : fUp ? "Baisser le pavillon" : "Hisser le pavillon"; c.href = p ? "#ponton" : real() ? "#profil" : "#compte";
+  $("flagChip").hidden = !p; $("flagChip").classList.toggle("up", fUp);
+  $("flagChipT").textContent = fUp ? "Je suis rentré" : "Je suis sur l'eau";
+  $("flagChipS").textContent = fUp ? "Vous êtes sur la carte, " + rnLeft() + " · touchez pour vous retirer" : rnMode() === "ami" && ls("nc-rn-mode") ? "Vos amis vous voient sur la carte" : "Les membres vous voient sur la carte pendant 2 h";
+  c.textContent = !p ? "Rejoindre l'équipage" : fUp ? "Je suis rentré" : "Je suis sur l'eau"; c.href = p ? "#ponton" : real() ? "#profil" : "#compte";
   var n = activeAlerts().length; $("alertPill").hidden = !n; $("alertPill").textContent = n + " alerte" + (n > 1 ? "s" : "") + " active" + (n > 1 ? "s" : "");
   var u = unread() + pendingIn().length; $("msgChip").hidden = !u; $("unreadHome").textContent = u; $("unreadNav").hidden = !u; $("unreadNav").textContent = u;
   if ($("avCount")) $("avCount").textContent = AV.length ? AV.length + " avis · donner le vôtre ›" : "Donner mon avis ›";
@@ -662,10 +664,10 @@ function renderPontonHome() {
 /* accueil : le bouton du haut hisse ou baisse le pavillon directement, sans passer par le Chat */
 function homeFlag() {
   var c = $("ctaMain"), on = $("rnOpen").checked || $("rnFr").checked;
-  if (on) { $("rnHisse").onclick(); toast("Pavillon baissé."); renderHome(); return; }
+  if (on) { $("rnHisse").onclick(); toast("Bon retour ! Vous n'êtes plus sur la carte."); renderHome(); return; }
   if (rnMode() === "ami" && rnFrIds().length && !rnFrSel().length) { toast("Choisissez les amis qui vous voient."); waTab = "eau"; ls("nc-watab", "eau"); location.hash = "ponton"; return; }
   rErr(""); $("rnHisse").onclick();
-  if ($("rnOpen").checked || $("rnFr").checked) toast("Pavillon hissé · " + (rnMode() === "pub" ? "visible 2 h par tous les membres" : "visible par " + rnWho()));
+  if ($("rnOpen").checked || $("rnFr").checked) toast(rnMode() === "pub" ? "Vous êtes sur la carte, visible 2 h par tous les membres." : "Vous êtes sur la carte, visible par " + rnWho() + ".");
   renderHome();
   setTimeout(function () { var t = $("rnErr").textContent; if (t) toast(t); }, 2500); /* GPS refusé, hors du Léman… */
 }

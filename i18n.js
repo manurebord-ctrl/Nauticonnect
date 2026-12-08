@@ -14,6 +14,12 @@
   /* textes exacts */
   var D = {
     /* ajouts 8 déc. 2026 : pavillon depuis l'accueil */
+    "Je suis sur l'eau": "Ich bin auf dem Wasser",
+    "Je suis rentré": "Ich bin zurück",
+    "Les membres vous voient sur la carte pendant 2 h": "Die Mitglieder sehen Sie 2 Std. auf der Karte",
+    "Vos amis vous voient sur la carte": "Ihre Freunde sehen Sie auf der Karte",
+    "Bon retour ! Vous n'êtes plus sur la carte.": "Willkommen zurück! Sie sind nicht mehr auf der Karte.",
+    "Vous êtes sur la carte, visible 2 h par tous les membres.": "Sie sind auf der Karte, 2 Std. für alle Mitglieder sichtbar.",
     "Pavillon baissé.": "Flagge eingeholt.",
     "Choisissez les amis qui vous voient.": "Wählen Sie die Freunde, die Sie sehen.",
     "Qui peut vous voir ?": "Wer kann Sie sehen?",

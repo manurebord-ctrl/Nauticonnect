@@ -1751,8 +1751,12 @@ body:has(#v-ponton:not([hidden])){padding-bottom:calc(64px + env(safe-area-inset
 .sosbar2 .sos-w{font-weight:800;letter-spacing:.5px}
 .sosbar2 .arr{font-size:24px;opacity:.85}
 
-/* accueil : gros bouton pavillon toujours visible (8 déc. 2026) */
-.hchip.flag{background:#fff;color:var(--navy);border-color:#fff;font-size:15px;font-weight:800;padding:11px 18px;gap:8px;box-shadow:0 6px 16px rgba(5,20,35,.3);cursor:pointer}
-.hchip.flag svg{width:20px;height:20px}
-.hchip.flag.up{background:rgba(10,39,64,.6);color:#fff;border-color:rgba(255,255,255,.5)}
-.hchip.flag[hidden]{display:none}
+/* accueil : gros bouton encadré « Je suis sur l'eau » (8 déc. 2026) */
+.eaub{display:flex;align-items:center;gap:14px;width:100%;margin-top:12px;padding:14px 16px;border-radius:20px;background:var(--card);border:2px solid color-mix(in srgb,var(--lakeX,#0b6fa4) 45%,transparent);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.eaub[hidden]{display:none}
+.eaub-i{flex:none;width:48px;height:48px;border-radius:14px;background:#0b6fa4;display:flex;align-items:center;justify-content:center}
+.eaub-i svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.eaub-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.eaub-tx b{font-family:var(--fd);font-size:18px;font-weight:800}.eaub-tx small{font-size:13px;color:var(--mu)}
+.eaub .arr{font-size:24px;color:var(--mu)}
+.eaub.up{background:#0b6fa4;border-color:#0b6fa4;color:#fff}.eaub.up .eaub-i{background:rgba(255,255,255,.2)}.eaub.up .eaub-tx small,.eaub.up .arr{color:#d6ecfa}
