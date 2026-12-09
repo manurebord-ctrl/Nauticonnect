@@ -353,7 +353,7 @@ function setAuthMode(m) {
   $("auPassL").textContent = m === "in" ? "Mot de passe" : "Mot de passe (8 caractères min.)";
   $("auPass").autocomplete = m === "in" ? "current-password" : "new-password";
   $("auEmail").parentNode.querySelector('label[for="auEmail"]').hidden = reset; $("auEmail").hidden = reset;
-  $("auForgot").hidden = m !== "in"; if (m !== "in") $("auOtp").hidden = true;
+  $("auForgot").hidden = m !== "in"; if (m !== "in") $("auOtp").hidden = true; if ($("auSup") && m === "reset") $("auSup").hidden = true;
   $("auMsg").textContent = ""; $("auMsg").className = "err";
   if (real() && !reset) { $("auMsg").className = "okm"; $("auMsg").textContent = "Vous êtes connecté."; }
 }
@@ -361,7 +361,8 @@ Array.prototype.forEach.call($("auTabs").children, function (b) { b.onclick = fu
 function authErr(e) {
   var m = (e && e.message) || "";
   if (/Invalid login/i.test(m)) return "E-mail ou mot de passe incorrect.";
-  if (/Email not confirmed/i.test(m)) return "Confirmez d'abord votre e-mail (lien reçu par e-mail).";
+  if (/Email not confirmed/i.test(m)) return "Votre compte n'est pas encore activé : entrez le code reçu par e-mail.";
+  if (/Database error/i.test(m)) return "Cette adresse a déjà un compte : utilisez « J'ai déjà un compte ».";
   if (/already registered/i.test(m)) return "Cette adresse a déjà un compte : utilisez « J'ai déjà un compte ».";
   if (/Password should/i.test(m)) return "Mot de passe trop court (8 caractères minimum).";
   if (/rate limit/i.test(m)) return "Trop de tentatives : réessayez dans quelques minutes.";
@@ -375,24 +376,57 @@ $("auGo").onclick = function () {
   if (authMode !== "reset" && !/^\S+@\S+\.\S+$/.test(em)) { m.textContent = "Adresse e-mail invalide."; return; }
   if (pw.length < 8) { m.textContent = "Mot de passe : 8 caractères minimum."; return; }
   $("auGo").disabled = true;
-  /* inscription par la fonction serveur : compte créé déjà confirmé, sans e-mail (évite la limite d'envoi), puis connexion directe */
-  var p = authMode === "up" ? sb.functions.invoke("inscription", { body: { email: em, password: pw } }).then(function (r) {
-      if (!r.error) return sb.auth.signInWithPassword({ email: em, password: pw });
-      var ctx = r.error.context;
-      return (ctx && ctx.json ? ctx.json() : Promise.resolve({})).catch(function () { return {}; }).then(function (j) {
-        var c = j && j.error;
-        return { error: { message: c === "existe" ? "User already registered" : c === "limite" ? "rate limit" : c === "password" ? "Password should be at least 8 characters" : c === "email" ? "Adresse e-mail invalide." : "inscription impossible, réessayez." } };
-      });
+  /* inscription : un code à 6 chiffres est envoyé par e-mail, le compte n'est activé qu'avec ce code (déc. 2026) */
+  var p = authMode === "up" ? sb.auth.signUp({ email: em, password: pw, options: { emailRedirectTo: location.origin + location.pathname } }).then(function (r) {
+      if (!r.error && r.data && r.data.user && !r.data.session && Array.isArray(r.data.user.identities) && !r.data.user.identities.length) return { error: { message: "User already registered" } };
+      return r;
     })
     : authMode === "in" ? sb.auth.signInWithPassword({ email: em, password: pw })
     : sb.auth.updateUser({ password: pw });
   p.then(function (r) {
     if (r.error && authMode === "reset" && (r.error.code === "same_password" || /different from the old/i.test(r.error.message || ""))) { toast("C'est déjà votre mot de passe actuel · rien à changer"); authMode = "in"; location.hash = "profil"; return; }
+    if (r.error && authMode === "in" && /not confirmed/i.test(r.error.message || "")) { supShow(em, true); return; }
     if (r.error) { m.textContent = authErr(r.error); return; }
-    if (authMode === "up" && !r.data.session) { m.className = "okm"; m.textContent = "Presque fini ! Ouvrez l'e-mail reçu et touchez le lien de confirmation, puis revenez vous connecter."; setAuthMode("in"); $("auMsg").className = "okm"; $("auMsg").textContent = "Lien de confirmation envoyé à " + em + "."; return; }
+    if (authMode === "up" && !r.data.session) { supShow(em, false); return; }
     if (authMode === "reset") { toast("Mot de passe modifié"); authMode = "in"; location.hash = "profil"; }
     $("auPass").value = "";
   }).catch(function () { m.textContent = "Pas de connexion internet ?"; }).then(function () { $("auGo").disabled = false; });
+};
+/* activation du compte par code (inscription) */
+var supT = null, SUPEM = "";
+function supLock(sec) {
+  var b = $("auSupRe"), t0 = Date.now(); clearInterval(supT); b.disabled = true;
+  function tick() { var r = sec - Math.floor((Date.now() - t0) / 1000); if (r <= 0) { clearInterval(supT); b.disabled = false; b.textContent = "Renvoyer le code"; } else b.textContent = "Renvoyer le code dans " + r + " s"; }
+  tick(); supT = setInterval(tick, 1000);
+}
+function supShow(em, resend) {
+  SUPEM = em; $("auSup").hidden = false; $("auSupCode").value = ""; $("auSupMsg").textContent = ""; $("auMsg").textContent = "";
+  $("auSupTx").textContent = (resend ? "Votre compte n'est pas encore activé. " : "") + "Code à 6 chiffres envoyé à " + em + ". Pas reçu ? Regardez dans les indésirables (spams).";
+  if (resend) supResend(true); else supLock(60);
+  setTimeout(function () { try { $("auSup").scrollIntoView({ block: "center" }); $("auSupCode").focus(); } catch (e) {} }, 80);
+}
+function supResend(quiet) {
+  var em = SUPEM || $("auEmail").value.trim(), m = $("auSupMsg");
+  if (!em) return; $("auSupRe").disabled = true;
+  sb.auth.resend({ type: "signup", email: em }).then(function (r) {
+    var lim = r.error && (r.error.status === 429 || /rate|after \d+ seconds/i.test(r.error.message || "")), sec = lim ? (+((r.error.message || "").match(/after (\d+) seconds/) || [])[1] || 60) : 60;
+    if (r.error && !lim) { $("auSupRe").disabled = false; m.className = "err"; m.textContent = "Envoi impossible pour l'instant, réessayez dans un moment."; return; }
+    supLock(sec); if (!quiet) { m.className = "okm"; m.textContent = lim ? "Un code vient déjà d'être envoyé : patientez un instant." : "Nouveau code envoyé."; }
+  }).catch(function () { $("auSupRe").disabled = false; m.className = "err"; m.textContent = "Pas de connexion internet ?"; });
+}
+$("auSupRe").onclick = function () { supResend(false); };
+$("auSupGo").onclick = function () {
+  var em = SUPEM || $("auEmail").value.trim(), code = $("auSupCode").value.replace(/\D/g, ""), m = $("auSupMsg"), b = $("auSupGo");
+  m.className = "err";
+  if (code.length < 6) { m.textContent = "Tapez le code à 6 chiffres reçu par e-mail."; return; }
+  b.disabled = true; m.className = "mu"; m.textContent = "Vérification…";
+  sb.auth.verifyOtp({ email: em, token: code, type: "signup" }).then(function (r) {
+    if (r.error) throw r.error;
+    clearInterval(supT); $("auSup").hidden = true; $("auSupCode").value = ""; $("auPass").value = ""; m.textContent = ""; toast("Compte activé · bienvenue à bord !");
+  }).catch(function (e) {
+    var t = (e && e.message) || "";
+    m.className = "err"; m.textContent = /expired|invalid|token/i.test(t) ? "Code incorrect ou expiré. Vérifiez-le, ou demandez un nouveau code." : "Ça n'a pas marché. Réessayez dans un instant.";
+  }).then(function () { b.disabled = false; });
 };
 /* mot de passe oublié : un seul envoi par minute, bouton bloqué avec compte à rebours */
 var fgT = null;
