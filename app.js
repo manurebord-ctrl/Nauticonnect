@@ -2947,8 +2947,9 @@ function renderSondage() {
     var ro = el("button", "linkb", "Réafficher"); ro.type = "button"; ro.onclick = function () { ls("nc-sd", ls("nc-sd") === "v" ? "1" : ""); W.dataset.built = ""; renderSondage(); }; W.appendChild(ro);
     return;
   }
-  if (W.dataset.built === (on ? "1" : "0") + (done ? "d" : "") && W.children.length) { W.hidden = false; return; }
-  W.dataset.built = (on ? "1" : "0") + (done ? "d" : ""); W.textContent = ""; W.hidden = false; W.className = "card nwcard sdcard";
+  var bk = (on ? "1" : "0") + (done ? "d" : "") + (isAdmin ? "a" : ""); /* l'admin est connu après le 1er affichage : on reconstruit alors la carte avec ses boutons */
+  if (W.dataset.built === bk && W.children.length) { W.hidden = false; return; }
+  W.dataset.built = bk; W.textContent = ""; W.hidden = false; W.className = "card nwcard sdcard";
   W.appendChild(el("span", "nw-k", on ? "Sondage avant l'ouverture" : "Sondage arrêté (visible par vous seul)"));
   if (!done && on) {
     var x = el("button", "nw-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Fermer"); x.onclick = function () { ls("nc-sd", sv.indexOf("x1:") === 0 || sv === "x" ? "xx" : "x1:" + Date.now()); renderSondage(); }; W.appendChild(x);
