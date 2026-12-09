@@ -2752,7 +2752,7 @@ function hourTxt(t) { return new Date(t).getHours() + "h00"; }
 function loadWind(force) {
   if (wxLoading) return; if (!force && WX && Date.now() - WX.at < 10 * 6e4) return;
   if (!WX) { try { var c = JSON.parse(ls("nc-wx") || "null"); if (c && Date.now() - c.at < 60 * 6e4) { WX = c; wxRender(); } } catch (e) {} }
-  wxLoading = true;
+  wxLoading = true; loadBaro();
   var u = "https://api.open-meteo.com/v1/forecast?latitude=" + BAL.map(function (b) { return b.la; }).join(",") + "&longitude=" + BAL.map(function (b) { return b.lo; }).join(",") +
     "&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&forecast_hours=13&wind_speed_unit=kn&timezone=Europe%2FZurich";
   fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
@@ -2765,6 +2765,69 @@ function loadWind(force) {
     });
     WX = { at: Date.now(), st: st }; ls("nc-wx", JSON.stringify(WX));
   }).catch(function () { if (!WX) WX = { err: 1, at: Date.now() - 9 * 6e4 }; }).then(function () { wxLoading = false; wxRender(); });
+}
+/* ================= BAROMÈTRE (9 déc. 2026) =================
+   Pression au niveau de la mer au milieu du lac : 24 h passées + 12 h de prévision.
+   Une chute de 3 hPa en 3 h = pression en baisse rapide ; 5 hPa en 3 h = chute brutale (coup de vent ou orage possible). */
+var BARO = null, baroBusy = false;
+function loadBaro() {
+  if (baroBusy || (BARO && !BARO.err && Date.now() - BARO.at < 10 * 6e4)) return;
+  if (!BARO) { try { var c = JSON.parse(ls("nc-baro") || "null"); if (c && c.p && Date.now() - c.at < 60 * 6e4) BARO = c; } catch (e) {} }
+  baroBusy = true;
+  fetch("https://api.open-meteo.com/v1/forecast?latitude=46.445&longitude=6.6&hourly=pressure_msl&past_hours=24&forecast_hours=13&timezone=Europe%2FZurich")
+    .then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+      var h = j.hourly || {}; if (!h.time || !h.pressure_msl || h.time.length < 8) throw 0;
+      BARO = { at: Date.now(), t: h.time, p: h.pressure_msl }; ls("nc-baro", JSON.stringify(BARO));
+    }).catch(function () { if (!BARO) BARO = { err: 1, at: Date.now() }; }).then(function () { baroBusy = false; try { wxRender(); } catch (e) {} });
+}
+/* index de l'heure en cours dans la série */
+function baroNow() { var n = Date.now(), k = -1; for (var i = 0; i < BARO.t.length; i++) { if (new Date(BARO.t[i]).getTime() <= n) k = i; else break; } return k; }
+function baroCalc() {
+  if (!BARO || BARO.err || !BARO.p) return null;
+  var P = BARO.p, i0 = baroNow(); if (i0 < 3 || P[i0] == null || P[i0 - 3] == null) return null;
+  var d3 = P[i0] - P[i0 - 3], al = null;
+  /* première fenêtre de 3 h (en cours ou à venir, jusqu'à +12 h) où la pression perd au moins 3 hPa */
+  for (var j = i0; j < P.length; j++) {
+    if (P[j] == null || P[j - 3] == null) continue; var dr = P[j - 3] - P[j];
+    if (dr >= 3) { if (!al) al = { j: j, drop: dr }; else al.drop = Math.max(al.drop, dr); }
+    else if (al) break;
+  }
+  return { i0: i0, now: P[i0], d3: d3, al: al };
+}
+function baroTrend(d) { return d <= -5 ? ["red", "Chute brutale"] : d <= -3 ? ["or", "Baisse rapide"] : d <= -1 ? ["mid", "En baisse"] : d < 1 ? ["ok", "Stable"] : d < 3 ? ["ok", "En hausse"] : ["ok", "Hausse rapide"]; }
+function baroAlert() {
+  var b = baroCalc(); if (!b || !b.al) return null;
+  var lv = b.al.drop >= 5 ? 2 : 1, dr = String(Math.round(b.al.drop * 10) / 10).replace(".", ","), when = b.al.j - 3 <= b.i0 ? "en ce moment" : "vers " + hourTxt(BARO.t[b.al.j - 3]);
+  return { k: "pression", lv: lv, t: (lv === 2 ? "Chute brutale de la pression " : "Pression en baisse rapide ") + when,
+    d: "Le baromètre perd " + dr + " hPa en 3 heures. C'est souvent le signe qu'un coup de vent ou un orage arrive : préparez le retour au port. Sur le Léman, la bise et le joran peuvent aussi se lever sans chute de pression : regardez aussi les balises vent." };
+}
+function baroRender() {
+  var B = $("wxBaro"); if (!B) return; B.textContent = "";
+  if (!BARO) { B.appendChild(skel(2, "Chargement du baromètre")); return; }
+  var b = baroCalc();
+  if (!b) { B.appendChild(el("p", "mu", "Baromètre indisponible pour le moment.")); return; }
+  var tr = baroTrend(b.d3), c = el("div", "card baro" + (b.al ? (b.al.drop >= 5 ? " red" : " or") : ""));
+  var top = el("div", "baro-top"), v = el("div", "baro-v"); v.appendChild(el("b", 0, String(Math.round(b.now))));
+  v.appendChild(el("span", 0, "hPa")); top.appendChild(v);
+  var r = el("div", "baro-r"); r.appendChild(el("span", "baro-tr " + tr[0], tr[1]));
+  r.appendChild(el("span", "mu", "Sur 3 h : " + (b.d3 > 0 ? "+" : b.d3 < 0 ? "−" : "") + String(Math.abs(Math.round(b.d3 * 10) / 10)).replace(".", ",") + " hPa")); top.appendChild(r); c.appendChild(top);
+  /* courbe : 24 h passées (trait plein) puis 12 h de prévision (pointillé) */
+  var P = BARO.p, n = P.length, mn = 1e9, mx = -1e9; P.forEach(function (x) { if (x != null) { mn = Math.min(mn, x); mx = Math.max(mx, x); } });
+  if (mx - mn < 6) { var m = (mx + mn) / 2; mn = m - 3; mx = m + 3; }
+  var W = 300, H = 70, X = function (i) { return (i / (n - 1) * W).toFixed(1); }, Y = function (x) { return (6 + (mx - x) / (mx - mn) * (H - 12)).toFixed(1); };
+  var s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", "0 0 " + W + " " + H); s.setAttribute("class", "baro-c"); s.setAttribute("role", "img"); s.setAttribute("aria-label", "Courbe de la pression sur 36 heures");
+  var past = [], fut = []; P.forEach(function (x, i) { if (x == null) return; var pt = X(i) + "," + Y(x); if (i <= b.i0) past.push(pt); if (i >= b.i0) fut.push(pt); });
+  if (b.al) svgEl("rect", { x: X(b.al.j - 3), y: 0, width: Math.max(4, X(b.al.j) - X(b.al.j - 3)), height: H, class: "baro-z" }, s);
+  svgEl("polyline", { points: past.join(" "), class: "baro-l" }, s);
+  svgEl("polyline", { points: fut.join(" "), class: "baro-l f" }, s);
+  svgEl("line", { x1: X(b.i0), x2: X(b.i0), y1: 0, y2: H, class: "baro-n" }, s);
+  svgEl("circle", { cx: X(b.i0), cy: Y(b.now), r: 4, class: "baro-d" }, s);
+  c.appendChild(s);
+  var lg = el("div", "baro-lg"); lg.appendChild(el("span", 0, "Hier")); var lm = el("span", "baro-m", "Maintenant"); lm.style.left = (b.i0 / (n - 1) * 100).toFixed(1) + "%"; lg.appendChild(lm); lg.appendChild(el("span", 0, "+12 h")); c.appendChild(lg);
+  if (b.al) { var a = baroAlert(); c.appendChild(el("b", "baro-at", a.t)); c.appendChild(el("div", "mu", a.d)); }
+  else c.appendChild(el("div", "mu", "Pas de chute rapide de la pression prévue dans les 12 prochaines heures."));
+  c.appendChild(el("div", "wx-off", "Prévision Nauticonnect. Une chute de 3 hPa en 3 h est un signal d'alerte, 5 hPa une chute brutale."));
+  B.appendChild(c);
 }
 /* valeur d'une balise à l'échéance h (0 = maintenant, sinon +h heures) */
 function wxAt(i, h) { var s = WX.st[i]; if (!h) return s.now; var nowT = new Date(s.now.t || Date.now()).getTime(); for (var k = 0; k < s.H.length; k++) if (new Date(s.H[k].t).getTime() >= nowT + h * 36e5 - 18e5) return s.H[k]; return s.now; }
@@ -2789,6 +2852,7 @@ function wxAlertsCalc() {
   var cov = {}; [v, bi, jo, so].forEach(function (r) { if (r) r.hit.forEach(function (x) { cov[x[0].id] = 1; }); });
   var cv = scan(function (b, x) { return x.g >= 25 && !cov[b.id]; });
   if (cv) { var g5 = maxG(cv); A.push({ k: "fort", lv: g5 >= 34 ? 2 : 1, t: (g5 >= 34 ? "Rafales de tempête prévues " : "Coup de vent prévu ") + when(cv), d: "Rafales jusqu'à " + g5 + " nœuds (" + where(cv) + "). Petites embarcations : restez au port ou près de la rive." }); }
+  try { var ba = baroAlert(); if (ba) A.push(ba); } catch (e) {}
   return A.sort(function (a, b) { return b.lv - a.lv; });
 }
 function arrow(g, d, k, sz) { /* flèche dans le sens où va le vent */
@@ -2796,7 +2860,7 @@ function arrow(g, d, k, sz) { /* flèche dans le sens où va le vent */
   svgEl("path", { d: "M0,-" + sz + " L" + (sz * .55) + "," + (sz * .5) + " L0," + (sz * .2) + " L-" + (sz * .55) + "," + (sz * .5) + "Z", style: "fill:" + knCol(k) + ";stroke:var(--card);stroke-width:1" }, a);
 }
 var WX_OFF = "Prévision Nauticonnect. Sur le lac, ce sont les feux d'avis de tempête qui font foi.";
-function wxRender() { try { condRender(); } catch (e) {}
+function wxRender() { try { condRender(); } catch (e) {} try { baroRender(); } catch (e) {}
   var AL = $("wxAlerts"), hb = $("homeWind");
   if (!WX || WX.err || !WX.st) {
     if (AL) { AL.textContent = ""; AL.appendChild(WX && WX.err ? el("p", "mu", "Données de vent indisponibles (pas de connexion ?). Consultez MétéoSuisse dans « Sites météo ».") : skel(3, "Chargement des données de vent")); }
@@ -2809,8 +2873,8 @@ function wxRender() { try { condRender(); } catch (e) {}
   else hb.hidden = true;
   if (!AL) return;
   AL.textContent = "";
-  if (!A.length) { var c0 = el("div", "card wxal ok"); c0.appendChild(el("b", 0, "Pas de vent fort prévu")); c0.appendChild(el("div", "mu", "Aucun vent fort prévu sur le lac dans les 12 prochaines heures.")); c0.appendChild(el("div", "wx-off", WX_OFF)); AL.appendChild(c0); }
-  A.forEach(function (a) { var c = el("div", "card wxal" + (a.lv === 2 ? " red" : "")); c.appendChild(el("b", 0, a.t)); c.appendChild(el("div", "mu", a.d)); c.appendChild(el("div", "wx-off", WX_OFF)); AL.appendChild(c); });
+  if (!A.filter(function (a) { return a.k !== "pression"; }).length) { var c0 = el("div", "card wxal ok"); c0.appendChild(el("b", 0, "Pas de vent fort prévu")); c0.appendChild(el("div", "mu", "Aucun vent fort prévu sur le lac dans les 12 prochaines heures.")); c0.appendChild(el("div", "wx-off", WX_OFF)); AL.appendChild(c0); }
+  A.forEach(function (a) { if (a.k === "pression") return; var c = el("div", "card wxal" + (a.lv === 2 ? " red" : "")); c.appendChild(el("b", 0, a.t)); c.appendChild(el("div", "mu", a.d)); c.appendChild(el("div", "wx-off", WX_OFF)); AL.appendChild(c); });
   /* échéances */
   var W = $("wxWhen"); W.textContent = "";
   [0, 3, 6, 9, 12].forEach(function (h) { var b = el("button", h === wxH ? "on" : "", h ? "+" + h + " h · " + hourTxt(wxAt(0, h).t) : "Maintenant"); b.onclick = function () { wxH = h; wxRender(); }; W.appendChild(b); });

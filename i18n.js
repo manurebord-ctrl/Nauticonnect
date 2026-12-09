@@ -13,6 +13,14 @@
 
   /* textes exacts */
   var D = {
+    /* ajouts 9 déc. 2026 : baromètre */
+    "Baromètre": "Barometer",
+    "Chute brutale": "Starker Abfall", "Baisse rapide": "Schneller Abfall", "En baisse": "Fallend", "Stable": "Stabil", "En hausse": "Steigend", "Hausse rapide": "Schneller Anstieg",
+    "Pas de chute rapide de la pression prévue dans les 12 prochaines heures.": "Kein schneller Druckabfall in den nächsten 12 Stunden erwartet.",
+    "Prévision Nauticonnect. Une chute de 3 hPa en 3 h est un signal d'alerte, 5 hPa une chute brutale.": "Prognose von Nauticonnect. Ein Abfall von 3 hPa in 3 Std. ist ein Warnsignal, 5 hPa ein starker Abfall.",
+    "Baromètre indisponible pour le moment.": "Barometer im Moment nicht verfügbar.",
+    "Courbe de la pression sur 36 heures": "Luftdruckkurve über 36 Stunden",
+    "Chargement du baromètre": "Barometer wird geladen",
     /* ajouts 9 déc. 2026 : région des événements */
     "Région": "Region",
     "Choisir…": "Wählen…",
@@ -2477,6 +2485,9 @@
 
   /* morceaux de phrases construites par l'appli (remplacés à l'intérieur d'un texte) */
   var F = [
+    /* baromètre (9 déc. 2026) */
+    ["Sur 3 h : ", "In 3 Std.: "], ["Le baromètre perd ", "Das Barometer fällt um "],
+    [" hPa en 3 heures. C'est souvent le signe qu'un coup de vent ou un orage arrive : préparez le retour au port. Sur le Léman, la bise et le joran peuvent aussi se lever sans chute de pression : regardez aussi les balises vent.", " hPa in 3 Stunden. Oft ein Zeichen, dass Sturmwind oder ein Gewitter kommt: bereiten Sie die Rückkehr in den Hafen vor. Auf dem Léman können Bise und Joran auch ohne Druckabfall aufkommen: schauen Sie auch auf die Windstationen."],
     /* ajouts nov. 2026 */
     ["Petite rampe de mise à l'eau", "Kleine Slipanlage"],
     ["Grue au port", "Kran im Hafen"],
@@ -3256,6 +3267,8 @@
   var W = [["Voilier", "Segelboot"], ["Bateau à moteur", "Motorboot"], ["Jet / semi-rigide", "Jet / Festrumpf"], ["Planche / paddle", "Brett / Paddle"], ["Voile légère (dériveur, catamaran)", "Jollen & Katamarane"], ["Kayak / canoë", "Kajak / Kanu"], ["Kite / wing / planche à voile", "Kite / Wing / Windsurf"], ["Aviron", "Rudern"],
     ["janv.", "Jan."], ["févr.", "Feb."], ["mars", "März"], ["avr.", "Apr."], ["mai", "Mai"], ["juin", "Juni"], ["juil.", "Juli"], ["août", "Aug."], ["sept.", "Sept."], ["oct.", "Okt."], ["nov.", "Nov."], ["déc.", "Dez."]];
   var R = [
+    /* baromètre (9 déc. 2026) */
+    [/^\s*(Chute brutale de la pression|Pression en baisse rapide) (?:en ce moment|vers (\d+)h00)\s*$/, function (m, a, h) { return (a.indexOf("Chute") === 0 ? "Starker Druckabfall" : "Luftdruck fällt schnell") + (h ? " gegen " + h + " Uhr" : " im Moment"); }],
     [/^OK · tous mes amis \((\d+)\)$/, "OK · alle meine Freunde ($1)"], [/^OK · (\d+) amis?$/, function (m, n) { return "OK · " + n + (n === "1" ? " Freund" : " Freunde"); }], [/^OK · personne pour l'instant$/, "OK · noch niemand"],
     [/^tous mes amis \((\d+)\)$/, "alle meine Freunde ($1)"], [/^(\d+) amis$/, "$1 Freunde"], [/^(\S+) et (\S+)$/, "$1 und $2"],
     /* Sur l'eau (8 déc. 2026) */
