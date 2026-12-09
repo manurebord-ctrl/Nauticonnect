@@ -1797,3 +1797,4 @@ body:has(#v-ponton:not([hidden])){padding-bottom:calc(64px + env(safe-area-inset
 .cond.hasmap .cond-tx small{font-size:11.5px}
 .cond.hasmap .cond-map{width:128px;height:76px}
 .cond-wt{min-width:62px;padding:8px 10px}.cond-wt b{font-size:23px}
+.wa-hid{display:block;margin:14px auto 4px;font-size:14px}

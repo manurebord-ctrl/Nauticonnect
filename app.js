@@ -2081,7 +2081,16 @@ function renderThreads() {
   var W = $("rnThreads"); W.textContent = ""; var T = threads();
   var nb0 = el("button", "btn sm wa-newmsg", "+ Nouveau message"); nb0.type = "button"; nb0.style.margin = "4px 0 10px"; nb0.onclick = newMsgPicker; W.appendChild(nb0);
   var keys = Object.keys(T).sort(function (a, b) { var ua = unreadOf(a, T[a]) ? 1 : 0, ub = unreadOf(b, T[b]) ? 1 : 0; return ub - ua || ts(T[b][T[b].length - 1].t) - ts(T[a][T[a].length - 1].t); });
-  if (!keys.length) { W.appendChild(el("p", "mu wa-empty vide", "Pas encore de discussion privée. Touche « Nouveau message » pour écrire à un membre.")); return; }
+  /* discussions effacées de la liste par erreur : on peut les faire revenir (déc. 2026) */
+  var HID = {}; M.forEach(function (m) { var o = m.de === uid ? m.a : m.a === uid ? m.de : null; if (o && !isBl(o) && !T[o] && +ls("nc-clr-" + o)) HID[o] = 1; });
+  var hidK = Object.keys(HID);
+  function hidLink() {
+    if (!hidK.length) return;
+    var hl = el("button", "linkb wa-hid", "Discussions effacées (" + hidK.length + ") · Réafficher"); hl.type = "button";
+    hl.onclick = function () { Object.keys(HID).concat(Object.keys(T)).forEach(function (o) { try { localStorage.removeItem("nc-clr-" + o); } catch (e) {} }); toast("Discussions réaffichées"); renderThreads(); };
+    W.appendChild(hl);
+  }
+  if (!keys.length) { W.appendChild(el("p", "mu wa-empty vide", "Pas encore de discussion privée. Touche « Nouveau message » pour écrire à un membre.")); hidLink(); return; }
   keys.forEach(function (k) {
     var L = T[k], last = L[L.length - 1], n = unreadOf(k, L), it = el("button", "wa-it" + (n ? " unr" : ""));
     it.appendChild(avatar(k));
@@ -2092,6 +2101,7 @@ function renderThreads() {
     del.onclick = function () { ls("nc-clr-" + k, String(Date.now())); sw.classList.add("gone"); toast("Discussion effacée de votre liste"); setTimeout(renderThreads, 220); };
     sw.appendChild(del); sw.appendChild(it); swipeRow(sw, it); W.appendChild(sw);
   });
+  hidLink();
 }
 /* glisser une ligne vers la gauche pour faire apparaître « Effacer » (comme une boîte mail) ; appui long = pareil */
 var SWOPEN = null;
