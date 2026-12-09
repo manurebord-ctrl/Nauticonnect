@@ -2094,6 +2094,8 @@ function drawJoin() {
     sb.from("profils").upsert(d).then(function (r) { b.disabled = false; if (r.error) { m.textContent = "Enregistrement impossible, réessayez."; return; } noteOrigine(); P[uid] = Object.assign({}, P[uid], d); toast("Bienvenue à bord, " + ps + " !"); renderAll(); slBottom(true); });
   };
 }
+/* repère d'effacement : jamais avant le dernier message (l'horloge du téléphone peut retarder sur celle du serveur) */
+function clrStamp(o) { var mx = Date.now(); M.forEach(function (m) { if ((m.de === o && m.a === uid) || (m.a === o && m.de === uid)) mx = Math.max(mx, ts(m.t) + 1); }); return mx; }
 function renderThreads() {
   var W = $("rnThreads"); W.textContent = ""; var T = threads();
   var nb0 = el("button", "btn sm wa-newmsg", "+ Nouveau message"); nb0.type = "button"; nb0.style.margin = "4px 0 10px"; nb0.onclick = newMsgPicker; W.appendChild(nb0);
@@ -2115,7 +2117,7 @@ function renderThreads() {
     var rt = el("span", "wa-ir"); rt.appendChild(el("small", 0, listTime(last.t))); if (n) rt.appendChild(el("span", "wa-n", String(n))); it.appendChild(rt);
     it.onclick = function () { if (it.dataset.sw) return; openThread(k); };
     var sw = el("div", "wa-sw"), del = el("button", "wa-swdel", "Effacer"); del.type = "button";
-    del.onclick = function () { ls("nc-clr-" + k, String(Date.now())); sw.classList.add("gone"); toast("Discussion effacée de votre liste"); setTimeout(renderThreads, 220); };
+    del.onclick = function () { ls("nc-clr-" + k, String(clrStamp(k))); sw.classList.add("gone"); toast("Discussion effacée de votre liste"); setTimeout(renderThreads, 220); };
     sw.appendChild(del); sw.appendChild(it); swipeRow(sw, it); W.appendChild(sw);
   });
   hidLink();
@@ -6145,7 +6147,7 @@ $("pvMore").onclick = function (e) {
 function clearConv() {
   var k = openWith; if (!k) return;
   if (!confirm("Effacer cette discussion de votre téléphone ? L'autre personne la garde. Vos propres messages restent visibles chez elle.")) return;
-  ls("nc-clr-" + k, String(Date.now())); toast("Discussion effacée"); renderPonton();
+  ls("nc-clr-" + k, String(clrStamp(k))); toast("Discussion effacée"); renderPonton();
 };
 
 /* ================= MESSAGE DE BIENVENUE ÉPINGLÉ (salon) ================= */
