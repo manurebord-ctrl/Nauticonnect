@@ -15,6 +15,7 @@
   var D = {
     /* ajouts 9 déc. 2026 : baromètre */
     "Baromètre": "Barometer",
+    "Le baromètre de Météo vous prévient quand la pression chute d'un coup : souvent un coup de vent ou un orage qui arrive. Réglez l'alerte dans Profil › Notifications.": "Das Barometer unter Wetter warnt Sie, wenn der Luftdruck plötzlich fällt: oft kommt dann Sturmwind oder ein Gewitter. Stellen Sie die Warnung unter Profil › Benachrichtigungen ein.",
     "Alerte baromètre (chute de pression)": "Barometer-Warnung (Druckabfall)",
     "5 hPa en 3 h": "5 hPa in 3 Std.", "3 hPa en 3 h": "3 hPa in 3 Std.", "Plus tôt": "Früher",
     "En hiver, une baisse de 3 hPa arrive à chaque passage de front : vous recevrez plus souvent cette alerte.": "Im Winter fällt der Druck bei jeder Front um 3 hPa: Sie erhalten diese Warnung öfter.",
