@@ -1545,7 +1545,9 @@ var rnWas = false;
 function rnUI() {
   var m = rnMode(), o = $("rnOpen").checked, f = $("rnFr").checked, on = o || f, H = $("rnHisse"); if (!H || !$("rnModePub") || !$("rnHisseT")) return;
   $("rnModePub").classList.toggle("on", m === "pub"); $("rnModeAmi").classList.toggle("on", m === "ami");
-  $("rnHisseT").textContent = on ? "Je suis rentré" : m === "pub" || !rnFrIds().length ? "Rencontrer des amis" : "Me montrer à " + rnWho();
+  var selN = rnFrSel().length;
+  $("rnHisseT").textContent = on ? "Je suis rentré" : m === "pub" ? "Me montrer à tout le monde" : !rnFrIds().length ? "Rencontrer des amis" : !selN ? "Cochez au moins un ami" : "Me montrer à " + rnWho();
+  H.disabled = !on && m === "ami" && rnFrIds().length > 0 && !selN;
   H.classList.toggle("g", on); H.classList.toggle("down", on);
   $("rnUp").hidden = !on;
   if (on && $("rnProg")) { var n0 = Date.now(), fd0 = frDur(), pc = o ? 1 - (n0 - (+ls("nc-open-t") || n0)) / SHARE_MS : fd0 === -1 ? 1 : 1 - (n0 - (+ls("nc-fr-t") || n0)) / fd0; $("rnProg").style.width = Math.max(4, Math.min(100, pc * 100)) + "%"; }
@@ -1567,7 +1569,7 @@ function rnChips() {
 }
 function rnHoist() {
   var m = rnMode();
-  if (m === "ami" && rnFrIds().length && !rnFrSel().length) { rErr("Cochez au moins un ami (un seul suffit)."); return; }
+  if (m === "ami" && rnFrIds().length && !rnFrSel().length) { rErr(""); return; }
   if (!rPos() && navigator.geolocation) $("rnGps").onclick();
   rnSet($("rnOpen"), m === "pub"); rnSet($("rnFr"), m === "ami");
   if (!rPos() && watchId != null && !/amis/.test($("rnErr").textContent)) rErr("");
@@ -1617,15 +1619,30 @@ $("rnFr").onchange = function () {
 /* choisir les amis qui voient ma position (tous par défaut) */
 function frPick() {
   var B = $("rnFrPick"); if (!B) return; B.textContent = "";
-  var ids = rnFrIds();
-  B.hidden = rnMode() !== "ami"; if (B.hidden) return;
+  var ids = rnFrIds().slice().sort(function (a, b) { return norm(P[a].pseudo).localeCompare(norm(P[b].pseudo)); });
+  B.hidden = rnMode() !== "ami" || $("rnOpen").checked || $("rnFr").checked; if (B.hidden) return;
   if (!ids.length) { B.appendChild(el("div", "mu", "Ajoutez d'abord des amis dans l'onglet Amis.")); return; }
-  /* une seule ligne de résumé ; « Modifier » ouvre le volet de choix */
-  var sel = rnFrSel(), fd = frDur(), r = el("button", "rn-sum" + (sel.length ? "" : " none")); r.type = "button";
-  var t = el("span", "rn-sumt"); t.appendChild(el("small", 0, "Visible par"));
-  t.appendChild(el("b", 0, sel.length ? rnWho() : "personne pour l'instant"));
-  r.appendChild(t); r.appendChild(el("span", "rn-sumd", fd === -1 ? "sans limite" : fd > SHARE_MS ? "4 h" : "2 h"));
-  r.appendChild(el("span", "rn-sumb", "Modifier")); r.onclick = rnFrSheet; B.appendChild(r);
+  /* qui peut me voir : une pastille par ami, un toucher coche ou décoche (déc. 2026) */
+  var sel = rnFrSel();
+  B.appendChild(el("div", "rn-q", "Qui peut vous voir ?"));
+  var W = el("div", "rn-pk");
+  function save(pick) { ls("nc-fr-pour", pick.length === ids.length ? "" : JSON.stringify(pick)); rErr(""); push(); frPick(); stat(); }
+  if (ids.length > 1) { var all = el("button", "rn-pc" + (sel.length === ids.length ? " on" : ""), "Tous (" + ids.length + ")"); all.type = "button"; all.onclick = function () { save(sel.length === ids.length ? [] : ids.slice()); }; W.appendChild(all); }
+  ids.forEach(function (id) {
+    var on = sel.indexOf(id) >= 0, b = el("button", "rn-pc" + (on ? " on" : "")); b.type = "button";
+    b.appendChild(putPhoto(el("span", "av", initial(id)), id)); b.appendChild(document.createTextNode(P[id].pseudo));
+    b.onclick = function () { save(on ? sel.filter(function (k) { return k !== id; }) : sel.concat([id])); };
+    W.appendChild(b);
+  });
+  B.appendChild(W);
+  B.appendChild(el("div", "rn-q", "Pendant combien de temps ?"));
+  var D = el("div", "rn-pk"), fd = frDur();
+  [[SHARE_MS / 2, "1 h"], [SHARE_MS, "2 h"], [2 * SHARE_MS, "4 h"]].forEach(function (x) {
+    var b = el("button", "rn-pc" + (fd === x[0] ? " on" : ""), x[1]); b.type = "button";
+    b.onclick = function () { ls("nc-fr-dur", String(x[0])); ls("nc-fr-t", String(Date.now())); frPick(); stat(); };
+    D.appendChild(b);
+  });
+  B.appendChild(D);
 };
 /* volet « Qui me voit ? » : recherche, Tous / Aucun, une case par ami, durée */
 function rnFrSheet() {
@@ -1711,7 +1728,7 @@ function renderMembers() {
   Array.prototype.forEach.call(C.querySelectorAll("button"), function (b) { b.classList.toggle("on", b.dataset.f === mbF); });
   $("mbHead").textContent = words.length ? (res.length ? res.length + " résultat" + (res.length > 1 ? "s" : "") : "") : "Tous les membres (" + Object.keys(P).length + ")"; foldUI();
   $("mbHint").textContent = words.length && !res.length ? "Aucun plaisancier trouvé. Essayez un prénom, un bateau ou un port (ex. « bouveret », « voilier »)."
-    : !words.length && !res.length ? (mbF === "port" ? (my.port ? "Personne d'autre à " + my.port + " pour l'instant." : "Indiquez votre port d'attache dans votre profil.") : mbF === "eau" ? "Personne sur l'eau en ce moment. Touche « Rencontrer des amis » !" : "Pas encore d'autres membres.") : "";
+    : !words.length && !res.length ? (mbF === "port" ? (my.port ? "Personne d'autre à " + my.port + " pour l'instant." : "Indiquez votre port d'attache dans votre profil.") : mbF === "eau" ? "Personne sur l'eau en ce moment. Montre-toi avec le gros bouton jaune !" : "Pas encore d'autres membres.") : "";
   var mbV = !words.length && !res.length && mbF === "eau"; $("mbHint").classList.toggle("vide", mbV); $("mbHint").style.margin = mbV ? "" : "4px 2px";
   var max = mbMore || words.length ? 60 : 15;
   res.slice(0, max).forEach(function (id) { L.appendChild(memberRow(id)); });
@@ -2221,7 +2238,7 @@ function renderPonton() {
       Fr.appendChild(memberCard(id, ex)); });
     if ($("rnFrH")) $("rnFrH").hidden = !Fr.firstChild;
     var Lo = $("rnOpenList"); Lo.textContent = ""; if ($("rnOpenH")) $("rnOpenH").hidden = !openOthers().length; /* vide : le marin parle seul, sans titre */ openOthers().sort(function (a, b) { return ts(b.maj) - ts(a.maj); }).forEach(function (x) { Lo.appendChild(personCard(x.id, x)); });
-    if (!Lo.firstChild) Lo.appendChild(el("p", "mu vide", $("rnOpen").checked || $("rnFr").checked ? "Tu es sur la carte ! Personne d'autre sur l'eau pour l'instant." : "Personne sur l'eau en ce moment. Touche « Rencontrer des amis » !"));
+    if (!Lo.firstChild) Lo.appendChild(el("p", "mu vide", $("rnOpen").checked || $("rnFr").checked ? "Tu es sur la carte ! Personne d'autre sur l'eau pour l'instant." : "Personne sur l'eau en ce moment. Montre-toi avec le gros bouton jaune !"));
   }
 }
 

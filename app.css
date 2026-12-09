@@ -1798,3 +1798,10 @@ body:has(#v-ponton:not([hidden])){padding-bottom:calc(64px + env(safe-area-inset
 .cond.hasmap .cond-map{width:128px;height:76px}
 .cond-wt{min-width:62px;padding:8px 10px}.cond-wt b{font-size:23px}
 .wa-hid{display:block;margin:14px auto 4px;font-size:14px}
+/* Sur l'eau : choix des amis et de la durée en pastilles (déc. 2026) */
+.rn-frp{margin:2px 0 12px}.rn-q{color:#fff;font-weight:700;font-size:15px;margin:10px 0 8px}
+.rn-pk{display:flex;flex-wrap:wrap;gap:8px}
+.rn-pc{display:inline-flex;align-items:center;gap:7px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:6px 13px;font:700 14px var(--fb);cursor:pointer}
+.rn-pc .av{width:26px;height:26px;font-size:12px;margin:-2px 0 -2px -7px}
+.rn-pc.on{background:#fff;color:#0a2740;border-color:#fff}
+.rn-hisse:disabled{opacity:.55;filter:grayscale(.4)}
