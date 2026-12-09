@@ -4030,10 +4030,21 @@ function evPhUp(f) { return shrink(f, 1600).then(function (bl) { var p = uid + "
 function evPhDel(p) { if (p) sb.storage.from("photos").remove([p]); }
 function evSet(id, st) { var ev0 = EV.filter(function (x) { return x.id === id; })[0], up = { statut: st }; if (st === "refuse" && ev0 && ev0.photo) up.photo = ""; sb.from("evenements").update(up).eq("id", id).then(function (r) { if (r.error) toast("Action impossible."); else { if (up.photo === "") evPhDel(ev0.photo); toast(st === "publie" ? "Événement publié" : "Événement refusé"); load("evenements"); } }); }
 function payBox() { var w = $("evPay"); if (w) { w.textContent = ""; w.style.display = "none"; } }
+/* zones (Valais d'abord) : filtre de la liste ; tri par date, les événements en cours ou les plus proches en haut */
+var EVZ = [["valais", "Valais"], ["vaud", "Vaud"], ["geneve", "Genève"], ["france", "France"]], evZone = "";
+function evKey(e, d) { return (e.debut < d ? d : e.debut) + e.fin; }
 function renderEvents() {
   var d = today(), L = $("evList"); L.textContent = "";
-  var pub = EV.filter(function (e) { return e.statut === "publie" && e.fin >= d; });
-  pub.forEach(function (e) { L.appendChild(evCard(e)); });
+  var pub = EV.filter(function (e) { return e.statut === "publie" && e.fin >= d; }).sort(function (a, b) { return evKey(a, d) < evKey(b, d) ? -1 : evKey(a, d) > evKey(b, d) ? 1 : 0; });
+  var zs = EVZ.filter(function (z) { return pub.some(function (e) { return e.zone === z[0]; }); });
+  if (evZone && !zs.some(function (z) { return z[0] === evZone; })) evZone = "";
+  if (zs.length > 1) {
+    var C = el("div", "chips evz");
+    [["", "Tous"]].concat(zs).forEach(function (z) { var bt = el("button", z[0] === evZone ? "on" : "", z[1]); bt.type = "button"; bt.onclick = function () { evZone = z[0]; renderEvents(); }; C.appendChild(bt); });
+    L.appendChild(C);
+  }
+  var vis = pub.filter(function (e) { return !evZone || e.zone === evZone; });
+  vis.forEach(function (e) { L.appendChild(evCard(e)); });
   if (!pub.length) L.appendChild(el("p", "mu vide", "Aucun événement à venir pour l'instant."));
   var M = $("evMine"); M.textContent = "";
   EV.filter(function (e) { return uid && e.auteur === uid && e.statut !== "publie"; }).forEach(function (e) { M.appendChild(evCard(e)); });
@@ -4062,8 +4073,9 @@ if ($("evPhIn")) $("evPhIn").onchange = function () { var f = this.files && this
 if ($("evPhRm")) $("evPhRm").onclick = function () { evPh = null; $("evPhV").hidden = true; $("evPhRm").hidden = true; $("evPhIn").value = ""; };
 $("evSv").onclick = function () {
   evMsg(); if (!memberOk($("evMsg"), "Pour publier un événement, créez votre compte gratuit.")) return;
-  var d = { titre: $("evTi").value.trim(), lieu: $("evLi").value.trim(), debut: $("evD1").value, fin: $("evD2").value || $("evD1").value, heure: $("evHe").value.trim(), descr: $("evDs").value.trim(), site: $("evSi").value.trim(), contact: $("evCt").value.trim() };
+  var d = { titre: $("evTi").value.trim(), lieu: $("evLi").value.trim(), zone: $("evZo").value, debut: $("evD1").value, fin: $("evD2").value || $("evD1").value, heure: $("evHe").value.trim(), descr: $("evDs").value.trim(), site: $("evSi").value.trim(), contact: $("evCt").value.trim() };
   if (d.titre.length < 3 || d.lieu.length < 2) { evMsg("Indiquez le nom de l'événement et le lieu."); return; }
+  if (!d.zone) { evMsg("Choisissez la région."); return; }
   if (!d.debut) { evMsg("Choisissez la date."); return; }
   if (d.debut < today()) { evMsg("La date est déjà passée."); return; }
   if (d.fin < d.debut) { evMsg("La date de fin est avant la date de début."); return; }
@@ -4074,7 +4086,7 @@ $("evSv").onclick = function () {
   (evPh && real() ? evPhUp(evPh) : Promise.resolve("")).then(function (p) { if (p) d.photo = p; return sb.from("evenements").insert(d).then(function (r) { if (r.error && p) evPhDel(p); return r; }); }).then(function (r) {
     if (r.error) { evMsg("Envoi impossible : " + r.error.message); return; }
     evPh = null; if ($("evPhIn")) { $("evPhIn").value = ""; $("evPhV").hidden = true; $("evPhRm").hidden = true; }
-    ["evTi", "evLi", "evD1", "evD2", "evHe", "evDs", "evSi", "evCt"].forEach(function (k) { $(k).value = ""; });
+    ["evTi", "evLi", "evZo", "evD1", "evD2", "evHe", "evDs", "evSi", "evCt"].forEach(function (k) { $(k).value = ""; });
     $("evForm").hidden = true; load("evenements");
     toast(isAdmin ? "Événement publié" : "Merci ! Votre événement sera publié après vérification.");
     setTimeout(function () { var h = $("evMineH"); if (h && !h.hidden) h.scrollIntoView({ behavior: "smooth" }); }, 600);

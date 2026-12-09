@@ -13,6 +13,10 @@
 
   /* textes exacts */
   var D = {
+    /* ajouts 9 déc. 2026 : région des événements */
+    "Région": "Region",
+    "Choisir…": "Wählen…",
+    "Choisissez la région.": "Wählen Sie die Region.",
     /* ajouts 8 déc. 2026 : alertes = prévisions, pas les feux officiels */
     "Prévision Nauticonnect. Sur le lac, ce sont les feux d'avis de tempête qui font foi.": "Prognose von Nauticonnect. Auf dem See gelten immer die Sturmwarnleuchten.",
     "Pas de vent fort prévu": "Kein starker Wind erwartet",
