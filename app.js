@@ -2177,7 +2177,7 @@ function renderAmis() {
   var O = $("amOn"); O.textContent = ""; on.forEach(function (id) { O.appendChild(friendRow(id)); }); $("amOnH").hidden = !on.length;
   var L = $("amList"); L.textContent = ""; off.forEach(function (id) { L.appendChild(friendRow(id)); });
   $("amAllH").textContent = (on.length ? "Mes autres amis" : "Mes amis") + (off.length ? " (" + off.length + ")" : ""); $("amAllH").hidden = !!on.length && !off.length; foldUI();
-  if (!ids.length) L.appendChild(el("p", "mu", "Pas encore d'amis. Cherchez un plaisancier dans la barre en haut (prénom, bateau ou port), puis touchez « Ajouter en ami »."));
+  if (!ids.length) L.appendChild(el("p", "mu vide", "Pas encore d'amis à bord ? Cherche un plaisancier dans la barre en haut (prénom, bateau ou port), puis touche « Ajouter en ami »."));
   var S = $("amSent"); S.textContent = "";
   pendingOut().forEach(function (id) { if (!P[id]) return; var r = el("div", "wa-it"); r.appendChild(avatar(id)); var m = el("span", "wa-im"); m.appendChild(el("b", 0, P[id].pseudo)); m.appendChild(el("span", "wa-pv", "En attente de réponse")); r.appendChild(m);
     var c = el("button", "btn g sm", "Annuler"); c.onclick = function () { c.disabled = true; befriend(id); }; r.appendChild(c); S.appendChild(r); });
@@ -2672,7 +2672,7 @@ $("mAdd").onclick = function () { pickPhoto("meteo-" + $("mZone").value, "Zone :
 function renderMeteoFeed() {
   var F = $("mFeed"); F.textContent = ""; var lim = Date.now() - 48 * 36e5;
   var ps = PH.filter(function (p) { return p.k.indexOf("meteo-") === 0 && pub(p) && ts(p.t) > lim; }).slice(0, 15);
-  if (!ps.length) { F.appendChild(el("p", "mu", "Pas encore de photo récente. Partagez la première !")); return; }
+  if (!ps.length) { F.appendChild(el("p", "mu vide", "Personne n'a encore photographié le lac aujourd'hui. Partage la première photo !")); return; }
   ps.forEach(function (p) {
     var zi = +p.k.slice(8), zn = MZ[zi] || "Léman", c = el("div", "feed"), im = el("img"); im.loading = "lazy"; im.alt = p.c || "État du lac"; im.src = photoUrl(p.chemin); c.appendChild(im);
     var d = el("div"); d.appendChild(el("b", 0, zn)); if (p.c) d.appendChild(el("div", 0, p.c)); d.appendChild(el("span", "mu", nameOf(p.auteur) + " · " + ago(p.t))); c.appendChild(d);
@@ -6393,9 +6393,9 @@ function renderCarnet() {
   var shown = isPremium() ? mine : mine.slice(0, 5);
   shown.forEach(function (x) { M.appendChild(ckCard(x)); });
   if (shown.length < mine.length) M.appendChild(el("div", "note", "Vos " + (mine.length - shown.length) + " sorties plus anciennes sont gardées : elles sont visibles avec Nauticonnect+."));
-  if (!mine.length) M.appendChild(el("p", "mu", "Aucune sortie enregistrée. Touchez « Démarrer ma sortie » en larguant les amarres !"));
+  if (!mine.length) M.appendChild(el("p", "mu vide", "Ton carnet est encore vierge. Touche « Démarrer ma sortie » en larguant les amarres !"));
   pub.slice(0, 20).forEach(function (x) { U.appendChild(ckCard(x)); });
-  if (!pub.length) U.appendChild(el("p", "mu", "Aucune sortie partagée pour l'instant."));
+  if (!pub.length) U.appendChild(el("p", "mu vide", "Personne n'a encore partagé de sortie. Montre la tienne aux autres !"));
 }
 /* bandeau vert dans le salon : sorties partagées dans les dernières 24 h */
 function ckBanners(box) {

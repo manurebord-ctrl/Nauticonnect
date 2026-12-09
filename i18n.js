@@ -290,6 +290,10 @@
     "Autre (SMS, e-mail…)": "Andere (SMS, E-Mail…)",
     "Ou faites scanner ce code avec l'appareil photo du téléphone. Ça marche sur Android et sur iPhone.": "Oder lassen Sie diesen Code mit der Handykamera scannen. Funktioniert auf Android und iPhone.",
     /* ajouts nov. 2026 */
+    "Pas encore d'amis à bord ? Cherche un plaisancier dans la barre en haut (prénom, bateau ou port), puis touche « Ajouter en ami ».": "Noch keine Freunde an Bord? Suche oben einen Bootsfahrer (Vorname, Boot oder Hafen) und tippe auf « Als Freund hinzufügen ».",
+    "Personne n'a encore photographié le lac aujourd'hui. Partage la première photo !": "Heute hat noch niemand den See fotografiert. Teile das erste Foto!",
+    "Ton carnet est encore vierge. Touche « Démarrer ma sortie » en larguant les amarres !": "Dein Logbuch ist noch leer. Tippe beim Ablegen auf « Meine Ausfahrt starten »!",
+    "Personne n'a encore partagé de sortie. Montre la tienne aux autres !": "Noch niemand hat eine Ausfahrt geteilt. Zeig den anderen deine!",
     "Discussions réaffichées": "Unterhaltungen wieder angezeigt",
     "Dernière étape : entrez le code reçu par e-mail": "Letzter Schritt: Geben Sie den per E-Mail erhaltenen Code ein",
     "Nous venons d'envoyer un code à 6 chiffres à votre adresse. Pas reçu ? Regardez dans les indésirables (spams).": "Wir haben Ihnen soeben einen 6-stelligen Code gesendet. Nicht erhalten? Schauen Sie im Spam-Ordner nach.",
