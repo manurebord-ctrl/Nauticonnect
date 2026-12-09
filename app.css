@@ -1805,3 +1805,4 @@ body:has(#v-ponton:not([hidden])){padding-bottom:calc(64px + env(safe-area-inset
 .rn-pc .av{width:26px;height:26px;font-size:12px;margin:-2px 0 -2px -7px}
 .rn-pc.on{background:#fff;color:#0a2740;border-color:#fff}
 .rn-hisse:disabled{opacity:.55;filter:grayscale(.4)}
+.toast-undo{margin-left:12px;background:none;border:0;color:#F2C335;font:800 14px var(--fb);text-transform:uppercase;letter-spacing:.3px;pointer-events:auto;cursor:pointer}#toastEl{pointer-events:auto}

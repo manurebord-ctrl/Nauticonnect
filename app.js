@@ -29,6 +29,8 @@ function iso(msAgo) { return new Date(Date.now() - msAgo).toISOString(); }
 function nowIso() { return new Date().toISOString(); }
 function norm(s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
 var toastT = null;
+/* message avec bouton « Annuler » (6 s) */
+function undoToast(t, fn) { var d = $("toastEl"); toast(t, 6000); d = $("toastEl"); var b = el("button", "toast-undo", "Annuler"); b.type = "button"; b.onclick = function () { d.hidden = true; fn(); }; d.appendChild(b); }
 function toast(t, ms) { var d = $("toastEl"); if (!d) { d = el("div", "toast"); d.id = "toastEl"; document.body.appendChild(d); } d.textContent = t; d.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { d.hidden = true; }, ms || 2800); }
 
 /* ---------------- connexion à Supabase ---------------- */
@@ -72,7 +74,7 @@ var Q = {
   ouverts: function () { return sb.from("ouverts").select("*").gte("maj", iso(2 * 36e5)); },
   likes: function () { return sb.from("salon_likes").select("salon_id,uid,emoji").limit(5000); },
   salon: function () { return sb.from("salon").select("*").order("t", { ascending: false }).limit(200); },
-  messages: function () { return uid ? sb.from("messages").select("*").gte("t", iso(7 * 864e5)).order("t").limit(800) : null; },
+  messages: function () { return uid ? sb.from("messages").select("*").order("t", { ascending: false }).limit(3000) : null; }, /* tout l'historique (avant : 7 jours seulement, les vieilles discussions disparaissaient) */
   avis: function () { return sb.from("avis").select("*").order("t", { ascending: false }).limit(300); },
   votes: function () { return sb.from("votes").select("*").limit(5000); },
   places: function () { return sb.from("places").select("*").gte("t", iso(12 * 36e5)); },
@@ -112,7 +114,7 @@ function store(t, rows) {
   rows = rows || [];
   if (t === "blocages") { BL = rows.map(function (r) { return r.bloque; }); return; }
   if (t === "profils") { var o = {}; rows.forEach(function (r) { o[r.id] = r; }); P = o; }
-  else if (t === "alertes") { sosCheck(rows); A = rows; } else if (t === "ouverts") O = rows; else if (t === "messages") M = rows; else if (t === "salon") SL = rows.slice().reverse(); else if (t === "likes") LK = rows;
+  else if (t === "alertes") { sosCheck(rows); A = rows; } else if (t === "ouverts") O = rows; else if (t === "messages") M = rows.slice().reverse(); else if (t === "salon") SL = rows.slice().reverse(); else if (t === "likes") LK = rows;
   else if (t === "avis") AV = rows; else if (t === "votes") VO = rows; else if (t === "places") PL = rows; else if (t === "avis_ports") APO = rows; else if (t === "carbu") CB = rows; else if (t === "misealeau") MW = rows; else if (t === "carnet") CK = rows;
   else if (t === "meteo_obs") { MO = rows; if (cur() === "loueur" && typeof lrWxDraw === "function") lrWxDraw(); }
   else if (t === "restos") RU = rows; else if (t === "epaves") EP = rows; else if (t === "annonces") AN = rows; else if (t === "locations") { LO = rows; if (LOUEUR && typeof lrFleetDraw === "function") lrFleetDraw(); }
@@ -2117,7 +2119,7 @@ function renderThreads() {
     var rt = el("span", "wa-ir"); rt.appendChild(el("small", 0, listTime(last.t))); if (n) rt.appendChild(el("span", "wa-n", String(n))); it.appendChild(rt);
     it.onclick = function () { if (it.dataset.sw) return; openThread(k); };
     var sw = el("div", "wa-sw"), del = el("button", "wa-swdel", "Effacer"); del.type = "button";
-    del.onclick = function () { ls("nc-clr-" + k, String(clrStamp(k))); sw.classList.add("gone"); toast("Discussion effacée de votre liste"); setTimeout(renderThreads, 220); };
+    del.onclick = function () { var old = ls("nc-clr-" + k); ls("nc-clr-" + k, String(clrStamp(k))); sw.classList.add("gone"); undoToast("Discussion effacée", function () { if (old) ls("nc-clr-" + k, old); else try { localStorage.removeItem("nc-clr-" + k); } catch (e) {} renderThreads(); }); setTimeout(renderThreads, 220); };
     sw.appendChild(del); sw.appendChild(it); swipeRow(sw, it); W.appendChild(sw);
   });
   hidLink();
@@ -2129,10 +2131,10 @@ function swipeRow(row, it) {
   function set(v, anim) { it.style.transition = anim ? "transform .2s" : "none"; it.style.transform = v ? "translateX(" + v + "px)" : ""; if (v) row.classList.add("sw-on"); else setTimeout(function () { if (!it.style.transform) row.classList.remove("sw-on"); }, anim ? 220 : 0); }
   function open() { if (SWOPEN && SWOPEN !== close) SWOPEN(); set(-W, true); it.dataset.sw = "1"; SWOPEN = close; }
   function close() { set(0, true); setTimeout(function () { delete it.dataset.sw; }, 50); if (SWOPEN === close) SWOPEN = null; }
-  it.addEventListener("touchstart", function (e) { var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; drag = false; clearTimeout(lp); lp = setTimeout(function () { if (!drag) { open(); try { navigator.vibrate && navigator.vibrate(15); } catch (er) {} } }, 550); }, { passive: true });
+  it.addEventListener("touchstart", function (e) { var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; drag = false; clearTimeout(lp);  }, { passive: true });
   it.addEventListener("touchmove", function (e) { var t = e.touches[0], mx = t.clientX - x0, my = t.clientY - y0; if (!drag && Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my)) { drag = true; clearTimeout(lp); } if (Math.abs(my) > 10 && !drag) clearTimeout(lp); if (!drag) return; var base = it.dataset.sw ? -W : 0; dx = Math.max(-W - 30, Math.min(0, base + mx)); set(dx, false); }, { passive: true });
   it.addEventListener("touchend", function () { clearTimeout(lp); if (!drag) return; if (dx < -W / 2) open(); else close(); });
-  it.addEventListener("contextmenu", function (e) { e.preventDefault(); open(); });
+  it.addEventListener("contextmenu", function (e) { e.preventDefault(); });
   it.addEventListener("click", function (e) { if (it.dataset.sw) { e.stopImmediatePropagation(); close(); } }, true);
 }
 document.addEventListener("touchstart", function (e) { if (SWOPEN && !e.target.closest(".wa-sw")) SWOPEN(); }, { passive: true });
