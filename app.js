@@ -2814,19 +2814,17 @@ function baroRender() {
   /* courbe : 24 h passées (trait plein) puis 12 h de prévision (pointillé) */
   var P = BARO.p, n = P.length, mn = 1e9, mx = -1e9; P.forEach(function (x) { if (x != null) { mn = Math.min(mn, x); mx = Math.max(mx, x); } });
   if (mx - mn < 6) { var m = (mx + mn) / 2; mn = m - 3; mx = m + 3; }
-  var W = 300, H = 70, X = function (i) { return (i / (n - 1) * W).toFixed(1); }, Y = function (x) { return (6 + (mx - x) / (mx - mn) * (H - 12)).toFixed(1); };
+  var W = 300, H = 40, X = function (i) { return (i / (n - 1) * W).toFixed(1); }, Y = function (x) { return (4 + (mx - x) / (mx - mn) * (H - 8)).toFixed(1); };
   var s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", "0 0 " + W + " " + H); s.setAttribute("class", "baro-c"); s.setAttribute("role", "img"); s.setAttribute("aria-label", "Courbe de la pression sur 36 heures");
   var past = [], fut = []; P.forEach(function (x, i) { if (x == null) return; var pt = X(i) + "," + Y(x); if (i <= b.i0) past.push(pt); if (i >= b.i0) fut.push(pt); });
   if (b.al) svgEl("rect", { x: X(b.al.j - 3), y: 0, width: Math.max(4, X(b.al.j) - X(b.al.j - 3)), height: H, class: "baro-z" }, s);
   svgEl("polyline", { points: past.join(" "), class: "baro-l" }, s);
   svgEl("polyline", { points: fut.join(" "), class: "baro-l f" }, s);
   svgEl("line", { x1: X(b.i0), x2: X(b.i0), y1: 0, y2: H, class: "baro-n" }, s);
-  svgEl("circle", { cx: X(b.i0), cy: Y(b.now), r: 4, class: "baro-d" }, s);
+  svgEl("circle", { cx: X(b.i0), cy: Y(b.now), r: 3.5, class: "baro-d" }, s);
   c.appendChild(s);
   var lg = el("div", "baro-lg"); lg.appendChild(el("span", 0, "Hier")); var lm = el("span", "baro-m", "Maintenant"); lm.style.left = (b.i0 / (n - 1) * 100).toFixed(1) + "%"; lg.appendChild(lm); lg.appendChild(el("span", 0, "+12 h")); c.appendChild(lg);
-  if (b.al) { var a = baroAlert(); c.appendChild(el("b", "baro-at", a.t)); c.appendChild(el("div", "mu", a.d)); }
-  else c.appendChild(el("div", "mu", "Pas de chute rapide de la pression prévue dans les 12 prochaines heures."));
-  c.appendChild(el("div", "wx-off", "Prévision Nauticonnect. Une chute de 3 hPa en 3 h est un signal d'alerte, 5 hPa une chute brutale."));
+  if (b.al) { var a = baroAlert(); c.appendChild(el("b", "baro-at", a.t)); c.appendChild(el("div", "mu", a.d)); c.appendChild(el("div", "wx-off", "Prévision Nauticonnect. Une chute de 3 hPa en 3 h est un signal d'alerte, 5 hPa une chute brutale.")); }
   B.appendChild(c);
 }
 /* valeur d'une balise à l'échéance h (0 = maintenant, sinon +h heures) */
@@ -3788,14 +3786,18 @@ function notifUI() {
   $("nfState").textContent = !pushOk ? "Pas disponible sur ce navigateur. Installez l'appli sur l'écran d'accueil (Chrome)." : den ? "Bloquées sur ce téléphone. " + notifHelp() : on ? "Activées sur ce téléphone." : "Désactivées.";
   if ($("nfSum")) $("nfSum").textContent = on ? "Activées" : den ? "Bloquées" : "Désactivées";
   $("nfOn").hidden = on || !pushOk || den; $("nfPrefs").hidden = !on;
-  if (on) { $("nfMsg").checked = myAbo.msg; $("nfSos").checked = myAbo.sos; $("nfVent").checked = myAbo.vent; $("nfAstuce").checked = myAbo.astuce !== false; }
+  if (on) { $("nfMsg").checked = myAbo.msg; $("nfSos").checked = myAbo.sos; $("nfVent").checked = myAbo.vent; $("nfAstuce").checked = myAbo.astuce !== false; $("nfBaro").checked = myAbo.baro !== false; baroSegUI(); }
   /* accueil : rappel tant que les notifications sont coupées (le « Plus tard » ne vaut que 7 jours), aide si elles sont bloquées */
   var ask = $("notifAsk"), later = +ls("nc-notif-later") || 0; ask.hidden = !(pushOk && me() && !on && (den || Date.now() - later > 7 * 864e5));
   if (!ask.hidden) { $("notifAskGo").textContent = den ? "Comment les débloquer" : "Activer les notifications"; $("notifAskT").textContent = den ? "Notifications bloquées : pas d'alerte SOS" : "Sans notifications, pas d'alerte SOS"; $("notifAskNo").hidden = den; }
   if ($("waNotif")) $("waNotif").hidden = !(pushOk && me() && !on && !den);
   renderVd();
 }
-["nfMsg", "nfSos", "nfVent", "nfAstuce"].forEach(function (id) { $(id).onchange = function () { if (!mySub) return; pushSave(mySub, { msg: $("nfMsg").checked, sos: $("nfSos").checked, vent: $("nfVent").checked, astuce: $("nfAstuce").checked }).then(function () { toast("Préférences enregistrées"); }); }; });
+function nfPrefs() { return { msg: $("nfMsg").checked, sos: $("nfSos").checked, vent: $("nfVent").checked, astuce: $("nfAstuce").checked, baro: $("nfBaro").checked, baro_seuil: (myAbo && myAbo.baro_seuil) === 3 ? 3 : 5 }; }
+["nfMsg", "nfSos", "nfVent", "nfAstuce", "nfBaro"].forEach(function (id) { $(id).onchange = function () { if (!mySub) return; baroSegUI(); pushSave(mySub, nfPrefs()).then(function () { toast("Préférences enregistrées"); }); }; });
+/* baromètre (9 déc. 2026) : seuil de la notification, 5 hPa (chute brutale, par défaut) ou 3 hPa (plus tôt) */
+function baroSegUI() { var on = $("nfBaro").checked, v = (myAbo && myAbo.baro_seuil) === 3 ? 3 : 5; $("nfBaroBox").hidden = !on; Array.prototype.forEach.call(document.querySelectorAll("#nfBaroBox [data-s]"), function (b) { b.classList.toggle("on", +b.dataset.s === v); }); $("nfBaroW").hidden = v !== 3; }
+Array.prototype.forEach.call(document.querySelectorAll("#nfBaroBox [data-s]"), function (b) { b.onclick = function () { if (!mySub) return; var o = nfPrefs(); o.baro_seuil = +b.dataset.s; pushSave(mySub, o).then(function () { toast(o.baro_seuil === 3 ? "Alerte baromètre : dès 3 hPa en 3 h" : "Alerte baromètre : chute brutale seulement"); }); }; });
 $("nfOn").onclick = function () { pushEnable(); }; $("notifAskGo").onclick = function () { if (window.Notification && Notification.permission === "denied") toast(notifHelp(), 15000); else pushEnable(); }; $("waNotifGo").onclick = function () { pushEnable(); };
 $("notifAskNo").onclick = function () { ls("nc-notif-later", String(Date.now())); $("notifAsk").hidden = true; };
 $("nfOff").onclick = function () { ls("nc-push-off", "1"); pushDisable().then(function () { toast("Notifications désactivées"); }); };

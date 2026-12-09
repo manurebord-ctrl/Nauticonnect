@@ -15,6 +15,10 @@
   var D = {
     /* ajouts 9 déc. 2026 : baromètre */
     "Baromètre": "Barometer",
+    "Alerte baromètre (chute de pression)": "Barometer-Warnung (Druckabfall)",
+    "5 hPa en 3 h": "5 hPa in 3 Std.", "3 hPa en 3 h": "3 hPa in 3 Std.", "Plus tôt": "Früher",
+    "En hiver, une baisse de 3 hPa arrive à chaque passage de front : vous recevrez plus souvent cette alerte.": "Im Winter fällt der Druck bei jeder Front um 3 hPa: Sie erhalten diese Warnung öfter.",
+    "Alerte baromètre : dès 3 hPa en 3 h": "Barometer-Warnung: ab 3 hPa in 3 Std.", "Alerte baromètre : chute brutale seulement": "Barometer-Warnung: nur bei starkem Abfall",
     "Chute brutale": "Starker Abfall", "Baisse rapide": "Schneller Abfall", "En baisse": "Fallend", "Stable": "Stabil", "En hausse": "Steigend", "Hausse rapide": "Schneller Anstieg",
     "Pas de chute rapide de la pression prévue dans les 12 prochaines heures.": "Kein schneller Druckabfall in den nächsten 12 Stunden erwartet.",
     "Prévision Nauticonnect. Une chute de 3 hPa en 3 h est un signal d'alerte, 5 hPa une chute brutale.": "Prognose von Nauticonnect. Ein Abfall von 3 hPa in 3 Std. ist ein Warnsignal, 5 hPa ein starker Abfall.",

@@ -1807,17 +1807,23 @@ body:has(#v-ponton:not([hidden])){padding-bottom:calc(64px + env(safe-area-inset
 .rn-hisse:disabled{opacity:.55;filter:grayscale(.4)}
 .toast-undo{margin-left:12px;background:none;border:0;color:#F2C335;font:800 14px var(--fb);text-transform:uppercase;letter-spacing:.3px;pointer-events:auto;cursor:pointer}#toastEl{pointer-events:auto}
 
-/* baromètre (9 déc. 2026) */
-.baro{border-left:5px solid var(--ok)}.baro.or{border-left-color:var(--or)}.baro.red{border-left-color:var(--red)}
-.baro-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.baro-v b{font-size:36px;font-weight:800;line-height:1}.baro-v span{font-size:14px;color:var(--mu);margin-left:6px;font-weight:600}
-.baro-r{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}.baro-r .mu{font-size:13px}
-.baro-tr{font-size:14px;font-weight:700;padding:3px 10px;border-radius:10px}
+/* baromètre (9 déc. 2026), version compacte : pas de bordure verte, bordure seulement en cas d'alerte */
+.baro{padding:12px 14px}.baro.or{border-left:5px solid var(--or)}.baro.red{border-left:5px solid var(--red)}
+.baro-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.baro-v b{font-size:24px;font-weight:800;line-height:1}.baro-v span{font-size:13px;color:var(--mu);margin-left:4px;font-weight:600}
+.baro-r{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:2px}.baro-r .mu{font-size:12px}
+.baro-tr{font-size:13px;font-weight:700;padding:2px 9px;border-radius:10px}
 .baro-tr.ok{background:#E3F4EA;color:#1F6B3A}.baro-tr.mid{background:#EAF2F8;color:#0b5a85}.baro-tr.or{background:#FFF3D6;color:#8A5A00}.baro-tr.red{background:#FDE4E1;color:#A2281A}
-.baro-c{display:block;width:100%;height:70px;margin:12px 0 2px;overflow:visible}
-.baro-l{fill:none;stroke:var(--ac);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.baro-l.f{stroke-dasharray:5 5;opacity:.8}
-.baro-n{stroke:var(--bd);stroke-width:1.5}.baro-d{fill:var(--ac);stroke:var(--card);stroke-width:2}
+.baro-c{display:block;width:100%;height:40px;margin:8px 0 2px;overflow:visible}
+.baro-l{fill:none;stroke:var(--ac);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.baro-l.f{stroke-dasharray:4 4;opacity:.8}
+.baro-n{stroke:var(--bd);stroke-width:1.2}.baro-d{fill:var(--ac);stroke:var(--card);stroke-width:2}
 .baro-z{fill:var(--red);opacity:.12}.baro.or .baro-z{fill:var(--or);opacity:.15}
-.baro-lg{position:relative;display:flex;justify-content:space-between;font-size:12px;color:var(--mu);margin-bottom:8px}
-.baro-at{display:block;font-size:16px;margin:4px 0 2px}
+.baro-lg{position:relative;display:flex;justify-content:space-between;font-size:11px;color:var(--mu);height:14px}
 .baro-m{position:absolute;top:0;transform:translateX(-50%);font-weight:600;color:var(--tx)}
+.baro-at{display:block;font-size:15px;margin:8px 0 2px}
+.wxal.ok{border-left:0}
+.baro-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 6px 28px}
+.baro-seg button{border:2px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:10px 8px;font:inherit;font-weight:700;font-size:14px}
+.baro-seg button small{display:block;font-weight:500;font-size:12px;color:var(--mu);margin-top:2px}
+.baro-seg button.on{border-color:var(--ac);background:var(--sky)}
+.baro-warn{margin:0 0 6px 28px;font-size:13px}
