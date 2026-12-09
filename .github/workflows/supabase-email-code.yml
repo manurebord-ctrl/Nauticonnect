@@ -1,0 +1,30 @@
+name: Supabase - activer le code e-mail a l'inscription
+
+on:
+  workflow_dispatch:
+
+jobs:
+  regler:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verifier le jeton
+        env:
+          TOK: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          if [ -z "$TOK" ]; then echo "::error::Secret SUPABASE_ACCESS_TOKEN manquant dans GitHub (Settings > Secrets > Actions)."; exit 1; fi
+      - name: Appliquer les reglages (modele d'e-mail + Confirm email)
+        env:
+          TOK: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          cat > body.json <<'JSON'
+          {
+            "mailer_subjects_confirmation": "Votre code Nauticonnect",
+            "mailer_templates_confirmation_content": "<h2>Bienvenue sur Nauticonnect</h2><p>Votre code d'activation :</p><h1 style=\"letter-spacing:6px\">{{ .Token }}</h1><p>Tapez-le dans l'appli pour activer votre compte.</p><p style=\"color:#888;font-size:12px\">Vous n'avez rien demand&eacute; ? Ignorez simplement cet e-mail.</p>",
+            "mailer_autoconfirm": false
+          }
+          JSON
+          code=$(curl -s -o rep.json -w "%{http_code}" -X PATCH "https://api.supabase.com/v1/projects/xinfglmherdiwcwqxoaz/config/auth" \
+            -H "Authorization: Bearer $TOK" -H "Content-Type: application/json" --data @body.json)
+          echo "Reponse Supabase : HTTP $code"
+          if [ "$code" != "200" ]; then cat rep.json; echo "::error::Supabase a refuse (HTTP $code)."; exit 1; fi
+          python3 -c "import json;d=json.load(open('rep.json'));print('Confirm email active :', d.get('mailer_autoconfirm') is False);print('Objet :', d.get('mailer_subjects_confirmation'));print('Code dans le modele :', '{{ .Token }}' in (d.get('mailer_templates_confirmation_content') or ''))"
