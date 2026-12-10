@@ -771,7 +771,7 @@ function renderNudge() {
   var L = ngList(); NGCUR = L.length ? L[(NGI || 0) % L.length] : null; C.hidden = !NGCUR; if (!NGCUR) return;
   C.dataset.k = NGCUR.id; C.classList.toggle("ann", !!NGCUR.ann); /* annonce de l'admin en jaune (déc. 2026) */ $("ngK").textContent = NGCUR.k; $("ngT").textContent = NGCUR.t; $("ngS").textContent = NGCUR.s; $("ngB").textContent = NGCUR.b; var ext = /^https?:/.test(NGCUR.go); $("ngB").href = ext ? NGCUR.go : "#" + NGCUR.go; if (ext) { $("ngB").target = "_blank"; $("ngB").rel = "noopener"; } else $("ngB").removeAttribute("target");
 }
-if ($("ngB")) $("ngB").onclick = function () { if (NGCUR && NGCUR.tab) { waTab = NGCUR.tab; ls("nc-watab", NGCUR.tab); } if (NGCUR && NGCUR.nw) nwClose(); if (NGCUR && NGCUR.id === "fav") { ls("nc-fav-tip", "1"); favOpen(); } };
+if ($("ngB")) $("ngB").onclick = function (e) { if (NGCUR && NGCUR.go === "notif") { e.preventDefault(); if (NGCUR.nw) nwClose(); notifGo(); return; } if (NGCUR && NGCUR.tab) { waTab = NGCUR.tab; ls("nc-watab", NGCUR.tab); } if (NGCUR && NGCUR.nw) nwClose(); if (NGCUR && NGCUR.id === "fav") { ls("nc-fav-tip", "1"); favOpen(); } };
 if ($("ngX")) $("ngX").onclick = function () { if (!NGCUR) return; if (NGCUR.nw) nwClose(); else if (NGCUR.id === "fav") ls("nc-fav-tip", "1"); else ls("nc-ngx-" + NGCUR.id, today()); renderNudge(); };
 /* ===== mes raccourcis : chaque membre choisit jusqu'à 4 rubriques en haut de l'accueil (déc. 2026, facultatif) ===== */
 var FAVMAX = 4;
@@ -1188,7 +1188,9 @@ function annPop(w) {
   ov.appendChild(bx); document.body.appendChild(ov);
   function close() { ls("nc-nouveau", String(w.id)); ov.remove(); renderNw(); }
   x.onclick = ok.onclick = close; ov.onclick = function (e) { if (e.target === ov) close(); };
-  go.onclick = function () { if (w.tab) { waTab = w.tab; ls("nc-watab", w.tab); } close(); location.hash = "#" + (w.go || "aide"); };
+  /* bouton « notif » (déc. 2026) : active les notifications directement ; déjà activées : pas de bouton */
+  if (w.go === "notif" && mySub && myAbo) go.hidden = true;
+  go.onclick = function () { if (w.go === "notif") { close(); notifGo(); return; } if (w.tab) { waTab = w.tab; ls("nc-watab", w.tab); } close(); location.hash = "#" + (w.go || "aide"); };
 }
 function nwGet() { try { var o = JSON.parse(REG.nouveau || "null"); return o && o.t ? o : null; } catch (e) { return null; } }
 function renderNw() {
@@ -3815,6 +3817,7 @@ function nfPrefs() { return { msg: $("nfMsg").checked, sos: $("nfSos").checked, 
 function baroSegUI() { var on = $("nfBaro").checked, v = (myAbo && myAbo.baro_seuil) === 3 ? 3 : 5; $("nfBaroBox").hidden = !on; Array.prototype.forEach.call(document.querySelectorAll("#nfBaroBox [data-s]"), function (b) { b.classList.toggle("on", +b.dataset.s === v); }); $("nfBaroW").hidden = v !== 3; }
 Array.prototype.forEach.call(document.querySelectorAll("#nfBaroBox [data-s]"), function (b) { b.onclick = function () { if (!mySub) return; var o = nfPrefs(); o.baro_seuil = +b.dataset.s; pushSave(mySub, o).then(function () { toast(o.baro_seuil === 3 ? "Alerte baromètre : dès 3 hPa en 3 h" : "Alerte baromètre : chute brutale seulement"); }); }; });
 $("nfOn").onclick = function () { pushEnable(); }; $("notifAskGo").onclick = function () { if (window.Notification && Notification.permission === "denied") toast(notifHelp(), 15000); else pushEnable(); }; $("waNotifGo").onclick = function () { pushEnable(); };
+function notifGo() { if (window.Notification && Notification.permission === "denied") toast(notifHelp(), 15000); else pushEnable(); }
 $("notifAskNo").onclick = function () { ls("nc-notif-later", String(Date.now())); $("notifAsk").hidden = true; };
 $("nfOff").onclick = function () { ls("nc-push-off", "1"); pushDisable().then(function () { toast("Notifications désactivées"); }); };
 /* diagnostic : chaque étape est affichée et envoyée à l'admin */

@@ -184,6 +184,8 @@
     "▶ Écouter": "▶ Anhören",
     "Télécharger le son": "Ton herunterladen",
     "Sans notifications, pas d'alerte SOS": "Ohne Benachrichtigungen kein SOS-Alarm",
+    "Pendant le test": "Während des Tests",
+    "Google nous demande 14 jours de test de plus avant la sortie officielle. Pendant cette période, Nauticonnect vous tient au courant par notification : messages du Ponton, alertes vent et météo du week-end. Vous avez un Android ? Devenez testeur, écrivez-nous sur le Ponton !": "Google verlangt vor dem offiziellen Start 14 weitere Testtage. In dieser Zeit hält Nauticonnect Sie per Benachrichtigung auf dem Laufenden: Ponton-Nachrichten, Windwarnungen und Wochenendwetter. Sie haben ein Android-Handy? Werden Sie Tester und schreiben Sie uns im Ponton!",
     "Messages, vent, météo du week-end": "Nachrichten, Wind, Wochenendwetter",
     "Notifications bloquées": "Benachrichtigungen blockiert",
     "Touchez pour savoir comment les débloquer": "Tippen Sie, um zu erfahren, wie Sie sie freigeben",
