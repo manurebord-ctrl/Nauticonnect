@@ -148,6 +148,8 @@ function presJoin() {
 }
 function presLeave() { if (PRES) { try { sb.removeChannel(PRES); } catch (e) {} PRES = null; ONLINE = {}; presDots(); } }
 document.addEventListener("visibilitychange", function () { if (!PRES) return; if (document.hidden) PRES.untrack(); else PRES.track({ t: Date.now() }); });
+/* appli reprise après une pause (Play Store) : on compte aussi la visite du jour, pour ne pas relancer à tort un membre actif */
+document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && Date.now() - ACTIFT > 2 * 36e5) actifsLoad(); });
 function actifsLoad() { if (!sb || !real()) return; ACTIFT = Date.now(); sb.rpc("nc_actif").then(function (r) { if (typeof r.data === "number") { ACTIFS = r.data; presSub(); } }); }
 /* sous-titre du chat : « en ligne » seulement à partir de 3 personnes, sinon les actifs du jour */
 function presSub() {
@@ -3802,8 +3804,8 @@ function notifUI() {
   $("nfOn").hidden = on || !pushOk || den; $("nfPrefs").hidden = !on;
   if (on) { $("nfMsg").checked = myAbo.msg; $("nfSos").checked = myAbo.sos; $("nfVent").checked = myAbo.vent; $("nfAstuce").checked = myAbo.astuce !== false; $("nfBaro").checked = myAbo.baro !== false; baroSegUI(); }
   /* accueil : rappel tant que les notifications sont coupées (le « Plus tard » ne vaut que 7 jours), aide si elles sont bloquées */
-  var ask = $("notifAsk"), later = +ls("nc-notif-later") || 0; ask.hidden = !(pushOk && me() && !on && (den || Date.now() - later > 7 * 864e5));
-  if (!ask.hidden) { $("notifAskGo").textContent = den ? "Comment les débloquer" : "Activer les notifications"; $("notifAskT").textContent = den ? "Notifications bloquées : pas d'alerte SOS" : "Sans notifications, pas d'alerte SOS"; $("notifAskNo").hidden = den; }
+  var ask = $("notifAsk"), later = +ls("nc-notif-later") || 0; ask.hidden = !(pushOk && me() && !on && (den || Date.now() - later > 2 * 864e5));
+  if (!ask.hidden) { /* déc. 2026 : gros bouton encadré en haut de l'accueil, « Plus tard » ne cache que 2 jours */ $("notifAskT").textContent = den ? "Notifications bloquées" : "Activer les notifications"; $("notifAskS").textContent = den ? "Touchez pour savoir comment les débloquer" : "Messages, vent, météo du week-end"; $("notifAskNo").hidden = den; }
   if ($("waNotif")) $("waNotif").hidden = !(pushOk && me() && !on && !den);
   renderVd();
 }

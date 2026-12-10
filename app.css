@@ -1843,3 +1843,9 @@ body:has(#v-ponton:not([hidden])){padding-bottom:calc(64px + env(safe-area-inset
 .ann-x{position:absolute;top:10px;right:10px;background:none;border:0;box-shadow:none;font-size:18px;color:#8A5A00;width:36px;height:36px}
 @keyframes annIn{from{opacity:0}to{opacity:1}}
 @media (prefers-color-scheme:dark){.ann-bx{background:#3a3110;border-color:#d9a800}.ann-k,.ann-ok,.ann-x{color:#ffd65c}.ann-t{color:#fff3c4}.ann-s{color:#e9dcae}}
+
+/* déc. 2026 : invitation à activer les notifications, gros bouton encadré sous « Rencontrer des amis » */
+.nask{margin-top:12px}.nask[hidden]{display:none}
+.nask-b{width:100%;font:inherit;text-align:left;cursor:pointer;margin-top:0;border-color:#F2C230}
+.nask-i{background:#F2C230}.nask-i svg{stroke:#0E2A3B}
+.nask-no{display:block;margin:4px auto 0;font-size:13px}
