@@ -761,13 +761,13 @@ function ngList() {
   L = L.filter(function (x) { return ls("nc-ngx-" + x.id) !== td; });
   /* astuce de la semaine ou carte publiée par l'admin : la carte admin passe en premier */
   var w = typeof nwShow === "function" ? nwShow() : null;
-  if (w) { var it = { id: "nw", nw: true, k: w.k || "Nouveau", t: w.t, s: (w.s || "") + (w.b ? (w.s ? " · " : "") + w.b : ""), b: "Découvrir", go: w.go || "aide" }; if (String(w.id).indexOf("tip-") === 0) L.push(it); else return [it]; }
+  if (w) { var it = { id: "nw", nw: true, ann: !!w.jaune && String(w.id).indexOf("tip-") !== 0, k: w.k || "Nouveau", t: w.t, s: (w.s || "") + (w.b ? (w.s ? " · " : "") + w.b : ""), b: w.bt || "Découvrir", go: w.go || "aide", tab: w.tab }; if (String(w.id).indexOf("tip-") === 0) L.push(it); else return [it]; }
   return L;
 }
 function renderNudge() {
   var C = $("nudge"); if (!C) return;
   var L = ngList(); NGCUR = L.length ? L[(NGI || 0) % L.length] : null; C.hidden = !NGCUR; if (!NGCUR) return;
-  C.dataset.k = NGCUR.id; $("ngK").textContent = NGCUR.k; $("ngT").textContent = NGCUR.t; $("ngS").textContent = NGCUR.s; $("ngB").textContent = NGCUR.b; var ext = /^https?:/.test(NGCUR.go); $("ngB").href = ext ? NGCUR.go : "#" + NGCUR.go; if (ext) { $("ngB").target = "_blank"; $("ngB").rel = "noopener"; } else $("ngB").removeAttribute("target");
+  C.dataset.k = NGCUR.id; C.classList.toggle("ann", !!NGCUR.ann); /* annonce de l'admin en jaune (déc. 2026) */ $("ngK").textContent = NGCUR.k; $("ngT").textContent = NGCUR.t; $("ngS").textContent = NGCUR.s; $("ngB").textContent = NGCUR.b; var ext = /^https?:/.test(NGCUR.go); $("ngB").href = ext ? NGCUR.go : "#" + NGCUR.go; if (ext) { $("ngB").target = "_blank"; $("ngB").rel = "noopener"; } else $("ngB").removeAttribute("target");
 }
 if ($("ngB")) $("ngB").onclick = function () { if (NGCUR && NGCUR.tab) { waTab = NGCUR.tab; ls("nc-watab", NGCUR.tab); } if (NGCUR && NGCUR.nw) nwClose(); if (NGCUR && NGCUR.id === "fav") { ls("nc-fav-tip", "1"); favOpen(); } };
 if ($("ngX")) $("ngX").onclick = function () { if (!NGCUR) return; if (NGCUR.nw) nwClose(); else if (NGCUR.id === "fav") ls("nc-fav-tip", "1"); else ls("nc-ngx-" + NGCUR.id, today()); renderNudge(); };
