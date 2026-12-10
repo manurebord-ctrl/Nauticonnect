@@ -1833,3 +1833,13 @@ body:has(#v-ponton:not([hidden])){padding-bottom:calc(64px + env(safe-area-inset
 .nudge.ann .ng-k{color:#8A5A00}
 .nudge.ann .ng-s{color:#5c4a12}
 @media (prefers-color-scheme:dark){.nudge.ann{background:#3a3110;border-color:#d9a800}.nudge.ann .ng-k{color:#ffd65c}.nudge.ann .ng-s{color:#e9dcae}}
+.ann-ov{position:fixed;inset:0;z-index:900;background:rgba(5,15,22,.55);display:flex;align-items:center;justify-content:center;padding:20px;animation:annIn .25s ease-out}
+.ann-bx{position:relative;width:100%;max-width:380px;background:#FFF6CC;border:2px solid #E6B400;border-radius:20px;padding:22px 20px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 40px rgba(5,20,35,.35)}
+.ann-k{font-size:13px;font-weight:700;color:#8A5A00}
+.ann-t{font-size:1.25rem;color:#2b2105;padding-right:28px}
+.ann-s{margin:0;color:#5c4a12;font-size:1rem;line-height:1.45}
+.ann-go{margin-top:8px;width:100%}
+.ann-ok{background:none;border:0;box-shadow:none;color:#8A5A00;font-weight:700;padding:10px;font-size:15px}
+.ann-x{position:absolute;top:10px;right:10px;background:none;border:0;box-shadow:none;font-size:18px;color:#8A5A00;width:36px;height:36px}
+@keyframes annIn{from{opacity:0}to{opacity:1}}
+@media (prefers-color-scheme:dark){.ann-bx{background:#3a3110;border-color:#d9a800}.ann-k,.ann-ok,.ann-x{color:#ffd65c}.ann-t{color:#fff3c4}.ann-s{color:#e9dcae}}

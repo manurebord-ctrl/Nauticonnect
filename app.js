@@ -1174,10 +1174,24 @@ function nwShow() {
   if (ls("nc-tip") !== tp.id) return tp;
   return null;
 }
+/* annonce jaune de l'admin : s'ouvre en fenêtre au-dessus de l'accueil, une seule fois par membre (10 déc. 2026) */
+var annDone = false;
+function annPop(w) {
+  if (annDone || $("annPop")) return; annDone = true;
+  var ov = el("div", "ann-ov"); ov.id = "annPop"; var bx = el("div", "ann-bx"); bx.setAttribute("role", "dialog"); bx.setAttribute("aria-modal", "true");
+  var x = el("button", "ann-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Fermer");
+  bx.appendChild(x); bx.appendChild(el("span", "ann-k", w.k || "Nouveau")); bx.appendChild(el("b", "ann-t", w.t)); if (w.s) bx.appendChild(el("p", "ann-s", w.s));
+  var go = el("button", "btn ann-go", w.bt || "Découvrir"); go.type = "button"; bx.appendChild(go);
+  var ok = el("button", "ann-ok", "Fermer"); ok.type = "button"; bx.appendChild(ok);
+  ov.appendChild(bx); document.body.appendChild(ov);
+  function close() { ls("nc-nouveau", String(w.id)); ov.remove(); renderNw(); }
+  x.onclick = ok.onclick = close; ov.onclick = function (e) { if (e.target === ov) close(); };
+  go.onclick = function () { if (w.tab) { waTab = w.tab; ls("nc-watab", w.tab); } close(); location.hash = "#" + (w.go || "aide"); };
+}
 function nwGet() { try { var o = JSON.parse(REG.nouveau || "null"); return o && o.t ? o : null; } catch (e) { return null; } }
 function renderNw() {
   var c = $("nwHome"); if (!c) return;
-  var w = nwShow(); NWCUR = w; c.hidden = true; /* déc. 2026 : affichée dans la carte « coup de pouce » (une seule carte à la fois) */ if (typeof renderNudge === "function" && $("nudge")) try { renderNudge(); } catch (e) {}
+  var w = nwShow(); NWCUR = w; c.hidden = true; if (w && w.jaune && String(w.id).indexOf("tip-") !== 0) try { annPop(w); } catch (e) {} /* déc. 2026 : affichée dans la carte « coup de pouce » (une seule carte à la fois) */ if (typeof renderNudge === "function" && $("nudge")) try { renderNudge(); } catch (e) {}
   if (w) { c.querySelector(".nw-k").textContent = w.k || "Nouveau"; $("nwT").textContent = w.t; $("nwS").textContent = w.s || ""; $("nwS").hidden = !w.s; $("nwB").textContent = w.b || ""; $("nwB").hidden = !w.b; $("nwGo").href = "#" + (w.go || "aide"); }
   var o = nwGet();
   if ($("nwInT") && document.activeElement !== $("nwInT") && document.activeElement !== $("nwInS")) { $("nwInT").value = o ? o.t : ""; $("nwInS").value = o ? o.s || "" : ""; if ($("nwInB")) $("nwInB").value = o ? o.b || "" : ""; if (o && o.go) $("nwInGo").value = o.go; }
