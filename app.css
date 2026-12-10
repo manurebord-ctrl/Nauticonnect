@@ -1775,7 +1775,7 @@ body:has(#v-ponton:not([hidden])){padding-bottom:calc(64px + env(safe-area-inset
 .sd-o{border:1.5px solid #d9c48a;background:#fff;color:#0E2A3B;border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px;min-height:44px}
 .sd-o.on{background:#0E2A3B;border-color:#0E2A3B;color:#fff}
 .sd-t{margin:4px 0 6px;resize:vertical}
-.sd-r{margin:10px 0}.sd-rl{font-weight:700;font-size:14px;margin-bottom:4px}
+.sd-r{margin:10px 0}.sd-rl{font-weight:700;font-size:14px;margin-bottom:4px;color:#0E2A3B}
 .sd-bar{height:10px;border-radius:6px;background:#e3ebf1;overflow:hidden}.sd-bar i{display:block;height:100%;background:#0b6fa4;border-radius:6px}
 .sd-m{margin:8px 0;padding:10px 12px}.sd-m p{margin:0 0 4px}
 .sd-mini{display:flex;justify-content:space-between;gap:10px;margin:10px 2px 0;font-size:14px}

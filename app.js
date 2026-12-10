@@ -706,7 +706,7 @@ function renderPontonHome() {
   if (!ms.length) { L.textContent = "Lancez la discussion !"; return; }
   var who = []; for (var i = ms.length - 1; i >= 0 && i >= ms.length - 30; i--) { if (who.indexOf(ms[i].de) < 0) who.push(ms[i].de); }
   var nm = function (id) { return (P[id] && P[id].pseudo) || "Un plaisancier"; }, n = who.length;
-  L.textContent = (n === 1 ? nm(who[0]) + " a écrit" : n === 2 ? nm(who[0]) + " et " + nm(who[1]) + " ont écrit" : nm(who[0]) + ", " + nm(who[1]) + " et " + (n - 2) + (n - 2 > 1 ? " autres" : " autre") + " ont écrit") + " · " + ago(ms[ms.length - 1].t);
+  L.textContent = (n === 1 ? nm(who[0]) + " a écrit" : n === 2 ? nm(who[0]) + " et " + nm(who[1]) + " ont écrit" : nm(who[0]) + ", " + nm(who[1]) + " +" + (n - 2)) + " · " + ago(ms[ms.length - 1].t);
   /* photos des derniers à avoir écrit, sauf si des amis sont sur le lac */
   var fo = friendIds().filter(function (id) { return P[id] && onWater(id); });
   if (!fo.length) { var A = $("pNow"); A.textContent = ""; who.slice(0, 3).forEach(function (id, j) { var s = el("span", 0, initial(id)); s.style.background = AVC[j % AVC.length]; A.appendChild(putPhoto(s, id)); }); }
