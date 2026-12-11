@@ -44,6 +44,7 @@ button{font:inherit;font-weight:700;width:100%;border-radius:14px;padding:16px;b
   <div class="st" id="oT">Position envoyée</div>
   <p class="mu" id="oS"></p>
   <div class="co" id="oC">–</div>
+  <p class="mu" id="oM"></p>
   <p class="mu" id="oA"></p>
   <p id="oK">Gardez cette page ouverte : votre position se met à jour toute seule.</p>
   <button class="no" id="bStop">Arrêter le partage</button>
@@ -81,11 +82,13 @@ button{font:inherit;font-weight:700;width:100%;border-radius:14px;padding:16px;b
   function fin(t, s) { fin0 = 0; $("eT").textContent = t; $("eS").textContent = s; show("end"); stopWatch(); }
   /* coordonnées au format marin (degrés et minutes décimales), comme sur un traceur */
   function dmm(v, p, n) { var a = Math.abs(v), d = Math.floor(a), m = (a - d) * 60; if (m >= 59.995) { d++; m = 0; } return d + "°" + (m < 10 ? "0" : "") + m.toFixed(2).replace(".", ",") + "′ " + (v >= 0 ? p : n); }
+  /* coordonnées suisses MN95 (formule approchée de swisstopo) */
+  function mn95(la, lo) { var p = (la * 3600 - 169028.66) / 10000, l = (lo * 3600 - 26782.5) / 10000; var E = 2600072.37 + 211455.93 * l - 10938.51 * l * p - 0.36 * l * p * p - 44.54 * l * l * l; var N = 1200147.07 + 308807.95 * p + 3745.25 * l * l + 76.63 * p * p - 194.56 * l * l * p + 119.79 * p * p * p; var f = function (v) { return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, "'"); }; return f(E) + " / " + f(N); }
   var QUI = "", wid = null, last = 0, lp = null, fin0 = 0, wl = null;
   function stopWatch() { if (wid != null) { try { navigator.geolocation.clearWatch(wid); } catch (e) {} wid = null; } try { if (wl) wl.release(); } catch (e) {} }
   function tick() { if (!fin0) return; var r = Math.max(0, Math.round((fin0 - Date.now()) / 60000)); if (lp) $("oA").textContent = T.acc(Math.round(lp.coords.accuracy || 0), r); if (Date.now() > fin0) fin(T.end, T.endS); }
   function send(p) {
-    lp = p; $("oT").textContent = T.sent; $("oC").textContent = dmm(p.coords.latitude, "N", "S") + "  " + dmm(p.coords.longitude, "E", "O"); tick();
+    lp = p; $("oT").textContent = T.sent; $("oC").textContent = dmm(p.coords.latitude, "N", "S") + "  " + dmm(p.coords.longitude, "E", "O"); $("oM").textContent = "MN95 : " + mn95(p.coords.latitude, p.coords.longitude); tick();
     var now = Date.now(); if (now - last < 10000) return; last = now;
     rpc("loc_pos", { t: tok, la: p.coords.latitude, lo: p.coords.longitude, pr: Math.round(p.coords.accuracy || 0) }).then(function (ok) { if (ok === false) fin(T.end, T.endS); }, function () { last = 0; $("oT").textContent = T.err; });
   }

@@ -1379,7 +1379,7 @@ var CAPMAIL = { "Hermance": "capitainerie@etat.ge.ch", "Corsier-Port": "capitain
   "Évian (F)": "port-plaisance@ville-evian.fr", "Sciez (F)": "port-de-sciez@wanadoo.fr", "Yvoire (F)": "mairie@yvoire.fr" };
 function capMail(a) {
   var when = new Date(a.maj).toLocaleString("fr-CH", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
-  var body = "Bonjour,\n\nUn bateau a été signalé en difficulté via l'appli Nauticonnect :\n\n- Problème : " + a.probleme + "\n" + (a.bateau ? "- Bateau : " + a.bateau + "\n" : "") + (a.immat ? "- Immatriculation : " + a.immat + "\n" : "") + "- Lieu : " + a.zone + " (https://maps.google.com/?q=" + a.lat + "," + a.lon + ")\n" + (a.detail ? "- Détails : " + a.detail + "\n" : "") + (a.photo ? "- Photo : " + photoUrl(a.photo) + "\n" : "") + "- Signalé le " + when + "\n\nMerci de faire vérifier.\n\nCordialement";
+  var body = "Bonjour,\n\nUn bateau a été signalé en difficulté via l'appli Nauticonnect :\n\n- Problème : " + a.probleme + "\n" + (a.bateau ? "- Bateau : " + a.bateau + "\n" : "") + (a.immat ? "- Immatriculation : " + a.immat + "\n" : "") + "- Lieu : " + a.zone + " (https://maps.google.com/?q=" + a.lat + "," + a.lon + ")\n" + (a.zone === "Position GPS" ? "- Coordonnées " + coAll(a.lat, a.lon).replace("\nMN95", " · MN95") + "\n" : "") + (a.detail ? "- Détails : " + a.detail + "\n" : "") + (a.photo ? "- Photo : " + photoUrl(a.photo) + "\n" : "") + "- Signalé le " + when + "\n\nMerci de faire vérifier.\n\nCordialement";
   return "mailto:" + (CAPMAIL[a.zone] || "") + "?subject=" + encodeURIComponent("Bateau en difficulté – " + a.zone) + "&body=" + encodeURIComponent(body);
 }
 $("pnGo").onclick = function () {
@@ -1412,6 +1412,8 @@ function renderPanne() {
       if (sg && a.photo) { var im = el("img", "sg-ph"); im.src = photoUrl(a.photo); im.alt = "Photo du bateau signalé"; im.loading = "lazy"; im.onclick = function () { viewPhoto(photoUrl(a.photo)); }; c.appendChild(im); }
       if (!m) { var w = el("div"); w.style.margin = "6px 0"; w.appendChild(badge(a.auteur, a.par)); c.appendChild(w); }
       c.appendChild(el("div", "mu", a.zone + " · à " + o.d.toFixed(1) + " km · " + ago(a.maj)));
+      /* position GPS précise : format marin + MN95, à dicter au 117 (déc. 2026) */
+      if (a.zone === "Position GPS" && a.lat != null) { var cw = el("div", "loc-mn"); cw.textContent = coTxt(a.lat, a.lon) + " · MN95 " + mn95(a.lat, a.lon); c.appendChild(cw); var cb = el("button", "linkb", "Copier les coordonnées"); cb.type = "button"; cb.onclick = function (ev) { ev.stopPropagation(); coCopy(a.lat, a.lon); }; c.appendChild(cb); }
       if (a.detail) c.appendChild(el("div", 0, a.detail));
       if (a.faux && (isAdmin || m)) c.appendChild(el("div", "err", "Signalée comme fausse alerte par " + a.faux + " membre" + (a.faux > 1 ? "s" : "")));
       if (a.tel && !m) { var t = el("div"); t.appendChild(document.createTextNode("Tél. ")); var tl = el("a", 0, a.tel); tl.href = "tel:" + a.tel.replace(/[^0-9+]/g, ""); tl.style.cssText = "color:var(--ac);font-weight:700"; t.appendChild(tl); c.appendChild(t); }
@@ -3887,6 +3889,17 @@ function invite() {
 /* ===== Localiser quelqu'un (déc. 2026) : lien envoyé par SMS/WhatsApp, la personne partage sa position 30 min (page loc.html) ===== */
 var LOCS = [], LOCT = null;
 function dmm(v, p, n) { var a = Math.abs(v), d = Math.floor(a), m = (a - d) * 60; if (m >= 59.995) { d++; m = 0; } return d + "°" + (m < 10 ? "0" : "") + m.toFixed(2).replace(".", ",") + "′ " + (v >= 0 ? p : n); }
+/* coordonnées suisses MN95 (formule approchée de swisstopo, précision ~1 m), utilisées par la police et le sauvetage */
+function mn95(la, lo) {
+  var p = (la * 3600 - 169028.66) / 10000, l = (lo * 3600 - 26782.5) / 10000;
+  var E = 2600072.37 + 211455.93 * l - 10938.51 * l * p - 0.36 * l * p * p - 44.54 * l * l * l;
+  var N = 1200147.07 + 308807.95 * p + 3745.25 * l * l + 76.63 * p * p - 194.56 * l * l * p + 119.79 * p * p * p;
+  var f = function (v) { return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, "'"); };
+  return f(E) + " / " + f(N);
+}
+function coTxt(la, lo) { return dmm(la, "N", "S") + "  " + dmm(lo, "E", "O"); }
+function coAll(la, lo) { return "WGS84 : " + coTxt(la, lo) + " (" + la.toFixed(5) + ", " + lo.toFixed(5) + ")\nMN95 : " + mn95(la, lo); }
+function coCopy(la, lo) { var t = coAll(la, lo); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast("Coordonnées copiées"); }, function () { prompt("Coordonnées :", t.replace("\n", " · ")); }); }
 function locUrl(l) { return location.origin + location.pathname.replace(/[^/]*$/, "") + "loc.html?t=" + l.id; }
 function locEtat(l) {
   var c = ts(l.cree), d = l.debut ? ts(l.debut) : 0, now = Date.now();
@@ -3917,10 +3930,10 @@ function locDraw() {
     c.appendChild(el("div", "loc-st", e.t));
     var R = el("div", "loc-b");
     if (l.lat != null) {
-      var co = dmm(l.lat, "N", "S") + "  " + dmm(l.lon, "E", "O");
-      c.appendChild(el("div", "loc-co", co));
+      c.appendChild(el("div", "loc-co", coTxt(l.lat, l.lon)));
+      c.appendChild(el("div", "loc-mn", "MN95 : " + mn95(l.lat, l.lon)));
       var g = el("button", "btn sm", "Me guider"); g.type = "button"; g.onclick = function () { bsGuide(l.nom, l.lat, l.lon); }; R.appendChild(g);
-      var cp = el("button", "btn g sm", "Copier les coordonnées"); cp.type = "button"; cp.onclick = function () { var t = co + " (" + l.lat.toFixed(5) + ", " + l.lon.toFixed(5) + ")"; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast("Coordonnées copiées"); }, function () { prompt("Coordonnées :", t); }); }; R.appendChild(cp);
+      var cp = el("button", "btn g sm", "Copier les coordonnées"); cp.type = "button"; cp.onclick = function () { coCopy(l.lat, l.lon); }; R.appendChild(cp);
       var mp = el("a", "btn g sm", "Carte"); mp.href = "https://www.google.com/maps?q=" + l.lat + "," + l.lon; mp.target = "_blank"; mp.rel = "noopener"; R.appendChild(mp);
     }
     if (e.k === "wait") { var rs = el("button", "btn g sm", "Renvoyer le lien"); rs.type = "button"; rs.onclick = function () { locShare(l); }; R.appendChild(rs); }
