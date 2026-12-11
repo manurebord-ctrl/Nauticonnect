@@ -3929,14 +3929,15 @@ function locDraw() {
 if ($("locNew")) $("locNew").onclick = function () {
   if (!real()) { goAuth("panne", "Pour localiser quelqu'un, créez votre compte gratuit."); return; }
   var md = modal("Localiser quelqu'un"), bx = md.bx;
-  bx.appendChild(el("p", "mu", "La personne reçoit un lien. Si elle accepte, sa position s'affiche ici pendant 30 minutes, et seulement pour vous. Le lien expire après 1 heure."));
-  var ip = el("input", "f"); ip.maxLength = 40; ip.placeholder = "Prénom de la personne"; bx.appendChild(ip);
-  var go = el("button", "btn", "Créer le lien"); go.type = "button"; bx.appendChild(go);
+  bx.appendChild(el("label", "l", "Qui voulez-vous localiser ?"));
+  var ip = el("input", "f"); ip.maxLength = 40; ip.placeholder = "Son prénom, par exemple Ivan"; bx.appendChild(ip);
+  bx.appendChild(el("p", "mu", "Il recevra un lien. S'il accepte, sa position s'affiche ici pendant 30 minutes, seulement pour vous. Le lien expire après 1 heure."));
+  var go = el("button", "btn", "Créer le lien pour lui"); go.type = "button"; bx.appendChild(go);
   var ms = el("div", "err"); bx.appendChild(ms);
   bx.appendChild(el("p", "mu", "Danger pour des personnes : appelez d'abord le 117 ou le 112."));
   setTimeout(function () { try { ip.focus(); } catch (e) {} }, 100);
   go.onclick = function () {
-    var n = ip.value.trim(); if (!n) { ms.textContent = "Indiquez le prénom de la personne."; return; }
+    var n = ip.value.trim(); if (!n) { ms.textContent = "Indiquez le prénom de la personne à localiser."; return; }
     go.disabled = true;
     sb.from("localisations").insert({ nom: n }).select().single().then(function (r) {
       go.disabled = false;
