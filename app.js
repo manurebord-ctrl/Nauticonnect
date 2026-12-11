@@ -58,6 +58,9 @@ var vueLast = {}, NWCUR = null, LOUEUR = null, LRL = [], LRP = {}, lrTimer = nul
 function me() { return real() && P[uid] ? P[uid] : null; }
 /* sous-titre d'un membre : son bateau, sinon « Sans bateau » / « Je loue des bateaux », sinon son port */
 var SPORTS = ["Voile légère (dériveur, catamaran)", "Planche / paddle", "Kayak / canoë", "Kite / wing / planche à voile", "Aviron"];
+/* plusieurs activités (déc. 2026) : la principale dans type, les autres dans autres[] */
+function actsOf(p) { p = p || {}; return [p.type].concat(Array.isArray(p.autres) ? p.autres : []).filter(Boolean); }
+function actTxt(p) { return actsOf(p).map(function (t) { return t.split(" (")[0]; }).join(", "); }
 function NOBOAT(t) { return t === "Sans bateau (équipier, passager)" || t === "Je loue des bateaux"; }
 function subOf(p) { p = p || {}; return p.bateau || (NOBOAT(p.type) ? (p.type === "Je loue des bateaux" ? "Loue des bateaux" : "Sans bateau") : "") || (SPORTS.indexOf(p.type) >= 0 ? p.type.split(" (")[0] : "") || p.port || ""; }
 function nameOf(id, fb) { var p = P[id]; return p ? p.pseudo + (p.bateau ? " · " + p.bateau : "") : (fb || "Plaisancier"); }
@@ -69,7 +72,7 @@ function zoomable(a, id) { var u = photoOf(id); if (u) { a.style.cursor = "zoom-
 function badge(id, fb) { var b = el("span", "badge"); b.appendChild(zoomable(putPhoto(el("span", "av", initial(id)), id), id)); b.appendChild(document.createTextNode(nameOf(id, fb))); return b; }
 
 var Q = {
-  profils: function () { return sb.from("profils").select("id,pseudo,bateau,type,port,immat,photo,photo_ok,cree,raccourcis").limit(5000); },
+  profils: function () { return sb.from("profils").select("id,pseudo,bateau,type,autres,port,immat,photo,photo_ok,cree,raccourcis").limit(5000); },
   alertes: function () { return sb.from("alertes").select("*").gte("maj", iso(12 * 36e5)); },
   ouverts: function () { return sb.from("ouverts").select("*").gte("maj", iso(2 * 36e5)); },
   likes: function () { return sb.from("salon_likes").select("salon_id,uid,emoji").limit(5000); },
@@ -314,7 +317,7 @@ window.addEventListener("hashchange", enterApp);
 window.addEventListener("hashchange", route);
 
 /* ---------------- géographie commune ---------------- */
-var Z = [["Hermance",46.301,6.243],["Corsier-Port",46.268,6.226],["Genève – Port-Noir / Eaux-Vives",46.222,6.168],["Genève – Pâquis",46.213,6.155],["Genthod",46.257,6.158],["Versoix",46.280,6.165],["Coppet",46.316,6.191],["Nyon",46.381,6.240],["Gland",46.415,6.267],["Yvoire (F)",46.371,6.329],["Rolle",46.454,6.337],["Sciez (F)",46.386,6.371],["Saint-Prex",46.483,6.455],["Thonon (F)",46.409,6.489],["Morges",46.506,6.495],["Préverenges",46.512,6.528],["Saint-Sulpice",46.511,6.557],["Lausanne – Vidy",46.515,6.590],["Évian (F)",46.401,6.589],["Lausanne – Ouchy",46.508,6.627],["Pully",46.507,6.660],["Lutry",46.503,6.687],["Cully",46.488,6.729],["Saint-Saphorin",46.471,6.795],["Saint-Gingolph",46.399,6.806],["Vevey",46.459,6.840],["Le Bouveret",46.392,6.857],["La Tour-de-Peilz",46.453,6.859],["Clarens / Montreux",46.432,6.911],["Territet",46.433,6.925],["Villeneuve",46.399,6.926]];
+var Z = [["Hermance",46.301,6.243],["Corsier-Port",46.268,6.226],["Genève – Port-Noir / Eaux-Vives",46.222,6.168],["Genève – Pâquis",46.213,6.155],["Genthod",46.257,6.158],["Versoix",46.280,6.165],["Coppet",46.316,6.191],["Nyon",46.381,6.240],["Gland",46.415,6.267],["Yvoire (F)",46.371,6.329],["Rolle",46.454,6.337],["Sciez (F)",46.386,6.371],["Saint-Prex",46.483,6.455],["Thonon (F)",46.409,6.489],["Morges",46.506,6.495],["Préverenges",46.512,6.528],["Saint-Sulpice – Les Pierrettes",46.512,6.560],["Lausanne – Vidy",46.515,6.590],["Évian (F)",46.401,6.589],["Lausanne – Ouchy",46.508,6.627],["Pully",46.507,6.660],["Lutry",46.503,6.687],["Cully",46.488,6.729],["Saint-Saphorin",46.471,6.795],["Saint-Gingolph",46.399,6.806],["Vevey",46.459,6.840],["Le Bouveret",46.392,6.857],["La Tour-de-Peilz",46.453,6.859],["Clarens / Montreux",46.432,6.911],["Territet",46.433,6.925],["Villeneuve",46.399,6.926],["Bellevue – Vengeron",46.249,6.152],["Anières",46.281,6.229],["Collonge-Bellerive",46.252,6.199],["Mies",46.300,6.174],["Céligny",46.351,6.214],["Prangins – Promenthoux",46.394,6.262],["Buchillon",46.460,6.402],["Paudex",46.504,6.671],["Noville – Vieux-Rhône",46.393,6.893],["Chens (F)",46.324,6.258],["Messery (F)",46.354,6.292],["Nernier (F)",46.364,6.304],["Excenevex (F)",46.350,6.358],["Margencel – Séchex (F)",46.367,6.427],["Thonon – Ripaille (F)",46.399,6.496],["Publier – Amphion (F)",46.399,6.534],["Lugrin (F)",46.405,6.655],["Meillerie (F)",46.408,6.723]];
 function alpha(a, b) { return String(a || "").localeCompare(String(b || ""), "fr", { sensitivity: "base" }); }
 Z.sort(function (a, b) { return a[2] - b[2]; });
 function ZA() { return Z.slice().sort(function (a, b) { return alpha(a[0], b[0]); }); } /* ports par ordre alphabétique pour les listes */
@@ -510,7 +513,7 @@ function fillProfile() {
   var pp = me(); $("accFiche").open = !pp; $("pfLead").hidden = !!pp; pfIdDraw();
   var p = me(); $("pfTitle").textContent = p ? "Mon profil" : "Créez votre profil";
   $("pSave").textContent = p ? "Mettre à jour" : "Rejoindre l'équipage";
-  if (p) { $("pPseudo").value = p.pseudo || ""; $("pBoat").value = p.bateau || ""; $("pType").value = p.type || ""; $("pPort").value = p.port || ""; $("pImm").value = p.immat || ""; } actDraw();
+  if (p) { $("pPseudo").value = p.pseudo || ""; $("pBoat").value = p.bateau || ""; $("pType").value = p.type || ""; PACT = actsOf(p); $("pPort").value = p.port || ""; $("pImm").value = p.immat || ""; } actDraw();
   var svl = $("svLink"); if (svl) svl.hidden = !ls("nc-sv-id");
   $("pEmail").textContent = session ? "Connecté avec " + session.user.email : "";
   $("pMsg").textContent = "";
@@ -520,7 +523,7 @@ function pfIdDraw() {
   var p = me(); $("pfName").textContent = p ? p.pseudo || "Membre" : "Nouveau membre";
   var sm = $("accFicheSum"); sm.textContent = "";
   if (!p) sm.textContent = "À remplir pour rejoindre le chat";
-  else { var l1 = [p.bateau, p.type].filter(Boolean).join(" · "), l2 = p.port ? "Port d'attache : " + p.port : ""; if (!l1 && !l2) sm.textContent = "Profil à compléter"; [l1, l2].forEach(function (x) { if (x) sm.appendChild(el("span", "pfl", x)); }); }
+  else { var l1 = [p.bateau, actTxt(p)].filter(Boolean).join(" · "), l2 = p.port ? "Port d'attache : " + p.port : ""; if (!l1 && !l2) sm.textContent = "Profil à compléter"; [l1, l2].forEach(function (x) { if (x) sm.appendChild(el("span", "pfl", x)); }); }
   /* chiffres du membre : amis, avis sur les ports, sorties du carnet (déc. 2026) */
   var st = $("pfStats"); if (!st) { st = el("div", "pfstats"); st.id = "pfStats"; $("pfName").parentNode.appendChild(st); }
   if (p && uid) { var n1 = friendIds().length, n2 = APO.filter(function (a) { return a.auteur === uid; }).length, n3 = (typeof CK === "object" && CK ? CK : []).filter(function (x) { return x.auteur === uid; }).length;
@@ -531,11 +534,13 @@ $("pfEdit").onclick = function () { var d = $("accFiche"); d.open = !d.open; pfI
 /* choix de l'activité en gros boutons (remplit le champ Type) */
 var ACTS = [["Bateau à moteur", "Bateau à moteur"], ["Voilier", "Voilier"], ["Jet / semi-rigide", "Jet / semi-rigide"], ["Voile légère", "Voile légère (dériveur, catamaran)"], ["Paddle / planche", "Planche / paddle"], ["Kayak / canoë", "Kayak / canoë"], ["Kite / wing", "Kite / wing / planche à voile"], ["Aviron", "Aviron"], ["Sans bateau", "Sans bateau (équipier, passager)"], ["Je loue des bateaux", "Je loue des bateaux"], ["Autre", "Autre"]];
 var NOHULL = ["Planche / paddle", "Kayak / canoë", "Kite / wing / planche à voile", "Aviron", "Sans bateau (équipier, passager)", "Je loue des bateaux"];
+var PACT = [];
 function actDraw() {
-  var G = $("pAct"); if (!G) return; var v = $("pType").value;
-  if (!G.firstChild) ACTS.forEach(function (a) { var b = el("button", 0, a[0]); b.type = "button"; b.dataset.v = a[1]; b.onclick = function () { $("pType").value = $("pType").value === a[1] ? "" : a[1]; actDraw(); }; G.appendChild(b); });
-  Array.prototype.forEach.call(G.children, function (b) { b.classList.toggle("on", b.dataset.v === v); });
-  var nh = NOHULL.indexOf(v) >= 0; $("pBoatW").hidden = nh && !$("pBoat").value; $("pImmW").hidden = nh && !$("pImm").value;
+  var G = $("pAct"); if (!G) return;
+  if (!G.firstChild) ACTS.forEach(function (a) { var b = el("button", 0, a[0]); b.type = "button"; b.dataset.v = a[1]; b.onclick = function () { var i = PACT.indexOf(a[1]); if (i >= 0) PACT.splice(i, 1); else PACT.push(a[1]); $("pType").value = PACT[0] || ""; actDraw(); }; G.appendChild(b); });
+  /* plusieurs choix possibles : la première activité choisie est la principale (affichée sous le pseudo) */
+  Array.prototype.forEach.call(G.children, function (b) { var i = PACT.indexOf(b.dataset.v); b.classList.toggle("on", i >= 0); b.classList.toggle("main", i === 0 && PACT.length > 1); });
+  var nh = PACT.length > 0 && PACT.every(function (t) { return NOHULL.indexOf(t) >= 0; }); $("pBoatW").hidden = nh && !$("pBoat").value; $("pImmW").hidden = nh && !$("pImm").value;
 }
 /* provenance du nouveau membre (invitation, qr, partage, play-store, direct) : visible seulement par l'admin */
 function noteOrigine() { try { sb.rpc("noter_origine", { s: ls("nc-src") || (ls("nc-twa") ? "play-store" : "direct") }).then(function () {}); } catch (e) {} }
@@ -547,7 +552,7 @@ $("pSave").onclick = function () {
   var taken = Object.keys(P).some(function (k) { return k !== uid && norm(P[k].pseudo) === norm(ps) && norm(P[k].bateau) === norm(bt); });
   if (taken) { m.textContent = bt ? "Ce pseudo est déjà pris avec ce nom de bateau. Changez de pseudo." : "Ce pseudo est déjà pris. Ajoutez une initiale (ex. Julien B.) ou le nom de votre bateau."; return; }
   var first = !me();
-  var d = { id: uid, pseudo: ps, bateau: bt, type: $("pType").value, port: $("pPort").value, immat: $("pImm").value.trim().toUpperCase(), maj: nowIso() };
+  var d = { id: uid, pseudo: ps, bateau: bt, type: PACT[0] || "", autres: PACT.slice(1), port: $("pPort").value, immat: $("pImm").value.trim().toUpperCase(), maj: nowIso() };
   $("pSave").disabled = true;
   sb.from("profils").upsert(d).then(function (r) {
     if (r.error) { m.textContent = "Enregistrement impossible : " + r.error.message; return; }
@@ -1704,7 +1709,7 @@ function befriend(id) {
 }
 function memberCard(id, extra) {
   var pr = P[id] || {}, c = el("div", "card mcard"), r = rel(id); c.appendChild(badge(id));
-  var info = [pr.type, pr.port ? pr.port : ""].filter(Boolean).join(" · "); if (info) c.appendChild(el("div", "mu", info));
+  var info = [actTxt(pr), pr.port ? pr.port : ""].filter(Boolean).join(" · "); if (info) c.appendChild(el("div", "mu", info));
   if (typeof ONLINE === "object" && ONLINE[id] && id !== uid) c.appendChild(el("div", "mc-on", "En ligne")); else if (typeof onWater === "function" && onWater(id)) c.appendChild(el("div", "mc-on eau", "Sur l'eau en ce moment"));
   var bw = badgeRow(id); if (bw) c.appendChild(bw);
   if (extra) c.appendChild(extra);
@@ -1724,7 +1729,7 @@ function memberRow(id) {
   var pr = P[id] || {}, r = rel(id), it = el("button", "wa-it");
   it.appendChild(avatar(id));
   var mid = el("span", "wa-im"); mid.appendChild(el("b", 0, pr.pseudo + (pr.bateau ? " · " + pr.bateau : "")));
-  var sub = el("span", "wa-pv", [pr.type, pr.port].filter(Boolean).join(" · ") || "Membre Nauticonnect"); mid.appendChild(sub); it.appendChild(mid);
+  var sub = el("span", "wa-pv", [actTxt(pr), pr.port].filter(Boolean).join(" · ") || "Membre Nauticonnect"); mid.appendChild(sub); it.appendChild(mid);
   var rt = el("span", "wa-ir");
   if (isBl(id)) { rt.appendChild(el("span", "wa-tag", "Bloqué")); it.appendChild(rt); it.onclick = function () { openThread(id); }; return it; }
   if (onWater(id)) rt.appendChild(el("span", "wa-tag on", "Sur l'eau"));
@@ -1736,7 +1741,7 @@ function memberRow(id) {
 function renderMembers() {
   var L = $("mbList"); L.textContent = ""; var q = norm(mbQ.trim()), my = me() || {}, words = q.split(/\s+/).filter(Boolean);
   var ids = Object.keys(P).filter(function (id) { return id !== uid && P[id] && P[id].pseudo; });
-  var hay = function (id) { var p = P[id]; return norm([p.pseudo, p.bateau, p.port, p.type, p.immat].join(" ")); };
+  var hay = function (id) { var p = P[id]; return norm([p.pseudo, p.bateau, p.port, actsOf(p).join(" "), p.immat].join(" ")); };
   var res = ids;
   if (words.length) res = res.filter(function (id) { var h = hay(id); return words.every(function (w) { return h.indexOf(w) >= 0; }); });
   else if (mbF === "port") res = res.filter(function (id) { return my.port && P[id].port === my.port; });
@@ -1790,7 +1795,7 @@ function drawRnMap() {
 }
 function personCard(id, x) {
   var p = rPos(), c = el("div", "card"), pr = P[id] || {}; c.appendChild(badge(id));
-  var info = [pr.type, pr.port ? "port d'attache : " + pr.port : ""].filter(Boolean).join(" · "); if (info) c.appendChild(el("div", "mu", info));
+  var info = [actTxt(pr), pr.port ? "port d'attache : " + pr.port : ""].filter(Boolean).join(" · "); if (info) c.appendChild(el("div", "mu", info));
   if (x && x.msg) c.appendChild(el("div", 0, "« " + x.msg + " »"));
   if (x) c.appendChild(el("div", "mu", (p ? km(p.lat, p.lon, x.lat, x.lon).toFixed(1) + " km · " : "") + "position arrondie · " + ago(x.maj)));
   var b = el("button", "btn sm", "Écrire"); b.onclick = function () { openThread(id); }; c.appendChild(b); return c;
@@ -2165,7 +2170,7 @@ function newMsgPicker() {
   ids.sort(function (a, b) { var fa = rel(a) === "ami" ? 1 : 0, fb = rel(b) === "ami" ? 1 : 0; return fb - fa || norm(P[a].pseudo).localeCompare(norm(P[b].pseudo)); });
   function draw() {
     L.textContent = ""; var w = norm(q.value.trim()).split(/\s+/).filter(Boolean);
-    var res = ids.filter(function (id) { var p = P[id], h = norm([p.pseudo, p.bateau, p.type, p.port].join(" ")); return w.every(function (x) { return h.indexOf(x) >= 0; }); });
+    var res = ids.filter(function (id) { var p = P[id], h = norm([p.pseudo, p.bateau, actsOf(p).join(" "), p.port].join(" ")); return w.every(function (x) { return h.indexOf(x) >= 0; }); });
     if (!res.length) { L.appendChild(el("p", "mu", w.length ? "Aucun membre trouvé." : "Pas encore d'autres membres.")); return; }
     res.slice(0, 80).forEach(function (id) {
       var p = P[id], it = el("button", "wa-it"); it.type = "button"; it.appendChild(avatar(id));
@@ -2196,7 +2201,7 @@ function friendRow(id) {
   var x = FR.filter(function (f) { return f.auteur === id; })[0];
   var info = x ? (p ? km(p.lat, p.lon, x.lat, x.lon).toFixed(1) + " km · " : "") + "position partagée " + ago(x.maj)
     : last ? (last.de === uid ? "Vous : " : "") + (last.txt || (last.photo ? "Photo" : ""))
-    : [pr.type, pr.port].filter(Boolean).join(" · ") || "Membre Nauticonnect";
+    : [actTxt(pr), pr.port].filter(Boolean).join(" · ") || "Membre Nauticonnect";
   mid.appendChild(el("span", x ? "wa-pv am-pos" : "wa-pv", info)); it.appendChild(mid);
   var rt = el("span", "wa-ir");
   if (onWater(id) || x) rt.appendChild(el("span", "wa-tag on", "Sur l'eau"));
@@ -2440,7 +2445,7 @@ function thumb(k, title, label) {
 
 /* ================= PORTS ================= */
 var PORTS = [["gen","Genève – Port Noir","Genève","Petit-Lac"],["her","Hermance","Genève","Petit-Lac"],["ver","Versoix – Port Choiseul","Genève","Petit-Lac"],["cop","Coppet","Vaud","Petit-Lac"],["nyo","Nyon","Vaud","Petit-Lac"],
-["rol","Rolle","Vaud","Côte vaudoise"],["spx","Saint-Prex","Vaud","Côte vaudoise"],["mor","Morges","Vaud","Côte vaudoise"],["ssu","Saint-Sulpice","Vaud","Côte vaudoise"],["vid","Lausanne – Vidy","Vaud","Côte vaudoise"],["ouc","Lausanne – Ouchy","Vaud","Côte vaudoise"],["pul","Pully","Vaud","Côte vaudoise"],["lut","Lutry","Vaud","Côte vaudoise"],["cul","Cully","Vaud","Côte vaudoise"],
+["rol","Rolle","Vaud","Côte vaudoise"],["spx","Saint-Prex","Vaud","Côte vaudoise"],["mor","Morges","Vaud","Côte vaudoise"],["ssu","Saint-Sulpice – Les Pierrettes","Vaud","Côte vaudoise"],["vid","Lausanne – Vidy","Vaud","Côte vaudoise"],["ouc","Lausanne – Ouchy","Vaud","Côte vaudoise"],["pul","Pully","Vaud","Côte vaudoise"],["lut","Lutry","Vaud","Côte vaudoise"],["cul","Cully","Vaud","Côte vaudoise"],
 ["vev","Vevey","Vaud","Haut-Lac"],["ltp","La Tour-de-Peilz","Vaud","Haut-Lac"],["cla","Montreux – Clarens","Vaud","Haut-Lac"],["vil","Villeneuve","Vaud","Haut-Lac"],["nov","Noville – Chantier naval du Vieux-Rhône","Vaud","Haut-Lac"],["bou","Le Bouveret","Valais","Haut-Lac"],["sgi","Saint-Gingolph","Valais","Haut-Lac"],
 ["evi","Évian-les-Bains","Haute-Savoie","Rive française"],["tho","Thonon – Port de Rives","Haute-Savoie","Rive française"],["rip","Thonon – Port Ripaille","Haute-Savoie","Rive française"],["yvo","Yvoire","Haute-Savoie","Rive française"],
 ["gpa","Genève – Pâquis","Genève","Petit-Lac"],["ven","Bellevue – Port du Vengeron","Genève","Petit-Lac"],["gth","Genthod","Genève","Petit-Lac"],["mie","Mies","Vaud","Petit-Lac"],["cel","Céligny","Genève","Petit-Lac"],["pra","Prangins – Promenthoux","Vaud","Petit-Lac"],["ani","Anières","Genève","Petit-Lac"],["cbe","Collonge-Bellerive","Genève","Petit-Lac"],["gla","Gland – La Dullive","Vaud","Côte vaudoise"],["aub","Buchillon – Port de l'Aubonne","Vaud","Côte vaudoise"],["pre","Préverenges","Vaud","Côte vaudoise"],["pau","Paudex","Vaud","Côte vaudoise"],["chn","Chens – Port de Tougues","Haute-Savoie","Rive française"],["mes","Messery","Haute-Savoie","Rive française"],["ner","Nernier","Haute-Savoie","Rive française"],["exc","Excenevex","Haute-Savoie","Rive française"],["sci","Sciez – Port de Sciez","Haute-Savoie","Rive française"],["cou","Sciez – Château de Coudrée","Haute-Savoie","Rive française"],["sec","Margencel – Port de Séchex","Haute-Savoie","Rive française"],["amp","Publier – Amphion","Haute-Savoie","Rive française"],["lug","Lugrin – Tourronde","Haute-Savoie","Rive française"],["mei","Meillerie","Haute-Savoie","Rive française"]].map(function (a) { return { id: a[0], n: a[1], r: a[2], z: a[3] }; });
@@ -6616,7 +6621,7 @@ function vpOpen(keep) {
   sb.from("alertes_vent").select("*").eq("uid", uid).maybeSingle().then(function (r) {
     VP = r.data || null; var p = me();
     vpSel = VP ? (VP.ports || []).map(function (x) { return x.n; }) : (p && p.port ? [p.port] : []);
-    $("vpOn").checked = VP ? !!VP.actif : true; $("vpSeuil").value = String(VP ? VP.seuil : (p && SPORTS.indexOf(p.type) >= 0 ? 8 : 15));
+    $("vpOn").checked = VP ? !!VP.actif : true; $("vpSeuil").value = String(VP ? VP.seuil : (p && actsOf(p).some(function (t) { return SPORTS.indexOf(t) >= 0; }) ? 8 : 15));
     $("vpMatin").checked = VP ? !!VP.matin : false; $("vpHeure").value = String(VP ? VP.heure : 7);
     $("vpSum").textContent = VP && VP.actif ? "Activées · dès " + VP.seuil + " nœuds" : "Vos ports, votre seuil, bulletin du matin";
     vpDraw();

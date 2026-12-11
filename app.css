@@ -1849,3 +1849,6 @@ body:has(#v-ponton:not([hidden])){padding-bottom:calc(64px + env(safe-area-inset
 .nask-b{width:100%;font:inherit;text-align:left;cursor:pointer;margin-top:0;border-color:#F2C230}
 .nask-i{background:#F2C230}.nask-i svg{stroke:#0E2A3B}
 .nask-no{display:block;margin:4px auto 0;font-size:13px}
+
+/* plusieurs activités (déc. 2026) : la principale porte un petit repère */
+.actg-h{margin:0 0 4px;font-size:13px}.actg button.main{position:relative}.actg button.main::after{content:"Principale";position:absolute;top:-8px;right:8px;font-size:10px;font-weight:700;background:#F2C230;color:#0E2A3B;border-radius:6px;padding:1px 6px}
