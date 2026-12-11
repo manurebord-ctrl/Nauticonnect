@@ -1852,3 +1852,4 @@ body:has(#v-ponton:not([hidden])){padding-bottom:calc(64px + env(safe-area-inset
 
 /* plusieurs activités (déc. 2026) : la principale porte un petit repère */
 .actg-h{margin:0 0 4px;font-size:13px}.actg button.main{position:relative}.actg button.main::after{content:"Principale";position:absolute;top:-8px;right:8px;font-size:10px;font-weight:700;background:#F2C230;color:#0E2A3B;border-radius:6px;padding:1px 6px}
+.iosg-l{margin:8px 0 14px;padding-left:20px}.iosg-l li{margin:6px 0}

@@ -3735,6 +3735,14 @@ function loSuivi(x) {
 $("loQ").oninput = renderLoc;
 
 /* ================= NOTIFICATIONS PUSH ================= */
+/* iPhone dans Safari (appli pas ajoutée à l'écran d'accueil) : les notifications n'y fonctionnent pas (déc. 2026) */
+var IOSWEB = (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) && !(navigator.standalone === true || matchMedia("(display-mode: standalone)").matches);
+function iosGuide() {
+  var md = modal("Notifications sur iPhone"), bx = md.bx;
+  bx.appendChild(el("p", 0, "Sur iPhone, les notifications marchent seulement si Nauticonnect est ajoutée à votre écran d'accueil. Ça prend 20 secondes :"));
+  var o = el("ol", "iosg-l"); ["Touchez le bouton Partager de Safari (le carré avec la flèche vers le haut, en bas de l'écran).", "Choisissez « Sur l'écran d'accueil », puis « Ajouter ».", "Ouvrez Nauticonnect depuis l'icône du marin et touchez « Activer les notifications »."].forEach(function (t) { o.appendChild(el("li", 0, t)); }); bx.appendChild(o);
+  var ok = el("button", "btn", "Compris"); ok.type = "button"; ok.onclick = function () { md.close ? md.close() : (bx.closest(".ph-ov") && bx.closest(".ph-ov").remove()); }; bx.appendChild(ok);
+}
 var pushOk = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && !!CFG.vapid;
 var mySub = null, myAbo = null;
 function b64u(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; var r = atob(s), a = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; }
@@ -3811,8 +3819,8 @@ function notifUI() {
   $("nfOn").hidden = on || !pushOk || den; $("nfPrefs").hidden = !on;
   if (on) { $("nfMsg").checked = myAbo.msg; $("nfSos").checked = myAbo.sos; $("nfVent").checked = myAbo.vent; $("nfAstuce").checked = myAbo.astuce !== false; $("nfBaro").checked = myAbo.baro !== false; baroSegUI(); }
   /* accueil : rappel tant que les notifications sont coupées (le « Plus tard » ne vaut que 7 jours), aide si elles sont bloquées */
-  var ask = $("notifAsk"), later = +ls("nc-notif-later") || 0; ask.hidden = !(pushOk && me() && !on && (den || Date.now() - later > 2 * 864e5));
-  if (!ask.hidden) { /* déc. 2026 : gros bouton encadré en haut de l'accueil, « Plus tard » ne cache que 2 jours */ $("notifAskT").textContent = den ? "Notifications bloquées" : "Activer les notifications"; $("notifAskS").textContent = den ? "Touchez pour savoir comment les débloquer" : "Messages, vent, météo du week-end"; $("notifAskNo").hidden = den; }
+  var ask = $("notifAsk"), later = +ls("nc-notif-later") || 0; ask.hidden = !((pushOk || IOSWEB) && me() && !on && (den || Date.now() - later > 2 * 864e5));
+  if (!ask.hidden) { /* déc. 2026 : gros bouton encadré en haut de l'accueil, « Plus tard » ne cache que 2 jours */ $("notifAskT").textContent = den ? "Notifications bloquées" : "Activer les notifications"; $("notifAskS").textContent = den ? "Touchez pour savoir comment les débloquer" : IOSWEB ? "Sur iPhone : touchez pour savoir comment" : "Messages, vent, météo du week-end"; $("notifAskNo").hidden = den; }
   if ($("waNotif")) $("waNotif").hidden = !(pushOk && me() && !on && !den);
   renderVd();
 }
@@ -3821,8 +3829,8 @@ function nfPrefs() { return { msg: $("nfMsg").checked, sos: $("nfSos").checked, 
 /* baromètre (9 déc. 2026) : seuil de la notification, 5 hPa (chute brutale, par défaut) ou 3 hPa (plus tôt) */
 function baroSegUI() { var on = $("nfBaro").checked, v = (myAbo && myAbo.baro_seuil) === 3 ? 3 : 5; $("nfBaroBox").hidden = !on; Array.prototype.forEach.call(document.querySelectorAll("#nfBaroBox [data-s]"), function (b) { b.classList.toggle("on", +b.dataset.s === v); }); $("nfBaroW").hidden = v !== 3; }
 Array.prototype.forEach.call(document.querySelectorAll("#nfBaroBox [data-s]"), function (b) { b.onclick = function () { if (!mySub) return; var o = nfPrefs(); o.baro_seuil = +b.dataset.s; pushSave(mySub, o).then(function () { toast(o.baro_seuil === 3 ? "Alerte baromètre : dès 3 hPa en 3 h" : "Alerte baromètre : chute brutale seulement"); }); }; });
-$("nfOn").onclick = function () { pushEnable(); }; $("notifAskGo").onclick = function () { if (window.Notification && Notification.permission === "denied") toast(notifHelp(), 15000); else pushEnable(); }; $("waNotifGo").onclick = function () { pushEnable(); };
-function notifGo() { if (window.Notification && Notification.permission === "denied") toast(notifHelp(), 15000); else pushEnable(); }
+$("nfOn").onclick = function () { pushEnable(); }; $("notifAskGo").onclick = function () { if (IOSWEB) { iosGuide(); return; } if (window.Notification && Notification.permission === "denied") toast(notifHelp(), 15000); else pushEnable(); }; $("waNotifGo").onclick = function () { pushEnable(); };
+function notifGo() { if (IOSWEB) { iosGuide(); return; } if (window.Notification && Notification.permission === "denied") toast(notifHelp(), 15000); else pushEnable(); }
 $("notifAskNo").onclick = function () { ls("nc-notif-later", String(Date.now())); $("notifAsk").hidden = true; };
 $("nfOff").onclick = function () { ls("nc-push-off", "1"); pushDisable().then(function () { toast("Notifications désactivées"); }); };
 /* diagnostic : chaque étape est affichée et envoyée à l'admin */
@@ -3872,17 +3880,7 @@ function invite() {
   var q = el("img", "qrimg"); q.alt = "QR code vers Nauticonnect"; q.src = "https://api.qrserver.com/v1/create-qr-code/?size=480x480&margin=12&data=" + encodeURIComponent(url); bx.appendChild(q);
   bx.appendChild(el("p", "mu", "Sur iPhone : le lien s'ouvre dans Safari. Touchez ensuite Partager, puis « Sur l'écran d'accueil » pour avoir l'appli."));
 }
-/* iPhone : petit guide pour ajouter l'appli à l'écran d'accueil (affiché tant que ce n'est pas fait) */
-(function () {
-  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  var inst = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
-  if (!ios || inst || ls("nc-ios-ok")) return;
-  var h = $("hero"); if (!h) return;
-  var c = el("div", "card iosg"); c.appendChild(el("b", 0, "Installer Nauticonnect sur votre iPhone"));
-  var o = el("ol"); ["Touchez le bouton Partager de Safari (le carré avec la flèche vers le haut).", "Choisissez « Sur l'écran d'accueil ».", "Touchez « Ajouter » : l'icône du voilier apparaît avec vos applis."].forEach(function (t) { o.appendChild(el("li", 0, t)); }); c.appendChild(o);
-  var ok = el("button", "btn g sm", "C'est fait"); ok.onclick = function () { ls("nc-ios-ok", "1"); c.remove(); }; c.appendChild(ok);
-  h.parentNode.insertBefore(c, h.nextSibling);
-})();
+/* ancien guide iPhone de l'accueil remplacé (déc. 2026) par le bouton « Activer les notifications » et iosGuide() */
 function shareIt(txt, hash, title) {
   var url = location.origin + location.pathname + "?src=" + (hash ? "partage" : "invitation") + (hash ? "#" + hash : "");
   if (navigator.share) { navigator.share({ title: "Nauticonnect", text: txt, url: url }).catch(function () {}); return; }
