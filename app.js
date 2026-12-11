@@ -3929,15 +3929,15 @@ function locDraw() {
 if ($("locNew")) $("locNew").onclick = function () {
   if (!real()) { goAuth("panne", "Pour localiser quelqu'un, créez votre compte gratuit."); return; }
   var md = modal("Je recherche un ami en difficulté"), bx = md.bx;
-  bx.appendChild(el("label", "l", "Prénom de votre ami"));
+  bx.appendChild(el("label", "l", "Prénom de la personne en difficulté"));
   var ip = el("input", "f"); ip.maxLength = 40; ip.placeholder = "Ex. Ivan"; bx.appendChild(ip);
-  bx.appendChild(el("p", "mu", "Votre ami recevra un lien par SMS ou WhatsApp. S'il accepte, vous verrez où il est pendant 30 minutes. Il n'a pas besoin de l'appli."));
-  var go = el("button", "btn", "Envoyer le lien à mon ami"); go.type = "button"; bx.appendChild(go);
+  bx.appendChild(el("p", "mu", "C'est elle qui recevra le lien, par SMS ou WhatsApp. Si elle accepte, vous verrez où elle est pendant 30 minutes. Elle n'a pas besoin de l'appli."));
+  var go = el("button", "btn", "Envoyer le lien"); go.type = "button"; bx.appendChild(go);
   var ms = el("div", "err"); bx.appendChild(ms);
   bx.appendChild(el("p", "mu", "Danger pour des personnes : appelez d'abord le 117 ou le 112."));
   setTimeout(function () { try { ip.focus(); } catch (e) {} }, 100);
   go.onclick = function () {
-    var n = ip.value.trim(); if (!n) { ms.textContent = "Indiquez le prénom de votre ami."; return; }
+    var n = ip.value.trim(); if (!n) { ms.textContent = "Indiquez le prénom de la personne en difficulté."; return; }
     go.disabled = true;
     sb.from("localisations").insert({ nom: n }).select().single().then(function (r) {
       go.disabled = false;
