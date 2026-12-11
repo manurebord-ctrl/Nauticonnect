@@ -1854,6 +1854,7 @@
     " au-delà": " darüber",
     "Votre activité sur le lac": "Ihre Aktivität auf dem See",
     "Vos activités sur le lac": "Ihre Aktivitäten auf dem See",
+    "Copier": "Kopieren",
     "Prénom de la personne en difficulté": "Vorname der Person in Not",
     "C'est elle qui recevra le lien, par SMS ou WhatsApp. Si elle accepte, vous verrez où elle est pendant 30 minutes. Elle n'a pas besoin de l'appli.": "Sie erhält den Link per SMS oder WhatsApp. Wenn sie zustimmt, sehen Sie 30 Minuten lang, wo sie ist. Sie braucht die App nicht.",
     "Envoyer le lien": "Link senden",

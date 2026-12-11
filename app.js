@@ -1954,6 +1954,8 @@ function bubbleMenu(b, m, group, mine) {
   if (!me()) return;
   var M = el("div", "wa-menu"), add = function (t, f, cls) { var x = el("button", cls || 0, t); x.type = "button"; x.onclick = function (e) { e.stopPropagation(); M.remove(); f(); }; M.appendChild(x); };
   add("Répondre", function () { setReply(group ? "salon" : "prive", m); });
+  /* copier le texte d'un message (déc. 2026) : la sélection du texte est bloquée par l'appui long */
+  if (m.txt) add("Copier", function () { var t = String(m.txt); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast("Message copié"); }, function () { var a = el("textarea"); a.value = t; a.style.position = "fixed"; a.style.opacity = "0"; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} a.remove(); if (ok) toast("Message copié"); else prompt("Copiez le message :", t); }); });
   var mr = myReact(m, group), eb = el("div", "wa-emo"); EMO.forEach(function (e) { var x = el("button", e === mr ? "on" : 0, e); x.type = "button"; x.setAttribute("aria-label", "Réagir " + e); x.onclick = function (ev) { ev.stopPropagation(); M.remove(); react(m, group, e); }; eb.appendChild(x); }); M.appendChild(eb);
   if (canSel(m, group)) add("Sélectionner", function () { selStart(m, group); });
   if (!group && mine) add("Supprimer", function () { delMsgs([m.id], false); }, "red");
