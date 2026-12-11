@@ -1397,6 +1397,7 @@ $("pnGo").onclick = function () {
 };
 function activeAlerts() { var lim = Date.now() - 6 * 36e5; return A.filter(function (a) { return a.etat === "ouverte" && ts(a.maj) > lim; }); }
 function renderPanne() {
+  locLoad();
   var p = me(), W = $("pnWho"); W.textContent = "";
   if (p) { W.appendChild(document.createTextNode("Alerte envoyée au nom de ")); W.appendChild(el("b", 0, nameOf(uid))); }
   else W.textContent = "Pas besoin de compte pour alerter. En cas de danger : 117.";
@@ -3880,6 +3881,70 @@ function invite() {
   var q = el("img", "qrimg"); q.alt = "QR code vers Nauticonnect"; q.src = "https://api.qrserver.com/v1/create-qr-code/?size=480x480&margin=12&data=" + encodeURIComponent(url); bx.appendChild(q);
   bx.appendChild(el("p", "mu", "Sur iPhone : le lien s'ouvre dans Safari. Touchez ensuite Partager, puis « Sur l'écran d'accueil » pour avoir l'appli."));
 }
+
+/* ===== Localiser quelqu'un (déc. 2026) : lien envoyé par SMS/WhatsApp, la personne partage sa position 30 min (page loc.html) ===== */
+var LOCS = [], LOCT = null;
+function dmm(v, p, n) { var a = Math.abs(v), d = Math.floor(a), m = (a - d) * 60; if (m >= 59.995) { d++; m = 0; } return d + "°" + (m < 10 ? "0" : "") + m.toFixed(2).replace(".", ",") + "′ " + (v >= 0 ? p : n); }
+function locUrl(l) { return location.origin + location.pathname.replace(/[^/]*$/, "") + "loc.html?t=" + l.id; }
+function locEtat(l) {
+  var c = ts(l.cree), d = l.debut ? ts(l.debut) : 0, now = Date.now();
+  if (l.refus) return { k: "no", t: "A refusé de partager sa position" };
+  if (l.arret) return { k: "fin", t: "Partage arrêté par " + l.nom + (l.maj ? " · dernière position " + ago(l.maj) : "") };
+  if (!d) return now - c > 36e5 ? { k: "fin", t: "Lien expiré sans réponse" } : { k: "wait", t: "En attente : " + l.nom + " n'a pas encore ouvert le lien" };
+  if (now - d > 30 * 6e4) return { k: "fin", t: "Partage terminé · dernière position " + ago(l.maj) };
+  return { k: "on", t: "Position reçue " + ago(l.maj) + (l.prec ? " · précision ± " + Math.round(l.prec) + " m" : "") };
+}
+function locLoad() {
+  if (!sb || !real()) { LOCS = []; locDraw(); return; }
+  sb.from("localisations").select("*").gte("cree", new Date(Date.now() - 3 * 36e5).toISOString()).order("cree", { ascending: false }).then(function (r) { LOCS = r.data || []; locDraw(); });
+  clearTimeout(LOCT); LOCT = setTimeout(function () { if (cur() === "panne" && LOCS.some(function (l) { var e = locEtat(l).k; return e === "on" || e === "wait"; })) locLoad(); }, 10000);
+}
+function locShare(l) {
+  var p = me(), url = locUrl(l), txt = "Bonjour " + l.nom + ", c'est " + ((p && p.pseudo) || "moi") + " (Nauticonnect). Touche ce lien pour m'envoyer ta position sur le lac, ça m'aidera à te retrouver : " + url;
+  if (navigator.share) { navigator.share({ title: "Nauticonnect", text: txt }).catch(function () {}); return; }
+  var md = modal("Envoyer le lien à " + l.nom), bx = md.bx;
+  var wa = el("a", "btn", "Envoyer par WhatsApp"); wa.href = "https://wa.me/?text=" + encodeURIComponent(txt); wa.target = "_blank"; wa.rel = "noopener"; bx.appendChild(wa);
+  var sm = el("a", "btn g", "Envoyer par SMS"); sm.href = "sms:?&body=" + encodeURIComponent(txt); sm.style.marginTop = "8px"; bx.appendChild(sm);
+  var cp = el("button", "btn g", "Copier le lien"); cp.type = "button"; cp.style.marginTop = "8px"; cp.onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { toast("Lien copié"); }, function () { prompt("Copiez le lien :", url); }); }; bx.appendChild(cp);
+}
+function locDraw() {
+  var L = $("locList"); if (!L) return; L.textContent = "";
+  LOCS.forEach(function (l) {
+    var e = locEtat(l), c = el("div", "loc-it loc-" + e.k), h = el("div", "loc-h");
+    h.appendChild(el("b", 0, l.nom)); h.appendChild(el("span", "mu", "demandé " + ago(l.cree))); c.appendChild(h);
+    c.appendChild(el("div", "loc-st", e.t));
+    var R = el("div", "loc-b");
+    if (l.lat != null) {
+      var co = dmm(l.lat, "N", "S") + "  " + dmm(l.lon, "E", "O");
+      c.appendChild(el("div", "loc-co", co));
+      var g = el("button", "btn sm", "Me guider"); g.type = "button"; g.onclick = function () { bsGuide(l.nom, l.lat, l.lon); }; R.appendChild(g);
+      var cp = el("button", "btn g sm", "Copier les coordonnées"); cp.type = "button"; cp.onclick = function () { var t = co + " (" + l.lat.toFixed(5) + ", " + l.lon.toFixed(5) + ")"; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast("Coordonnées copiées"); }, function () { prompt("Coordonnées :", t); }); }; R.appendChild(cp);
+      var mp = el("a", "btn g sm", "Carte"); mp.href = "https://www.google.com/maps?q=" + l.lat + "," + l.lon; mp.target = "_blank"; mp.rel = "noopener"; R.appendChild(mp);
+    }
+    if (e.k === "wait") { var rs = el("button", "btn g sm", "Renvoyer le lien"); rs.type = "button"; rs.onclick = function () { locShare(l); }; R.appendChild(rs); }
+    var dl = el("button", "linkb", "Supprimer"); dl.type = "button"; dl.onclick = function () { sb.from("localisations").delete().eq("id", l.id).then(function () { locLoad(); }); }; R.appendChild(dl);
+    c.appendChild(R); L.appendChild(c);
+  });
+}
+if ($("locNew")) $("locNew").onclick = function () {
+  if (!real()) { goAuth("panne", "Pour localiser quelqu'un, créez votre compte gratuit."); return; }
+  var md = modal("Localiser quelqu'un"), bx = md.bx;
+  bx.appendChild(el("p", "mu", "La personne reçoit un lien. Si elle accepte, sa position s'affiche ici pendant 30 minutes, et seulement pour vous. Le lien expire après 1 heure."));
+  var ip = el("input", "f"); ip.maxLength = 40; ip.placeholder = "Prénom de la personne"; bx.appendChild(ip);
+  var go = el("button", "btn", "Créer le lien"); go.type = "button"; bx.appendChild(go);
+  var ms = el("div", "err"); bx.appendChild(ms);
+  bx.appendChild(el("p", "mu", "Danger pour des personnes : appelez d'abord le 117 ou le 112."));
+  setTimeout(function () { try { ip.focus(); } catch (e) {} }, 100);
+  go.onclick = function () {
+    var n = ip.value.trim(); if (!n) { ms.textContent = "Indiquez le prénom de la personne."; return; }
+    go.disabled = true;
+    sb.from("localisations").insert({ nom: n }).select().single().then(function (r) {
+      go.disabled = false;
+      if (r.error) { ms.textContent = /Trop de demandes/.test(r.error.message) ? "Trop de demandes : réessayez dans une heure." : "Création impossible, réessayez."; return; }
+      md.close(); locShare(r.data); locLoad();
+    });
+  };
+};
 /* ancien guide iPhone de l'accueil remplacé (déc. 2026) par le bouton « Activer les notifications » et iosGuide() */
 function shareIt(txt, hash, title) {
   var url = location.origin + location.pathname + "?src=" + (hash ? "partage" : "invitation") + (hash ? "#" + hash : "");

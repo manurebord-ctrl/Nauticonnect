@@ -1853,3 +1853,7 @@ body:has(#v-ponton:not([hidden])){padding-bottom:calc(64px + env(safe-area-inset
 /* plusieurs activités (déc. 2026) : la principale porte un petit repère */
 .actg-h{margin:0 0 4px;font-size:13px}.actg button.main{position:relative}.actg button.main::after{content:"Principale";position:absolute;top:-8px;right:8px;font-size:10px;font-weight:700;background:#F2C230;color:#0E2A3B;border-radius:6px;padding:1px 6px}
 .iosg-l{margin:8px 0 14px;padding-left:20px}.iosg-l li{margin:6px 0}
+/* localiser quelqu'un (déc. 2026) */
+.locc .btn{margin-top:10px}.loc-it{border-top:1px solid var(--bd);margin-top:12px;padding-top:10px}.loc-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.loc-st{font-size:14px;margin:2px 0}.loc-on .loc-st{color:var(--ok);font-weight:700}.loc-no .loc-st{color:var(--red)}.loc-wait .loc-st{color:var(--or)}
+.loc-co{font:700 17px/1.3 ui-monospace,Menlo,Consolas,monospace;margin:6px 0}.loc-b{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.loc-b .btn{width:auto;margin:0}
