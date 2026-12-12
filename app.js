@@ -1815,7 +1815,7 @@ function drawRnMap() {
   function pt(x, fill, lab, onc) { var cx2 = X(x.lon), cy2 = Y(x.lat); mk("circle", { cx: cx2, cy: cy2, r: 9 }, "fill:" + fill + ";stroke:#fff;stroke-width:3");
     if (lab) { var t = mk("text", { x: cx2, y: cy2 - 14, "text-anchor": cx2 > 520 ? "end" : "middle", "font-size": 16 }, "fill:var(--tx)"); t.textContent = lab; }
     if (onc) { var h = mk("circle", { cx: cx2, cy: cy2, r: 16 }, "fill:transparent;cursor:pointer"); h.onclick = function (e) { e.stopPropagation(); onc(); }; } }
-  openOthers().forEach(function (x) { pt(x, "var(--or)", null, function () { rnFullOff(); openThread(x.id); }); });
+  openOthers().forEach(function (x) { pt(x, "var(--or)", (P[x.id] && P[x.id].pseudo) || "Membre", function () { rnFullOff(); openThread(x.id); }); });
   FR.forEach(function (x) { pt(x, "var(--ok)", (P[x.auteur] && P[x.auteur].pseudo) || "Ami", function () { rnFullOff(); openThread(x.auteur); }); });
   var p = rPos(); if (p) pt(p, "#2d7ff9", null);
   realMap(s, function (m, LF) {
@@ -1828,7 +1828,8 @@ function drawRnMap() {
       var w = el("button", "btn sm", "Écrire"); w.type = "button"; w.onclick = function () { m.closePopup(); rnFullOff(); openThread(id); }; d.appendChild(w);
       LF.popup({ offset: [0, -12], closeButton: true, autoPan: true }).setLatLng([x.lat, x.lon]).setContent(d).openOn(m);
     }
-    openOthers().forEach(function (x) { dot(x, "#e08a00", null, function () { bulle(x, x.id); }); });
+    /* le prénom reste affiché au-dessus de chaque pavillon, pour savoir qui est qui (déc. 2026) */
+    openOthers().forEach(function (x) { dot(x, "#e08a00", (P[x.id] && P[x.id].pseudo) || "Membre", function () { bulle(x, x.id); }); });
     FR.forEach(function (x) { dot(x, "#1f8a4c", (P[x.auteur] && P[x.auteur].pseudo) || "Ami", function () { bulle(x, x.auteur); }); });
     var q = rPos(); if (q) dot(q, "", null, null, true);
   }, function (la, lo) { if (rgp) return; rman = { lat: la, lon: lo, t: Date.now() }; ls("nc-man", JSON.stringify(rman)); push(); renderPonton(); });
