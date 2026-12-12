@@ -6644,8 +6644,9 @@ function ckEndForm() {
     }, function () { sv.disabled = false; m.className = "err"; m.textContent = "Enregistrement impossible, réessayez."; });
   };
 }
+var CKGO = null;
 function ckCard(x) {
-  var c = el("div", "card ck"), mine = x.auteur === uid, dur = ts(x.fin) - ts(x.debut);
+  var c = el("div", "card ck"), mine = x.auteur === uid, dur = ts(x.fin) - ts(x.debut); c.id = "ck-" + x.id;
   if (!mine) { var w = el("div"); w.appendChild(badge(x.auteur)); c.appendChild(w); }
   c.appendChild(el("b", "ck-t", x.titre || "Sortie"));
   c.appendChild(el("div", "mu", dFr(String(x.debut).slice(0, 10)) + " · " + (x.depart === x.arrivee ? "autour de " + x.depart : x.depart + " → " + x.arrivee)));
@@ -6683,6 +6684,8 @@ function renderCarnet() {
   if (!mine.length) M.appendChild(el("p", "mu vide", "Ton carnet est encore vierge. Touche « Démarrer ma sortie » en larguant les amarres !"));
   pub.slice(0, 20).forEach(function (x) { U.appendChild(ckCard(x)); });
   if (!pub.length) U.appendChild(el("p", "mu vide", "Personne n'a encore partagé de sortie. Montre la tienne aux autres !"));
+  /* arrivé depuis le bandeau du salon : on descend jusqu'à cette sortie et on l'encadre */
+  if (CKGO && Date.now() - CKGO.t < 15000) { var g = $("ck-" + CKGO.id); if (!g) { var hit = pub.filter(function (x) { return String(x.id) === CKGO.id; })[0]; if (hit) { g = ckCard(hit); U.insertBefore(g, U.firstChild); } } if (g) { g.classList.add("al-go"); CKGO = null; setTimeout(function () { try { g.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {} }, 150); } }
 }
 /* bandeau vert dans le salon : sorties partagées dans les dernières 24 h */
 function ckBanners(box) {
@@ -6690,7 +6693,7 @@ function ckBanners(box) {
   CK.filter(function (x) { return x.public && x.auteur !== uid && P[x.auteur] && !isBl(x.auteur) && ts(x.t) > lim; }).slice(0, 2).forEach(function (x) {
     var b = el("button", "wa-pav wa-ck"); b.type = "button"; b.appendChild(el("i", 0, ""));
     var t = el("span"); t.appendChild(el("b", 0, P[x.auteur].pseudo)); t.appendChild(document.createTextNode(" a partagé sa sortie : " + fKm(+x.km) + " km · " + (x.depart === x.arrivee ? "autour de " + x.depart : x.depart + " → " + x.arrivee)));
-    t.appendChild(el("small", 0, "Touchez pour voir le trajet")); b.appendChild(t); b.onclick = function () { location.hash = "carnet"; }; box.appendChild(b);
+    t.appendChild(el("small", 0, "Touchez pour voir le trajet")); b.appendChild(t); b.onclick = function () { CKGO = { id: String(x.id), t: Date.now() }; location.hash = "carnet"; }; box.appendChild(b); /* ouvre directement la sortie partagée (déc. 2026) */
   });
 }
 

@@ -1881,3 +1881,4 @@ html.rn-noscroll,html.rn-noscroll body{overflow:hidden}
 .nce-live.warn .nce-p i{color:#F2C230;white-space:normal}
 @keyframes nceIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.nce-bul,.nce-live{animation:none}}
+.card.ck.al-go{outline-color:var(--ok)}
