@@ -1859,3 +1859,12 @@ body:has(#v-ponton:not([hidden])){padding-bottom:calc(64px + env(safe-area-inset
 .loc-co{font:700 17px/1.3 ui-monospace,Menlo,Consolas,monospace;margin:6px 0}.loc-b{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.loc-b .btn{width:auto;margin:0}
 .loc-mn{font:600 14px/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--mu);margin:2px 0}
 .card.al-go{outline:3px solid var(--red);outline-offset:2px}
+/* carte « Sur l'eau » : bouton plein écran et bulle d'un membre (déc. 2026) */
+.rn-mapc{position:relative}
+.rn-fs{position:absolute;top:58px;right:22px;z-index:500;width:44px;height:44px;border-radius:10px;border:0;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.rn-fs svg{width:24px;height:24px;fill:none;stroke:#12212b;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.rn-mapc.full{position:fixed;inset:0;z-index:3000;margin:0;border-radius:0;display:flex;flex-direction:column;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:var(--card)}
+.rn-mapc.full .rmap{flex:1;height:auto!important;min-height:0}
+.rn-mapc.full .rn-fs{top:calc(12px + env(safe-area-inset-top));right:14px}
+html.rn-noscroll,html.rn-noscroll body{overflow:hidden}
+.rn-pop{min-width:150px}.rn-pop b{display:block;font-size:15px}.rn-pop .mu{font-size:13px;margin:2px 0 6px}.rn-pop .btn{width:100%;margin:0}
