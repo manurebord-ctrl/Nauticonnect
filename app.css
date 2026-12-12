@@ -1868,3 +1868,4 @@ body:has(#v-ponton:not([hidden])){padding-bottom:calc(64px + env(safe-area-inset
 .rn-mapc.full .rn-fs{top:calc(12px + env(safe-area-inset-top));right:14px}
 html.rn-noscroll,html.rn-noscroll body{overflow:hidden}
 .rn-pop{min-width:150px}.rn-pop b{display:block;font-size:15px}.rn-pop .mu{font-size:13px;margin:2px 0 6px}.rn-pop .btn{width:100%;margin:0}
+.leaflet-tooltip.rm-lab-go{cursor:pointer;pointer-events:auto}

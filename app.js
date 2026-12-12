@@ -1829,7 +1829,7 @@ function drawRnMap() {
   var p = rPos(); if (p) pt(p, "#2d7ff9", null);
   realMap(s, function (m, LF) {
     /* pavillons (orange : membres, vert : amis) et petit bateau bleu pour moi */
-    function dot(x, col, lab, onc, boat) { var k = rmPin(m, LF, x.lat, x.lon, "rm-ic", boat ? RN_BOAT : rnFlag(col), 30, onc, lab || ""); if (lab) k.bindTooltip(lab, { permanent: true, direction: "top", offset: [0, -14], className: "rm-lab" }); }
+    function dot(x, col, lab, onc, boat) { var k = rmPin(m, LF, x.lat, x.lon, "rm-ic", boat ? RN_BOAT : rnFlag(col), 30, onc, lab || ""); if (lab) k.bindTooltip(lab, { permanent: true, direction: "top", offset: [0, -14], className: "rm-lab" + (onc ? " rm-lab-go" : ""), interactive: !!onc }); } /* le prénom se touche aussi, pas seulement le fanion (déc. 2026) */
     /* toucher un pavillon : petite bulle avec le nom et « Écrire » (déc. 2026) */
     function bulle(x, id) {
       var pr = P[id] || {}, d = el("div", "rn-pop"); d.appendChild(el("b", 0, (pr.pseudo || "Membre") + (pr.bateau ? " · " + pr.bateau : "")));
