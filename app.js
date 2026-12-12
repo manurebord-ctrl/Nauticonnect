@@ -2731,16 +2731,25 @@ function renderPorts() {
 
 /* ================= MÉTÉO ================= */
 var MZ = ["Genève – Petit-Lac", "Nyon – Coppet", "Rolle – Morges", "Lausanne – Lutry", "Lavaux – Vevey", "Montreux – Villeneuve", "Le Bouveret – Saint-Gingolph", "Évian – Thonon", "Yvoire – Sciez", "Large du Grand-Lac"];
-MZ.map(function (z, i) { return [z, i]; }).sort(function (a, b) { return alpha(a[0], b[0]); }).forEach(function (x) { var o = el("option", 0, x[0]); o.value = "z" + x[1]; $("mZone").appendChild(o); });
-(function () { var z = ls("nc-mzone"); if (z) $("mZone").value = z; })();
-$("mZone").onchange = function () { ls("nc-mzone", this.value); };
-$("mAdd").onclick = function () { pickPhoto("meteo-" + $("mZone").value, "Zone : " + $("mZone").options[$("mZone").selectedIndex].text); };
+/* centre de chaque zone, pour la choisir d'après la position (déc. 2026) */
+var MZC = [[46.25, 6.20], [46.34, 6.24], [46.47, 6.40], [46.50, 6.66], [46.47, 6.80], [46.42, 6.90], [46.39, 6.84], [46.40, 6.55], [46.36, 6.36], [46.44, 6.62]];
+/* liste rangée d'est en ouest : Haut-Lac (Valais) en premier */
+MZ.map(function (z, i) { return [z, i]; }).sort(function (a, b) { return (a[1] === 6 ? -1 : b[1] === 6 ? 1 : 0) || MZC[b[1]][1] - MZC[a[1]][1]; }) /* Le Bouveret – Saint-Gingolph (Valais) en tête */.forEach(function (x) { var o = el("option", 0, x[0]); o.value = "z" + x[1]; $("mZone").appendChild(o); });
+function mzNear(la, lo) { var b = 0, bd = 1e9; MZC.forEach(function (c, i) { var d = Math.pow(c[0] - la, 2) + Math.pow((c[1] - lo) * 0.69, 2); if (d < bd) { bd = d; b = i; } }); return "z" + b; }
+/* zone par défaut : position du téléphone (si déjà autorisée), sinon port d'attache ; un choix fait à la main est gardé 3 heures */
+function mzAuto() {
+  var man = ls("nc-mzone"), mt = +ls("nc-mzone-t") || 0; if (man && Date.now() - mt < 3 * 36e5) { $("mZone").value = man; return; }
+  var p = me(), z = p && p.port ? Z.filter(function (x) { return x[0] === p.port; })[0] : null; if (z) $("mZone").value = mzNear(z[1], z[2]);
+  try { if (navigator.permissions && navigator.geolocation) navigator.permissions.query({ name: "geolocation" }).then(function (st) { if (st.state === "granted") navigator.geolocation.getCurrentPosition(function (g) { if (!(+ls("nc-mzone-t") > Date.now() - 3 * 36e5)) $("mZone").value = mzNear(g.coords.latitude, g.coords.longitude); }, function () {}, { maximumAge: 6e5, timeout: 8000 }); }).catch(function () {}); } catch (e) {}
+}
+$("mZone").onchange = function () { ls("nc-mzone", this.value); ls("nc-mzone-t", String(Date.now())); };
+$("mAdd").onclick = function () { /* zone vérifiée juste avant la photo */  pickPhoto("meteo-" + $("mZone").value, "Zone : " + $("mZone").options[$("mZone").selectedIndex].text); };
 function renderMeteoFeed() {
   var F = $("mFeed"); F.textContent = ""; var lim = Date.now() - 48 * 36e5;
   var ps = PH.filter(function (p) { return p.k.indexOf("meteo-") === 0 && pub(p) && ts(p.t) > lim; }).slice(0, 15);
   if (!ps.length) { F.appendChild(el("p", "mu vide", "Personne n'a encore photographié le lac aujourd'hui. Partage la première photo !")); return; }
   ps.forEach(function (p) {
-    var zi = +p.k.slice(8), zn = MZ[zi] || "Léman", c = el("div", "feed"), im = el("img"); im.loading = "lazy"; im.alt = p.c || "État du lac"; im.src = photoUrl(p.chemin); c.appendChild(im);
+    var zi = +p.k.replace(/^meteo-z/, ""), zn = MZ[zi] || "Léman" /* déc. 2026 : slice(8) lisait toujours la zone 0 (Genève) */, c = el("div", "feed"), im = el("img"); im.loading = "lazy"; im.alt = p.c || "État du lac"; im.src = photoUrl(p.chemin); c.appendChild(im);
     var d = el("div"); d.appendChild(el("b", 0, zn)); if (p.c) d.appendChild(el("div", 0, p.c)); d.appendChild(el("span", "mu", nameOf(p.auteur) + " · " + ago(p.t))); c.appendChild(d);
     c.onclick = function () { gallery(zn, p.k, "Zone : " + zn); }; F.appendChild(c);
   });
@@ -4044,6 +4053,8 @@ function renderFeed() {
   });
 }
 /* ================= MÉTÉO VÉCUE : ce que les membres vivent sur l'eau ================= */
+/* aussi depuis « Mes sorties » : en pleine sortie, on signale sans changer d'écran (idée de Bastien, déc. 2026) */
+if ($("cbMo")) $("cbMo").onclick = function () { moForm(); };
 var MO = [], MO_T = [["vent", "Plus de vent que prévu"], ["vagues", "Vagues, clapot"], ["orage", "Orage ou grain"], ["brouillard", "Brouillard"], ["calme", "Calme plat"]];
 function moLab(t) { for (var i = 0; i < MO_T.length; i++) if (MO_T[i][0] === t) return MO_T[i][1]; return t; }
 function moDraw() {
@@ -4151,7 +4162,7 @@ function renderAll() {
   renderHome(); renderFeed(); renderHomeSorties(); renderVd();
   var v = cur();
   if (v === "panne") renderPanne(); else if (v === "ponton") renderPonton();
-  else if (v === "avis") renderAvis(); else if (v === "ports") renderPorts(); else if (v === "meteo") { moDraw(); renderMeteoFeed(); renderPhotoMod(); loadWind(); wxRender(); loadLac(); renderLac(); fcLoad(); renderVpMeteo(); }
+  else if (v === "avis") renderAvis(); else if (v === "ports") renderPorts(); else if (v === "meteo") { moDraw(); try { mzAuto(); } catch (e) {} renderMeteoFeed(); renderPhotoMod(); loadWind(); wxRender(); loadLac(); renderLac(); fcLoad(); renderVpMeteo(); }
   else if (v === "profil") { notifUI(); renderMyBadges(); }
   else if (v === "admin") { admGrid(); $("stBox").hidden = !isAdmin; $("chBox").hidden = !isAdmin; $("bkBox").hidden = !isAdmin; $("modBox").hidden = !isAdmin; $("mbBox").hidden = !isAdmin; $("exoBox").hidden = !isAdmin; if (isAdmin) exoLoad(); drawPfQueue(); renderEvAdmin(); pdLoad(); }
   else if (v === "sorties") renderSorties(); else if (v === "carnet") renderCarnet(); else if (v === "aide") renderAide();
