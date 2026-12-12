@@ -599,7 +599,9 @@ $("pSave").onclick = function () {
     else { toast("Fiche mise à jour"); $("accFiche").open = false; setTimeout(pfIdDraw, 0); }
   }).then(function () { $("pSave").disabled = false; });
 };
-$("pLogout").onclick = function () { (mySub ? sb.from("push_abos").delete().eq("endpoint", mySub.endpoint).then(function () { mySub = null; myAbo = null; }) : Promise.resolve()).catch(function () {}).then(function () { return sb.auth.signOut(); }).then(function () { location.hash = ""; toast("Déconnecté. À bientôt sur l'eau !"); }); };
+$("pLogout").onclick = function () { (mySub ? sb.from("push_abos").delete().eq("endpoint", mySub.endpoint).then(function () { mySub = null; myAbo = null; }) : Promise.resolve()).catch(function () {}).then(function () { return sb.auth.signOut(); }).then(function () { location.hash = ""; nceShow(); toast("Déconnecté. À bientôt sur l'eau !"); }); };
+/* après la déconnexion : retour sur l'écran d'entrée (Google, e-mail, créer un compte, découvrir) (déc. 2026) */
+function nceShow() { var n = $("ncEntry"); if (!n) return; n.classList.remove("out"); n.hidden = false; document.documentElement.classList.add("splashing"); window.scrollTo(0, 0); try { nceLive(); } catch (e) {} }
 var delStep = 0;
 /* efface tous les fichiers d'un dossier privé (états des lieux), page par page */
 function prvPurge(dir) {
