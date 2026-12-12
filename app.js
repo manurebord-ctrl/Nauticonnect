@@ -1794,7 +1794,7 @@ $("rnGps").onclick = function () {
   watchId = navigator.geolocation.watchPosition(function (p) { rgp = { lat: p.coords.latitude, lon: p.coords.longitude }; $("rnGps").textContent = "Position GPS active"; if (Date.now() - lastPush > 20000) { lastPush = Date.now(); push(); } renderPonton(); },
     function () { watchId = null; rErr("GPS refusé ou indisponible : touchez la carte pour vous placer."); }, { enableHighAccuracy: true });
 };
-$("rnMap").onclick = function (e) { if (rgp) return; rman = svgPoint(this, e); rman.t = Date.now(); ls("nc-man", JSON.stringify(rman)); push(); renderPonton(); };
+$("rnMap").onclick = function (e) { if (rgp || !rnSharing()) return; rman = svgPoint(this, e); rman.t = Date.now(); ls("nc-man", JSON.stringify(rman)); push(); renderPonton(); };
 function rnFlag(col) { return '<svg viewBox="0 0 24 24"><path d="M6 23V2.5" stroke="#12212b" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M7 3.5h12l-3.2 4.2L19 12H7z" fill="' + col + '" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>'; }
 var RN_BOAT = '<svg viewBox="0 0 24 24"><path d="M11 3v11H4.5z" fill="#2d7ff9" stroke="#fff" stroke-width="1"/><path d="M12.5 6l5 8h-5z" fill="#7fb3ff" stroke="#fff" stroke-width="1"/><path d="M2.5 16h19l-3 4.5h-13z" fill="#2d7ff9" stroke="#fff" stroke-width="1"/></svg>';
 /* carte « Sur l'eau » en plein écran, comme une vidéo (déc. 2026) */
@@ -1809,8 +1809,16 @@ function rnFullBtn() {
 }
 window.addEventListener("popstate", function () { var c = document.querySelector(".rn-mapc.full"); if (c && !(history.state && history.state.nc === "rnfull")) { c.classList.remove("full"); document.documentElement.classList.remove("rn-noscroll"); rnFullBtn(); rnRefit(); } });
 window.addEventListener("hashchange", function () { if (cur() !== "ponton") { var c = document.querySelector(".rn-mapc.full"); if (c) { c.classList.remove("full"); document.documentElement.classList.remove("rn-noscroll"); rnFullBtn(); } } });
+/* se placer en touchant la carte : seulement quand « Rencontrer des amis » est actif (déc. 2026), sinon la carte sert juste à regarder */
+function rnSharing() { return !!($("rnOpen").checked || $("rnFr").checked); }
+function rnHint() {
+  var H = $("rnTapHint"); if (!H) return; H.textContent = "";
+  if (rnSharing() && !rgp) H.appendChild(document.createTextNode("Sans GPS, touchez la carte pour indiquer où vous êtes. "));
+  if (rman && !rgp) { var x = el("button", "linkbtn", "Effacer ma position"); x.type = "button"; x.onclick = function () { rman = null; ls("nc-man", ""); if (rnSharing()) shareOff(true, true); renderPonton(); }; H.appendChild(x); }
+  H.hidden = !H.firstChild;
+}
 function drawRnMap() {
-  rnFullBtn();
+  rnFullBtn(); rnHint();
   var s = $("rnMap"), mk = baseMap(s, true);
   function pt(x, fill, lab, onc) { var cx2 = X(x.lon), cy2 = Y(x.lat); mk("circle", { cx: cx2, cy: cy2, r: 9 }, "fill:" + fill + ";stroke:#fff;stroke-width:3");
     if (lab) { var t = mk("text", { x: cx2, y: cy2 - 14, "text-anchor": cx2 > 520 ? "end" : "middle", "font-size": 16 }, "fill:var(--tx)"); t.textContent = lab; }
@@ -1832,7 +1840,7 @@ function drawRnMap() {
     openOthers().forEach(function (x) { dot(x, "#e08a00", (P[x.id] && P[x.id].pseudo) || "Membre", function () { bulle(x, x.id); }); });
     FR.forEach(function (x) { dot(x, "#1f8a4c", (P[x.auteur] && P[x.auteur].pseudo) || "Ami", function () { bulle(x, x.auteur); }); });
     var q = rPos(); if (q) dot(q, "", null, null, true);
-  }, function (la, lo) { if (rgp) return; rman = { lat: la, lon: lo, t: Date.now() }; ls("nc-man", JSON.stringify(rman)); push(); renderPonton(); });
+  }, function (la, lo) { if (rgp || !rnSharing()) return; rman = { lat: la, lon: lo, t: Date.now() }; ls("nc-man", JSON.stringify(rman)); push(); renderPonton(); });
 }
 function personCard(id, x) {
   var p = rPos(), c = el("div", "card"), pr = P[id] || {}; c.appendChild(badge(id));
