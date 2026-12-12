@@ -267,7 +267,7 @@ function guestOk(retry, msgEl) {
   return false;
 }
 var prevView = "accueil", lastView = "accueil";
-var GOBOT = 0; /* aller tout en bas de la discussion dès que les messages sont chargés (ouverture depuis une notification) */
+var GOBOT = 0, ALGO = null; /* aller tout en bas de la discussion dès que les messages sont chargés (ouverture depuis une notification) */
 function route() {
   /* liens des notifications : #salon (salon, en bas) et #pv=ID (conversation privée) */
   var rh = location.hash.slice(1);
@@ -278,6 +278,10 @@ function route() {
     GOBOT = Date.now();
     try { history.replaceState(pid ? { nc: "thr", t: "prive" } : null, "", "#ponton"); } catch (e) { location.hash = "ponton"; return; }
   }
+  /* « X est sur l'eau » → onglet Sur l'eau ; demande d'ami → onglet Amis */
+  if (rh === "eau" || rh === "amis") { openWith = null; ls("nc-open", ""); waTab = rh; ls("nc-watab", rh); try { history.replaceState(null, "", "#ponton"); } catch (e) { location.hash = "ponton"; return; } }
+  /* alerte SOS ou signalement → écran SOS, sur la carte de cette alerte */
+  if (rh.indexOf("alerte=") === 0) { ALGO = { id: rh.slice(7).replace(/[^0-9]/g, ""), t: Date.now() }; try { history.replaceState(null, "", "#panne"); } catch (e) { location.hash = "panne"; return; } }
   var h = cur(); if (h !== lastView) { prevView = lastView; lastView = h; if (SEL) selEnd(true); if (typeof RM === "object") for (var rk in RM) if (RM[rk]) RM[rk]._ncFit = 0; } /* cartes : retour sur le Léman entier à chaque ouverture de rubrique */
   if (h !== "compte" && prevView === "compte") { try { sessionStorage.removeItem("nc-why"); } catch (e) {} }
   if (NEEDS_AUTH[h] && !real() && sb) { goAuth(h, WHYV[h]); return; }
@@ -1419,6 +1423,7 @@ function renderPanne() {
     if (!r.length) L.appendChild(el("p", "mu vide", "Aucune alerte active. Bonne navigation !"));
     r.forEach(function (o) {
       var a = o.a, m = a.auteur === uid, sg = a.genre === "signal", c = el("div", "card" + (m ? " mine" : "") + (sg ? " sgc" + (a.urgent ? " urg" : "") : ""));
+      c.id = "al-" + a.id; if (ALGO && String(a.id) === ALGO.id) { c.classList.add("al-go"); if (Date.now() - ALGO.t < 10000) { var cc = c; setTimeout(function () { try { cc.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {} }, 120); } }
       c.appendChild(el("b", 0, sg ? (m ? "Mon signalement · " : (a.urgent ? "Urgent · " : "") + "Bateau signalé · ") + a.probleme : (m ? "Mon alerte · " : "") + a.probleme));
       if (sg && (a.bateau || a.immat)) c.appendChild(el("div", "sg-boat", [a.bateau, a.immat].filter(Boolean).join(" · ")));
       if (sg && a.photo) { var im = el("img", "sg-ph"); im.src = photoUrl(a.photo); im.alt = "Photo du bateau signalé"; im.loading = "lazy"; im.onclick = function () { viewPhoto(photoUrl(a.photo)); }; c.appendChild(im); }
