@@ -4568,7 +4568,9 @@ function renderMyBadges() {
   if (ls("nc-vis") === d) return;
   /* nouveau = ce téléphone n'a jamais été compté (avant : on regardait « nc-seen », que le chat pose dès le démarrage → tout le monde passait pour un « retour ») */
   var neuf = !ls("nc-vis"); ls("nc-vis", d);
-  sb.rpc("visite", { src: neuf ? (src || (ls("nc-twa") ? "play-store" : "direct")) : "retour", nouveau: neuf }).then(function () {});
+  /* déc. 2026 : on note aussi si l'habitué arrive par l'appli Play (lancée depuis l'icône) ou par le navigateur */
+  var twaNow = false; try { twaNow = /^android-app:\/\//.test(document.referrer); } catch (e) {}
+  sb.rpc("visite", { src: neuf ? (src || (ls("nc-twa") ? "play-store" : "direct")) : (twaNow ? "retour-play" : "retour"), nouveau: neuf }).then(function () {});
 })();
 
 /* ================= TABLEAU DE BORD ADMIN ================= */
@@ -4594,7 +4596,7 @@ function loadDash() {
     W.forEach(function (w) { var c = el("div", "dcol"); c.appendChild(el("small", 0, String(w.n))); var bar = el("i"); bar.style.height = Math.max(3, Math.round(w.n / mx * 90)) + "px"; c.appendChild(bar); c.appendChild(el("span", 0, w.s)); ch.appendChild(c); });
     D.appendChild(ch);
     tiles("Activité", [["messages salon (7 j)", s.salon7], ["messages privés (7 j)", s.prives7], ].concat(SORTIES_ON ? [["sorties à venir", s.sorties], ["inscrits aux sorties", s.inscrits]] : [], [["alertes panne (30 j)", s.alertes30]]));
-    tiles("Visites", [["visites (7 j)", s.visites7], ["nouveaux visiteurs (7 j)", s.nouvvis7]]);
+    tiles("Visites", [["visites (7 j)", s.visites7], ["nouveaux visiteurs (7 j)", s.nouvvis7], ["depuis l'appli Play (7 j)", s.play7 || 0], ["appli Play aujourd'hui", s.playjour || 0]]);
     var SRC = { direct: "Accès direct", affiche: "Affiche QR", qr: "QR d'invitation", partage: "Contenu partagé", invitation: "Invitation d'un membre", autre: "Autre" };
     var src = {}, raw = s.sources || {};
     Object.keys(raw).forEach(function (k) { var c = SRC[k] ? k : "autre"; src[c] = (src[c] || 0) + (Number(raw[k]) || 0); });
