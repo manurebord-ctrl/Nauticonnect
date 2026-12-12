@@ -1857,6 +1857,7 @@
     "Affichage réduit ?": "Verkleinerte Anzeige?",
     "Votre navigateur est en « Version pour ordinateur ». Ouvrez le menu ⋮ et décochez « Version pour ordinateur », ou fermez et rouvrez l’appli.": "Ihr Browser ist in der «Desktopversion». Öffnen Sie das Menü ⋮ und deaktivieren Sie «Desktopversion» oder schliessen und öffnen Sie die App erneut.",
     "Continuer avec Google": "Weiter mit Google",
+    "Se connecter avec un e-mail": "Mit E-Mail anmelden",
     "ou avec votre e-mail": "oder mit Ihrer E-Mail",
     "Connexion Google impossible pour le moment. Réessayez ou utilisez votre e-mail.": "Google-Anmeldung im Moment nicht möglich. Versuchen Sie es erneut oder verwenden Sie Ihre E-Mail.",
     "Connexion Google impossible pour le moment.": "Google-Anmeldung im Moment nicht möglich.",

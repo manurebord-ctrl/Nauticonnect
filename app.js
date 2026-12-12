@@ -365,12 +365,15 @@ function mapsSearch(q) { return "https://www.google.com/maps/search/?api=1&query
 /* ================= COMPTE ================= */
 var authMode = "up";
 /* connexion avec Google (déc. 2026) : un geste, pas de mot de passe ; un compte existant avec la même adresse Gmail est retrouvé */
-if ($("auGoogle")) $("auGoogle").onclick = function () {
-  if (!sb) return; var b = this; b.disabled = true;
+function ncGoogle(b) {
+  if (!sb) { toast("Connexion Google impossible pour le moment."); return; } b.disabled = true;
   sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: "select_account" } } }).then(function (r) {
     if (r && r.error) { b.disabled = false; toast("Connexion Google impossible pour le moment. Réessayez ou utilisez votre e-mail."); }
   }, function () { b.disabled = false; toast("Connexion Google impossible pour le moment."); });
-};
+}
+if ($("auGoogle")) $("auGoogle").onclick = function () { ncGoogle(this); };
+/* page d'entrée : Google directement ; un compte existant arrive sur l'accueil, un nouveau sur son profil */
+if ($("nceGoogle")) $("nceGoogle").onclick = function () { try { sessionStorage.setItem("nc-ret", "accueil"); } catch (e) {} ncGoogle(this); };
 function setAuthMode(m) {
   authMode = m;
   Array.prototype.forEach.call($("auTabs").children, function (b) { b.classList.toggle("on", b.dataset.m === m); });

@@ -859,7 +859,7 @@ html.splashing .hero .mnb{display:none}
 .nce p{margin:0;font-size:15px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.5)}
 .nce-b{margin-top:auto;width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px}
 .nce-1,.nce-2{display:block;padding:16px;border-radius:30px;font:700 17px var(--fb);text-align:center;text-decoration:none}
-.nce-1{background:#fff;color:#0E2A3B}
+.nce-1{background:rgba(14,42,59,.35);color:#fff;border:1.5px solid rgba(255,255,255,.85)}
 .nce-2{background:rgba(14,42,59,.35);color:#fff;border:1.5px solid rgba(255,255,255,.85)}
 .nce-3{background:none;border:0;color:#fff;font:600 15px var(--fb);text-decoration:underline;padding:12px;min-height:44px;cursor:pointer}
 
@@ -1891,3 +1891,4 @@ html.rn-noscroll,html.rn-noscroll body{overflow:hidden}
 .au-or{display:flex;align-items:center;gap:10px;margin:14px 0 6px;color:var(--mu);font-size:13px}.au-or::before,.au-or::after{content:"";flex:1;height:1px;background:var(--bd)}
 #ncDesk{position:fixed;left:0;right:0;top:0;z-index:99999;background:#f2c230;color:#10263a;line-height:1.35;box-shadow:0 3px 14px rgba(0,0,0,.3)}
 #ncDesk b{display:block}#ncDesk button{position:absolute;top:.4em;right:.4em;border:0;background:none;color:#10263a;font-size:1.4em;line-height:1;padding:.2em .4em;cursor:pointer}
+.nce-g{display:flex;align-items:center;justify-content:center;gap:12px;padding:16px;border-radius:30px;border:0;background:#fff;color:#1f1f1f;font:700 17px var(--fb);cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}.nce-g svg{width:24px;height:24px;flex:none}.nce-g:disabled{opacity:.7}
