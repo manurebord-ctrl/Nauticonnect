@@ -320,6 +320,7 @@ function foldUI() {
 function foldKey(k) { return function (e) { if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return; if (e.type === "keydown") e.preventDefault(); FOLD[k] = !FOLD[k]; foldUI(); }; }
 $("amSentH").onclick = foldKey("se"); $("amSentH").onkeydown = foldKey("se"); $("amAllH").onclick = foldKey("am"); $("amAllH").onkeydown = foldKey("am"); $("mbHead").onclick = foldKey("mb"); $("mbHead").onkeydown = foldKey("mb");
 /* écran d'entrée (photo + se connecter / créer un compte / découvrir) */
+setTimeout(function () { try { nceLive(); } catch (e) {} }, 400);
 function nceClose() { var n = $("ncEntry"); if (n && !n.hidden) { n.classList.add("out"); setTimeout(function () { n.hidden = true; n.classList.remove("out"); }, 300); } if ($("ncIntro").hidden) document.documentElement.classList.remove("splashing"); }
 $("nceSkip").onclick = nceClose;
 /* retour dans l'appli (sans la fermer) : pas d'écran d'intro, on reprend directement là où on était */
@@ -657,6 +658,29 @@ setTimeout(function joinSheet() {
 }, 15000);
 /* bandeau « conditions du moment » sur l'accueil : port du membre (ou Le Bouveret), vent de la balise la plus proche, eau du lac */
 var CONDNOW = null;
+/* ===== écran d'entrée vivant (déc. 2026) : le lac en ce moment + le marin qui parle ===== */
+var DE_ = window.NC_LANG === "de";
+function nceLive() {
+  var E = $("ncEntry"); if (!E || E.hidden) return;
+  var B = $("nceBul"), L = $("nceLive"), c = typeof CONDNOW === "object" && CONDNOW ? CONDNOW : null, h = new Date().getHours();
+  if (c) {
+    L.textContent = "";
+    L.appendChild(el("small", 0, DE_ ? "Der See jetzt" : "Le lac en ce moment"));
+    var r = el("div", "nce-lr");
+    var v = el("span", "nce-v"); v.appendChild(el("b", 0, String(c.s))); v.appendChild(el("i", 0, (DE_ ? "Knoten" : "nœuds") + (c.d != null ? " " + dirTxt(c.d) : ""))); r.appendChild(v);
+    if (c.w != null) { var w = el("span", "nce-v"); w.appendChild(el("b", 0, String(Math.round(c.w * 10) / 10).replace(".", ",") + "°")); w.appendChild(el("i", 0, DE_ ? "Wasser" : "eau")); r.appendChild(w); }
+    var pl = el("span", "nce-p"); pl.appendChild(el("b", 0, c.pn)); pl.appendChild(el("i", 0, c.q)); r.appendChild(pl);
+    L.appendChild(r); L.classList.toggle("warn", c.al || c.s >= 16); L.hidden = false;
+  }
+  var hi = h < 5 || h >= 22 ? (DE_ ? "Noch wach, Matrose?" : "Encore debout, moussaillon ?") : h < 11 ? (DE_ ? "Hallo Matrose!" : "Salut moussaillon !") : h < 14 ? (DE_ ? "Mahlzeit, Matrose!" : "Bon appétit, moussaillon !") : h < 18 ? (DE_ ? "Hallo Matrose!" : "Salut moussaillon !") : (DE_ ? "Guten Abend, Matrose!" : "Bonsoir, moussaillon !");
+  var tx = "";
+  if (c && c.al) tx = (DE_ ? "Vorsicht: " : "Prudence : ") + c.q.charAt(0).toLowerCase() + c.q.slice(1) + ".";
+  else if (c) { var mo = h < 11 ? (DE_ ? " heute Morgen" : " ce matin") : h >= 18 ? (DE_ ? " heute Abend" : " ce soir") : "";
+    tx = c.s < 5 ? (DE_ ? "Der See ist ruhig" + mo + "." : "Le lac est calme" + mo + ".") : c.s < 10 ? (DE_ ? "Leichte Brise auf dem See." : "Petite brise sur le lac.") : c.s < 16 ? (DE_ ? "Schöne Brise, das wird segeln!" : "Bonne brise, ça va naviguer !") : (DE_ ? "Es bläst kräftig, bleib im Hafen." : "Ça souffle fort, reste au port."); }
+  else tx = DE_ ? "Willkommen auf dem Léman." : "Bienvenue sur le Léman.";
+  if (ACTIFS >= 5) tx += " " + ACTIFS + (DE_ ? " Bootsfahrer waren heute da." : " plaisanciers sont passés aujourd'hui.");
+  B.textContent = hi + " " + tx; B.hidden = false;
+}
 function condRender() {
   var A = $("condHome"); if (!A) return;
   if (!WX && navigator.onLine !== false) { A.hidden = false; A.classList.add("cond-sk"); $("condW").textContent = ""; $("condW").style.background = ""; $("condT").textContent = ""; $("condS").textContent = ""; return; }
@@ -669,13 +693,14 @@ function condRender() {
   var q = s < 5 ? "lac calme" : s < 10 ? "petite brise" : s < 16 ? "bonne brise" : s < 22 ? "vent fort, prudence" : "tempête, restez au port";
   var al = typeof wxAlertsCalc === "function" ? (wxAlertsCalc() || []) : []; if (al.length && al[0] && al[0].t) q = al[0].t;
   var w = null; if (LAC && LAC.temp && LAC.temp.length) { var zone = z[2] > 6.75 ? "Haut-Lac" : z[2] < 6.36 ? "Petit-Lac" : "Grand-Lac"; w = LAC.temp.filter(function (t) { return t.n && t.n.indexOf(pn.split(" ")[0]) >= 0; })[0] || LAC.temp.filter(function (t) { return t.n && t.n.indexOf(zone) >= 0; })[0] || LAC.temp[0]; }
-  CONDNOW = { pn: pn.replace(/ \(F\)$/, ""), s: s, al: al.length > 0 }; $("condW").textContent = s; $("condW").style.background = knCol(s);
+  CONDNOW = { pn: pn.replace(/ \(F\)$/, ""), s: s, al: al.length > 0, d: v.d, g: g, q: q, w: w ? w.t : null }; $("condW").textContent = s; $("condW").style.background = knCol(s);
   $("condT").textContent = pn.replace(/ \(F\)$/, "") + " · " + s + (s > 1 ? " nœuds" : " nœud") + (v.d != null ? " " + dirTxt(v.d) : "") + (g >= s + 4 ? " · rafales " + g : "");
   /* température de l'eau en grosse pastille à droite (8 déc. 2026) ; sans donnée, la pastille est cachée */
   $("condS").textContent = q; var WT = $("condWt");
   if (WT) { WT.hidden = !w; if (w) $("condWtV").textContent = String(Math.round(w.t * 10) / 10).replace(".", ",") + "°"; }
   A.classList.toggle("warn", s >= 16 || al.length > 0); A.hidden = false;
   condMap(best);
+  try { nceLive(); } catch (e) {}
 }
 /* mini-carte du lac dans le bandeau : une pastille de couleur par balise, ton port entouré */
 function condMap(best) {
@@ -1162,7 +1187,7 @@ window.addEventListener("resize", heroSize); document.addEventListener("visibili
 function photoUrl(path) { return sb ? sb.storage.from("photos").getPublicUrl(path).data.publicUrl : ""; }
 function applyBanner() {
   var h = document.querySelector(".hero"), p = REG.banniere;
-  $("heroPh").style.backgroundImage = 'url("' + (p ? photoUrl(p) : "fond-accueil.svg?v=1") + '")'; if ($("nceBg")) $("nceBg").style.backgroundImage = $("heroPh").style.backgroundImage; h.classList.add("photo"); h.classList.toggle("art", !p);
+  $("heroPh").style.backgroundImage = 'url("' + (p ? photoUrl(p) : (window.ncSky ? ncSky() : "fond-accueil.svg?v=1")) + '")'; if ($("nceBg")) $("nceBg").style.backgroundImage = $("heroPh").style.backgroundImage; h.classList.add("photo"); h.classList.toggle("art", !p);
 }
 $("phIn").onchange = function () {
   var f = this.files && this.files[0], inp = this; if (!f || !isAdmin) return; var lb = $("phPick"); lb.firstChild.textContent = "Envoi… ";
