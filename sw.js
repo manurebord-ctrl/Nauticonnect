@@ -1,5 +1,5 @@
 /* Nauticonnect – service worker : l'appli s'ouvre même avec peu de réseau */
-const CACHE = "nauticonnect-v379";
+const CACHE = "nauticonnect-v380";
 const SHELL = ["./", "index.html", "app.css", "app.js", "config.js", "manifest.webmanifest", "confidentialite.html", "securite-enfants.html", "loc.html", "fond-accueil.svg", "filigrane-marin.png", "i18n.js", "noel.js",
   "icon-192.png", "icon-512.png", "maskable-512.png", "apple-180.png", "favicon-64.png", "sc-sos.png", "sc-meteo.png", "sc-chat.png", "sc-ports.png", "corne-de-brume.mp3"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
@@ -30,7 +30,10 @@ self.addEventListener("push", e => {
 self.addEventListener("notificationclick", e => {
   e.notification.close();
   const ex = e.notification.data && e.notification.data.exo; if (ex) e.waitUntil(exoRecu(ex, true));
-  const url = new URL("./" + (e.notification.data && e.notification.data.url || "#"), self.registration.scope).href;
+  /* déc. 2026 : un message du salon ouvre le salon tout en bas, un message privé ouvre directement la conversation */
+  const tg = e.notification.tag || "";
+  const h = tg.indexOf("sl-") === 0 ? "#salon" : tg.indexOf("msg-") === 0 ? "#pv=" + tg.slice(4) : (e.notification.data && e.notification.data.url || "#");
+  const url = new URL("./" + h, self.registration.scope).href;
   e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => {
     for (const w of ws) if (w.url.startsWith(self.registration.scope)) { w.focus(); return w.navigate(url); }
     return clients.openWindow(url);

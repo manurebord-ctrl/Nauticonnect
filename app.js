@@ -137,6 +137,7 @@ function load(t, again) {
     /* jeton de connexion expiré (téléphone resté en veille) : on le renouvelle et on réessaie une fois */
     if (r.error && !again && (r.status === 401 || /jwt|expired/i.test(r.error.message || ""))) return sb.auth.refreshSession().catch(function () {}).then(function () { return load(t, true); });
     if (!r.error) store(t, r.data); renderAll();
+    if (GOBOT && Date.now() - GOBOT < 10000 && cur() === "ponton" && !SEL) setTimeout(function () { window.scrollTo(0, document.body.scrollHeight); }, 60);
   });
 }
 function reload(t) { clearTimeout(reloadT[t]); reloadT[t] = setTimeout(function () { load(t); }, 250); }
@@ -266,7 +267,17 @@ function guestOk(retry, msgEl) {
   return false;
 }
 var prevView = "accueil", lastView = "accueil";
+var GOBOT = 0; /* aller tout en bas de la discussion dès que les messages sont chargés (ouverture depuis une notification) */
 function route() {
+  /* liens des notifications : #salon (salon, en bas) et #pv=ID (conversation privée) */
+  var rh = location.hash.slice(1);
+  if (rh === "salon" || rh.indexOf("pv=") === 0) {
+    var pid = rh === "salon" ? "" : rh.slice(3).replace(/[^0-9a-f-]/gi, "");
+    if (pid && pid !== uid) { openWith = pid; ls("nc-open", pid); waTab = "prive"; ls("nc-watab", "prive"); }
+    else { openWith = null; ls("nc-open", ""); waTab = "salon"; ls("nc-watab", "salon"); }
+    GOBOT = Date.now();
+    try { history.replaceState(pid ? { nc: "thr", t: "prive" } : null, "", "#ponton"); } catch (e) { location.hash = "ponton"; return; }
+  }
   var h = cur(); if (h !== lastView) { prevView = lastView; lastView = h; if (SEL) selEnd(true); if (typeof RM === "object") for (var rk in RM) if (RM[rk]) RM[rk]._ncFit = 0; } /* cartes : retour sur le Léman entier à chaque ouverture de rubrique */
   if (h !== "compte" && prevView === "compte") { try { sessionStorage.removeItem("nc-why"); } catch (e) {} }
   if (NEEDS_AUTH[h] && !real() && sb) { goAuth(h, WHYV[h]); return; }
@@ -279,6 +290,7 @@ function route() {
   if (h === "ponton") markRead();
   if (h === "webcams") wcFromHash();
   renderAll(); window.scrollTo(0, 0); heroStart();
+  if (h === "ponton" && GOBOT && waTab !== "salon" && !SEL) setTimeout(function () { window.scrollTo(0, document.body.scrollHeight); }, 300);
   if (h === "ponton" && waTab === "salon" && !SEL) { slBottom(true); setTimeout(function () { if (cur() === "ponton" && waTab === "salon") window.scrollTo(0, document.body.scrollHeight); }, 600); } /* le salon s'ouvre sur les derniers messages */
   if (h === "boussole") bsEnter(); else bsLeave();
   if (h === "loueur") lrEnter(); else clearInterval(lrTimer);
