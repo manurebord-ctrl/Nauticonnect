@@ -6698,13 +6698,13 @@ function ckCard(x) {
   return c;
 }
 /* j'aime sur les sorties partagées (déc. 2026) : un cœur, le nombre et qui a aimé ; l'auteur reçoit une notification groupée */
-var HEART = "M12 21s-7.5-4.6-9.6-9.2C1 8.6 2.9 5 6.4 5c2.1 0 3.6 1.2 4.6 2.7C12 6.2 13.5 5 15.6 5 19.1 5 21 8.6 19.6 11.8 17.5 16.4 12 21 12 21z";
+var CK_HEART = "M12 21s-7.5-4.6-9.6-9.2C1 8.6 2.9 5 6.4 5c2.1 0 3.6 1.2 4.6 2.7C12 6.2 13.5 5 15.6 5 19.1 5 21 8.6 19.6 11.8 17.5 16.4 12 21 12 21z";
 function ckLikes(x, mine) {
   var R = el("div", "ck-like"), L = SLK.filter(function (l) { return l.sortie_id === x.id && !isBl(l.uid); });
   var moi = L.some(function (l) { return l.uid === uid; }), names = L.filter(function (l) { return l.uid !== uid && P[l.uid]; }).map(function (l) { return P[l.uid].pseudo; });
   if (!mine) {
     var b = el("button", "ck-lb" + (moi ? " on" : "")); b.type = "button"; b.setAttribute("aria-pressed", moi ? "true" : "false");
-    var sv = document.createElementNS(NS, "svg"); sv.setAttribute("viewBox", "0 0 24 24"); var pa = document.createElementNS(NS, "path"); pa.setAttribute("d", HEART); sv.appendChild(pa); b.appendChild(sv);
+    var sv = document.createElementNS(NS, "svg"); sv.setAttribute("viewBox", "0 0 24 24"); var pa = document.createElementNS(NS, "path"); pa.setAttribute("d", CK_HEART); sv.appendChild(pa); b.appendChild(sv);
     b.appendChild(el("span", 0, "J'aime"));
     b.onclick = function () {
       if (!real()) { toast("Créez votre compte gratuit pour aimer les sorties."); return; }
