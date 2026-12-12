@@ -6929,3 +6929,26 @@ function renderAide() {
   if (!n) L.appendChild(el("p", "mu", "Rien trouvé. Essayez un autre mot, ou écrivez-nous à info@nauticonnect.ch."));
 }
 (function () { var q = $("aiQ"); if (q) q.oninput = renderAide; })();
+
+/* Garde-fou : téléphone affiché en «&nbsp;Version pour ordinateur&nbsp;» (page réduite) */
+(function () {
+  function chk() {
+    var sw = Math.min(screen.width || 0, screen.height || 0), iw = window.innerWidth || 0;
+    var tactile = window.matchMedia && matchMedia("(pointer:coarse)").matches;
+    var b = document.getElementById("ncDesk");
+    var bad = tactile && sw > 0 && sw <= 600 && iw >= sw * 1.6;
+    try { if (sessionStorage.getItem("nc-desk-ok")) bad = false; } catch (e) {}
+    if (!bad) { if (b) b.remove(); return; }
+    var k = iw / sw;
+    if (!b) {
+      b = document.createElement("div"); b.id = "ncDesk"; b.setAttribute("role", "alert");
+      b.innerHTML = '<b>Affichage réduit ?</b> <span>Votre navigateur est en «&nbsp;Version pour ordinateur&nbsp;». Ouvrez le menu&nbsp;⋮ et décochez «&nbsp;Version pour ordinateur&nbsp;», ou fermez et rouvrez l’appli.</span><button type="button" aria-label="Fermer">✕</button>';
+      b.querySelector("button").onclick = function () { try { sessionStorage.setItem("nc-desk-ok", "1"); } catch (e) {} b.remove(); };
+      document.body.appendChild(b);
+    }
+    b.style.fontSize = Math.round(15 * k) + "px";
+    b.style.padding = Math.round(12 * k) + "px " + Math.round(44 * k) + "px " + Math.round(12 * k) + "px " + Math.round(14 * k) + "px";
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", chk); else chk();
+  window.addEventListener("resize", chk);
+})();

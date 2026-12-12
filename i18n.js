@@ -1854,6 +1854,8 @@
     " au-delà": " darüber",
     "Votre activité sur le lac": "Ihre Aktivität auf dem See",
     "Vos activités sur le lac": "Ihre Aktivitäten auf dem See",
+    "Affichage réduit ?": "Verkleinerte Anzeige?",
+    "Votre navigateur est en « Version pour ordinateur ». Ouvrez le menu ⋮ et décochez « Version pour ordinateur », ou fermez et rouvrez l’appli.": "Ihr Browser ist in der «Desktopversion». Öffnen Sie das Menü ⋮ und deaktivieren Sie «Desktopversion» oder schliessen und öffnen Sie die App erneut.",
     "Continuer avec Google": "Weiter mit Google",
     "ou avec votre e-mail": "oder mit Ihrer E-Mail",
     "Connexion Google impossible pour le moment. Réessayez ou utilisez votre e-mail.": "Google-Anmeldung im Moment nicht möglich. Versuchen Sie es erneut oder verwenden Sie Ihre E-Mail.",
