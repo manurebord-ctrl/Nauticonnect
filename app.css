@@ -1882,3 +1882,6 @@ html.rn-noscroll,html.rn-noscroll body{overflow:hidden}
 @keyframes nceIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.nce-bul,.nce-live{animation:none}}
 .card.ck.al-go{outline-color:var(--ok)}
+/* cartes : supprime les fines lignes claires entre les morceaux de carte sur certains Android (déc. 2026) */
+.rmap .leaflet-tile-container img.leaflet-tile{width:256.5px!important;height:256.5px!important}
+.rmap{background:#aad3df}
