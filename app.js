@@ -1798,7 +1798,8 @@ $("rnMap").onclick = function (e) { if (rgp || !rnSharing()) return; rman = svgP
 function rnFlag(col) { return '<svg viewBox="0 0 24 24"><path d="M6 23V2.5" stroke="#12212b" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M7 3.5h12l-3.2 4.2L19 12H7z" fill="' + col + '" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>'; }
 var RN_BOAT = '<svg viewBox="0 0 24 24"><path d="M11 3v11H4.5z" fill="#2d7ff9" stroke="#fff" stroke-width="1"/><path d="M12.5 6l5 8h-5z" fill="#7fb3ff" stroke="#fff" stroke-width="1"/><path d="M2.5 16h19l-3 4.5h-13z" fill="#2d7ff9" stroke="#fff" stroke-width="1"/></svg>';
 /* carte « Sur l'eau » en plein écran, comme une vidéo (déc. 2026) */
-function rnFullOff() { var c = document.querySelector(".rn-mapc"); if (c && c.classList.contains("full")) { c.classList.remove("full"); document.documentElement.classList.remove("rn-noscroll"); rnFullBtn(); rnRefit(); if (history.state && history.state.nc === "rnfull") try { history.back(); } catch (e) {} } }
+/* goThread : on va ouvrir une conversation juste après ; un history.back() (asynchrone) annulerait son ouverture, on remplace donc l'étape plein écran */
+function rnFullOff(goThread) { var c = document.querySelector(".rn-mapc"); if (c && c.classList.contains("full")) { c.classList.remove("full"); document.documentElement.classList.remove("rn-noscroll"); rnFullBtn(); rnRefit(); if (history.state && history.state.nc === "rnfull") try { if (goThread) history.replaceState(null, "", location.hash); else history.back(); } catch (e) {} } }
 function rnFullOn() { var c = document.querySelector(".rn-mapc"); if (!c) return; c.classList.add("full"); document.documentElement.classList.add("rn-noscroll"); try { history.pushState({ nc: "rnfull" }, "", location.hash); } catch (e) {} rnFullBtn(); rnRefit(); }
 function rnRefit() { [30, 250].forEach(function (d) { setTimeout(function () { var m = RM && RM.rnMapL; if (m) { m.invalidateSize(); if (m._ncFitFn && !m._ncUser) m._ncFitFn(); } }, d); }); }
 function rnFullBtn() {
@@ -1823,8 +1824,8 @@ function drawRnMap() {
   function pt(x, fill, lab, onc) { var cx2 = X(x.lon), cy2 = Y(x.lat); mk("circle", { cx: cx2, cy: cy2, r: 9 }, "fill:" + fill + ";stroke:#fff;stroke-width:3");
     if (lab) { var t = mk("text", { x: cx2, y: cy2 - 14, "text-anchor": cx2 > 520 ? "end" : "middle", "font-size": 16 }, "fill:var(--tx)"); t.textContent = lab; }
     if (onc) { var h = mk("circle", { cx: cx2, cy: cy2, r: 16 }, "fill:transparent;cursor:pointer"); h.onclick = function (e) { e.stopPropagation(); onc(); }; } }
-  openOthers().forEach(function (x) { pt(x, "var(--or)", (P[x.id] && P[x.id].pseudo) || "Membre", function () { rnFullOff(); openThread(x.id); }); });
-  FR.forEach(function (x) { pt(x, "var(--ok)", (P[x.auteur] && P[x.auteur].pseudo) || "Ami", function () { rnFullOff(); openThread(x.auteur); }); });
+  openOthers().forEach(function (x) { pt(x, "var(--or)", (P[x.id] && P[x.id].pseudo) || "Membre", function () { rnFullOff(true); openThread(x.id); }); });
+  FR.forEach(function (x) { pt(x, "var(--ok)", (P[x.auteur] && P[x.auteur].pseudo) || "Ami", function () { rnFullOff(true); openThread(x.auteur); }); });
   var p = rPos(); if (p) pt(p, "#2d7ff9", null);
   realMap(s, function (m, LF) {
     /* pavillons (orange : membres, vert : amis) et petit bateau bleu pour moi */
@@ -1833,7 +1834,7 @@ function drawRnMap() {
     function bulle(x, id) {
       var pr = P[id] || {}, d = el("div", "rn-pop"); d.appendChild(el("b", 0, (pr.pseudo || "Membre") + (pr.bateau ? " · " + pr.bateau : "")));
       var inf = [actTxt(pr), x.msg ? "« " + x.msg + " »" : ""].filter(Boolean).join(" · "); if (inf) d.appendChild(el("div", "mu", inf));
-      var w = el("button", "btn sm", "Écrire"); w.type = "button"; w.onclick = function () { m.closePopup(); rnFullOff(); openThread(id); }; d.appendChild(w);
+      var w = el("button", "btn sm", "Écrire"); w.type = "button"; w.onclick = function () { m.closePopup(); rnFullOff(true); openThread(id); }; d.appendChild(w);
       LF.popup({ offset: [0, -12], closeButton: true, autoPan: true }).setLatLng([x.lat, x.lon]).setContent(d).openOn(m);
     }
     /* le prénom reste affiché au-dessus de chaque pavillon, pour savoir qui est qui (déc. 2026) */
