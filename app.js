@@ -364,11 +364,19 @@ function mapsSearch(q) { return "https://www.google.com/maps/search/?api=1&query
 
 /* ================= COMPTE ================= */
 var authMode = "up";
+/* connexion avec Google (déc. 2026) : un geste, pas de mot de passe ; un compte existant avec la même adresse Gmail est retrouvé */
+if ($("auGoogle")) $("auGoogle").onclick = function () {
+  if (!sb) return; var b = this; b.disabled = true;
+  sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: "select_account" } } }).then(function (r) {
+    if (r && r.error) { b.disabled = false; toast("Connexion Google impossible pour le moment. Réessayez ou utilisez votre e-mail."); }
+  }, function () { b.disabled = false; toast("Connexion Google impossible pour le moment."); });
+};
 function setAuthMode(m) {
   authMode = m;
   Array.prototype.forEach.call($("auTabs").children, function (b) { b.classList.toggle("on", b.dataset.m === m); });
   var reset = m === "reset";
   $("auTabs").hidden = reset;
+  if ($("auGoogleW")) $("auGoogleW").hidden = reset;
   $("auTitle").textContent = reset ? "Nouveau mot de passe" : m === "up" ? "Rejoindre l'équipage" : "Bon retour à bord";
   $("auLead").textContent = reset ? "Choisissez votre nouveau mot de passe." : m === "up" ? "Gratuit. Il vous permet d'écrire sur le Ponton, de recevoir l'alerte vaudaire, d'aider en cas de panne, de profiter des offres membres chez les restos partenaires et de partager vos bons plans. La météo, les cartes et les infos restent libres d'accès." : "Connectez-vous avec votre e-mail.";
   var why = ""; try { why = sessionStorage.getItem("nc-why") || ""; } catch (e) {}
@@ -514,6 +522,11 @@ function onSession(s, ev) {
       if (real() && cur() === "compte" && authMode !== "reset") {
         var ret = ""; try { ret = sessionStorage.getItem("nc-ret") || ""; sessionStorage.removeItem("nc-ret"); sessionStorage.removeItem("nc-why"); } catch (e) {}
         location.hash = me() ? (ret && ret !== "compte" ? ret : "") : (ret === "ponton" ? "ponton" : "profil");
+      }
+      /* retour de Google : nouveau membre sans profil → on l'amène sur son profil (choisir un pseudo) ; sinon là où il voulait aller */
+      else if (real() && ev === "SIGNED_IN" && s && s.user && s.user.app_metadata && s.user.app_metadata.provider === "google") {
+        var rt = ""; try { rt = sessionStorage.getItem("nc-ret") || ""; sessionStorage.removeItem("nc-ret"); sessionStorage.removeItem("nc-why"); } catch (e) {}
+        if (!me()) location.hash = "profil"; else if (rt && rt !== "compte" && rt !== "accueil") location.hash = rt;
       }
     });
   }

@@ -1885,3 +1885,7 @@ html.rn-noscroll,html.rn-noscroll body{overflow:hidden}
 /* cartes : supprime les fines lignes claires entre les morceaux de carte sur certains Android (déc. 2026) */
 .rmap .leaflet-tile-container img.leaflet-tile{width:256.5px!important;height:256.5px!important}
 .rmap{background:#aad3df}
+/* bouton « Continuer avec Google » (déc. 2026) */
+.btn.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border:1.5px solid #dadce0;margin-top:0}
+.btn.gbtn svg{width:22px;height:22px;flex:none}
+.au-or{display:flex;align-items:center;gap:10px;margin:14px 0 6px;color:var(--mu);font-size:13px}.au-or::before,.au-or::after{content:"";flex:1;height:1px;background:var(--bd)}
