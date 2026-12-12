@@ -54,7 +54,7 @@ var SORTIES_ON = false; /* Places à bord : mis en pause (nov. 2026), remettre �
 /* Abonnement « Nauticonnect+ » : préparé mais désactivé. Passer à true le jour du lancement (il faudra aussi le paiement Google Play). */
 var PREMIUM_ON = false;
 function isPremium() { return !PREMIUM_ON || !!(typeof P !== "undefined" && uid && P[uid] && P[uid].premium); } /* réactivé en « Place à bord » (nov. 2026) */
-var vueLast = {}, NWCUR = null, LOUEUR = null, LRL = [], LRP = {}, lrTimer = null, SVCODE = "", svWatch = null, svTick = null, svWake = null, svInfo = "", LRS = {}, LRMAP = null, SVMAP = null, SVA = null, SVPOS = null, SVZONE = false, SO = [], SI = [], CK = [], MW = [], LK = [], SL = [], LO = [], EV = [], FS = [], PA = [], P = {}, A = [], O = [], M = [], AV = [], VO = [], PL = [], RU = [], EP = [], AN = [], PH = [], SC = [], REG = {};
+var vueLast = {}, NWCUR = null, LOUEUR = null, LRL = [], LRP = {}, lrTimer = null, SVCODE = "", svWatch = null, svTick = null, svWake = null, svInfo = "", LRS = {}, LRMAP = null, SVMAP = null, SVA = null, SVPOS = null, SVZONE = false, SO = [], SI = [], CK = [], SLK = [], MW = [], LK = [], SL = [], LO = [], EV = [], FS = [], PA = [], P = {}, A = [], O = [], M = [], AV = [], VO = [], PL = [], RU = [], EP = [], AN = [], PH = [], SC = [], REG = {};
 function me() { return real() && P[uid] ? P[uid] : null; }
 /* sous-titre d'un membre : son bateau, sinon « Sans bateau » / « Je loue des bateaux », sinon son port */
 var SPORTS = ["Voile légère (dériveur, catamaran)", "Planche / paddle", "Kayak / canoë", "Kite / wing / planche à voile", "Aviron"];
@@ -83,6 +83,7 @@ var Q = {
   places: function () { return sb.from("places").select("*").gte("t", iso(12 * 36e5)); },
   avis_ports: function () { return sb.from("avis_ports").select("*").order("t", { ascending: false }).limit(3000); },
   carnet: function () { return real() ? sb.from("carnet").select("*").order("debut", { ascending: false }).limit(120) : null; },
+  sortie_likes: function () { return real() ? sb.from("sortie_likes").select("sortie_id,uid").limit(5000) : null; },
   misealeau: function () { return sb.from("misealeau").select("*").order("t", { ascending: false }).limit(1000); },
   carbu: function () { return sb.from("carbu").select("*").gte("t", iso(90 * 864e5)).order("t", { ascending: false }).limit(1000); },
   restos: function () { return sb.from("restos").select("*").order("t", { ascending: false }).limit(300); },
@@ -118,7 +119,7 @@ function store(t, rows) {
   if (t === "blocages") { BL = rows.map(function (r) { return r.bloque; }); return; }
   if (t === "profils") { var o = {}; rows.forEach(function (r) { o[r.id] = r; }); P = o; }
   else if (t === "alertes") { sosCheck(rows); A = rows; } else if (t === "ouverts") O = rows; else if (t === "messages") M = rows.slice().reverse(); else if (t === "salon") SL = rows.slice().reverse(); else if (t === "likes") LK = rows;
-  else if (t === "avis") AV = rows; else if (t === "votes") VO = rows; else if (t === "places") PL = rows; else if (t === "avis_ports") APO = rows; else if (t === "carbu") CB = rows; else if (t === "misealeau") MW = rows; else if (t === "carnet") CK = rows;
+  else if (t === "avis") AV = rows; else if (t === "votes") VO = rows; else if (t === "places") PL = rows; else if (t === "avis_ports") APO = rows; else if (t === "carbu") CB = rows; else if (t === "misealeau") MW = rows; else if (t === "carnet") CK = rows; else if (t === "sortie_likes") SLK = rows;
   else if (t === "meteo_obs") { MO = rows; if (cur() === "loueur" && typeof lrWxDraw === "function") lrWxDraw(); }
   else if (t === "restos") RU = rows; else if (t === "epaves") EP = rows; else if (t === "annonces") AN = rows; else if (t === "locations") { LO = rows; if (LOUEUR && typeof lrFleetDraw === "function") lrFleetDraw(); }
   else if (t === "partenaires") PA = rows;
@@ -6690,8 +6691,39 @@ function ckCard(x) {
     if (P[x.auteur]) { var wr = el("button", "btn g sm", "Écrire"); wr.onclick = function () { openThread(x.auteur, "Belle sortie « " + (x.titre || "") + " » ! "); }; A.appendChild(wr); }
     if (isAdmin) { var ad = el("button", "btn g sm", "Retirer (admin)"); ad.onclick = function () { if (confirm("Retirer cette sortie ?")) sb.from("carnet").delete().eq("id", x.id).then(function () { load("carnet"); }); }; A.appendChild(ad); }
   }
+  if (x.public) c.appendChild(ckLikes(x, mine));
   if (A.firstChild) c.appendChild(A);
   return c;
+}
+/* j'aime sur les sorties partagées (déc. 2026) : un cœur, le nombre et qui a aimé ; l'auteur reçoit une notification groupée */
+var HEART = "M12 21s-7.5-4.6-9.6-9.2C1 8.6 2.9 5 6.4 5c2.1 0 3.6 1.2 4.6 2.7C12 6.2 13.5 5 15.6 5 19.1 5 21 8.6 19.6 11.8 17.5 16.4 12 21 12 21z";
+function ckLikes(x, mine) {
+  var R = el("div", "ck-like"), L = SLK.filter(function (l) { return l.sortie_id === x.id && !isBl(l.uid); });
+  var moi = L.some(function (l) { return l.uid === uid; }), names = L.filter(function (l) { return l.uid !== uid && P[l.uid]; }).map(function (l) { return P[l.uid].pseudo; });
+  if (!mine) {
+    var b = el("button", "ck-lb" + (moi ? " on" : "")); b.type = "button"; b.setAttribute("aria-pressed", moi ? "true" : "false");
+    var sv = document.createElementNS(NS, "svg"); sv.setAttribute("viewBox", "0 0 24 24"); var pa = document.createElementNS(NS, "path"); pa.setAttribute("d", HEART); sv.appendChild(pa); b.appendChild(sv);
+    b.appendChild(el("span", 0, "J'aime"));
+    b.onclick = function () {
+      if (!real()) { toast("Créez votre compte gratuit pour aimer les sorties."); return; }
+      b.disabled = true;
+      var q = moi ? sb.from("sortie_likes").delete().eq("sortie_id", x.id).eq("uid", uid) : sb.from("sortie_likes").insert({ sortie_id: x.id });
+      q.then(function (r) {
+        b.disabled = false; if (r.error) { toast("Action impossible. Réessayez."); return; }
+        if (moi) SLK = SLK.filter(function (l) { return !(l.sortie_id === x.id && l.uid === uid); }); else SLK.push({ sortie_id: x.id, uid: uid });
+        R.replaceWith(ckLikes(x, mine));
+      });
+    };
+    R.appendChild(b);
+  }
+  var n = L.length;
+  if (n) {
+    var who = moi ? ["vous"].concat(names) : names, txt;
+    if (mine) txt = n + " j'aime · " + (who.length <= 3 ? who.join(", ") : who.slice(0, 3).join(", ") + " et " + (who.length - 3) + " autre" + (who.length - 3 > 1 ? "s" : ""));
+    else txt = n === 1 ? (moi ? "Vous aimez cette sortie" : "1 j'aime") : n + " j'aime";
+    R.appendChild(el("span", "ck-ln", txt));
+  } else if (mine) R.appendChild(el("span", "ck-ln", "Pas encore de j'aime"));
+  return R;
 }
 function renderCarnet() {
   if (!$("cbMine")) return; trLive(); ckEndForm();

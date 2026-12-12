@@ -1892,3 +1892,10 @@ html.rn-noscroll,html.rn-noscroll body{overflow:hidden}
 #ncDesk{position:fixed;left:0;right:0;top:0;z-index:99999;background:#f2c230;color:#10263a;line-height:1.35;box-shadow:0 3px 14px rgba(0,0,0,.3)}
 #ncDesk b{display:block}#ncDesk button{position:absolute;top:.4em;right:.4em;border:0;background:none;color:#10263a;font-size:1.4em;line-height:1;padding:.2em .4em;cursor:pointer}
 .nce-g{display:flex;align-items:center;justify-content:center;gap:12px;padding:16px;border-radius:30px;border:0;background:#fff;color:#1f1f1f;font:700 17px var(--fb);cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}.nce-g svg{width:24px;height:24px;flex:none}.nce-g:disabled{opacity:.7}
+/* j'aime sur les sorties partagées (déc. 2026) */
+.ck-like{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.ck-lb{display:inline-flex;align-items:center;gap:6px;width:auto;padding:7px 14px;border-radius:20px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);font-weight:700;font-size:14px;box-shadow:none}
+.ck-lb svg{width:18px;height:18px;fill:none;stroke:#d23c4b;stroke-width:2}
+.ck-lb.on{border-color:#d23c4b;background:#fdecee;color:#a3202f}.ck-lb.on svg{fill:#d23c4b}
+.ck-ln{font-size:13px;color:var(--mu);font-weight:600}
+@media (prefers-color-scheme:dark){.ck-lb.on{background:#3b1a1f;color:#ff9aa5}}
