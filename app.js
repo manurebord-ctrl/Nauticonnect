@@ -2321,6 +2321,8 @@ function renderPonton() {
   if (ok) pavBanners($("slMsgs"));
   if (waTab === "salon") { if (SL.length) ls("nc-slseen", String(ts(SL[SL.length - 1].t))); slBottom(false); }
   var su = slUnread(); $("unreadSl").hidden = !su || waTab === "salon"; $("unreadSl").textContent = su;
+  /* nombre de plaisanciers sur l'eau en ce moment (moi non compris), sur l'onglet « Sur l'eau » (déc. 2026) */
+  try { var ew = {}; openOthers().forEach(function (x) { ew[x.id] = 1; }); (FR || []).forEach(function (x) { if (x.auteur && x.auteur !== uid) ew[x.auteur] = 1; }); var ne = Object.keys(ew).length; if ($("unreadEau")) { $("unreadEau").hidden = !ne; $("unreadEau").textContent = ne; } } catch (e) {}
   /* privé */
   var conv = waTab === "prive" && ok && openWith && openWith !== uid;
   $("pvList").hidden = conv || !ok; $("pvConv").hidden = !conv;
