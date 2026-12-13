@@ -4313,7 +4313,7 @@ function evCard(e, adm) {
   var dt = el("div", "evdate"); dt.appendChild(el("b", 0, String(x.getDate()))); dt.appendChild(el("span", 0, MOIS[x.getMonth()])); c.appendChild(dt);
   var b = el("div", "evbody"); b.appendChild(el("h3", 0, e.titre));
   b.appendChild(el("div", "mu", evDates(e) + (e.heure ? " · " + e.heure : "") + " · " + e.lieu));
-  if (e.descr) b.appendChild(el("div", 0, e.descr));
+  if (e.descr) b.appendChild(el("div", "ev-descr", e.descr));
   if (e.statut !== "publie" || adm) b.appendChild(el("div", e.statut === "publie" ? "okm" : "err", STE[e.statut]));
   var A = el("div", "lacts");
   if (/^https?:\/\//.test(e.site)) { var a = el("a", "btn sm", "Infos"); a.href = e.site; a.target = "_blank"; a.rel = "noopener"; A.appendChild(a); }
@@ -4330,12 +4330,12 @@ function evCard(e, adm) {
     b.appendChild(PR);
   }
   if (adm && isAdmin) {
-    var R = el("div", "row"); R.style.marginTop = "8px";
+    var R = el("div", "lacts ev-adm");
     if (e.statut !== "publie") { var ok = el("button", "btn sm", "Publier"); ok.onclick = function () { evSet(e.id, "publie"); }; R.appendChild(ok); }
     if (e.statut !== "refuse") { var no = el("button", "btn g sm", "Refuser"); no.onclick = function () { evSet(e.id, "refuse"); }; R.appendChild(no); }
     var del = el("button", "btn g sm", "Supprimer"); del.onclick = function () { if (del.dataset.ok !== "1") { del.dataset.ok = "1"; del.textContent = "Confirmer"; return; } sb.from("evenements").delete().eq("id", e.id).then(function (r) { if (!r.error) evPhDel(e.photo); load("evenements"); }); }; R.appendChild(del);
-    if (e.contact) R.appendChild(el("div", "mu", "Contact : " + e.contact));
     b.appendChild(R);
+    if (e.contact) b.appendChild(el("div", "mu ev-ct", "Contact : " + e.contact));
   } else if (e.auteur === uid && e.statut === "attente") {
     var cx = el("button", "btn g sm", "Annuler ma demande"); cx.onclick = function () { sb.from("evenements").delete().eq("id", e.id).then(function (r) { if (!r.error) evPhDel(e.photo); load("evenements"); }); }; b.appendChild(cx);
   }

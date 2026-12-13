@@ -1909,3 +1909,7 @@ html.rn-noscroll,html.rn-noscroll body{overflow:hidden}
 .pomap.full{position:fixed;inset:0;z-index:3000;margin:0;border-radius:0;display:flex;flex-direction:column;background:var(--card);padding:0 0 env(safe-area-inset-bottom)}
 .pomap.full .rmap{flex:1;height:auto!important;min-height:0;margin:0;border-radius:0}
 .pomap.full .rn-fs{top:calc(12px + env(safe-area-inset-top));right:14px}
+/* événements : retours à la ligne de la description gardés ; boutons de modération sur une grille propre, contact en dessous */
+.ev-descr{white-space:pre-line;overflow-wrap:anywhere}
+.evcard .ev-adm{margin-top:8px}
+.ev-ct{margin-top:6px;overflow-wrap:anywhere}
