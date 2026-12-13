@@ -733,7 +733,7 @@ function condMap(best) {
   if (x) x.textContent = (top >= 0 && tv >= 8 && top !== best ? "Plus fort : " + BAL[top].n + " " + tv + " nœuds · " : "") + "Mis à jour il y a " + (mn < 60 ? mn + " min" : Math.round(mn / 60) + " h");
 }
 function renderHome() {
-  renderChip(); loadWind(); loadLac(); condRender(); try { fuelHome(); } catch (e) {}
+  renderChip(); loadWind(); loadLac(); condRender();
   Array.prototype.forEach.call(document.querySelectorAll("a.tile"), function (a) { a.classList.toggle("locked", !!NEEDS_AUTH[a.getAttribute("href").slice(1)] && !real()); }); var ph = document.querySelector(".p-how"); if (ph) ph.hidden = !!me();
   var op = openNow();
   var nm = Object.keys(P).length; $("stMembers").textContent = !sb ? "–" : nm; $("stMembers").classList.toggle("sk-in", !!sb && !nm); $("stMembers").nextElementSibling.textContent = nm === 1 ? "membre" : "membres"; $("stOpen").textContent = sb ? op.length : "–"; if ($("stOpenW")) $("stOpenW").hidden = !!sb && !op.length; if ($("stCnt")) $("stCnt").hidden = !sb || nm < 50; if ($("phcFoot")) $("phcFoot").hidden = !sb || nm < 50; /* déc. 2026 : nombre de membres affiché à partir de 50 */ /* « 0 sur l'eau » masqué : plus accueillant en hiver */
@@ -2555,17 +2555,6 @@ var CB = [], cbForm = null, CBOLD = 30 * 864e5;
 function cbLast(port, type) { for (var i = 0; i < CB.length; i++) if (CB[i].port === port && CB[i].type === type) return CB[i]; return null; } /* CB est trié du plus récent au plus ancien */
 function cbFmt(r) { return (+r.prix).toFixed(2).replace(".", ",") + " " + r.devise; }
 function cbMin(port) { var e = cbLast(port, "essence"), d = cbLast(port, "diesel"), x = [e, d].filter(function (r) { return r && Date.now() - ts(r.t) < CBOLD; }); return x.length ? x.sort(function (a, b) { return a.prix - b.prix; })[0] : null; }
-/* accueil (13 déc. 2026) : l'essence la moins chère, prix signalés il y a moins de 30 jours seulement */
-function fuelHome() {
-  var A = $("fuelHome"); if (!A) return;
-  var seen = {}, ok = CB.filter(function (r) { var k = r.port + r.type; if (seen[k]) return false; seen[k] = 1; return Date.now() - ts(r.t) < CBOLD && FUEL[r.port]; });
-  var pick = function (ty, dv) { return ok.filter(function (r) { return r.type === ty && r.devise === dv; }).sort(function (a, b) { return a.prix - b.prix; })[0]; };
-  var r = pick("essence", "CHF") || pick("essence", "EUR") || pick("diesel", "CHF") || pick("diesel", "EUR");
-  var pt = r && PORTS.filter(function (x) { return x.id === r.port; })[0];
-  if (r && pt) { $("fuelT").textContent = (r.type === "essence" ? "Essence" : "Diesel") + " la moins chère : " + pt.n.split(" – ")[0] + " " + cbFmt(r) + "/l"; $("fuelS").textContent = "Signalé " + ago(r.t) + " · voir tous les prix"; }
-  else { $("fuelT").textContent = "Où faire le plein sur le Léman"; $("fuelS").textContent = Object.keys(FUEL).length + " ports avec station · prix signalés par les membres"; }
-  A.hidden = !sb; A.onclick = function () { poZone = "Carburant"; ls("nc-pzone", poZone); poOpen = null; };
-}
 function cbBlock(p) {
   var w = el("div", "cbx");
   ["essence", "diesel"].forEach(function (ty) {
