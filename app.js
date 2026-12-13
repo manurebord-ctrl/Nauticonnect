@@ -1113,10 +1113,11 @@ function exoLoad() {
   var keep = (ls("nc-exo-c") || "").split(",");
   sb.rpc("exo_membres").then(function (r) {
     var B = $("exoMb"); B.textContent = ""; (r.data || []).forEach(function (m) {
-      var l = el("label", "chk"), c = el("input"); c.type = "checkbox"; c.value = m.uid; c.checked = keep.indexOf(m.uid) > -1;
-      l.appendChild(c); l.appendChild(document.createTextNode(" " + m.pseudo + (m.n > 1 ? " (" + m.n + " appareils)" : ""))); B.appendChild(l);
+      var l = el("label", "chk" + (m.n ? "" : " exo-off")), c = el("input"); c.type = "checkbox"; c.value = m.uid; c.checked = m.n > 0 && keep.indexOf(m.uid) > -1; c.disabled = !m.n;
+      l.appendChild(c); l.appendChild(document.createTextNode(" " + m.pseudo + (m.n > 1 ? " (" + m.n + " appareils)" : m.n ? "" : " · notifications non activées"))); B.appendChild(l);
     });
-    if (!(r.data || []).length) B.appendChild(el("p", "mu", "Aucun membre n'a encore activé les notifications."));
+    var L0 = r.data || [], k0 = L0.filter(function (m) { return m.n; }).length;
+    if (L0.length) B.insertBefore(el("p", "mu", k0 + " membre" + (k0 > 1 ? "s" : "") + " sur " + L0.length + " peuvent recevoir les alertes. Les autres, en gris, n'ont pas activé les notifications."), B.firstChild);
   });
   sb.from("exercices").select("id,t,scenario").order("id", { ascending: false }).limit(20).then(function (r) {
     var S = $("exoSel"), v = S.value; S.textContent = "";
@@ -3971,7 +3972,23 @@ function notifUI() {
   var ask = $("notifAsk"), later = +ls("nc-notif-later") || 0; ask.hidden = !((pushOk || IOSWEB) && me() && !on && (den || Date.now() - later > 2 * 864e5));
   if (!ask.hidden) { /* déc. 2026 : gros bouton encadré en haut de l'accueil, « Plus tard » ne cache que 2 jours */ $("notifAskT").textContent = den ? "Notifications bloquées" : "Activer les notifications"; $("notifAskS").textContent = den ? "Touchez pour savoir comment les débloquer" : IOSWEB ? "Sur iPhone : touchez pour savoir comment" : "Messages, vent, météo du week-end"; $("notifAskNo").hidden = den; }
   if ($("waNotif")) $("waNotif").hidden = !(pushOk && me() && !on && !den);
-  renderVd();
+  renderVd(); notifInvite(on, den);
+}
+/* déc. 2026 : fenêtre d'invitation à l'ouverture pour ceux qui n'ont pas activé les notifications (au plus une fois par semaine) */
+var nfInvDone = false;
+function notifInvite(on, den) {
+  if (nfInvDone || on || !pushOk || !pushKnown || !real() || Date.now() - (+ls("nc-notif-inv") || 0) < 7 * 864e5) return;
+  nfInvDone = true;
+  setTimeout(function () {
+    if (mySub && myAbo) return; var it = $("ncIntro"); if ((it && !it.hidden) || document.querySelector(".ph-ov")) { nfInvDone = false; setTimeout(function () { notifUI(); }, 2500); return; }
+    ls("nc-notif-inv", String(Date.now()));
+    var md = modal(den ? "Notifications bloquées" : "Ne ratez pas les SOS du lac"), bx = md.bx; bx.classList.add("nf-inv");
+    var im = el("img", "nf-inv-m"); im.src = "marin-face-300.png"; im.alt = ""; bx.appendChild(im);
+    bx.appendChild(el("p", 0, den ? "Les notifications de Nauticonnect sont bloquées sur ce téléphone : vous ne recevrez pas les SOS des bateaux proches." : "Activez les notifications pour être prévenu quand un bateau est en difficulté près de vous, en cas de vaudaire ou de coup de vent, et quand on vous écrit sur le Ponton."));
+    var go = el("button", "btn", den ? "Comment les débloquer" : "Activer les notifications"); go.type = "button";
+    go.onclick = function () { md.close(); if (den) toast(notifHelp(), 15000); else pushEnable(); }; bx.appendChild(go);
+    var no = el("button", "btn g", "Plus tard"); no.type = "button"; no.style.marginTop = "8px"; no.onclick = md.close; bx.appendChild(no);
+  }, 3500);
 }
 function nfPrefs() { return { msg: $("nfMsg").checked, sos: $("nfSos").checked, vent: $("nfVent").checked, astuce: $("nfAstuce").checked, baro: $("nfBaro").checked, baro_seuil: (myAbo && myAbo.baro_seuil) === 3 ? 3 : 5 }; }
 ["nfMsg", "nfSos", "nfVent", "nfAstuce", "nfBaro"].forEach(function (id) { $(id).onchange = function () { if (!mySub) return; baroSegUI(); pushSave(mySub, nfPrefs()).then(function () { toast("Préférences enregistrées"); }); }; });

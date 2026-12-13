@@ -125,6 +125,9 @@
     "Revoir les règles du lac": "Die Regeln auf dem See ansehen",
     "Avant de partir : les 6 règles du lac": "Vor der Ausfahrt: die 6 Regeln auf dem See",
     /* ajouts 7 déc. 2026 */
+    "Ne ratez pas les SOS du lac": "Verpassen Sie keinen SOS auf dem See",
+    "Activez les notifications pour être prévenu quand un bateau est en difficulté près de vous, en cas de vaudaire ou de coup de vent, et quand on vous écrit sur le Ponton.": "Aktivieren Sie die Benachrichtigungen, um gewarnt zu werden, wenn ein Boot in Ihrer Nähe in Not ist, bei Vaudaire oder Sturm, und wenn Ihnen jemand auf dem Ponton schreibt.",
+    "Les notifications de Nauticonnect sont bloquées sur ce téléphone : vous ne recevrez pas les SOS des bateaux proches.": "Die Benachrichtigungen von Nauticonnect sind auf diesem Handy blockiert: Sie erhalten keine SOS von Booten in der Nähe.",
     "Mes amis sur l'eau": "Meine Freunde auf dem Wasser",
     "Baisser le pavillon": "Flagge einholen",
     "Visible de tous les membres pendant 2 h. Position arrondie à 250 m : retrouvez-vous dans un port ou un lieu public.": "2 Std. für alle Mitglieder sichtbar. Position auf 250 m gerundet: Treffen Sie sich in einem Hafen oder an einem öffentlichen Ort.",
