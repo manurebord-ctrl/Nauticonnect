@@ -1913,3 +1913,9 @@ html.rn-noscroll,html.rn-noscroll body{overflow:hidden}
 .ev-descr{white-space:pre-line;overflow-wrap:anywhere}
 .evcard .ev-adm{margin-top:8px}
 .ev-ct{margin-top:6px;overflow-wrap:anywhere}
+/* sorties : carte détaillée et photos placées sur le trajet (déc. 2026) */
+.ck-mapw{position:relative;cursor:zoom-in}
+.ck-big-b{position:absolute;right:8px;bottom:16px;background:rgba(14,42,59,.85);color:#fff;font-size:12px;font-weight:700;padding:4px 9px;border-radius:20px;pointer-events:none}
+.ck-big .rmap{height:62vh;max-height:560px;margin:8px 0}
+.rm-pin.rm-ph img{width:44px;height:44px;border-radius:9px;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);object-fit:cover;display:block}
+#cbPhL{margin-top:8px}#cbPhL:empty{display:none}

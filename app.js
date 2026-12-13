@@ -6631,7 +6631,7 @@ function drawTrip(svg, pts, hideEnds) {
 }
 function trLive() {
   if (!$("cbKm")) return; var on = !!(TR && TR.on);
-  $("cbStart").hidden = on; $("cbStop").hidden = !on;
+  $("cbStart").hidden = on; $("cbStop").hidden = !on; if ($("cbPh")) { $("cbPh").hidden = !on; trPhList($("cbPhL"), on ? TR.photos : null); }
   $("cbKm").textContent = fKm(on ? TR.km : 0); $("cbDur").textContent = fDur(on ? Date.now() - TR.start : 0);
   $("cbV").textContent = fKn(on ? TR.v : 0); $("cbVx").textContent = fKn(on ? TR.vmax : 0);
   $("cbSt").textContent = on ? (trWid != null ? "Enregistrement en cours · " + TR.pts.length + " points" + (trLock ? " · écran maintenu allumé" : "") : "En pause : revenez dans l'appli pour reprendre") : "";
@@ -6687,20 +6687,23 @@ function ckEndForm() {
   var ti = el("input", "f"); ti.maxLength = 80; ti.value = "Sortie du " + dFr(new Date(T.start).toISOString().slice(0, 10)); ti.setAttribute("aria-label", "Titre de la sortie");
   var no = el("textarea", "f"); no.rows = 2; no.maxLength = 500; no.placeholder = "Un mot sur la sortie (facultatif)"; no.setAttribute("aria-label", "Note");
   var ph = el("input"); ph.type = "file"; ph.accept = "image/*"; ph.multiple = true; ph.setAttribute("aria-label", "Photos");
-  var pl = el("label", "l", "Photos (jusqu'à 3, facultatif)"); var pu = el("label", "chk"), pc = el("input"); pc.type = "checkbox"; pu.appendChild(pc); pu.appendChild(document.createTextNode(" Partager avec les membres (le début et la fin du trajet sont masqués)"));
+  var LP = T.photos || [], room = Math.min(3, 12 - LP.length);
+  if (LP.length) { c.appendChild(el("div", "mu", "📷 " + LP.length + " photo" + (LP.length > 1 ? "s" : "") + " prise" + (LP.length > 1 ? "s" : "") + " pendant la sortie, placée" + (LP.length > 1 ? "s" : "") + " sur le trajet")); var lg = el("div", "ck-ph"); trPhList(lg, LP); c.appendChild(lg); }
+  var pl = el("label", "l", "Autres photos (jusqu'à " + room + ", facultatif)"); var pu = el("label", "chk"), pc = el("input"); pc.type = "checkbox"; pu.appendChild(pc); pu.appendChild(document.createTextNode(" Partager avec les membres (le début et la fin du trajet sont masqués)"));
   c.appendChild(ti); c.appendChild(no); c.appendChild(pl); c.appendChild(ph); c.appendChild(pu);
   var m = el("div", "err"), sv = el("button", "btn", "Enregistrer dans mon carnet"), dl = el("button", "btn g", "Ne pas enregistrer");
   var r = el("div", "row"); r.style.marginTop = "8px"; r.appendChild(dl); r.appendChild(sv); c.appendChild(r); c.appendChild(m);
-  dl.onclick = function () { if (dl.dataset.ok !== "1") { dl.dataset.ok = "1"; dl.textContent = "Confirmer : effacer"; return; } ckEnd = null; renderCarnet(); };
+  dl.onclick = function () { if (dl.dataset.ok !== "1") { dl.dataset.ok = "1"; dl.textContent = "Confirmer : effacer"; return; } if (LP.length) sb.storage.from("photos").remove(LP.map(function (q) { return q.p; })); ckEnd = null; renderCarnet(); };
   sv.onclick = function () {
     if (!real()) { m.textContent = "Connectez-vous pour enregistrer."; return; }
     sv.disabled = true; m.className = "mu"; m.textContent = "Enregistrement…";
-    var files = Array.prototype.slice.call(ph.files || [], 0, 3), paths = [];
+    var files = Array.prototype.slice.call(ph.files || [], 0, Math.max(0, room)), paths = [];
     var chain = Promise.resolve();
     files.forEach(function (fi, i) { chain = chain.then(function () { var path = uid + "/carnet-" + Date.now() + "-" + i + ".jpg"; return shrink(fi, 1400).then(function (blob) { return sb.storage.from("photos").upload(path, blob, { contentType: "image/jpeg" }); }).then(function (q) { if (!q.error) paths.push(path); }); }); });
     chain.then(function () {
       return sb.from("carnet").insert({ titre: ti.value.trim().slice(0, 80) || "Sortie", note: no.value.trim().slice(0, 500), debut: new Date(T.start).toISOString(), fin: new Date(T.start + dur).toISOString(),
-        km: Math.round(T.km * 100) / 100, vmax: Math.round(T.vmax * 10) / 10, vmoy: Math.round(vm * 10) / 10, depart: dep, arrivee: arr, trace: trSimplify(T.pts), photos: paths, public: pc.checked });
+        km: Math.round(T.km * 100) / 100, vmax: Math.round(T.vmax * 10) / 10, vmoy: Math.round(vm * 10) / 10, depart: dep, arrivee: arr, trace: trSimplify(T.pts),
+        photos: LP.map(function (q) { return q.p; }).concat(paths), photos_pos: LP.map(function (q) { return q.la != null ? [q.la, q.lo] : null; }).concat(paths.map(function () { return null; })), public: pc.checked });
     }).then(function (q) {
       sv.disabled = false; if (q && q.error) { m.className = "err"; m.textContent = "Enregistrement impossible, réessayez."; return; }
       ckEnd = null; toast(pc.checked ? "Sortie enregistrée et partagée !" : "Sortie enregistrée dans votre carnet"); load("carnet");
@@ -6708,13 +6711,53 @@ function ckEndForm() {
   };
 }
 var CKGO = null;
+/* déc. 2026 (idée de Bastien) : photos prises pendant la sortie, placées sur le trajet ; carte détaillée d'une sortie */
+function trPhList(box, L) { if (!box) return; box.textContent = ""; (L || []).forEach(function (q) { var im = el("img"); im.src = photoUrl(q.p); im.alt = "Photo de la sortie"; im.onclick = function () { viewPhoto(im.src); }; box.appendChild(im); }); }
+function trPhoto(f) {
+  if (!f || !TR || !TR.on) return; var L0 = TR.pts[TR.pts.length - 1];
+  var pos = new Promise(function (ok) { if (L0 && Date.now() - L0[2] < 120000) { ok([L0[0], L0[1]]); return; }
+    try { navigator.geolocation.getCurrentPosition(function (p) { ok([Math.round(p.coords.latitude * 1e5) / 1e5, Math.round(p.coords.longitude * 1e5) / 1e5]); }, function () { ok(L0 ? [L0[0], L0[1]] : null); }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }); } catch (e) { ok(L0 ? [L0[0], L0[1]] : null); } });
+  $("cbPh").disabled = true; $("cbPh").textContent = "Envoi de la photo…";
+  var path = uid + "/carnet-" + Date.now() + "-live.jpg";
+  Promise.all([pos, shrink(f, 1400).then(function (bl) { return sb.storage.from("photos").upload(path, bl, { contentType: "image/jpeg" }); })]).then(function (r) {
+    $("cbPh").disabled = false; $("cbPh").textContent = "📷 Photo à cet endroit";
+    if (r[1].error) throw r[1].error; if (!TR || !TR.on) return;
+    (TR.photos = TR.photos || []).push({ p: path, la: r[0] ? r[0][0] : null, lo: r[0] ? r[0][1] : null }); trSave(); trLive();
+    toast(r[0] ? "Photo placée sur votre trajet" : "Photo gardée (position GPS introuvable)");
+  }).catch(function () { $("cbPh").disabled = false; $("cbPh").textContent = "📷 Photo à cet endroit"; toast("Envoi impossible (pas de réseau ?). Réessayez un peu plus loin."); });
+}
+if ($("cbPh")) {
+  $("cbPh").onclick = function () { if (TR && TR.photos && TR.photos.length >= 10) { toast("10 photos au maximum par sortie."); return; } $("cbPhIn").value = ""; $("cbPhIn").click(); };
+  $("cbPhIn").onchange = function () { trPhoto(this.files && this.files[0]); };
+}
+/* vie privée : pour les sorties des autres, on masque les 500 premiers et derniers mètres (comme le petit plan) */
+function trEnds(pts) { var acc = 0, a, b; for (a = 1; a < pts.length && acc < 0.5; a++) acc += km(pts[a - 1][0], pts[a - 1][1], pts[a][0], pts[a][1]); acc = 0; for (b = pts.length - 2; b > a && acc < 0.5; b--) acc += km(pts[b + 1][0], pts[b + 1][1], pts[b][0], pts[b][1]); return pts.slice(a, b + 1); }
+function ckBig(x, mine) {
+  var md = modal(x.titre || "Sortie"), bx = md.bx; bx.classList.add("ck-big");
+  bx.appendChild(el("div", "mu", fKm(+x.km) + " km · " + fDurTxt(ts(x.fin) - ts(x.debut)) + " · max " + fKn(x.vmax) + " nd · " + (x.depart === x.arrivee ? "autour de " + x.depart : x.depart + " → " + x.arrivee)));
+  var sv = document.createElementNS(NS, "svg"); sv.id = "ckBigMap"; sv.setAttribute("viewBox", "0 0 680 410"); sv.setAttribute("class", "cb-map"); bx.appendChild(sv);
+  var raw = (x.trace || []).filter(function (p) { return p && p.length >= 2; }), pts = mine || raw.length < 3 ? raw : trEnds(raw);
+  drawTrip(sv, raw, !mine);
+  realMap(sv, function (m, LF) {
+    if (pts.length < 2) return null; var ll = pts.map(function (p) { return [p[0], p[1]]; }), bnd = LF.latLngBounds(ll);
+    LF.polyline(ll, { color: "#0E2A3B", weight: 4, lineJoin: "round" }).addTo(m);
+    if (mine) { rmPin(m, LF, ll[0][0], ll[0][1], "rm-dot", '<i style="background:#1f8a5b"></i>', 18); rmPin(m, LF, ll[ll.length - 1][0], ll[ll.length - 1][1], "rm-dot", '<i style="background:#d62f2f"></i>', 18); }
+    var f0 = raw[0], l0 = raw[raw.length - 1];
+    (x.photos || []).forEach(function (p, i) { var q = (x.photos_pos || [])[i]; if (!q || q[0] == null) return;
+      if (!mine && (km(q[0], q[1], f0[0], f0[1]) < 0.5 || km(q[0], q[1], l0[0], l0[1]) < 0.5)) return; /* pas de photo qui trahirait le port d'attache */
+      var u = photoUrl(p); rmPin(m, LF, q[0], q[1], "rm-ph", '<img src="' + u + '" alt="">', 44, function () { viewPhoto(u); }, "Photo de la sortie"); bnd.extend([q[0], q[1]]); });
+    return bnd;
+  });
+  var np = (x.photos_pos || []).filter(Boolean).length;
+  bx.appendChild(el("div", "mu", np ? "Touchez une photo sur la carte pour l'agrandir." : "Les photos prises avec le bouton « 📷 Photo à cet endroit » pendant la sortie apparaissent sur la carte."));
+}
 function ckCard(x) {
   var c = el("div", "card ck"), mine = x.auteur === uid, dur = ts(x.fin) - ts(x.debut); c.id = "ck-" + x.id;
   if (!mine) { var w = el("div"); w.appendChild(badge(x.auteur)); c.appendChild(w); }
   c.appendChild(el("b", "ck-t", x.titre || "Sortie"));
   c.appendChild(el("div", "mu", dFr(String(x.debut).slice(0, 10)) + " · " + (x.depart === x.arrivee ? "autour de " + x.depart : x.depart + " → " + x.arrivee)));
   c.appendChild(el("div", "ck-s", fKm(+x.km) + " km · " + fDurTxt(dur) + " · max " + fKn(x.vmax) + " nd · moy " + fKn(x.vmoy) + " nd"));
-  var sv = document.createElementNS(NS, "svg"); sv.setAttribute("viewBox", "0 0 680 300"); sv.setAttribute("class", "cb-map"); sv.setAttribute("role", "img"); sv.setAttribute("aria-label", "Trajet"); c.appendChild(sv); drawTrip(sv, x.trace, !mine);
+  var sv = document.createElementNS(NS, "svg"); sv.setAttribute("viewBox", "0 0 680 300"); sv.setAttribute("class", "cb-map"); sv.setAttribute("role", "img"); sv.setAttribute("aria-label", "Trajet"); var mw = el("div", "ck-mapw"); mw.appendChild(sv); var npp = (x.photos_pos || []).filter(Boolean).length; mw.appendChild(el("span", "ck-big-b", "⤢ Carte détaillée" + (npp ? " · 📷 " + npp : ""))); mw.onclick = function () { ckBig(x, mine); }; c.appendChild(mw); drawTrip(sv, x.trace, !mine);
   if (x.note) c.appendChild(el("div", 0, x.note));
   if (mine) { var fr = friendIds(), a0 = ts(x.debut), b0 = ts(x.fin), w2 = {};
     CK.forEach(function (y) { if (y.auteur !== uid && y.public && fr.indexOf(y.auteur) >= 0 && ts(y.debut) < b0 && ts(y.fin) > a0 && P[y.auteur]) w2[P[y.auteur].pseudo] = 1; });
