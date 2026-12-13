@@ -2763,6 +2763,20 @@ function apoBlock(p) {
 function portStatus(id) { var best = null, n = 0, lim = Date.now() - 12 * 36e5; PL.forEach(function (r) { if (r.port !== id || ts(r.t) < lim) return; n++; if (!best || ts(r.t) > ts(best.t)) best = r; }); return best ? { s: best.s, t: best.t, n: n } : null; }
 /* carte des ports (13 déc. 2026) : on zoome et on réduit avec les doigts, comme dans Mes sorties ; elle suit le filtre */
 var poMapKey = "";
+/* plein écran de la carte des ports, avec une croix pour fermer (même principe que la carte « Sur l'eau ») */
+function poBox() { return document.querySelector(".pomap"); }
+function poRefit() { [30, 250].forEach(function (d) { setTimeout(function () { var m = RM && RM.poMapL; if (m) { m.invalidateSize(); if (m._ncFitFn && !m._ncUser) m._ncFitFn(); } }, d); }); }
+function poFullOn() { var c = poBox(); if (!c) return; c.classList.add("full"); document.documentElement.classList.add("rn-noscroll"); try { history.pushState({ nc: "pofull" }, "", location.hash); } catch (e) {} poFullBtn(); poRefit(); }
+function poFullOff() { var c = poBox(); if (!c || !c.classList.contains("full")) return; c.classList.remove("full"); document.documentElement.classList.remove("rn-noscroll"); poFullBtn(); poRefit(); if (history.state && history.state.nc === "pofull") try { history.replaceState(null, "", location.hash); } catch (e) {} }
+function poFullBtn() {
+  var c = poBox(); if (!c) return; var b = c.querySelector(".rn-fs");
+  if (!b) { b = el("button", "rn-fs"); b.type = "button"; b.onclick = function (e) { e.stopPropagation(); if (c.classList.contains("full")) { poFullOff(); } else poFullOn(); }; c.appendChild(b); }
+  var f = c.classList.contains("full"); b.setAttribute("aria-label", f ? "Fermer le plein écran" : "Agrandir la carte");
+  b.innerHTML = f ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+}
+/* bouton retour du téléphone ou changement de page : on sort du plein écran */
+window.addEventListener("popstate", function () { var c = poBox(); if (c && c.classList.contains("full") && !(history.state && history.state.nc === "pofull")) { c.classList.remove("full"); document.documentElement.classList.remove("rn-noscroll"); poFullBtn(); poRefit(); } });
+window.addEventListener("hashchange", function () { var c = poBox(); if (c && c.classList.contains("full") && cur() !== "ports") { c.classList.remove("full"); document.documentElement.classList.remove("rn-noscroll"); poFullBtn(); } });
 function poMapDraw(res) {
   var svg = $("poMap"); if (!svg) return; detailedLake(svg);
   var key = poZone + "|" + poQ, chg = key !== poMapKey; poMapKey = key;
@@ -2773,11 +2787,12 @@ function poMapDraw(res) {
       var g = PGPS[p.id]; if (!g) return; ll.push(g);
       var s = portStatus(p.id), col = s ? (s.s === "libre" ? "var(--ok)" : s.s === "peu" ? "var(--or)" : "var(--red)") : "#8A9BA8", on = poOpen === p.id;
       var k = rmPin(m, LF, g[0], g[1], "rm-dot" + (on ? " on" : ""), '<i style="background:' + col + '"></i>', on ? 24 : 18, function () {
-        poOpen = p.id; renderPorts(); setTimeout(function () { var x = $("po-" + p.id); if (x) x.scrollIntoView({ behavior: "smooth", block: "start" }); }, 40);
+        poFullOff(); poOpen = p.id; renderPorts(); setTimeout(function () { var x = $("po-" + p.id); if (x) x.scrollIntoView({ behavior: "smooth", block: "start" }); }, 40);
       }, p.n);
       var cm = FUEL[p.id] && cbMin(p.id);
       if (cm || on) k.bindTooltip(cm ? cbFmt(cm) : p.n.split(" – ")[0], { permanent: true, direction: "top", offset: [0, -10], className: "rm-lab" + (cm ? " rm-fuel" : "") });
     });
+    poFullBtn();
     if (!ll.length || (poZone === "Tous" && !poQ)) return null;
     return LF.latLngBounds(ll);
   });

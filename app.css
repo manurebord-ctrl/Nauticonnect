@@ -1911,3 +1911,8 @@ html.rn-noscroll,html.rn-noscroll body{overflow:hidden}
 .pomap{margin:10px 0 6px;border-radius:14px;overflow:hidden}
 .pomap .rmap{height:240px}
 .leaflet-tooltip.rm-lab.rm-fuel{background:#FFF6DA;border-color:#F1D98A;color:#6B4A00}
+.pomap{position:relative;isolation:isolate}
+.pomap .rn-fs{top:10px;right:10px}
+.pomap.full{position:fixed;inset:0;z-index:3000;margin:0;border-radius:0;display:flex;flex-direction:column;background:var(--card);padding:0 0 env(safe-area-inset-bottom)}
+.pomap.full .rmap{flex:1;height:auto!important;min-height:0;margin:0;border-radius:0}
+.pomap.full .rn-fs{top:calc(12px + env(safe-area-inset-top));right:14px}
