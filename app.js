@@ -3130,7 +3130,6 @@ var RESTOS = [
   { id: "petitlac", n: "Le Petit-Lac", l: "Corsier-Port (Genève)", r: "CH", a: "port", la: 46.268, lo: 6.226, d: "Sur le port de Corsier, pour l'un des plus beaux couchers de soleil de la région." },
   { id: "pavillon", n: "Le Pavillon", l: "Versoix", r: "CH", a: "ponton", la: 46.283, lo: 6.170, d: "Ambiance Riviera, avec un ponton qui accueille jusqu'à 6 bateaux." },
   { id: "3jetees", n: "Plage des Trois-Jetées", l: "Nyon", r: "CH", a: "ponton", la: 46.384, lo: 6.243, d: "Service à l'emporter pensé pour les navigateurs : on s'amarre, on commande, on repart." },
-  { id: "barge", n: "La Barge du Léman", l: "Le Bouveret", r: "CH", a: "port", la: 46.387, lo: 6.857, d: "Dans le port du Bouveret, au bord de l'eau : grillades et boissons en terrasse." },
   { id: "sechex", n: "Le Léman", l: "Port de Séchex, Margencel", r: "FR", a: "ponton", la: 46.381, lo: 6.425, d: "Pêche du jour au gré des filets. Ponton privé pour les bateaux, débarcadère CGN à 300 m." },
   { id: "pecheurs", n: "Restaurant-Plage Les Pêcheurs", l: "Sciez", r: "FR", a: "ponton", la: 46.352, lo: 6.395, d: "Une institution depuis 1964, les pieds dans l'eau sous les platanes. Deux pontons privés ; réservation conseillée." },
   { id: "chaletport", n: "Le Chalet du Port", l: "Sciez", r: "FR", a: "port", la: 46.346, lo: 6.380, d: "Sur le port de Sciez : féra, perche et terrasse avec vue sur le lac. Aire de jeux pour les enfants." }];
