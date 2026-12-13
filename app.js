@@ -2761,6 +2761,27 @@ function apoBlock(p) {
   return bx;
 }
 function portStatus(id) { var best = null, n = 0, lim = Date.now() - 12 * 36e5; PL.forEach(function (r) { if (r.port !== id || ts(r.t) < lim) return; n++; if (!best || ts(r.t) > ts(best.t)) best = r; }); return best ? { s: best.s, t: best.t, n: n } : null; }
+/* carte des ports (13 déc. 2026) : on zoome et on réduit avec les doigts, comme dans Mes sorties ; elle suit le filtre */
+var poMapKey = "";
+function poMapDraw(res) {
+  var svg = $("poMap"); if (!svg) return; detailedLake(svg);
+  var key = poZone + "|" + poQ, chg = key !== poMapKey; poMapKey = key;
+  if (chg && RM.poMapL) RM.poMapL._ncUser = 0; /* nouveau filtre : on recadre sur les ports affichés */
+  realMap(svg, function (m, LF) {
+    var ll = [];
+    res.forEach(function (p) {
+      var g = PGPS[p.id]; if (!g) return; ll.push(g);
+      var s = portStatus(p.id), col = s ? (s.s === "libre" ? "var(--ok)" : s.s === "peu" ? "var(--or)" : "var(--red)") : "#8A9BA8", on = poOpen === p.id;
+      var k = rmPin(m, LF, g[0], g[1], "rm-dot" + (on ? " on" : ""), '<i style="background:' + col + '"></i>', on ? 24 : 18, function () {
+        poOpen = p.id; renderPorts(); setTimeout(function () { var x = $("po-" + p.id); if (x) x.scrollIntoView({ behavior: "smooth", block: "start" }); }, 40);
+      }, p.n);
+      var cm = FUEL[p.id] && cbMin(p.id);
+      if (cm || on) k.bindTooltip(cm ? cbFmt(cm) : p.n.split(" – ")[0], { permanent: true, direction: "top", offset: [0, -10], className: "rm-lab" + (cm ? " rm-fuel" : "") });
+    });
+    if (!ll.length || (poZone === "Tous" && !poQ)) return null;
+    return LF.latLngBounds(ll);
+  });
+}
 function renderPorts() {
   Array.prototype.forEach.call($("poChips").children, function (b) { b.classList.toggle("on", b.dataset.z === poZone); });
   var L = $("poList"); L.textContent = ""; var last = null, shown = 0;
@@ -2772,6 +2793,7 @@ function renderPorts() {
     return poZone === "Tous" || poZone === "Près de moi" || (poZone === "Favoris" ? favs[p.id] : poZone === "Carburant" ? FUEL[p.id] : poZone === "Mise à l'eau" ? mwHas(p.id) : p.z === poZone);
   }).sort(function (a, b) { if (!words.length && poZone === "Carburant") { var ma = cbMin(a.id), mb = cbMin(b.id); if (ma || mb) return (ma ? ma.prix : 99) - (mb ? mb.prix : 99); } return near ? dist(a) - dist(b) : (flat ? 0 : PZ.indexOf(a.z) - PZ.indexOf(b.z)) || alpha(a.n, b.n); });
   if (near) res = res.slice(0, 8);
+  try { poMapDraw(res); } catch (e) {}
   if (words.length) L.appendChild(el("div", "mu", res.length ? res.length + " port" + (res.length > 1 ? "s" : "") + " trouvé" + (res.length > 1 ? "s" : "") : ""));
   if (near) L.appendChild(el("div", "mu", "Les 8 ports les plus proches de vous"));
   res.forEach(function (p) {
@@ -6917,7 +6939,7 @@ var AIDE = [
  ["Alertes vent sur mesure et bulletin du matin", "alertes vent seuil bulletin matin ports", ["Dans Météo, carré « Mes alertes », touchez « Régler mes alertes » (ou Profil › Alertes vent sur mesure).", "Choisissez jusqu'à 4 ports et votre seuil (par exemple 15 nœuds).", "Cochez « Bulletin du matin » et l'heure si vous voulez le vent prévu chaque matin.", "Touchez « Enregistrer » : un message confirme le réglage."], "meteo"],
  ["Prévisions de mes ports (3 jours)", "previsions 3 jours ports favoris", ["Dans Météo, touchez le carré « Mes ports ».", "Vous voyez votre port d'attache et vos ports favoris (étoile dans Ports), toutes les 3 heures.", "Flèche = direction où va le vent ; couleur : gris calme, vert agréable, orange sportif, rouge à éviter."], "meteo"],
  ["État du lac en photos", "photo lac etat partager", ["Dans Météo, touchez le carré « Le lac en photos ».", "Choisissez votre zone et partagez une photo du lac là où vous êtes.", "Les photos des dernières 48 heures aident les autres à voir les conditions."], "meteo"],
- ["Ports, places libres et carburant", "ports places visiteurs favoris carburant essence diesel prix avis note itinéraire", ["Ouvrez Ports. Filtrez par zone, « Près de moi », « Favoris » ou « Carburant ».", "Touchez un port pour voir sa fiche : photo, itinéraire, places visiteurs et avis des membres. L'étoile l'ajoute à vos favoris.", "Indiquez si le ponton visiteurs est « Libre », « Peu » ou « Complet » pour aider les autres.", "Après un plein, touchez « J'ai fait le plein : signaler le prix ». Le filtre Carburant classe les ports du moins cher au plus cher.", "Donnez votre avis sur un port (accueil, propreté, facilité pour amarrer) : touchez « Donner mon avis » en bas de sa fiche."], "ports"],
+ ["Ports, places libres et carburant", "ports places visiteurs favoris carburant essence diesel prix avis note itinéraire", ["Ouvrez Ports. Filtrez par zone, « Près de moi », « Favoris » ou « Carburant ».", "La carte en haut montre les ports affichés : zoomez avec deux doigts, touchez un point pour ouvrir la fiche du port. Les prix du carburant y sont écrits.", "Touchez un port pour voir sa fiche : photo, itinéraire, places visiteurs et avis des membres. L'étoile l'ajoute à vos favoris.", "Indiquez si le ponton visiteurs est « Libre », « Peu » ou « Complet » pour aider les autres.", "Après un plein, touchez « J'ai fait le plein : signaler le prix ». Le filtre Carburant classe les ports du moins cher au plus cher.", "Donnez votre avis sur un port (accueil, propreté, facilité pour amarrer) : touchez « Donner mon avis » en bas de sa fiche."], "ports"],
  ["Webcams du Léman", "webcam camera lac", ["Ouvrez Webcams (menu).", "Touchez une caméra sur la carte pour voir l'état du lac avant de partir."], "webcams"],
  ["Compteur de vitesse", "vitesse noeuds gps compteur", ["Ouvrez Vitesse (menu) et autorisez le GPS.", "Vous voyez votre vitesse en nœuds et en km/h, la vitesse max et la moyenne."], "vitesse"],
  ["Boussole", "boussole cap compas nord port", ["Ouvrez Boussole (menu, ou depuis Météo) et tenez le téléphone à plat.", "Le cap s'affiche en grand ; touchez « Repère vers mon port » pour voir la direction et la distance de votre port d'attache.", "Si le cap semble faux, éloignez-vous du moteur et dessinez quelques 8 avec le téléphone. Indicatif seulement."], "boussole"],
