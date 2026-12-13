@@ -2765,7 +2765,8 @@ function poFullBtn() {
 }
 /* bouton retour du téléphone ou changement de page : on sort du plein écran */
 window.addEventListener("popstate", function () { var c = poBox(); if (c && c.classList.contains("full") && !(history.state && history.state.nc === "pofull")) { c.classList.remove("full"); document.documentElement.classList.remove("rn-noscroll"); poFullBtn(); poRefit(); } });
-window.addEventListener("hashchange", function () { var c = poBox(); if (c && c.classList.contains("full") && cur() !== "ports") { c.classList.remove("full"); document.documentElement.classList.remove("rn-noscroll"); poFullBtn(); } });
+/* en quittant Ports : carte remise en petit et recadrée sur le lac au retour (13 déc. 2026) */
+window.addEventListener("hashchange", function () { if (cur() === "ports") return; var c = poBox(); if (c && c.classList.contains("full")) { c.classList.remove("full"); document.documentElement.classList.remove("rn-noscroll"); poFullBtn(); } poMapKey = ""; if (RM && RM.poMapL) RM.poMapL._ncUser = 0; });
 function poMapDraw(res) {
   var svg = $("poMap"); if (!svg) return; detailedLake(svg);
   var key = poZone + "|" + poQ, chg = key !== poMapKey; poMapKey = key;
