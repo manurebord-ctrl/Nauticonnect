@@ -6915,6 +6915,9 @@ function vpOpen(keep) {
 
 /* raccourci « Mes alertes vent » dans la page Météo */
 var vpGo = false, vpCache = null, vpCacheAt = 0;
+/* une notification d'alerte vent ouvre Profil › Notifications et alertes vent (13 déc. 2026) ; replace : le bouton retour ne revient pas ici */
+function vpFromNotif() { if (location.hash !== "#alertesvent") return; vpGo = true; location.replace("#profil"); }
+window.addEventListener("hashchange", vpFromNotif); setTimeout(vpFromNotif, 0);
 function vpGoTo() { if (!real()) { location.hash = "compte"; return; } vpGo = true; if (cur() === "profil") fillProfile(); else location.hash = "profil"; }
 function renderVpMeteo() {
   var B = $("vpMeteo"); if (!B) return;

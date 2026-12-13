@@ -1,5 +1,5 @@
 /* Nauticonnect – service worker : l'appli s'ouvre même avec peu de réseau */
-const CACHE = "nauticonnect-v405";
+const CACHE = "nauticonnect-v406";
 const SHELL = ["./", "index.html", "app.css", "app.js", "config.js", "manifest.webmanifest", "confidentialite.html", "securite-enfants.html", "loc.html", "fond-aube.svg?v=2", "fond-jour.svg?v=2", "fond-accueil.svg?v=2", "fond-nuit.svg?v=2", "fond-accueil.svg", "filigrane-marin.png", "i18n.js", "noel.js",
   "icon-192.png", "icon-512.png", "maskable-512.png", "apple-180.png", "favicon-64.png", "sc-sos.png", "sc-meteo.png", "sc-chat.png", "sc-ports.png", "corne-de-brume.mp3"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
@@ -40,6 +40,10 @@ self.addEventListener("notificationclick", e => {
     : pre("ami-") ? "#amis"
     : pre("sos-") ? "#alerte=" + rest("sos-")
     : pre("sig-") ? "#alerte=" + rest("sig-")
+    /* déc. 2026 : alertes vent, vaudaire, baromètre et bulletin du matin ouvrent directement leurs réglages */
+    /* l'astuce « Créez votre alerte vent sur mesure » pointe vers #profil : on ouvre directement le réglage */
+    : tg === "astuce" && (e.notification.data && e.notification.data.url) === "#profil" ? "#alertesvent"
+    : (tg === "vaudaire" || tg === "coupdevent" || tg === "pression" || tg === "vm" || pre("vp-")) ? "#alertesvent"
     : tg === "relance" && (e.notification.data && e.notification.data.url) === "#ponton" ? "#salon"
     : (e.notification.data && e.notification.data.url || "#");
   const url = new URL("./" + h, self.registration.scope).href;
