@@ -1946,3 +1946,6 @@ html.simple .simple-more{display:flex;flex-direction:column;gap:2px;width:100%;t
 /* « Demain sur le lac » dans le salon (déc. 2026) */
 .dm-lac{border-left-color:#e3a23b;margin:14px 0 6px}.dm-ic{background:#fdf1dc!important;font-size:18px}.dm-b{white-space:normal}.dm-b>b{display:block;margin-bottom:2px}
 .dm-l{margin-top:6px;font-size:13.5px;color:#3b4a54}.dm-x{margin-top:6px;font-weight:600}.dm-sem{margin-top:8px;padding-top:8px;border-top:1px solid #e9edef;font-size:13.5px;color:#0f6fa3;font-weight:600}
+
+/* salut du matin sous le phare (déc. 2026) */
+.nci .nci-hi{font:600 17px var(--fb);font-style:normal;color:#F6D58E;margin-top:10px;animation:nciIn .6s .3s ease-out both}

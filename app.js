@@ -328,10 +328,25 @@ $("amSentH").onclick = foldKey("se"); $("amSentH").onkeydown = foldKey("se"); $(
 setTimeout(function () { try { nceLive(); } catch (e) {} }, 400);
 function nceClose() { var n = $("ncEntry"); if (n && !n.hidden) { n.classList.add("out"); setTimeout(function () { n.hidden = true; n.classList.remove("out"); }, 300); } if ($("ncIntro").hidden) document.documentElement.classList.remove("splashing"); }
 $("nceSkip").onclick = nceClose;
+/* retour dans l'appli (sans la fermer) : pas d'écran d'intro, on reprend directement là où on était.
+   Exception (déc. 2026) : 1re ouverture du jour d'un membre connecté, après plus d'une heure d'absence
+   (ex. appli laissée en arrière-plan la nuit) → le phare revient 2,5 s avec « Bonjour <prénom> ».
+   Jamais si une alerte ou un message privé vient d'être ouvert depuis une notification. */
+function ncMorning(away) {
+  try {
+    var i = $("ncIntro"), dj = new Date().toDateString(), h = location.hash.slice(1);
+    if (!i || !real() || away < 36e5 || ls("nc-intro-j") === dj) return;
+    if (/^(alerte|pv=|sos)/.test(h)) return;
+    ls("nc-intro-j", dj); $("nciHi").hidden = true; if (window.ncHi) ncHi();
+    i.classList.remove("out"); i.hidden = false; document.documentElement.classList.add("splashing");
+    setTimeout(function () { i.classList.add("out"); setTimeout(function () { i.hidden = true; i.classList.remove("out"); if ($("ncEntry").hidden) document.documentElement.classList.remove("splashing"); }, 400); }, 2500);
+  } catch (e) {}
+}
 /* retour dans l'appli (sans la fermer) : pas d'écran d'intro, on reprend directement là où on était */
 var bgAt = 0;
 document.addEventListener("visibilitychange", function () {
   if (document.hidden) { bgAt = Date.now(); return; }
+  ncMorning(bgAt ? Date.now() - bgAt : 0);
   if (sb && bgAt && Date.now() - bgAt > 60000) { try { loadAll(); } catch (e) {} } /* retour après plus d'une minute : on recharge les données (nouveaux membres, messages…) */
 });
 Array.prototype.forEach.call(document.querySelectorAll("#ncEntry [data-am]"), function (a) { a.onclick = function () { authMode = a.dataset.am; try { sessionStorage.setItem("nc-ret", "accueil"); } catch (e) {} nceClose(); }; });
@@ -760,6 +775,7 @@ function renderHome() {
   var u = unread() + pendingIn().length; $("msgChip").hidden = !u; $("unreadHome").textContent = u; $("unreadNav").hidden = !u; $("unreadNav").textContent = u;
   if ($("avCount")) $("avCount").textContent = AV.length ? AV.length + " avis · donner le vôtre ›" : "Donner mon avis ›";
   if (real() && !$("ncEntry").hidden) nceClose();
+  if (real() && P[uid] && P[uid].pseudo) ls("nc-pseudo", String(P[uid].pseudo).split(" ")[0]);
   Array.prototype.forEach.call(document.querySelectorAll('a[href="#sorties"],#nwInGo option[value="sorties"]'), function (a) { a.hidden = !SORTIES_ON; });
   $("phBtn").hidden = !isAdmin; $("nwAdm").hidden = !isAdmin; renderNw();
   var pq = isAdmin ? PH.filter(function (p) { return !pub(p); }).length : 0, hm = $("homeMod");
