@@ -7150,7 +7150,7 @@ function demainBlock() {
   var c = el("div", "wa-pin dm-lac"), hd = el("button", "wa-pin-h"); hd.type = "button";
   hd.appendChild(el("span", "wa-pin-ic dm-ic", v.ic || "⛅"));
   var tt = el("span", "wa-pin-t"); tt.appendChild(el("b", 0, de ? (quand ? "Morgen auf dem See" : "Heute auf dem See") : (quand ? "Demain sur le lac" : "Aujourd'hui sur le lac")));
-  tt.appendChild(el("small", 0, de ? "Automatische Vorhersage · Open-Meteo" : "Prévision automatique · Open-Meteo")); hd.appendChild(tt);
+  tt.appendChild(el("small", 0, "NautiMétéo · " + (de ? "Daten Open-Meteo" : "données Open-Meteo"))); hd.appendChild(tt);
   hd.appendChild(el("span", "wa-pin-tg", de ? "Details ›" : "Détails ›")); hd.onclick = function () { location.hash = "meteo"; }; c.appendChild(hd);
   var b = el("div", "wa-pin-b dm-b"); b.appendChild(el("b", 0, t.r)); b.appendChild(el("div", 0, t.c));
   var ul = el("div", "dm-l"); (t.l || []).forEach(function (x) { ul.appendChild(el("div", 0, x)); }); b.appendChild(ul);
