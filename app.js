@@ -1970,7 +1970,6 @@ function drawBubbles(box, list, group) {
   var atBottom = box.dataset.n !== String(list.length) ? null : true;
   box.textContent = ""; var lastDay = "", lastDe = "", lastT = 0;
   if (group) box.appendChild(pinBlock());
-  if (group) { var dmb = demainBlock(); if (dmb) box.appendChild(dmb); }
   if (!list.length) { box.appendChild(el("div", "wa-empty vide", group ? "Le salon est calme. Lance la conversation !" : "Dis bonjour !")); }
   list.forEach(function (m) {
     var dk = dayKey(m.t); if (dk !== lastDay) { box.appendChild(el("div", "wa-day", dayLabel(m.t))); lastDay = dk; lastDe = ""; }
@@ -1997,6 +1996,7 @@ function drawBubbles(box, list, group) {
     bindBubble(b, row, m, group, mine);
     row.appendChild(b); box.appendChild(row); lastDe = m.de; lastT = ts(m.t);
   });
+  if (group) { var dmb = demainBlock(); if (dmb) box.appendChild(dmb); } /* toujours en bas du salon */
   box.dataset.n = String(list.length);
 }
 function nearBottom() { return window.innerHeight + window.scrollY >= document.body.scrollHeight - 160; }
