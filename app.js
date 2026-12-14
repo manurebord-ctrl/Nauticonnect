@@ -87,6 +87,7 @@ var Q = {
   misealeau: function () { return sb.from("misealeau").select("*").order("t", { ascending: false }).limit(1000); },
   carbu: function () { return sb.from("carbu").select("*").gte("t", iso(90 * 864e5)).order("t", { ascending: false }).limit(1000); },
   restos: function () { return sb.from("restos").select("*").order("t", { ascending: false }).limit(300); },
+  escales: function () { return sb.from("escales").select("*").order("nom"); }, /* déc. 2026 : escales officielles gérées dans Nauti Gestion */
   epaves: function () { return sb.from("epaves").select("*").limit(500); },
   meteo_obs: function () { return sb.from("meteo_obs").select("*").gte("t", iso(3 * 36e5)).order("t", { ascending: false }).limit(150); },
   locations: function () { sb.rpc("loueur_notes").then(function (r) { LONOTE = {}; (r.data || []).forEach(function (x) { LONOTE[x.uid] = x; }); if (cur() === "location") renderLoc(); }); sb.rpc("lo_pros_info").then(function (r) { LOPRO = {}; (r.data || []).forEach(function (x) { LOPRO[x.uid] = x; }); if (cur() === "location") renderLoc(); }); resaMine(); return sb.from("locations").select("*").order("maj", { ascending: false }).limit(300); },
@@ -121,6 +122,7 @@ function store(t, rows) {
   else if (t === "alertes") { sosCheck(rows); A = rows; } else if (t === "ouverts") O = rows; else if (t === "messages") M = rows.slice().reverse(); else if (t === "salon") SL = rows.slice().reverse(); else if (t === "likes") LK = rows;
   else if (t === "avis") AV = rows; else if (t === "votes") VO = rows; else if (t === "places") PL = rows; else if (t === "avis_ports") APO = rows; else if (t === "carbu") CB = rows; else if (t === "misealeau") MW = rows; else if (t === "carnet") CK = rows; else if (t === "sortie_likes") SLK = rows;
   else if (t === "meteo_obs") { MO = rows; if (cur() === "loueur" && typeof lrWxDraw === "function") lrWxDraw(); }
+  else if (t === "escales") { ES = rows; try { localStorage.setItem("nc-escales", JSON.stringify(rows)); } catch (e) {} }
   else if (t === "restos") RU = rows; else if (t === "epaves") EP = rows; else if (t === "annonces") AN = rows; else if (t === "locations") { LO = rows; if (LOUEUR && typeof lrFleetDraw === "function") lrFleetDraw(); }
   else if (t === "partenaires") PA = rows;
   else if (t === "sorties") SO = rows; else if (t === "sortie_inscrits") SI = rows;
@@ -798,7 +800,7 @@ function ngList() {
   if ((h >= 11 && h < 14) || (h >= 18 && h < 21)) {
     var pa = PA.filter(paActive), r = null, z = ngPort();
     if (pa.length) { var x = pa[(NGI || 0) % pa.length]; r = { n: x.nom, l: x.lieu, o: x.offre }; }
-    else if (z) { var best = null, bd = 1e9; RESTOS.forEach(function (x) { if (!x.a) return; var dd = Math.pow(x.la - z[1], 2) + Math.pow((x.lo - z[2]) * .69, 2); if (dd < bd) { bd = dd; best = x; } }); if (best) r = { n: best.n, l: best.l, o: best.d }; }
+    else if (z) { var best = null, bd = 1e9; escList().forEach(function (x) { if (!x.a || x.saison) return; var dd = Math.pow(x.la - z[1], 2) + Math.pow((x.lo - z[2]) * .69, 2); if (dd < bd) { bd = dd; best = x; } }); if (best) r = { n: best.n, l: best.l, o: best.d }; }
     if (r) L.push({ id: "faim", k: "Une petite faim ?", t: r.n, s: r.l + (r.o ? " · " + r.o : ""), b: "Voir les escales", go: "restos" });
   }
   /* sortir : événement en cours ou à venir (ce week-end du jeudi au dimanche) */
@@ -3133,6 +3135,12 @@ var RESTOS = [
   { id: "sechex", n: "Le Léman", l: "Port de Séchex, Margencel", r: "FR", a: "ponton", la: 46.381, lo: 6.425, d: "Pêche du jour au gré des filets. Ponton privé pour les bateaux, débarcadère CGN à 300 m." },
   { id: "pecheurs", n: "Restaurant-Plage Les Pêcheurs", l: "Sciez", r: "FR", a: "ponton", la: 46.352, lo: 6.395, d: "Une institution depuis 1964, les pieds dans l'eau sous les platanes. Deux pontons privés ; réservation conseillée." },
   { id: "chaletport", n: "Le Chalet du Port", l: "Sciez", r: "FR", a: "port", la: 46.346, lo: 6.380, d: "Sur le port de Sciez : féra, perche et terrasse avec vue sur le lac. Aire de jeux pour les enfants." }];
+/* les escales officielles viennent de la base (Nauti Gestion) ; RESTOS ne sert plus que de secours tant que la base n'a pas répondu */
+var ES = (function () { try { return JSON.parse(localStorage.getItem("nc-escales") || "null"); } catch (e) { return null; } })();
+function escList() {
+  if (!ES || !ES.length) return RESTOS;
+  return ES.filter(function (x) { return x.statut !== "ferme"; }).map(function (x) { return { id: x.code, n: x.nom, l: x.lieu, r: x.region, a: x.acces, la: x.la, lo: x.lo, d: (x.statut === "saison" ? "Fermé pour la saison. " : "") + x.descr, saison: x.statut === "saison" }; });
+}
 var ACC = { ponton: ["Ponton du restaurant", "pt"], port: ["Au port", "pt"], non: ["Pas d'accès bateau", ""] };
 var RF = [["tous", "Tous"], ["offres", "Offres membres"], ["bateau", "Accès en bateau"], ["CH", "Rive suisse"], ["FR", "Rive française"], ["user", "Ajouts des membres"]], reFilt = "tous", reCur = null;
 RF.forEach(function (f) { var b = el("button", 0, f[1]); b.dataset.k = f[0]; b.onclick = function () { reFilt = f[0]; renderRestos(); }; $("reChips").appendChild(b); });
@@ -3144,7 +3152,7 @@ function allRestos() {
   var on = PA.filter(function (x) { return paActive(x) || isAdmin; });
   var taken = {}; on.forEach(function (x) { if (paActive(x)) taken[norm(x.nom)] = 1; });
   var pa = on.map(function (x) { var p = placeOf(x.lieu), j = (x.id % 7) - 3, ok = x.la != null && x.lo != null; return { id: "p" + x.id, pa: x, n: x.nom, l: x.lieu, a: x.acces, d: x.descr, r: p ? p[3] : "", la: ok ? x.la : p ? p[1] + j * .0012 : null, lo: ok ? x.lo : p ? p[2] - j * .0018 : null }; });
-  return pa.concat(RESTOS.concat(RU.map(function (x) { var p = placeOf(x.lieu), j = (x.id % 7) - 3; var ok = x.la != null && x.lo != null; /* position exacte si l'admin l'a renseignée */ return { id: "u" + x.id, dbid: x.id, u: x.auteur, n: x.nom, l: x.lieu, a: x.acces, d: x.descr, r: p ? p[3] : "", la: ok ? x.la : p ? p[1] + j * .0015 : null, lo: ok ? x.lo : p ? p[2] + j * .002 : null }; })).filter(function (x) { return !taken[norm(x.n)]; }));
+  return pa.concat(escList().concat(RU.map(function (x) { var p = placeOf(x.lieu), j = (x.id % 7) - 3; var ok = x.la != null && x.lo != null; /* position exacte si l'admin l'a renseignée */ return { id: "u" + x.id, dbid: x.id, u: x.auteur, n: x.nom, l: x.lieu, a: x.acces, d: x.descr, r: p ? p[3] : "", la: ok ? x.la : p ? p[1] + j * .0015 : null, lo: ok ? x.lo : p ? p[2] + j * .002 : null }; })).filter(function (x) { return !taken[norm(x.n)]; }));
 }
 function renderRestos() {
   Array.prototype.forEach.call($("reChips").children, function (b) { b.classList.toggle("on", b.dataset.k === reFilt); });

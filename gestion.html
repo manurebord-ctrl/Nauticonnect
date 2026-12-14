@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a2740">
+<title>Nauti Gestion</title>
+<link rel="manifest" href="gestion.webmanifest">
+<link rel="icon" href="gestion-192.png">
+<link rel="apple-touch-icon" href="gestion-192.png">
+<style>
+:root{--bg:#eef4f7;--card:#fff;--tx:#10222e;--mu:#5d7280;--bd:#d6e2e8;--ac:#0d6ea8;--nv:#0a2740;--gold:#f6d58e;--ok:#1f8a5b;--red:#c62f2f;--or:#c77d12}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--nv);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 0;position:sticky;top:0;z-index:5}
+header .t{display:flex;align-items:center;gap:10px}
+header img{width:38px;height:38px;border-radius:10px}
+header b{font-size:1.15rem}
+header .who{margin-left:auto;font-size:13px;color:#b9cbd6;text-align:right}
+nav{display:flex;gap:4px;margin-top:10px;overflow-x:auto}
+nav button{flex:none;background:none;border:0;color:#b9cbd6;font:600 15px system-ui,sans-serif;padding:10px 12px;border-bottom:3px solid transparent;cursor:pointer}
+nav button.on{color:#fff;border-color:var(--gold)}
+main{max-width:720px;margin:0 auto;padding:14px 14px calc(40px + env(safe-area-inset-bottom,0px))}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:10px}
+.mu{color:var(--mu);font-size:14px}
+.btn{display:block;width:100%;border:0;border-radius:12px;background:var(--ac);color:#fff;font:700 16px system-ui,sans-serif;padding:13px;cursor:pointer;text-align:center;text-decoration:none}
+.btn.g{background:#fff;color:var(--ac);border:1.5px solid var(--bd)}
+.btn.r{background:#fff;color:var(--red);border:1.5px solid #efc9c9}
+.btn:disabled{opacity:.6}
+.row{display:flex;gap:8px}.row>*{flex:1}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+input,select,textarea{width:100%;font:16px system-ui,sans-serif;padding:11px 12px;border:1.5px solid var(--bd);border-radius:10px;background:#fff;color:var(--tx)}
+textarea{resize:vertical}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chips button{border:1.5px solid var(--bd);background:#fff;border-radius:20px;padding:6px 12px;font:600 14px system-ui,sans-serif;color:var(--tx);cursor:pointer}
+.chips button.on{background:var(--nv);color:#fff;border-color:var(--nv)}
+.it{display:flex;align-items:center;gap:10px;cursor:pointer}
+.it .tx{flex:1;min-width:0}.it .tx b{display:block}
+.bdg{font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.bdg.ouvert{background:#e3f4ec;color:var(--ok)}.bdg.saison{background:#fdf1dc;color:var(--or)}.bdg.ferme{background:#f9e3e3;color:var(--red)}
+.ov{position:fixed;inset:0;background:rgba(5,20,32,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sh{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.sh h2{margin:0 0 4px;font-size:1.2rem;display:flex;align-items:center}
+.sh h2 button{margin-left:auto;background:none;border:0;font-size:22px;color:var(--mu);cursor:pointer}
+.err{color:var(--red);font-size:14px;margin-top:8px;min-height:1em}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--nv);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;z-index:30;max-width:90vw}
+.soon li{margin:6px 0}
+.center{text-align:center;padding:40px 10px}
+a{color:var(--ac)}
+</style>
+</head>
+<body>
+<header><div class="t"><img src="gestion-192.png" alt=""><b>Nauti Gestion</b><span class="who" id="who"></span></div>
+<nav id="tabs" hidden><button data-t="escales" class="on">Escales</button><button data-t="membres">Adresses des membres</button><button data-t="bientot">Bientôt</button></nav></header>
+<main id="main"><p class="center mu">Chargement…</p></main>
+<script src="config.js?v=40"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.78.0"></script>
+<script>if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.78.0/dist/umd/supabase.js"><\/script>')</script>
+<script>
+/* Nauti Gestion (déc. 2026) : gestion de Nauticonnect, réservée aux administrateurs. Étape 1 : les escales. */
+var CFG = window.NC_CONFIG || {}, sb = window.supabase ? window.supabase.createClient(CFG.url, CFG.key) : null, ME = null, TAB = "escales", ES = [], RU = [], PS = {}, FILT = "tous", Q = "";
+var STATUT = { ouvert: "Ouverte", saison: "Fermée pour la saison", ferme: "Fermée définitivement" };
+var ACCES = [["", "Non précisé"], ["ponton", "Ponton du restaurant"], ["port", "Au port"], ["non", "Pas d'accès bateau"]];
+function $(i) { return document.getElementById(i); }
+function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+function toast(t) { var d = el("div", "toast", t); document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3200); }
+function norm(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+function slug(s) { return norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 36) || "escale"; }
+/* « 46.387, 6.857 » ou un lien Google Maps → [lat, lon] */
+function parsePos(s) {
+  s = String(s || ""); var m = s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || s.match(/[?&](?:q|query|ll)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/) || s.match(/(-?\d{1,2}\.\d+)\s*[,; ]\s*(-?\d{1,3}\.\d+)/);
+  if (!m) return null; var la = +m[1], lo = +m[2]; if (la < 45.9 || la > 46.8 || lo < 5.8 || lo > 7.2) return "loin"; return [Math.round(la * 1e5) / 1e5, Math.round(lo * 1e5) / 1e5];
+}
+function screen(html) { var M = $("main"); M.textContent = ""; if (html) M.appendChild(html); return M; }
+
+/* ---------- connexion ---------- */
+function loginForm(msg) {
+  $("tabs").hidden = true; $("who").textContent = "";
+  var c = el("div", "card"); c.appendChild(el("b", 0, "Connexion"));
+  c.appendChild(el("p", "mu", msg || "Connectez-vous avec votre compte Nauticonnect (administrateur)."));
+  var g = el("button", "btn g", "Continuer avec Google"); g.onclick = function () { sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } }); }; c.appendChild(g);
+  c.appendChild(el("p", "mu", "ou avec votre e-mail :"));
+  var e = el("input"); e.type = "email"; e.placeholder = "E-mail"; e.autocomplete = "email"; c.appendChild(e);
+  var p = el("input"); p.type = "password"; p.placeholder = "Mot de passe"; p.autocomplete = "current-password"; p.style.marginTop = "8px"; c.appendChild(p);
+  var b = el("button", "btn", "Se connecter"); b.style.marginTop = "10px"; c.appendChild(b); var er = el("div", "err"); c.appendChild(er);
+  b.onclick = function () { b.disabled = true; er.textContent = ""; sb.auth.signInWithPassword({ email: e.value.trim(), password: p.value }).then(function (r) { b.disabled = false; if (r.error) er.textContent = "Connexion impossible : vérifiez l'e-mail et le mot de passe."; else start(); }); };
+  screen(c);
+}
+function start() {
+  if (!sb) { screen(el("p", "center mu", "Impossible de joindre le serveur. Vérifiez votre connexion.")); return; }
+  sb.auth.getSession().then(function (r) {
+    var u = r.data && r.data.session && r.data.session.user; if (!u || u.is_anonymous) { loginForm(); return; }
+    sb.from("admins").select("uid").eq("uid", u.id).maybeSingle().then(function (a) {
+      if (!a.data) { var c = el("div", "card center"); c.appendChild(el("b", 0, "Accès réservé")); c.appendChild(el("p", "mu", "Nauti Gestion est réservé aux administrateurs de Nauticonnect.")); var o = el("button", "btn g", "Changer de compte"); o.onclick = function () { sb.auth.signOut().then(function () { loginForm(); }); }; c.appendChild(o); screen(c); return; }
+      ME = u; sb.from("profils").select("pseudo").eq("id", u.id).maybeSingle().then(function (p) { $("who").textContent = (p.data && p.data.pseudo) || u.email || ""; });
+      $("tabs").hidden = false; loadAll();
+    });
+  });
+}
+function loadAll() {
+  Promise.all([sb.from("escales").select("*").order("nom"), sb.from("restos").select("*").order("t", { ascending: false }).limit(300)]).then(function (r) {
+    ES = r[0].data || []; RU = r[1].data || [];
+    var ids = RU.map(function (x) { return x.auteur; }).filter(Boolean);
+    (ids.length ? sb.from("profils").select("id,pseudo").in("id", ids) : Promise.resolve({ data: [] })).then(function (p) { PS = {}; (p.data || []).forEach(function (x) { PS[x.id] = x.pseudo; }); render(); });
+  });
+}
+Array.prototype.forEach.call(document.querySelectorAll("#tabs button"), function (b) { b.onclick = function () { TAB = b.dataset.t; Array.prototype.forEach.call(document.querySelectorAll("#tabs button"), function (x) { x.classList.toggle("on", x === b); }); render(); }; });
+function render() { if (TAB === "escales") renderEscales(); else if (TAB === "membres") renderMembres(); else renderBientot(); window.scrollTo(0, 0); }
+
+/* ---------- escales officielles ---------- */
+function renderEscales() {
+  var M = screen();
+  M.appendChild(el("p", "mu", "Les escales officielles affichées dans l'appli (rubrique Escales). Vos modifications sont visibles par tous les membres tout de suite."));
+  var add = el("button", "btn", "+ Nouvelle escale"); add.onclick = function () { editEscale(null); }; M.appendChild(add);
+  var s = el("input"); s.type = "search"; s.placeholder = "Rechercher (nom, lieu)…"; s.value = Q; s.style.marginTop = "12px"; M.appendChild(s);
+  var ch = el("div", "chips"); [["tous", "Toutes"], ["ouvert", "Ouvertes"], ["saison", "Fermées pour la saison"], ["ferme", "Fermées définitivement"]].forEach(function (f) {
+    var b = el("button", f[0] === FILT ? "on" : "", f[1] + " (" + (f[0] === "tous" ? ES.length : ES.filter(function (x) { return x.statut === f[0]; }).length) + ")"); b.onclick = function () { FILT = f[0]; renderEscales(); }; ch.appendChild(b); }); M.appendChild(ch);
+  var L = el("div"); M.appendChild(L);
+  function draw() {
+    L.textContent = ""; var q = norm(s.value);
+    var R = ES.filter(function (x) { return (FILT === "tous" || x.statut === FILT) && norm(x.nom + " " + x.lieu).indexOf(q) > -1; });
+    if (!R.length) L.appendChild(el("p", "mu center", "Aucune escale."));
+    R.forEach(function (x) {
+      var c = el("div", "card it"), t = el("div", "tx"); t.appendChild(el("b", 0, x.nom)); t.appendChild(el("span", "mu", x.lieu + (x.region === "FR" ? " · rive française" : "") + (x.la == null ? " · ⚠ position manquante" : ""))); c.appendChild(t);
+      c.appendChild(el("span", "bdg " + x.statut, STATUT[x.statut])); c.onclick = function () { editEscale(x); }; L.appendChild(c);
+    });
+  }
+  s.oninput = function () { Q = s.value; draw(); }; draw();
+}
+function sheet(title) {
+  var ov = el("div", "ov"), sh = el("div", "sh"); ov.appendChild(sh);
+  var h = el("h2", 0, title), x = el("button", 0, "✕"); x.setAttribute("aria-label", "Fermer"); h.appendChild(x); sh.appendChild(h);
+  function close() { ov.remove(); } x.onclick = close; ov.onclick = function (e) { if (e.target === ov) close(); };
+  document.body.appendChild(ov); return { sh: sh, close: close };
+}
+function field(sh, lab, node) { var l = el("label", 0, lab); sh.appendChild(l); sh.appendChild(node); return node; }
+function posField(sh, x) {
+  var p = el("input"); p.placeholder = "Ex. 46.387, 6.857 ou lien Google Maps"; if (x && x.la != null) p.value = x.la + ", " + x.lo; field(sh, "Position sur la carte", p);
+  sh.appendChild(el("div", "mu", "Dans Google Maps : appui long sur l'endroit, puis copiez les chiffres affichés et collez-les ici."));
+  var r = el("div", "row"); r.style.marginTop = "8px";
+  var me = el("button", "btn g", "📍 Ma position"); me.type = "button"; me.onclick = function () { me.disabled = true; navigator.geolocation.getCurrentPosition(function (g) { me.disabled = false; p.value = g.coords.latitude.toFixed(5) + ", " + g.coords.longitude.toFixed(5); }, function () { me.disabled = false; toast("Position introuvable"); }, { enableHighAccuracy: true, timeout: 10000 }); };
+  var see = el("button", "btn g", "Voir sur la carte"); see.type = "button"; see.onclick = function () { var q = parsePos(p.value); if (!q || q === "loin") { toast("Position invalide"); return; } window.open("https://www.google.com/maps?q=" + q[0] + "," + q[1], "_blank"); };
+  r.appendChild(me); r.appendChild(see); sh.appendChild(r); return p;
+}
+function editEscale(x) {
+  var S = sheet(x ? "Modifier l'escale" : "Nouvelle escale"), sh = S.sh;
+  var n = field(sh, "Nom", el("input")); n.maxLength = 80; n.value = x ? x.nom : "";
+  var l = field(sh, "Lieu", el("input")); l.maxLength = 80; l.placeholder = "Ex. Le Bouveret, Saint-Gingolph…"; l.value = x ? x.lieu : "";
+  var rg = field(sh, "Rive", el("select")); [["CH", "Rive suisse"], ["FR", "Rive française"]].forEach(function (o) { rg.appendChild(new Option(o[1], o[0])); }); rg.value = x ? x.region : "CH";
+  var ac = field(sh, "Accès en bateau", el("select")); ACCES.forEach(function (o) { ac.appendChild(new Option(o[1], o[0])); }); ac.value = x ? x.acces : "";
+  var d = field(sh, "Description (300 caractères)", el("textarea")); d.rows = 3; d.maxLength = 300; d.value = x ? x.descr : "";
+  var p = posField(sh, x);
+  var st = field(sh, "Statut", el("select")); [["ouvert", "Ouverte"], ["saison", "Fermée pour la saison (reste visible, avec la mention)"], ["ferme", "Fermée définitivement (n'apparaît plus dans l'appli)"]].forEach(function (o) { st.appendChild(new Option(o[1], o[0])); }); st.value = x ? x.statut : "ouvert";
+  var er = el("div", "err"); var sv = el("button", "btn", "Enregistrer"); sv.style.marginTop = "16px"; sh.appendChild(sv); sh.appendChild(er);
+  sv.onclick = function () {
+    er.textContent = ""; var pos = p.value.trim() ? parsePos(p.value) : null;
+    if (n.value.trim().length < 2) { er.textContent = "Indiquez le nom."; return; }
+    if (l.value.trim().length < 2) { er.textContent = "Indiquez le lieu."; return; }
+    if (pos === "loin") { er.textContent = "Cette position n'est pas au bord du Léman."; return; }
+    if (p.value.trim() && !pos) { er.textContent = "Position illisible : collez par exemple « 46.387, 6.857 »."; return; }
+    var o = { nom: n.value.trim(), lieu: l.value.trim(), region: rg.value, acces: ac.value, descr: d.value.trim(), statut: st.value, la: pos ? pos[0] : null, lo: pos ? pos[1] : null };
+    var q;
+    if (x) q = sb.from("escales").update(o).eq("code", x.code);
+    else { var c = slug(o.nom), k = c, i = 2; while (ES.some(function (y) { return y.code === k; })) k = c + "-" + i++; o.code = k; q = sb.from("escales").insert(o); }
+    sv.disabled = true; q.then(function (r) { sv.disabled = false; if (r.error) { er.textContent = "Enregistrement impossible : " + r.error.message; return; } S.close(); toast(x ? "Escale modifiée" : "Escale ajoutée"); loadAll(); });
+  };
+  if (x) {
+    var del = el("button", "btn r", "Supprimer"); del.style.marginTop = "10px"; sh.appendChild(del);
+    sh.appendChild(el("p", "mu", "Conseil : préférez « Fermée définitivement ». La fiche disparaît de l'appli, mais vous pourrez la rouvrir un jour sans tout ressaisir."));
+    del.onclick = function () { if (!confirm("Supprimer définitivement « " + x.nom + " » ?")) return; sb.from("escales").delete().eq("code", x.code).then(function (r) { if (r.error) { er.textContent = "Suppression impossible."; return; } S.close(); toast("Escale supprimée"); loadAll(); }); };
+  }
+}
+
+/* ---------- adresses ajoutées par les membres ---------- */
+function renderMembres() {
+  var M = screen(); M.appendChild(el("p", "mu", "Les adresses ajoutées par les membres dans la rubrique Escales. Vous pouvez les corriger ou les retirer."));
+  if (!RU.length) M.appendChild(el("p", "mu center", "Aucune adresse ajoutée par les membres pour l'instant."));
+  RU.forEach(function (x) {
+    var c = el("div", "card it"), t = el("div", "tx"); t.appendChild(el("b", 0, x.nom));
+    t.appendChild(el("span", "mu", x.lieu + " · par " + (PS[x.auteur] || "un membre") + " · " + new Date(x.t).toLocaleDateString("fr-CH", { day: "numeric", month: "short", year: "numeric" }) + (x.la == null ? " · ⚠ position approximative" : ""))); c.appendChild(t);
+    c.onclick = function () { editResto(x); }; M.appendChild(c);
+  });
+}
+function editResto(x) {
+  var S = sheet("Adresse d'un membre"), sh = S.sh;
+  var n = field(sh, "Nom", el("input")); n.maxLength = 80; n.value = x.nom;
+  var l = field(sh, "Lieu", el("input")); l.maxLength = 80; l.value = x.lieu;
+  var ac = field(sh, "Accès en bateau", el("select")); ACCES.forEach(function (o) { ac.appendChild(new Option(o[1], o[0])); }); ac.value = x.acces || "";
+  var d = field(sh, "Description", el("textarea")); d.rows = 3; d.maxLength = 140; d.value = x.descr || "";
+  var p = posField(sh, x);
+  var er = el("div", "err"); var sv = el("button", "btn", "Enregistrer"); sv.style.marginTop = "16px"; sh.appendChild(sv); sh.appendChild(er);
+  sv.onclick = function () {
+    var pos = p.value.trim() ? parsePos(p.value) : null; if (pos === "loin" || (p.value.trim() && !pos)) { er.textContent = "Position invalide."; return; }
+    sv.disabled = true; sb.from("restos").update({ nom: n.value.trim(), lieu: l.value.trim(), acces: ac.value, descr: d.value.trim(), la: pos ? pos[0] : null, lo: pos ? pos[1] : null }).eq("id", x.id).then(function (r) { sv.disabled = false; if (r.error) { er.textContent = "Enregistrement impossible : " + r.error.message; return; } S.close(); toast("Adresse corrigée"); loadAll(); });
+  };
+  var del = el("button", "btn r", "Retirer cette adresse"); del.style.marginTop = "10px"; sh.appendChild(del);
+  del.onclick = function () { if (!confirm("Retirer « " + x.nom + " » de l'appli ?")) return; sb.from("restos").delete().eq("id", x.id).then(function (r) { if (r.error) { er.textContent = "Suppression impossible."; return; } S.close(); toast("Adresse retirée"); loadAll(); }); };
+}
+
+/* ---------- la suite ---------- */
+function renderBientot() {
+  var c = el("div", "card soon"); c.appendChild(el("b", 0, "Prochaines étapes de Nauti Gestion"));
+  var u = el("ul"); ["Ports, webcams et mises à l'eau", "Événements : valider, modifier, refuser", "Modération : signalements, Prix du lac, photos", "Exercice SOS et statistiques", "Annonces : messages @tous et notifications"].forEach(function (t) { u.appendChild(el("li", 0, t)); }); c.appendChild(u);
+  c.appendChild(el("p", "mu", "En attendant, ces outils restent dans l'Espace modérateur de l'appli."));
+  var a = el("a", "btn g", "Ouvrir Nauticonnect"); a.href = "./"; c.appendChild(a); screen(c);
+}
+if (sb) sb.auth.onAuthStateChange(function (ev) { if (ev === "SIGNED_IN" && !ME) start(); if (ev === "SIGNED_OUT") { ME = null; loginForm(); } });
+start();
+</script>
+</body>
+</html>
