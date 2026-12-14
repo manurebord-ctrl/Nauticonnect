@@ -1970,6 +1970,7 @@ function drawBubbles(box, list, group) {
   var atBottom = box.dataset.n !== String(list.length) ? null : true;
   box.textContent = ""; var lastDay = "", lastDe = "", lastT = 0;
   if (group) box.appendChild(pinBlock());
+  if (group) { var dmb = demainBlock(); if (dmb) box.appendChild(dmb); }
   if (!list.length) { box.appendChild(el("div", "wa-empty vide", group ? "Le salon est calme. Lance la conversation !" : "Dis bonjour !")); }
   list.forEach(function (m) {
     var dk = dayKey(m.t); if (dk !== lastDay) { box.appendChild(el("div", "wa-day", dayLabel(m.t))); lastDay = dk; lastDe = ""; }
@@ -7137,3 +7138,23 @@ function renderAide() {
     if (d && !d.hidden) { d.open = true; setTimeout(function () { d.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); }
   });
 })();
+
+/* « Demain sur le lac » : carte météo automatique sous le message épinglé du salon (déc. 2026).
+   Écrite deux fois par jour par la fonction serveur « demain » (Open-Meteo), sans validation humaine. */
+function demainBlock() {
+  var v = null; try { v = JSON.parse(REG.demain_lac || "null"); } catch (e) {} if (!v || !v.d) return null;
+  var de = window.NC_LANG === "de", t = v[de ? "de" : "fr"] || v.fr; if (!t) return null;
+  function ymd(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  var now = new Date(), auj = ymd(now), dem = ymd(new Date(now.getTime() + 864e5)), quand = v.d === auj ? 0 : v.d === dem ? 1 : -1;
+  if (quand < 0) return null;
+  var c = el("div", "wa-pin dm-lac"), hd = el("button", "wa-pin-h"); hd.type = "button";
+  hd.appendChild(el("span", "wa-pin-ic dm-ic", v.ic || "⛅"));
+  var tt = el("span", "wa-pin-t"); tt.appendChild(el("b", 0, de ? (quand ? "Morgen auf dem See" : "Heute auf dem See") : (quand ? "Demain sur le lac" : "Aujourd'hui sur le lac")));
+  tt.appendChild(el("small", 0, de ? "Automatische Vorhersage · Open-Meteo" : "Prévision automatique · Open-Meteo")); hd.appendChild(tt);
+  hd.appendChild(el("span", "wa-pin-tg", de ? "Details ›" : "Détails ›")); hd.onclick = function () { location.hash = "meteo"; }; c.appendChild(hd);
+  var b = el("div", "wa-pin-b dm-b"); b.appendChild(el("b", 0, t.r)); b.appendChild(el("div", 0, t.c));
+  var ul = el("div", "dm-l"); (t.l || []).forEach(function (x) { ul.appendChild(el("div", 0, x)); }); b.appendChild(ul);
+  if (t.x) b.appendChild(el("div", "dm-x", t.x));
+  if (v.sem && v.sem.act) b.appendChild(el("div", "dm-sem", de ? "Diese Woche auf Nauticonnect: " + v.sem.act + " aktive Bootsfahrer, " + v.sem.msg + " Nachrichten im Salon." : "Cette semaine sur Nauticonnect : " + v.sem.act + " plaisanciers actifs, " + v.sem.msg + " messages dans le salon."));
+  c.appendChild(b); return c;
+}
