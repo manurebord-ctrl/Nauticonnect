@@ -22,7 +22,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;600;700&family=IBM+Plex+Mono:wght@500&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=234">
+<link rel="stylesheet" href="app.css?v=235">
 <script>/* ciel de l'écran d'accueil selon l'heure réelle et la saison (déc. 2026) */ window.ncSky = function () {   var d = new Date(), m = d.getMonth(), h = d.getHours() + d.getMinutes() / 60;   var LEV = [8.1, 7.6, 6.9, 6.9, 6.1, 5.7, 5.9, 6.5, 7.2, 7.9, 7.4, 8.1], COU = [17.1, 17.8, 18.5, 20.2, 20.9, 21.5, 21.4, 20.8, 19.8, 18.8, 17.0, 16.8];   var f = h < LEV[m] - 1 || h >= COU[m] + 0.75 ? "nuit" : h < LEV[m] + 1.5 ? "aube" : h < COU[m] - 1 ? "jour" : "accueil";   return "fond-" + f + ".svg?v=2"; }; </script>
 </head>
 <body>
@@ -160,7 +160,7 @@
 <p class="mu" style="margin:8px 0 0">N'indiquez ni adresse ni numéro de téléphone dans votre profil.</p>
 </details>
 <div class="sec pfgt" id="pfTools">Outils</div>
-<button class="btn pfinv pfbig" id="admLink" hidden onclick="location.hash='admin'">Espace modérateur</button>
+<button class="btn pfinv pfbig" id="admLink" hidden onclick="location.href='gestion.html'">⚙️ Nauti Gestion</button>
 <button class="btn pfinv pfbig" id="lrLink" hidden onclick="location.hash='loueur'">Espace loueur</button>
 <button class="btn pfinv sv-on" id="svLink" hidden onclick="location.hash='suivi'">Ma location en cours : partage actif</button>
 <button class="linkb lr-joinlink" id="lrJoinLink" hidden onclick="location.hash='loueur'">J'ai un code d'équipe loueur</button>
@@ -844,7 +844,7 @@
 <div class="mnt">Sur l'eau</div><a href="#ports">Ports</a><a href="#webcams">Webcams</a><a href="#vitesse">Vitesse</a><a href="#boussole">Boussole</a><a href="#carnet">Mes sorties</a>
 <div class="mnt">Entre membres</div><a href="#sorties">Places à bord</a><button type="button" class="mngrp" id="mnLoc" aria-expanded="false">Louer un bateau<span aria-hidden="true">›</span></button><div class="mnsub" id="mnLocSub" hidden><a href="#location">Voir les bateaux à louer</a><a href="#suivi" id="mnSv">J'ai loué un bateau : scanner le QR</a></div><a href="#annonces">À vendre</a><a href="#prix">Prix du lac</a><a href="#evenements">Événements</a><a href="#restos">Escales</a>
 <div class="mnt">Découvrir</div><a href="#quiz">Quiz du lac</a><a href="#noeuds">Nœuds</a><a href="#epaves">Épaves</a>
-<div class="mnt">Aide</div><a href="#aide">Mode d'emploi</a><a href="#avis">Votre avis et vos idées</a><a href="#admin" id="mnAdm" hidden>Espace modérateur</a>
+<div class="mnt">Aide</div><a href="#aide">Mode d'emploi</a><a href="#avis">Votre avis et vos idées</a><a href="gestion.html" id="mnAdm" hidden>Nauti Gestion</a>
 <button class="mnlang" id="langBtn" type="button" data-nt>DE</button>
 <div class="mnft"><b>Nauticonnect</b> · L'appli des plaisanciers du Léman<br><a href="mailto:info@nauticonnect.ch">info@nauticonnect.ch</a> · <a href="confidentialite.html">Confidentialité</a></div>
 </aside>
