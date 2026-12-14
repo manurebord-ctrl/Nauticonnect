@@ -1939,3 +1939,6 @@ html.simple .simple-more{display:flex;flex-direction:column;gap:2px;width:100%;t
 .simple-more small{color:var(--mu);font-size:.9rem}
 .simple-more .arr{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:26px;color:var(--mu)}
 #nwHome:not([hidden])~#nudge:not([hidden])~#qzHome{display:none!important}
+
+/* outils admin déplacés dans Nauti Gestion (14 déc. 2026) */
+#admOld,#paAdmin{display:none!important}
