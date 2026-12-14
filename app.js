@@ -87,7 +87,8 @@ var Q = {
   misealeau: function () { return sb.from("misealeau").select("*").order("t", { ascending: false }).limit(1000); },
   carbu: function () { return sb.from("carbu").select("*").gte("t", iso(90 * 864e5)).order("t", { ascending: false }).limit(1000); },
   restos: function () { return sb.from("restos").select("*").order("t", { ascending: false }).limit(300); },
-  escales: function () { return sb.from("escales").select("*").order("nom"); }, /* déc. 2026 : escales officielles gérées dans Nauti Gestion */
+  escales: function () { return sb.from("escales").select("*").order("nom"); },
+  webcams: function () { return sb.from("webcams").select("*").order("ordre"); }, /* déc. 2026 : escales officielles gérées dans Nauti Gestion */
   epaves: function () { return sb.from("epaves").select("*").limit(500); },
   meteo_obs: function () { return sb.from("meteo_obs").select("*").gte("t", iso(3 * 36e5)).order("t", { ascending: false }).limit(150); },
   locations: function () { sb.rpc("loueur_notes").then(function (r) { LONOTE = {}; (r.data || []).forEach(function (x) { LONOTE[x.uid] = x; }); if (cur() === "location") renderLoc(); }); sb.rpc("lo_pros_info").then(function (r) { LOPRO = {}; (r.data || []).forEach(function (x) { LOPRO[x.uid] = x; }); if (cur() === "location") renderLoc(); }); resaMine(); return sb.from("locations").select("*").order("maj", { ascending: false }).limit(300); },
@@ -122,6 +123,7 @@ function store(t, rows) {
   else if (t === "alertes") { sosCheck(rows); A = rows; } else if (t === "ouverts") O = rows; else if (t === "messages") M = rows.slice().reverse(); else if (t === "salon") SL = rows.slice().reverse(); else if (t === "likes") LK = rows;
   else if (t === "avis") AV = rows; else if (t === "votes") VO = rows; else if (t === "places") PL = rows; else if (t === "avis_ports") APO = rows; else if (t === "carbu") CB = rows; else if (t === "misealeau") MW = rows; else if (t === "carnet") CK = rows; else if (t === "sortie_likes") SLK = rows;
   else if (t === "meteo_obs") { MO = rows; if (cur() === "loueur" && typeof lrWxDraw === "function") lrWxDraw(); }
+  else if (t === "webcams") { camsSet(rows); try { localStorage.setItem("nc-webcams", JSON.stringify(rows)); } catch (e) {} }
   else if (t === "escales") { ES = rows; try { localStorage.setItem("nc-escales", JSON.stringify(rows)); } catch (e) {} }
   else if (t === "restos") RU = rows; else if (t === "epaves") EP = rows; else if (t === "annonces") AN = rows; else if (t === "locations") { LO = rows; if (LOUEUR && typeof lrFleetDraw === "function") lrFleetDraw(); }
   else if (t === "partenaires") PA = rows;
@@ -3097,6 +3099,9 @@ var CAMS = [
   { id: "bouveret", n: "Le Bouveret – Port-Valais", d: "Vidéo en direct du port de Port-Valais, au Bouveret.", la: 46.386, lo: 6.854, u: "https://www.youtube.com/live/Du8kmgjsOew", s: "YouTube · Port-Valais", k: "Vidéo en direct" },
   { id: "thonon", n: "Thonon – Port de Rives", d: "Vue sur le port de Rives. Webcams d'Évian à proximité sur la même page.", la: 46.377, lo: 6.478, u: "https://www.windy.com/webcams/1759008664", s: "Windy", k: "Vue directe" },
   { id: "sciez", n: "Sciez & Excenevex", d: "Webcams autour de Sciez, dont la plage d'Excenevex.", la: 46.347, lo: 6.358, u: "https://www.windfinder.com/webcams/sciez", s: "Windfinder", k: "Page de webcams" }];
+/* déc. 2026 : les webcams viennent de la base (Nauti Gestion) ; la liste ci-dessus sert de secours */
+function camsSet(rows) { if (!rows || !rows.length) return; CAMS = rows.filter(function (x) { return x.actif; }).sort(function (a, b) { return a.ordre - b.ordre; }).map(function (x) { var c = { id: x.code, n: x.nom, d: x.descr, la: x.la, lo: x.lo, u: x.url, s: x.source, k: x.genre }; if (x.dx != null) c.dx = x.dx; return c; }); }
+try { camsSet(JSON.parse(localStorage.getItem("nc-webcams") || "null")); } catch (e) {}
 var PORTXY = { gen: [46.212, 6.165], her: [46.302, 6.243], ver: [46.283, 6.168], cop: [46.315, 6.192], nyo: [46.382, 6.240], rol: [46.458, 6.337], spx: [46.478, 6.455], mor: [46.505, 6.497], ssu: [46.508, 6.560], vid: [46.517, 6.597], ouc: [46.505, 6.627], pul: [46.507, 6.660], lut: [46.502, 6.685], cul: [46.488, 6.730], vev: [46.461, 6.842], ltp: [46.453, 6.858], cla: [46.440, 6.893], vil: [46.400, 6.925], nov: [46.390, 6.890], bou: [46.383, 6.857], sgi: [46.390, 6.803], evi: [46.402, 6.590], tho: [46.377, 6.478], yvo: [46.372, 6.327] };
 Object.keys(PGPS).forEach(function (k) { if (!PORTXY[k]) PORTXY[k] = PGPS[k]; });
 var wcCur = null, wcPort = null;

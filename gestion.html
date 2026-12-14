@@ -47,12 +47,17 @@ textarea{resize:vertical}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--nv);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;z-index:30;max-width:90vw}
 .soon li{margin:6px 0}
 .center{text-align:center;padding:40px 10px}
+.thumb{width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none;background:var(--bd)}
+.big{width:100%;max-height:50vh;object-fit:contain;border-radius:12px;background:#000;margin-top:8px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.acts .btn{flex:1;min-width:120px;padding:10px;font-size:15px}
+.quote{background:var(--bg);border-radius:10px;padding:10px;margin-top:8px;white-space:pre-line;overflow-wrap:anywhere}
+nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
 a{color:var(--ac)}
 </style>
 </head>
 <body>
 <header><div class="t"><img src="gestion-192.png" alt=""><b>Nauti Gestion</b><span class="who" id="who"></span></div>
-<nav id="tabs" hidden><button data-t="escales" class="on">Escales</button><button data-t="membres">Adresses des membres</button><button data-t="bientot">Bientôt</button></nav></header>
+<nav id="tabs" hidden><button data-t="escales" class="on">Escales</button><button data-t="events">Événements</button><button data-t="sig">Signalements</button><button data-t="cams">Webcams</button><button data-t="prix">Prix du lac</button><button data-t="photos">Photos</button><button data-t="membres">Adresses des membres</button><button data-t="bientot">Bientôt</button></nav></header>
 <main id="main"><p class="center mu">Chargement…</p></main>
 <script src="config.js?v=40"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.78.0"></script>
@@ -106,7 +111,12 @@ function loadAll() {
   });
 }
 Array.prototype.forEach.call(document.querySelectorAll("#tabs button"), function (b) { b.onclick = function () { TAB = b.dataset.t; Array.prototype.forEach.call(document.querySelectorAll("#tabs button"), function (x) { x.classList.toggle("on", x === b); }); render(); }; });
-function render() { if (TAB === "escales") renderEscales(); else if (TAB === "membres") renderMembres(); else renderBientot(); window.scrollTo(0, 0); }
+/* pastilles : ce qui attend une action */
+function badges() {
+  sb.from("evenements").select("id").eq("statut", "attente").then(function (r) { var b = document.querySelector('#tabs [data-t=events]'), k = (r.data || []).length; b.textContent = "Événements" + (k ? " (" + k + ")" : ""); });
+  sb.from("signalements").select("id").is("traite", null).then(function (r) { var b = document.querySelector('#tabs [data-t=sig]'), k = (r.data || []).length; b.textContent = "Signalements" + (k ? " (" + k + ")" : ""); });
+}
+function render() { if (sb && ME) badges(); var f = { escales: renderEscales, membres: renderMembres, events: renderEvents, sig: renderSig, cams: renderCams, prix: renderPrix, photos: renderPhotos }[TAB] || renderBientot; f(); window.scrollTo(0, 0); }
 
 /* ---------- escales officielles ---------- */
 function renderEscales() {
@@ -198,10 +208,164 @@ function editResto(x) {
   del.onclick = function () { if (!confirm("Retirer « " + x.nom + " » de l'appli ?")) return; sb.from("restos").delete().eq("id", x.id).then(function (r) { if (r.error) { er.textContent = "Suppression impossible."; return; } S.close(); toast("Adresse retirée"); loadAll(); }); };
 }
 
+/* ---------- outils communs ---------- */
+function pseudos(ids) { ids = ids.filter(function (x, i) { return x && ids.indexOf(x) === i && !(x in PS); }); return ids.length ? sb.from("profils").select("id,pseudo").in("id", ids).then(function (r) { (r.data || []).forEach(function (x) { PS[x.id] = x.pseudo; }); }) : Promise.resolve(); }
+function who(id) { return PS[id] || "un membre"; }
+function purl(path) { return path ? sb.storage.from("photos").getPublicUrl(path).data.publicUrl : ""; }
+function fdate(d) { return d ? new Date(String(d).length === 10 ? d + "T12:00:00" : d).toLocaleDateString("fr-CH", { day: "numeric", month: "short", year: "numeric" }) : ""; }
+function loading() { screen(el("p", "center mu", "Chargement…")); }
+function btn(t, cls, fn) { var b = el("button", "btn" + (cls ? " " + cls : ""), t); b.type = "button"; b.onclick = fn; return b; }
+
+/* ---------- événements ---------- */
+var EVS = [], EVF = "attente";
+function renderEvents() {
+  loading(); sb.from("evenements").select("*").order("debut").limit(400).then(function (r) {
+    EVS = r.data || []; pseudos(EVS.map(function (x) { return x.auteur; })).then(function () {
+      var M = screen(), td = new Date().toISOString().slice(0, 10);
+      M.appendChild(el("p", "mu", "Les événements proposés par les membres arrivent « En attente ». Publiez-les, corrigez-les ou refusez-les."));
+      var ch = el("div", "chips"), F = [["attente", "En attente"], ["avenir", "Publiés à venir"], ["passes", "Passés"], ["refuse", "Refusés"]];
+      function cnt(k) { return EVS.filter(function (x) { return evIn(x, k, td); }).length; }
+      F.forEach(function (f) { ch.appendChild(btn(f[1] + " (" + cnt(f[0]) + ")", f[0] === EVF ? "on" : "", function () { EVF = f[0]; renderEvents(); })); });
+      Array.prototype.forEach.call(ch.children, function (b, i) { b.className = F[i][0] === EVF ? "on" : ""; }); M.appendChild(ch);
+      var L = EVS.filter(function (x) { return evIn(x, EVF, td); }); if (EVF === "passes") L.reverse();
+      if (!L.length) M.appendChild(el("p", "mu center", EVF === "attente" ? "Rien à valider. 👍" : "Aucun événement."));
+      L.forEach(function (x) { var c = el("div", "card it"); if (x.photo) { var im = el("img", "thumb"); im.src = purl(x.photo); im.alt = ""; c.appendChild(im); }
+        var t = el("div", "tx"); t.appendChild(el("b", 0, x.titre)); t.appendChild(el("span", "mu", fdate(x.debut) + (x.fin && x.fin !== x.debut ? " → " + fdate(x.fin) : "") + " · " + x.lieu + " · par " + who(x.auteur))); c.appendChild(t);
+        c.onclick = function () { editEvent(x); }; M.appendChild(c); });
+    });
+  });
+}
+function evIn(x, k, td) { return k === "attente" ? x.statut === "attente" : k === "refuse" ? x.statut === "refuse" : k === "avenir" ? x.statut === "publie" && x.fin >= td : x.statut === "publie" && x.fin < td; }
+function editEvent(x) {
+  var S = sheet("Événement"), sh = S.sh;
+  sh.appendChild(el("div", "mu", "Proposé par " + who(x.auteur) + " · statut : " + ({ attente: "en attente", publie: "publié", refuse: "refusé" }[x.statut] || x.statut)));
+  if (x.photo) { var im = el("img", "big"); im.src = purl(x.photo); im.alt = ""; sh.appendChild(im); }
+  var ti = field(sh, "Titre", el("input")); ti.maxLength = 120; ti.value = x.titre;
+  var li = field(sh, "Lieu", el("input")); li.maxLength = 120; li.value = x.lieu;
+  var r = el("div", "row"); var d1 = el("input"); d1.type = "date"; d1.value = x.debut; var d2 = el("input"); d2.type = "date"; d2.value = x.fin;
+  var a = el("div"); a.appendChild(el("label", 0, "Début")); a.appendChild(d1); var b = el("div"); b.appendChild(el("label", 0, "Fin")); b.appendChild(d2); r.appendChild(a); r.appendChild(b); sh.appendChild(r);
+  var he = field(sh, "Heure", el("input")); he.value = x.heure || ""; he.placeholder = "Ex. dès 10h30";
+  var de = field(sh, "Description", el("textarea")); de.rows = 5; de.value = x.descr || "";
+  var si = field(sh, "Site internet", el("input")); si.value = x.site || ""; si.placeholder = "https://…";
+  var co = field(sh, "Contact", el("input")); co.value = x.contact || "";
+  var er = el("div", "err");
+  function save(st) {
+    var o = { titre: ti.value.trim(), lieu: li.value.trim(), debut: d1.value, fin: d2.value || d1.value, heure: he.value.trim(), descr: de.value.trim(), site: si.value.trim(), contact: co.value.trim() };
+    if (st) o.statut = st; if (!o.titre || !o.lieu || !o.debut) { er.textContent = "Titre, lieu et date de début sont obligatoires."; return; } if (o.fin < o.debut) { er.textContent = "La fin est avant le début."; return; }
+    sb.from("evenements").update(o).eq("id", x.id).then(function (r) { if (r.error) { er.textContent = "Enregistrement impossible : " + r.error.message; return; } S.close(); toast(st === "publie" ? "Événement publié" : st === "refuse" ? "Événement refusé" : "Événement modifié"); renderEvents(); });
+  }
+  var A = el("div", "acts");
+  if (x.statut !== "publie") A.appendChild(btn("✓ Publier", "", function () { save("publie"); }));
+  A.appendChild(btn("Enregistrer", x.statut === "publie" ? "" : "g", function () { save(null); }));
+  if (x.statut !== "refuse") A.appendChild(btn("Refuser", "r", function () { if (confirm("Refuser « " + x.titre + " » ?")) save("refuse"); }));
+  sh.appendChild(A); sh.appendChild(er);
+  sh.appendChild(btn("Supprimer définitivement", "r", function () { if (!confirm("Supprimer « " + x.titre + " » ?")) return; sb.from("evenements").delete().eq("id", x.id).then(function (r) { if (r.error) { er.textContent = "Suppression impossible."; return; } S.close(); toast("Événement supprimé"); renderEvents(); }); })).style.marginTop = "10px";
+}
+
+/* ---------- signalements ---------- */
+var SIGVU = false, QUOI = { prix: "Prix du lac", photo: "Photo", salon: "Message du salon", prive: "Message privé", annonce: "Annonce « À vendre »", alerte: "Alerte SOS", location: "Annonce de location", sauvetage: "Numéro de sauvetage" };
+var SIGT = { prix: ["prix", "id"], photo: ["photos", "id"], salon: ["salon", "id"], annonce: ["annonces", "id"], alerte: ["alertes", "id"] };
+function renderSig() {
+  loading(); sb.from("signalements").select("*").order("t", { ascending: false }).limit(200).then(function (r) {
+    var all = r.data || [], L = all.filter(function (x) { return SIGVU || !x.traite; });
+    pseudos(all.map(function (x) { return x.auteur; })).then(function () {
+      var M = screen(); M.appendChild(el("p", "mu", "Ce que les membres ont signalé. Supprimez le contenu s'il pose problème, ou classez le signalement s'il est sans suite."));
+      var n = all.filter(function (x) { return !x.traite; }).length;
+      M.appendChild(btn(SIGVU ? "Masquer les signalements classés" : "Voir aussi les classés (" + (all.length - n) + ")", "g", function () { SIGVU = !SIGVU; renderSig(); }));
+      if (!L.length) M.appendChild(el("p", "mu center", "Aucun signalement en attente. 👍"));
+      L.forEach(function (x) {
+        var c = el("div", "card"); c.appendChild(el("b", 0, (QUOI[x.quoi] || x.quoi) + (x.traite ? " · classé" : "")));
+        c.appendChild(el("div", "mu", "Signalé par " + who(x.auteur) + " · " + new Date(x.t).toLocaleString("fr-CH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })));
+        var Qd = el("div", "quote", "…"); c.appendChild(Qd); var A = el("div", "acts"); c.appendChild(A); M.appendChild(c);
+        var T = SIGT[x.quoi];
+        if (!T) Qd.textContent = x.quoi === "prive" ? "Message privé n° " + x.ref + " (son contenu reste privé)." : String(x.ref || "");
+        else sb.from(T[0]).select("*").eq(T[1], x.ref).maybeSingle().then(function (q) {
+          var o = q.data; if (!o) { Qd.textContent = "Contenu déjà supprimé."; return; }
+          if (x.quoi === "prix") Qd.textContent = o.montant + " CHF · " + o.lieu + " · " + o.annee + (o.com ? "\n« " + o.com + " »" : "");
+          else if (x.quoi === "photo") { Qd.textContent = o.c || ""; var im = el("img", "big"); im.src = purl(o.chemin); Qd.appendChild(im); }
+          else if (x.quoi === "salon") Qd.textContent = o.txt || "📷 Photo";
+          else if (x.quoi === "annonce") Qd.textContent = (o.titre || "") + (o.prix ? " · " + o.prix + " CHF" : "") + (o.descr ? "\n" + o.descr : "");
+          else Qd.textContent = (o.probleme || "") + (o.detail ? " · " + o.detail : "") + (o.zone ? " · " + o.zone : "");
+          A.insertBefore(btn("Supprimer le contenu", "r", function () { if (!confirm("Supprimer ce contenu pour tout le monde ?")) return;
+            (x.quoi === "photo" && o.chemin ? sb.storage.from("photos").remove([o.chemin]) : Promise.resolve()).then(function () { return sb.from(T[0]).delete().eq(T[1], x.ref); }).then(function (d) {
+              if (d.error) { toast("Suppression impossible"); return; } sb.from("signalements").update({ traite: new Date().toISOString() }).eq("id", x.id).then(function () { toast("Contenu supprimé"); renderSig(); }); }); }), A.firstChild);
+        });
+        if (!x.traite) A.appendChild(btn("Classer sans suite", "g", function () { sb.from("signalements").update({ traite: new Date().toISOString() }).eq("id", x.id).then(function () { toast("Signalement classé"); renderSig(); }); }));
+      });
+    });
+  });
+}
+
+/* ---------- webcams ---------- */
+var CAMS = [];
+function renderCams() {
+  loading(); sb.from("webcams").select("*").order("ordre").then(function (r) {
+    CAMS = r.data || []; var M = screen();
+    M.appendChild(el("p", "mu", "Les webcams de la rubrique Webcams, dans l'ordre d'affichage. Un lien ne marche plus ? Corrigez-le ou masquez la webcam."));
+    M.appendChild(btn("+ Nouvelle webcam", "", function () { editCam(null); }));
+    CAMS.forEach(function (x, i) { var c = el("div", "card it"), t = el("div", "tx"); t.appendChild(el("b", 0, (i + 1) + ". " + x.nom)); t.appendChild(el("span", "mu", x.source + " · " + x.genre)); c.appendChild(t);
+      if (!x.actif) c.appendChild(el("span", "bdg ferme", "Masquée")); c.onclick = function () { editCam(x); }; M.appendChild(c); });
+  });
+}
+function editCam(x) {
+  var S = sheet(x ? "Modifier la webcam" : "Nouvelle webcam"), sh = S.sh;
+  var n = field(sh, "Nom", el("input")); n.maxLength = 80; n.value = x ? x.nom : ""; n.placeholder = "Ex. Saint-Gingolph – port";
+  var d = field(sh, "Description", el("input")); d.maxLength = 200; d.value = x ? x.descr : "";
+  var u = field(sh, "Lien de la webcam (https://…)", el("input")); u.type = "url"; u.value = x ? x.url : "";
+  var tst = btn("Tester le lien", "g", function () { if (/^https:\/\//.test(u.value.trim())) window.open(u.value.trim(), "_blank"); else toast("Le lien doit commencer par https://"); }); tst.style.marginTop = "8px"; sh.appendChild(tst);
+  var so = field(sh, "Source", el("input")); so.maxLength = 60; so.value = x ? x.source : ""; so.placeholder = "Ex. Windy, Windfinder, YouTube…";
+  var ge = field(sh, "Type", el("select")); ["Vue directe", "Vidéo en direct", "Page de webcams"].forEach(function (g) { ge.appendChild(new Option(g, g)); }); ge.value = x ? x.genre : "Vue directe";
+  var p = posField(sh, x);
+  var or = field(sh, "Position dans la liste (1 = en premier)", el("input")); or.type = "number"; or.min = 1; or.value = x ? CAMS.indexOf(x) + 1 : CAMS.length + 1;
+  var ac = el("label"); var cb = el("input"); cb.type = "checkbox"; cb.checked = x ? x.actif : true; cb.style.width = "auto"; ac.appendChild(cb); ac.appendChild(document.createTextNode(" Affichée dans l'appli")); sh.appendChild(ac);
+  var er = el("div", "err"), sv = btn("Enregistrer", "", function () {
+    var pos = parsePos(p.value); if (!pos || pos === "loin") { er.textContent = "Indiquez une position au bord du Léman."; return; }
+    if (n.value.trim().length < 2) { er.textContent = "Indiquez le nom."; return; } if (!/^https:\/\//.test(u.value.trim())) { er.textContent = "Le lien doit commencer par https://"; return; }
+    var k = Math.max(1, Math.min(CAMS.length + 1, +or.value || 1)), others = CAMS.filter(function (y) { return !x || y.code !== x.code; });
+    var o = { nom: n.value.trim(), descr: d.value.trim(), url: u.value.trim(), source: so.value.trim(), genre: ge.value, la: pos[0], lo: pos[1], actif: cb.checked, ordre: k * 10 - 5 };
+    var q; if (x) q = sb.from("webcams").update(o).eq("code", x.code); else { var c0 = slug(o.nom), c = c0, i = 2; while (CAMS.some(function (y) { return y.code === c; })) c = c0 + "-" + i++; o.code = c; q = sb.from("webcams").insert(o); }
+    sv.disabled = true; q.then(function (r) { sv.disabled = false; if (r.error) { er.textContent = "Enregistrement impossible : " + r.error.message; return; }
+      /* renumérote proprement l'ordre (10, 20, 30…) */
+      sb.from("webcams").select("code,ordre").order("ordre").then(function (z) { return Promise.all((z.data || []).map(function (w, j) { return w.ordre === (j + 1) * 10 ? null : sb.from("webcams").update({ ordre: (j + 1) * 10 }).eq("code", w.code); })); }).then(function () { S.close(); toast("Webcam enregistrée"); renderCams(); }); });
+  }); sv.style.marginTop = "16px"; sh.appendChild(sv); sh.appendChild(er);
+  if (x) { var dl = btn("Supprimer", "r", function () { if (!confirm("Supprimer la webcam « " + x.nom + " » ?")) return; sb.from("webcams").delete().eq("code", x.code).then(function (r) { if (r.error) { er.textContent = "Suppression impossible."; return; } S.close(); toast("Webcam supprimée"); renderCams(); }); }); dl.style.marginTop = "10px"; sh.appendChild(dl); }
+}
+
+/* ---------- prix du lac ---------- */
+var PXC = { hiv_terre: "Hivernage à terre", hiv_eau: "Hivernage à flot", grutage: "Grutage", antifouling: "Carénage et antifouling", moteur: "Service moteur", reparation: "Réparation", expertise: "Expertise", place: "Place au port", autre: "Autre" };
+function renderPrix() {
+  loading(); sb.from("prix").select("*").order("t", { ascending: false }).limit(500).then(function (r) {
+    var L = r.data || []; pseudos(L.map(function (x) { return x.auteur; })).then(function () {
+      var M = screen(); M.appendChild(el("p", "mu", L.length + " prix partagés. Les membres ne voient pas qui a publié quoi : seul l'admin le voit ici."));
+      L.forEach(function (x) { var c = el("div", "card"); c.appendChild(el("b", 0, x.montant + " CHF · " + (PXC[x.cat] || x.cat)));
+        c.appendChild(el("div", "mu", x.lieu + (x.longueur ? " · " + x.longueur + " m" : "") + " · " + x.annee + " · par " + who(x.auteur) + (x.note ? " · " + "★★★★★".slice(0, x.note) : "")));
+        if (x.com) c.appendChild(el("div", "quote", x.com));
+        var A = el("div", "acts"); A.appendChild(btn("Supprimer", "r", function () { if (!confirm("Supprimer ce prix ?")) return; sb.from("prix").delete().eq("id", x.id).then(function (d) { if (d.error) toast("Suppression impossible"); else { toast("Prix supprimé"); renderPrix(); } }); })); c.appendChild(A); M.appendChild(c); });
+    });
+  });
+}
+
+/* ---------- photos ---------- */
+function renderPhotos() {
+  loading(); sb.from("photos").select("*").order("t", { ascending: false }).limit(120).then(function (r) {
+    var L = r.data || []; pseudos(L.map(function (x) { return x.auteur; })).then(function () {
+      var M = screen(); M.appendChild(el("p", "mu", "Les photos publiées par les membres (ports, météo, état du lac), des plus récentes aux plus anciennes."));
+      L.forEach(function (x) { var c = el("div", "card it"), im = el("img", "thumb"); im.src = purl(x.chemin); im.alt = ""; im.loading = "lazy"; c.appendChild(im);
+        var t = el("div", "tx"); t.appendChild(el("b", 0, x.c || "Sans légende")); t.appendChild(el("span", "mu", "par " + who(x.auteur) + " · " + fdate(x.t) + (x.statut !== "publie" ? " · en attente" : ""))); c.appendChild(t);
+        c.onclick = function () { var S = sheet("Photo"), sh = S.sh, b = el("img", "big"); b.src = im.src; sh.appendChild(b); if (x.c) sh.appendChild(el("div", "quote", x.c)); sh.appendChild(el("div", "mu", "par " + who(x.auteur) + " · " + fdate(x.t)));
+          var A = el("div", "acts"); if (x.statut !== "publie") A.appendChild(btn("✓ Publier", "", function () { sb.from("photos").update({ statut: "publie" }).eq("id", x.id).then(function () { S.close(); toast("Photo publiée"); renderPhotos(); }); }));
+          A.appendChild(btn("Supprimer", "r", function () { if (!confirm("Supprimer cette photo ?")) return; sb.storage.from("photos").remove([x.chemin]).then(function () { return sb.from("photos").delete().eq("id", x.id); }).then(function (d) { if (d.error) { toast("Suppression impossible"); return; } S.close(); toast("Photo supprimée"); renderPhotos(); }); }));
+          sh.appendChild(A); };
+        M.appendChild(c); });
+      if (!L.length) M.appendChild(el("p", "mu center", "Aucune photo."));
+    });
+  });
+}
+
 /* ---------- la suite ---------- */
 function renderBientot() {
   var c = el("div", "card soon"); c.appendChild(el("b", 0, "Prochaines étapes de Nauti Gestion"));
-  var u = el("ul"); ["Ports, webcams et mises à l'eau", "Événements : valider, modifier, refuser", "Modération : signalements, Prix du lac, photos", "Exercice SOS et statistiques", "Annonces : messages @tous et notifications"].forEach(function (t) { u.appendChild(el("li", 0, t)); }); c.appendChild(u);
+  var u = el("ul"); ["Annonces : messages @tous et notifications", "Exercice SOS et statistiques", "Carte « Nouveau » et bannière de l'accueil", "Ports et mises à l'eau", "Membres, partenariats, sauvegarde"].forEach(function (t) { u.appendChild(el("li", 0, t)); }); c.appendChild(u);
   c.appendChild(el("p", "mu", "En attendant, ces outils restent dans l'Espace modérateur de l'appli."));
   var a = el("a", "btn g", "Ouvrir Nauticonnect"); a.href = "./"; c.appendChild(a); screen(c);
 }
