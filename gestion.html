@@ -6,25 +6,37 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0a2740">
 <title>Nauti Gestion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="gestion.webmanifest">
 <link rel="icon" href="gestion-192.png">
 <link rel="apple-touch-icon" href="gestion-192.png">
 <style>
-:root{--bg:#eef4f7;--card:#fff;--tx:#10222e;--mu:#5d7280;--bd:#d6e2e8;--ac:#0d6ea8;--nv:#0a2740;--gold:#f6d58e;--ok:#1f8a5b;--red:#c62f2f;--or:#c77d12}
+:root{--bg:#eef5f9;--card:#fff;--tx:#12212b;--mu:#5d7280;--bd:#d6e2ea;--ac:#0b6fa4;--nv:#0a2740;--gold:#f6d58e;--ok:#1f8a4c;--red:#d62f2f;--or:#e08a00;--sky:#e3f1fa;--skyx:#0b6fa4;--lakeT:#dff3ef;--lakeX:#0f7b6c;--sunT:#fdebdc;--sunX:#b4521c;--deepT:#e6e9f4;--deepX:#34407a;--fd:"Bricolage Grotesque",system-ui,sans-serif;--fb:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 var(--fb)}
 header{background:var(--nv);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 0;position:sticky;top:0;z-index:5}
 header .t{display:flex;align-items:center;gap:10px}
 header img{width:38px;height:38px;border-radius:10px}
-header b{font-size:1.15rem}
+header b{font-family:var(--fd);font-size:1.25rem;font-weight:800}
+#back{background:rgba(255,255,255,.12);border:0;color:#fff;font:700 15px var(--fb);border-radius:10px;padding:8px 12px;cursor:pointer}
+header{padding-bottom:14px}
+.ph1{font-family:var(--fd);font-size:26px;font-weight:800;letter-spacing:-.5px;margin:4px 0 6px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;min-height:104px;padding:12px 6px;background:var(--card);border:1px solid var(--bd);border-radius:18px;box-shadow:0 1px 2px rgba(10,39,64,.05),0 4px 14px rgba(10,39,64,.05);cursor:pointer;font:inherit;color:var(--tx)}
+.tile:active{transform:scale(.98);box-shadow:none}
+.tile .ti{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center}
+.tile svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tile .tt{font-family:var(--fd);font-weight:700;font-size:14.5px;line-height:1.15}
+.tile .nb{position:absolute;top:8px;right:8px;min-width:22px;height:22px;border-radius:11px;background:var(--red);color:#fff;font:800 12px var(--fb);display:flex;align-items:center;justify-content:center;padding:0 6px}
+.t-sky .ti{background:var(--sky);color:var(--skyx)}.t-lake .ti{background:var(--lakeT);color:var(--lakeX)}.t-sun .ti{background:var(--sunT);color:var(--sunX)}.t-deep .ti{background:var(--deepT);color:var(--deepX)}
+.sec{font-family:var(--fd);font-size:13px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--mu);margin:22px 0 0}
+@media (max-width:340px){.grid{grid-template-columns:1fr 1fr}}
 header .who{margin-left:auto;font-size:13px;color:#b9cbd6;text-align:right}
-nav{display:flex;gap:4px;margin-top:10px;overflow-x:auto}
-nav button{flex:none;background:none;border:0;color:#b9cbd6;font:600 15px system-ui,sans-serif;padding:10px 12px;border-bottom:3px solid transparent;cursor:pointer}
-nav button.on{color:#fff;border-color:var(--gold)}
 main{max-width:720px;margin:0 auto;padding:14px 14px calc(40px + env(safe-area-inset-bottom,0px))}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:10px}
 .mu{color:var(--mu);font-size:14px}
-.btn{display:block;width:100%;border:0;border-radius:12px;background:var(--ac);color:#fff;font:700 16px system-ui,sans-serif;padding:13px;cursor:pointer;text-align:center;text-decoration:none}
+.btn{display:block;width:100%;border:0;border-radius:12px;background:var(--ac);color:#fff;font:700 16px var(--fb);padding:13px;cursor:pointer;text-align:center;text-decoration:none}
 .btn.g{background:#fff;color:var(--ac);border:1.5px solid var(--bd)}
 .btn.r{background:#fff;color:var(--red);border:1.5px solid #efc9c9}
 .btn:disabled{opacity:.6}
@@ -51,20 +63,19 @@ textarea{resize:vertical}
 .big{width:100%;max-height:50vh;object-fit:contain;border-radius:12px;background:#000;margin-top:8px}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.acts .btn{flex:1;min-width:120px;padding:10px;font-size:15px}
 .quote{background:var(--bg);border-radius:10px;padding:10px;margin-top:8px;white-space:pre-line;overflow-wrap:anywhere}
-nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+
 a{color:var(--ac)}
 </style>
 </head>
 <body>
-<header><div class="t"><img src="gestion-192.png" alt=""><b>Nauti Gestion</b><span class="who" id="who"></span></div>
-<nav id="tabs" hidden><button data-t="escales" class="on">Escales</button><button data-t="events">Événements</button><button data-t="sig">Signalements</button><button data-t="cams">Webcams</button><button data-t="prix">Prix du lac</button><button data-t="photos">Photos</button><button data-t="membres">Adresses des membres</button><button data-t="bientot">Bientôt</button></nav></header>
+<header><div class="t"><button id="back" type="button" hidden>← Accueil</button><img id="logo" src="gestion-192.png" alt=""><b id="htitle">Nauti Gestion</b><span class="who" id="who"></span></div></header>
 <main id="main"><p class="center mu">Chargement…</p></main>
 <script src="config.js?v=40"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.78.0"></script>
 <script>if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.78.0/dist/umd/supabase.js"><\/script>')</script>
 <script>
 /* Nauti Gestion (déc. 2026) : gestion de Nauticonnect, réservée aux administrateurs. Étape 1 : les escales. */
-var CFG = window.NC_CONFIG || {}, sb = window.supabase ? window.supabase.createClient(CFG.url, CFG.key) : null, ME = null, TAB = "escales", ES = [], RU = [], PS = {}, FILT = "tous", Q = "";
+var CFG = window.NC_CONFIG || {}, sb = window.supabase ? window.supabase.createClient(CFG.url, CFG.key) : null, ME = null, TAB = "accueil", ES = [], RU = [], PS = {}, FILT = "tous", Q = "";
 var STATUT = { ouvert: "Ouverte", saison: "Fermée pour la saison", ferme: "Fermée définitivement" };
 var ACCES = [["", "Non précisé"], ["ponton", "Ponton du restaurant"], ["port", "Au port"], ["non", "Pas d'accès bateau"]];
 function $(i) { return document.getElementById(i); }
@@ -81,7 +92,7 @@ function screen(html) { var M = $("main"); M.textContent = ""; if (html) M.appen
 
 /* ---------- connexion ---------- */
 function loginForm(msg) {
-  $("tabs").hidden = true; $("who").textContent = "";
+  $("who").textContent = "";
   var c = el("div", "card"); c.appendChild(el("b", 0, "Connexion"));
   c.appendChild(el("p", "mu", msg || "Connectez-vous avec votre compte Nauticonnect (administrateur)."));
   var g = el("button", "btn g", "Continuer avec Google"); g.onclick = function () { sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } }); }; c.appendChild(g);
@@ -98,8 +109,9 @@ function start() {
     var u = r.data && r.data.session && r.data.session.user; if (!u || u.is_anonymous) { loginForm(); return; }
     sb.from("admins").select("uid").eq("uid", u.id).maybeSingle().then(function (a) {
       if (!a.data) { var c = el("div", "card center"); c.appendChild(el("b", 0, "Accès réservé")); c.appendChild(el("p", "mu", "Nauti Gestion est réservé aux administrateurs de Nauticonnect.")); var o = el("button", "btn g", "Changer de compte"); o.onclick = function () { sb.auth.signOut().then(function () { loginForm(); }); }; c.appendChild(o); screen(c); return; }
-      ME = u; sb.from("profils").select("pseudo").eq("id", u.id).maybeSingle().then(function (p) { $("who").textContent = (p.data && p.data.pseudo) || u.email || ""; });
-      $("tabs").hidden = false; loadAll();
+      ME = u; sb.from("profils").select("pseudo").eq("id", u.id).maybeSingle().then(function (p) { $("who").textContent = (p.data && p.data.pseudo) || u.email || ""; if (TAB === "accueil" && $("main").querySelector(".ph1")) renderHome(); });
+      var h0 = location.hash.slice(1); if (NAMES[h0]) TAB = h0;
+      loadAll();
     });
   });
 }
@@ -110,13 +122,28 @@ function loadAll() {
     (ids.length ? sb.from("profils").select("id,pseudo").in("id", ids) : Promise.resolve({ data: [] })).then(function (p) { PS = {}; (p.data || []).forEach(function (x) { PS[x.id] = x.pseudo; }); render(); });
   });
 }
-Array.prototype.forEach.call(document.querySelectorAll("#tabs button"), function (b) { b.onclick = function () { TAB = b.dataset.t; Array.prototype.forEach.call(document.querySelectorAll("#tabs button"), function (x) { x.classList.toggle("on", x === b); }); render(); }; });
+/* accueil en tuiles, comme Nauticonnect ; le bouton retour du téléphone revient à l'accueil */
+var ICO = { escales: '<path d="M7 3v8a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V3M9 13v8M17 3c-1.7 1-2.5 3-2.5 6s1 4 2.5 4v8"/>', events: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', sig: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', cams: '<rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 11l5-3v8l-5-3z"/>', prix: '<path d="M4 7h16v12H4z"/><path d="M4 11h16"/><path d="M9 15h2M14 15h2"/><path d="M8 7V5h8v2"/>', photos: '<rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/>', membres: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4a3.5 3.5 0 0 1 0 7M18 14c2 .6 3 2.7 3 6"/>', bientot: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' };
+var TILES = [["À traiter", [["events", "Événements", "t-sun"], ["sig", "Signalements", "t-deep"], ["photos", "Photos", "t-sky"]]], ["Contenu de l'appli", [["escales", "Escales", "t-sun"], ["cams", "Webcams", "t-sky"], ["prix", "Prix du lac", "t-lake"], ["membres", "Adresses des membres", "t-deep"]]], ["Bientôt", [["bientot", "Prochaines étapes", "t-lake"]]]];
+var NAMES = {}; TILES.forEach(function (g) { g[1].forEach(function (t) { NAMES[t[0]] = t[1]; }); });
+var NB = {};
+function renderHome() {
+  var M = screen(); M.appendChild(el("h1", "ph1", "Bonjour " + ($("who").textContent || "") + " 👋"));
+  M.appendChild(el("p", "mu", "Tout ce qu'il faut pour gérer Nauticonnect. Les pastilles rouges indiquent ce qui attend une action."));
+  TILES.forEach(function (g) { M.appendChild(el("div", "sec", g[0])); var G = el("div", "grid"); g[1].forEach(function (t) {
+    var b = el("button", "tile " + t[2]); b.type = "button"; b.innerHTML = '<span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICO[t[0]] + '</svg></span>'; b.appendChild(el("span", "tt", t[1]));
+    if (NB[t[0]]) b.appendChild(el("span", "nb", String(NB[t[0]]))); b.onclick = function () { go(t[0]); }; G.appendChild(b); }); M.appendChild(G); });
+  var a = el("a", "btn g", "Ouvrir Nauticonnect"); a.href = "./"; a.style.marginTop = "22px"; M.appendChild(a);
+}
+function go(t, noHist) { TAB = t; if (!noHist) { try { history.pushState({ t: t }, "", t === "accueil" ? location.pathname : "#" + t); } catch (e) {} } render(); }
+window.addEventListener("popstate", function () { var t = location.hash.slice(1); TAB = NAMES[t] ? t : "accueil"; render(); });
+$("back").onclick = function () { if (history.state && history.state.t && history.state.t !== "accueil") history.back(); else go("accueil"); };
 /* pastilles : ce qui attend une action */
 function badges() {
-  sb.from("evenements").select("id").eq("statut", "attente").then(function (r) { var b = document.querySelector('#tabs [data-t=events]'), k = (r.data || []).length; b.textContent = "Événements" + (k ? " (" + k + ")" : ""); });
-  sb.from("signalements").select("id").is("traite", null).then(function (r) { var b = document.querySelector('#tabs [data-t=sig]'), k = (r.data || []).length; b.textContent = "Signalements" + (k ? " (" + k + ")" : ""); });
+  Promise.all([sb.from("evenements").select("id").eq("statut", "attente"), sb.from("signalements").select("id").is("traite", null), sb.from("photos").select("id").neq("statut", "publie")]).then(function (r) {
+    var n = { events: (r[0].data || []).length, sig: (r[1].data || []).length, photos: (r[2].data || []).length }, ch = JSON.stringify(n) !== JSON.stringify(NB); NB = n; if (ch && TAB === "accueil") renderHome(); });
 }
-function render() { if (sb && ME) badges(); var f = { escales: renderEscales, membres: renderMembres, events: renderEvents, sig: renderSig, cams: renderCams, prix: renderPrix, photos: renderPhotos }[TAB] || renderBientot; f(); window.scrollTo(0, 0); }
+function render() { if (sb && ME) badges(); $("back").hidden = TAB === "accueil"; $("logo").hidden = TAB !== "accueil"; $("htitle").textContent = TAB === "accueil" ? "Nauti Gestion" : NAMES[TAB] || "Nauti Gestion"; var f = { accueil: renderHome, escales: renderEscales, membres: renderMembres, events: renderEvents, sig: renderSig, cams: renderCams, prix: renderPrix, photos: renderPhotos }[TAB] || renderBientot; f(); window.scrollTo(0, 0); }
 
 /* ---------- escales officielles ---------- */
 function renderEscales() {
