@@ -125,6 +125,8 @@
     "Revoir les règles du lac": "Die Regeln auf dem See ansehen",
     "Avant de partir : les 6 règles du lac": "Vor der Ausfahrt: die 6 Regeln auf dem See",
     /* ajouts 7 déc. 2026 */
+    "Découvrir tout ce que fait Nauticonnect": "Alles entdecken, was Nauticonnect kann",
+    "Événements, Prix du lac, quiz, location, sorties à partager…": "Events, Seepreise, Quiz, Bootsmiete, gemeinsame Ausfahrten…",
     "Voir la météo détaillée": "Detailliertes Wetter ansehen",
     "Régler mes alertes vent": "Meine Windwarnungen einstellen",
     "Touchez la fenêtre pour la fermer.": "Tippen Sie auf das Fenster, um es zu schliessen.",

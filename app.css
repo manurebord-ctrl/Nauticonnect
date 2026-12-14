@@ -1931,3 +1931,11 @@ html.rn-noscroll,html.rn-noscroll body{overflow:hidden}
 .nf-l b{font-family:var(--fd);font-size:16px}.nf-l span{font-size:15px}
 .nf-one{font-size:16px;line-height:1.5;margin:6px 0 14px}
 .nf-tap{text-align:center;margin-top:10px;font-size:13px}
+
+/* accueil simplifié des nouveaux membres + max 2 cartes de saison (déc. 2026) */
+.simple-more{display:none}
+html.simple #nwHome,html.simple #favHome,html.simple #nudge,html.simple #qzHome,html.simple .hso,html.simple #vdHome,html.simple .more-rub,html.simple #favLink{display:none!important}
+html.simple .simple-more{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;margin-top:14px;padding:14px 44px 14px 16px;border:2px dashed var(--bd);border-radius:16px;background:var(--card);color:inherit;font:inherit;position:relative;cursor:pointer}
+.simple-more small{color:var(--mu);font-size:.9rem}
+.simple-more .arr{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:26px;color:var(--mu)}
+#nwHome:not([hidden])~#nudge:not([hidden])~#qzHome{display:none!important}

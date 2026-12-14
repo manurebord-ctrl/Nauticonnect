@@ -7126,3 +7126,14 @@ function renderAide() {
   }
   setTimeout(show, 500);
 })();
+
+/* accueil simplifié : « Découvrir tout » passe à l'accueil complet pour de bon (déc. 2026) */
+(function () {
+  var b = document.getElementById("simpleMore"); if (!b) return;
+  b.addEventListener("click", function () {
+    try { localStorage.setItem("nc-simple", "0"); } catch (e) {}
+    document.documentElement.classList.remove("simple");
+    var d = document.querySelector("details.more-rub");
+    if (d && !d.hidden) { d.open = true; setTimeout(function () { d.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); }
+  });
+})();
