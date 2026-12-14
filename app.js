@@ -7105,3 +7105,24 @@ function renderAide() {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", chk); else chk();
   window.addEventListener("resize", chk);
 })();
+/* déc. 2026 : quand on touche une notification d'information (bulletin du matin, alerte vent, vaudaire, astuce…),
+   l'appli s'ouvre avec une fenêtre qui reprend son texte ; on la ferme en la touchant */
+(function () {
+  var m = /[?&]nf=([^&#]*)/.exec(location.search), o; if (!m) return;
+  try { o = JSON.parse(decodeURIComponent(m[1])); } catch (e) { return; }
+  try { history.replaceState(history.state, "", location.pathname + location.hash); } catch (e) {}
+  function show() {
+    var it = $("ncIntro"); if (it && !it.hidden) { setTimeout(show, 400); return; }
+    var md = modal(o.t || "Nauticonnect"), bx = md.bx; bx.classList.add("nf-pop");
+    var L = String(o.b || "").split(" · ").filter(Boolean);
+    if (L.length > 1) { var W = el("div", "nf-lines"); L.forEach(function (x) { var d = el("div", "nf-l"), k = x.indexOf(" : "); if (k > 0) { d.appendChild(el("b", 0, x.slice(0, k))); d.appendChild(el("span", 0, x.slice(k + 3))); } else d.appendChild(el("span", 0, x)); W.appendChild(d); }); bx.appendChild(W); }
+    else bx.appendChild(el("p", "nf-one", o.b || ""));
+    if (o.m) {
+      var a = el("button", "btn", "Voir la météo détaillée"); a.type = "button"; a.onclick = function () { md.close(); location.hash = "#meteo"; }; bx.appendChild(a);
+      var b = el("button", "btn g", "Régler mes alertes vent"); b.type = "button"; b.style.marginTop = "8px"; b.onclick = function () { md.close(); location.hash = "#alertesvent"; }; bx.appendChild(b);
+    } else { var c = el("button", "btn", "OK"); c.type = "button"; c.onclick = md.close; bx.appendChild(c); }
+    bx.appendChild(el("div", "mu nf-tap", "Touchez la fenêtre pour la fermer."));
+    bx.addEventListener("click", function (e) { if (!e.target.closest("button")) md.close(); });
+  }
+  setTimeout(show, 500);
+})();

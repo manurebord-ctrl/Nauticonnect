@@ -1924,3 +1924,10 @@ html.rn-noscroll,html.rn-noscroll body{overflow:hidden}
 .nf-inv-m{width:96px;height:96px;border-radius:50%;margin:4px auto 10px;display:block;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .nf-inv p{font-size:1rem;line-height:1.45;margin:0 0 14px}
 #exoMb .exo-off{color:var(--mu);opacity:.7}
+/* fenêtre d'une notification touchée (déc. 2026) */
+.nf-pop{cursor:pointer}
+.nf-lines{display:flex;flex-direction:column;gap:8px;margin:6px 0 14px}
+.nf-l{background:var(--bg);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.nf-l b{font-family:var(--fd);font-size:16px}.nf-l span{font-size:15px}
+.nf-one{font-size:16px;line-height:1.5;margin:6px 0 14px}
+.nf-tap{text-align:center;margin-top:10px;font-size:13px}
