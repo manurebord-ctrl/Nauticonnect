@@ -1955,7 +1955,7 @@ html.simple .simple-more{display:flex;flex-direction:column;gap:2px;width:100%;t
 .camh-im{position:relative;display:block;aspect-ratio:16/9;background:#0E2A3B center/cover no-repeat}
 .camh-im.hq{background-size:100% auto}
 .camh-im::after{content:"";position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(180deg,rgba(5,25,40,0),rgba(5,25,40,.7))}
-.camh-live{position:absolute;top:10px;left:10px;z-index:1;display:flex;align-items:center;gap:6px;background:#D93A2F;color:#fff;font:700 11px var(--fb);letter-spacing:.4px;padding:4px 10px;border-radius:20px}
+.camh-live{position:absolute;top:10px;right:10px;z-index:1;display:flex;align-items:center;gap:6px;background:#D93A2F;color:#fff;font:700 11px var(--fb);letter-spacing:.4px;padding:4px 10px;border-radius:20px}
 .camh-live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:camBlink 1.6s ease-in-out infinite}
 .camh-live.ph{background:rgba(14,42,59,.8)}.camh-live.ph i{display:none}
 .camh-tx{position:absolute;left:12px;right:12px;bottom:10px;z-index:1;color:#fff;display:flex;flex-direction:column}
