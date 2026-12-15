@@ -641,6 +641,8 @@ html.previewing body{padding-top:48px}
 .wa-pin-ic{width:32px;height:32px;border-radius:50%;background:#0f6fa3;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
 .wa-pin-t{flex:1;display:flex;flex-direction:column}.wa-pin-t small{color:#667781;font-size:12px}
 .wa-pin-tg{font-size:13px;font-weight:700;color:#0f6fa3}
+.dm-rt{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+.dm-date{font-size:12px;font-weight:700;color:#5b6670;background:#f1f4f6;border-radius:8px;padding:3px 8px;white-space:nowrap}
 .wa-pin-b{white-space:pre-line;padding:0 14px 12px;font-size:14.5px;line-height:1.45}
 
 /* ---- décoration des fêtes (noel.js, 1er déc. – 6 janv.) ---- */

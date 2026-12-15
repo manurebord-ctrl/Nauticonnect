@@ -7208,7 +7208,9 @@ function demainBlock() {
   hd.appendChild(el("span", "wa-pin-ic dm-ic", v.ic || "⛅"));
   var tt = el("span", "wa-pin-t"); tt.appendChild(el("b", 0, de ? (quand ? "Morgen auf dem See" : "Heute auf dem See") : (quand ? "Demain sur le lac" : "Aujourd'hui sur le lac")));
   tt.appendChild(el("small", 0, "NautiMétéo · " + (de ? "Daten " : "données ") + (v.src || "Open-Meteo"))); hd.appendChild(tt);
-  hd.appendChild(el("span", "wa-pin-tg", de ? "Details ›" : "Détails ›")); hd.onclick = function () { location.hash = "meteo"; }; c.appendChild(hd);
+  // date du jour prévu en haut à droite, pour montrer que la carte est à jour (15 déc. 2026)
+  var dd = new Date(v.d + "T12:00:00"), dt = dd.toLocaleDateString(de ? "de-CH" : "fr-CH", { weekday: "short", day: "numeric", month: "short" });
+  var rt = el("span", "dm-rt"); rt.appendChild(el("span", "dm-date", dt)); rt.appendChild(el("span", "wa-pin-tg", de ? "Details ›" : "Détails ›")); hd.appendChild(rt); hd.onclick = function () { location.hash = "meteo"; }; c.appendChild(hd);
   var b = el("div", "wa-pin-b dm-b"); b.appendChild(el("b", 0, t.r)); b.appendChild(el("div", 0, t.c));
   var ul = el("div", "dm-l"); (t.l || []).forEach(function (x) { ul.appendChild(el("div", 0, x)); }); b.appendChild(ul);
   if (t.x) b.appendChild(el("div", "dm-x", t.x));
