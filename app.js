@@ -4322,9 +4322,48 @@ function admDots() {
   admTodo(ev, pd); admBadge("evAdmin", ev); admBadge("pdBox", pd);
 }
 document.addEventListener("visibilitychange", function () { if (!document.hidden) admPoll(true); });
+/* accueil : le lac en direct (déc. 2026). Photo d'un membre de moins de 48 h si elle existe,
+   sinon l'image du direct YouTube de la webcam du port du Bouveret (rafraîchie toutes les 3 min).
+   Si aucune image ne charge, la carte reste cachée. */
+var camTimer = null;
+function camYt() {
+  var c = CAMS.filter(function (x) { return x.id === "bouveret"; })[0]; if (!c || !c.u) return null;
+  var m = /(?:youtube\.com\/(?:live\/|watch\?v=|embed\/)|youtu\.be\/)([\w-]{11})/.exec(c.u); return m ? { id: m[1], c: c } : null;
+}
+function renderCamHome() {
+  var A = $("camHome"), I = $("camIm"); if (!A) return;
+  var lim = Date.now() - 48 * 36e5, de = DE_;
+  var p = PH.filter(function (x) { return x.k && x.k.indexOf("meteo-") === 0 && pub(x) && ts(x.t) > lim; }).sort(function (a, b) { return ts(b.t) - ts(a.t); })[0];
+  var src = "", yt = null;
+  if (p) {
+    var zo = $("mZone") ? Array.prototype.filter.call($("mZone").options, function (o) { return o.value === p.k.slice(6); })[0] : null;
+    src = photoUrl(p.chemin);
+    $("camLive").classList.add("ph"); $("camLiveT").textContent = de ? "FOTO VOM SEE" : "PHOTO DU LAC";
+    $("camT").textContent = zo ? zo.text : (de ? "Der See" : "Le lac");
+    $("camS").textContent = (de ? "Foto von " : "Photo de ") + String(nameOf(p.auteur)).split(" · ")[0] + " · " + ago(p.t);
+    A.href = "#meteo"; $("camGo").textContent = de ? "Alle Fotos vom See ›" : "Voir les photos du lac ›";
+  } else {
+    yt = camYt(); if (!yt) { A.hidden = true; return; }
+    src = "https://i.ytimg.com/vi/" + yt.id + "/maxresdefault_live.jpg?t=" + Math.floor(Date.now() / 18e4);
+    $("camLive").classList.remove("ph"); $("camLiveT").textContent = de ? "LIVE" : "EN DIRECT";
+    $("camT").textContent = "Le Bouveret · Port-Valais";
+    $("camS").textContent = de ? "Hafen-Webcam, live" : "Webcam du port, en direct";
+    A.href = "#webcams"; $("camGo").textContent = de ? "Alle Webcams ›" : "Voir toutes les webcams ›";
+  }
+  if (I.dataset.src === src) return;
+  var im = new Image();
+  im.onload = function () {
+    /* YouTube renvoie une petite image grise (120 px) quand la grande n'existe pas : on prend alors la moyenne */
+    if (yt && im.naturalWidth <= 120 && src.indexOf("maxres") > 0) { src = src.replace("maxresdefault_live", "hqdefault_live"); im.src = src; return; }
+    I.dataset.src = src; I.style.backgroundImage = 'url("' + src + '")'; I.classList.toggle("hq", src.indexOf("hqdefault") > 0); A.hidden = false;
+  };
+  im.onerror = function () { if (!I.dataset.src) A.hidden = true; };
+  im.src = src;
+  if (!camTimer) camTimer = setInterval(function () { if (!document.hidden && cur() === "accueil") try { renderCamHome(); } catch (e) {} }, 18e4);
+}
 function renderAll() {
   var al = $("admLink"); if (al) al.hidden = !realAdmin; admPoll(); admDots();
-  renderHome(); renderFeed(); renderHomeSorties(); renderVd();
+  renderHome(); renderFeed(); renderHomeSorties(); renderVd(); try { renderCamHome(); } catch (e) {}
   var v = cur();
   if (v === "panne") renderPanne(); else if (v === "ponton") renderPonton();
   else if (v === "avis") renderAvis(); else if (v === "ports") renderPorts(); else if (v === "meteo") { moDraw(); try { mzAuto(); } catch (e) {} renderMeteoFeed(); renderPhotoMod(); loadWind(); wxRender(); loadLac(); renderLac(); fcLoad(); renderVpMeteo(); }
