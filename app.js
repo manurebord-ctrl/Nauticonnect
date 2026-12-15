@@ -4345,11 +4345,12 @@ function renderCamHome() {
   } else {
     yt = camYt(); if (!yt) { A.hidden = true; return; }
     src = "https://i.ytimg.com/vi/" + yt.id + "/maxresdefault_live.jpg?t=" + Math.floor(Date.now() / 18e4);
-    $("camLive").classList.remove("ph"); $("camLiveT").textContent = de ? "LIVE" : "EN DIRECT";
+    $("camLive").classList.remove("ph");
     $("camT").textContent = "Le Bouveret · Port-Valais";
     $("camS").textContent = de ? "Hafen-Webcam, live" : "Webcam du port, en direct";
     A.href = "#webcams"; $("camGo").textContent = de ? "Alle Webcams ›" : "Voir toutes les webcams ›";
   }
+  $("camPlay").hidden = !yt; $("camHome").classList.toggle("yt", !!yt); if (yt) $("camLiveT").textContent = de ? "LIVE · ANTIPPEN" : "DIRECT · TOUCHER";
   if (I.dataset.src === src) return;
   var im = new Image();
   im.onload = function () {
@@ -7214,3 +7215,23 @@ function demainBlock() {
   if (v.sem && v.sem.act) b.appendChild(el("div", "dm-sem", de ? "Diese Woche auf Nauticonnect: " + v.sem.act + " aktive Bootsfahrer, " + v.sem.msg + " Nachrichten im Salon." : "Cette semaine sur Nauticonnect : " + v.sem.act + " plaisanciers actifs, " + v.sem.msg + " messages dans le salon."));
   c.appendChild(b); return c;
 }
+
+/* accueil : toucher l'image de la webcam du Bouveret ouvre la vraie vidéo en direct, en plein écran (15 déc. 2026).
+   Son coupé au départ (obligatoire pour le lancement automatique), le membre peut le remettre dans le lecteur. */
+(function () {
+  var I = $("camIm"); if (!I) return;
+  function fermer() { var o = $("camLiveV"); if (o) o.remove(); window.removeEventListener("hashchange", fermer); }
+  I.addEventListener("click", function (e) {
+    if (!$("camHome").classList.contains("yt")) return; var yt = camYt(); if (!yt) return;
+    e.preventDefault(); e.stopPropagation(); fermer();
+    var de = DE_, o = el("div", "camv"); o.id = "camLiveV";
+    var hd = el("div", "camv-h"); hd.appendChild(el("b", 0, "Le Bouveret · Port-Valais")); hd.appendChild(el("small", 0, de ? "Live-Video · YouTube Port-Valais" : "Vidéo en direct · YouTube Port-Valais"));
+    var x = el("button", "camv-x", "✕"); x.type = "button"; x.setAttribute("aria-label", de ? "Schliessen" : "Fermer"); x.onclick = fermer; hd.appendChild(x); o.appendChild(hd);
+    var f = document.createElement("iframe"); f.className = "camv-f"; f.allow = "autoplay; fullscreen; picture-in-picture"; f.allowFullscreen = true; f.title = "Webcam Le Bouveret";
+    f.src = "https://www.youtube-nocookie.com/embed/" + yt.id + "?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1"; o.appendChild(f);
+    o.appendChild(el("p", "camv-n", de ? "Kein Bild? Die Live-Übertragung des Hafens ist vielleicht unterbrochen." : "Pas d'image ? Le direct du port est peut-être interrompu par son propriétaire."));
+    var all = el("a", "camv-a", de ? "Alle Webcams ›" : "Voir toutes les webcams ›"); all.href = "#webcams"; all.onclick = fermer; o.appendChild(all);
+    o.addEventListener("click", function (ev) { if (ev.target === o) fermer(); });
+    document.body.appendChild(o); setTimeout(function () { window.addEventListener("hashchange", fermer); }, 0);
+  });
+})();

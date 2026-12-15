@@ -1963,3 +1963,13 @@ html.simple .simple-more{display:flex;flex-direction:column;gap:2px;width:100%;t
 .camh-go{display:block;padding:11px 14px;font-weight:700;font-size:15px;color:#0E6EA8}
 @keyframes camBlink{0%,100%{opacity:1}50%{opacity:.3}}
 @media (prefers-reduced-motion:reduce){.camh-live i{animation:none}}
+
+/* webcam du Bouveret : bouton lecture et vidéo en direct plein écran (15 déc. 2026) */
+.camh-play{position:absolute;left:50%;top:44%;z-index:2;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:rgba(217,58,47,.92);box-shadow:0 4px 18px rgba(0,0,0,.35)}
+.camh-play::before{content:"";position:absolute;left:24px;top:18px;border-left:20px solid #fff;border-top:13px solid transparent;border-bottom:13px solid transparent}
+.camh.yt .camh-im{cursor:pointer}
+.camv{position:fixed;inset:0;z-index:9999;background:rgba(5,20,32,.96);display:flex;flex-direction:column;justify-content:center;padding:16px}
+.camv-h{position:relative;color:#fff;margin-bottom:10px;padding-right:48px;display:flex;flex-direction:column}.camv-h b{font:800 18px var(--fd)}.camv-h small{opacity:.8}
+.camv-x{position:absolute;right:0;top:0;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:18px}
+.camv-f{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000}
+.camv-n{color:#fff;opacity:.7;font-size:13px;margin:10px 0 0}.camv-a{color:#7cc4f0;font-weight:700;margin-top:12px;text-decoration:none}
