@@ -294,6 +294,7 @@
     "Voir les escales": "Restaurants ansehen",
     "Envie de sortir ce week-end ?": "Lust auf einen Ausflug am Wochenende?",
     "Bientôt au bord du lac": "Bald am See",
+    "En ce moment au bord du lac": "Gerade am See",
     "Voir les événements": "Veranstaltungen ansehen",
     "Bonne journée pour sortir": "Guter Tag zum Rausfahren",
     "Lac calme, idéal pour une balade ou le paddle.": "Ruhiger See, ideal für eine Ausfahrt oder Paddeln.",

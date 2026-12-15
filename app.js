@@ -826,7 +826,8 @@ function ngList() {
   if (pub.length) {
     var we = wd >= 4 || wd === 0, sun = new Date(d.getTime() + ((7 - wd) % 7) * 864e5).toISOString().slice(0, 10), lim = we ? sun : new Date(d.getTime() + 7 * 864e5).toISOString().slice(0, 10);
     var ev = pub.filter(function (e) { return e.debut <= lim; }); ev.sort(function (a, b) { return (b.debut > td ? 1 : 0) - (a.debut > td ? 1 : 0) || (a.debut < b.debut ? 1 : -1); });
-    if (ev.length) { var e = ev[(NGI || 0) % ev.length]; L.push({ id: "sortir", k: we ? "Envie de sortir ce week-end ?" : "Bientôt au bord du lac", t: e.titre, s: e.lieu + (typeof MOIS !== "undefined" ? " · " + evDates(e) : ""), b: "Voir les événements", go: "evenements" }); }
+    if (ev.length) { var e = ev[(NGI || 0) % ev.length]; var enc = e.debut <= td; /* déjà commencé : « En ce moment », et seulement la date de fin (déc. 2026) */
+      L.push({ id: "sortir", k: we ? "Envie de sortir ce week-end ?" : enc ? "En ce moment au bord du lac" : "Bientôt au bord du lac", t: e.titre, s: e.lieu + (typeof MOIS !== "undefined" ? " · " + (enc && e.fin !== e.debut ? (DE_ ? "bis " : "jusqu'au ") + dFr(e.fin) : evDates(e)) : ""), b: "Voir les événements", go: "evenements" }); }
   }
   /* beau temps pour sortir */
   if (CONDNOW && !CONDNOW.al && CONDNOW.s >= 3 && CONDNOW.s <= 14 && h >= 8 && h < 17) L.push({ id: "meteo", k: "Bonne journée pour sortir", t: "Vent " + CONDNOW.s + " nœuds à " + CONDNOW.pn, s: CONDNOW.s < 6 ? "Lac calme, idéal pour une balade ou le paddle." : "Une jolie brise pour naviguer.", b: "Voir la météo", go: "meteo" });
