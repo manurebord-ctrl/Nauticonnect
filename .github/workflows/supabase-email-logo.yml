@@ -1,0 +1,60 @@
+name: Supabase - marin en haut des e-mails
+
+# 9 déc. 2026 : ajoute le marin en haut de tous les e-mails envoyés par Nauticonnect
+# (code d'activation, mot de passe oublié, changement d'e-mail…), sans toucher au reste du texte.
+# À la fin, un e-mail « mot de passe oublié » de test est envoyé à manu.rebord@gmail.com pour voir le résultat.
+on:
+  workflow_dispatch:
+
+jobs:
+  regler:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verifier le jeton
+        env:
+          TOK: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          if [ -z "$TOK" ]; then echo "::error::Secret SUPABASE_ACCESS_TOKEN manquant dans GitHub (Settings > Secrets > Actions)."; exit 1; fi
+      - name: Lire les modeles actuels
+        env:
+          TOK: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          code=$(curl -s -o actuel.json -w "%{http_code}" "https://api.supabase.com/v1/projects/xinfglmherdiwcwqxoaz/config/auth" -H "Authorization: Bearer $TOK")
+          echo "Lecture : HTTP $code"
+          if [ "$code" != "200" ]; then cat actuel.json; echo "::error::Lecture refusee (HTTP $code)."; exit 1; fi
+      - name: Ajouter le marin en haut de chaque modele
+        run: |
+          python3 - <<'PY'
+          import json
+          d = json.load(open('actuel.json'))
+          tete = ('<div style="text-align:center;margin:0 0 18px">'
+                  '<img src="https://nauticonnect.ch/marin-face-300.png" width="88" height="88" alt="Nauticonnect" '
+                  'style="width:88px;height:88px;border-radius:50%;display:inline-block">'
+                  '<div style="font-family:Arial,sans-serif;font-weight:bold;font-size:15px;color:#0E2A3B;margin-top:6px">Nauticonnect</div></div>')
+          out = {}
+          for k, v in d.items():
+              if k.startswith('mailer_templates_') and k.endswith('_content') and isinstance(v, str) and v.strip():
+                  if 'marin-face-300.png' in v:
+                      print('deja fait :', k); continue
+                  out[k] = tete + v
+                  print('marin ajoute :', k)
+          json.dump(out, open('body.json', 'w'))
+          print(len(out), 'modele(s) a mettre a jour')
+          PY
+      - name: Enregistrer dans Supabase
+        env:
+          TOK: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          if [ "$(cat body.json)" = "{}" ]; then echo "Rien a changer."; exit 0; fi
+          code=$(curl -s -o rep.json -w "%{http_code}" -X PATCH "https://api.supabase.com/v1/projects/xinfglmherdiwcwqxoaz/config/auth" \
+            -H "Authorization: Bearer $TOK" -H "Content-Type: application/json" --data @body.json)
+          echo "Reponse Supabase : HTTP $code"
+          if [ "$code" != "200" ]; then cat rep.json; echo "::error::Supabase a refuse (HTTP $code)."; exit 1; fi
+      - name: Envoyer un e-mail de test a Manu
+        run: |
+          sleep 5
+          code=$(curl -s -o test.json -w "%{http_code}" -X POST "https://xinfglmherdiwcwqxoaz.supabase.co/auth/v1/recover" \
+            -H "apikey: sb_publishable_xLngHmcFRmeCmujWqe0W9w_P6vw3V5B" -H "Content-Type: application/json" \
+            --data '{"email":"manu.rebord@gmail.com"}')
+          echo "E-mail de test : HTTP $code"; cat test.json; echo
+          echo "Regarde ta boite manu.rebord@gmail.com (et les spams). Le code recu ne sert a rien, ignore-le."

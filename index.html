@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="fr" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="canonical" href="https://nauticonnect.ch/">
+<title>Nauticonnect</title>
+<meta name="description" content="Le réseau social des plaisanciers du Léman : rencontres, entraide en cas de panne, météo, ports et escales.">
+<meta name="theme-color" content="#0a2740">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon-64.png?v=2">
+<link rel="apple-touch-icon" href="apple-180.png?v=2">
+<meta property="og:title" content="Nauticonnect – Le réseau des plaisanciers du Léman">
+<meta property="og:description" content="On se retrouve sur l'eau ? Rencontres, entraide, météo, ports et escales.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nauticonnect.ch/">
+<meta property="og:site_name" content="Nauticonnect">
+<meta property="og:image" content="https://nauticonnect.ch/partage.png">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="500">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;600;700&family=IBM+Plex+Mono:wght@500&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=243">
+<script>/* ciel de l'écran d'accueil selon l'heure réelle et la saison (déc. 2026) */ window.ncSky = function () {   var d = new Date(), m = d.getMonth(), h = d.getHours() + d.getMinutes() / 60;   var LEV = [8.1, 7.6, 6.9, 6.9, 6.1, 5.7, 5.9, 6.5, 7.2, 7.9, 7.4, 8.1], COU = [17.1, 17.8, 18.5, 20.2, 20.9, 21.5, 21.4, 20.8, 19.8, 18.8, 17.0, 16.8];   var f = h < LEV[m] - 1 || h >= COU[m] + 0.75 ? "nuit" : h < LEV[m] + 1.5 ? "aube" : h < COU[m] - 1 ? "jour" : "accueil";   return "fond-" + f + ".svg?v=2"; }; </script>
+</head>
+<body>
+<script>/* salut du matin sur l'écran du phare (1re ouverture du jour, membre connecté) (déc. 2026) */window.ncHi=function(){try{var e=document.getElementById("nciHi"),n=localStorage.getItem("nc-pseudo"),de=localStorage.getItem("nc-lang")==="de",h=new Date().getHours();if(!e||!n)return;var w=h<5||h>=18?(de?"Guten Abend":"Bonsoir"):h<11?(de?"Guten Morgen":"Bonjour"):(de?"Hallo":"Bonjour");e.textContent=w+" "+n;e.hidden=false}catch(x){}};</script><div id="ncIntro" class="nci" hidden aria-hidden="true"><svg class="nci-ph" viewBox="0 0 300 250" overflow="visible" aria-hidden="true"><defs>  <linearGradient id="phB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFE3A3" stop-opacity=".85"/><stop offset=".5" stop-color="#F6D58E" stop-opacity=".3"/><stop offset="1" stop-color="#F6D58E" stop-opacity="0"/></linearGradient>  <radialGradient id="phG"><stop offset="0" stop-color="#FFE9B0"/><stop offset=".35" stop-color="#F6D58E" stop-opacity=".55"/><stop offset="1" stop-color="#F6D58E" stop-opacity="0"/></radialGradient>  <clipPath id="phC"><rect x="-260" y="-60" width="820" height="230"/></clipPath></defs><path d="M0 176 L38 150 L58 162 L92 128 L118 150 L140 138 L170 160 L204 124 L236 152 L262 140 L300 166" fill="none" stroke="#5E7B8C" stroke-width="1.6" stroke-linejoin="round" opacity=".7"/><g clip-path="url(#phC)"><g class="ph-beam" style="transform-origin:150px 66px"><path d="M150 66 L470 22 L470 110 Z" fill="url(#phB)"/></g></g><circle class="ph-glow" cx="150" cy="66" r="26" fill="url(#phG)"/><g fill="#0E2A3B" stroke="#F4F1EA" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">  <path d="M150 34 l-12 10 h24 z"/>  <line x1="150" y1="28" x2="150" y2="34"/>  <rect x="139" y="44" width="22" height="3"/>  <rect x="140" y="47" width="20" height="18" fill="#F6D58E" stroke="#F4F1EA"/>  <line x1="146.5" y1="47" x2="146.5" y2="65" stroke="#0E2A3B" stroke-width="1.4"/><line x1="153.5" y1="47" x2="153.5" y2="65" stroke="#0E2A3B" stroke-width="1.4"/>  <rect x="133" y="65" width="34" height="4"/>  <path d="M136 69 v-5 M142 69 v-5 M148 69 v-5 M154 69 v-5 M160 69 v-5 M164 69 v-5" stroke-width="1.2"/>  <path d="M140 69 L131 178 H169 L160 69 Z"/>  <path d="M138.6 86 L161.4 86 L162.6 102 L137.4 102 Z" fill="#F4F1EA" stroke="none" opacity=".92"/>  <path d="M136.3 120 L163.7 120 L164.9 136 L135.1 136 Z" fill="#F4F1EA" stroke="none" opacity=".92"/>  <path d="M147 160 v-10 a3 3 0 0 1 6 0 v10" stroke-width="1.6"/>  <rect x="125" y="178" width="50" height="8"/></g><path d="M96 196 q14 -16 32 -10 q8 -12 22 -6 q16 -10 30 2 q14 -6 26 14" fill="#0E2A3B" stroke="#F4F1EA" stroke-width="2" stroke-linejoin="round"/><g fill="none" stroke="#9FB3BE" stroke-width="1.6" stroke-linecap="round" class="ph-waves">  <path d="M40 206 q10 -5 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0"/>  <path d="M62 220 q10 -5 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" opacity=".7"/>  <path d="M90 234 q10 -5 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" opacity=".45"/></g></svg><b>Nauticonnect Léman</b><span>46°24′N 6°51′E · LE LÉMAN</span><i class="nci-hi" id="nciHi" data-nt hidden></i></div>
+<div id="ncEntry" class="nce" hidden><div class="nce-ph" id="nceBg" style="background-image:url(fond-accueil.svg?v=1)"></div><script>(function(){try{var e=document.getElementById("nceBg");if(window.ncSky)e.style.backgroundImage="url("+ncSky()+")";}catch(x){}})();</script><div class="nce-in"><button class="nce-lang" id="nceLang" type="button" data-nt>DE</button><img src="marin-360.png" alt="Nauticonnect" class="nce-logo nce-marin"><h1>Nauticonnect Léman</h1><p>Le réseau des plaisanciers du lac</p><div class="nce-bul" id="nceBul" hidden></div><div class="nce-live" id="nceLive" hidden></div><div class="nce-b"><button class="nce-g" id="nceGoogle" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Continuer avec Google</span></button><a class="nce-1" href="#compte" data-am="in">Se connecter avec un e-mail</a><a class="nce-2" href="#compte" data-am="up">Créer mon compte</a><button class="nce-3" id="nceSkip" type="button">Découvrir sans compte</button></div></div></div>
+<script>/* accueil simplifié pour les nouveaux membres (déc. 2026) */(function(){try{var L=localStorage,v=L.getItem("nc-simple"),j=new Date().toDateString();if(v===null){v=L.length>0?"0":"1";L.setItem("nc-simple",v)}if(v==="1"){var a=(L.getItem("nc-simple-d")||"|0").split("|"),n=+a[1]||0;if(a[0]!==j){n++;L.setItem("nc-simple-d",j+"|"+n)}if(n>4){L.setItem("nc-simple","0");v="0"}}if(v==="1")document.documentElement.classList.add("simple")}catch(x){}})();</script>
+<script>(function(){var d=location.hash.slice(1),e,lg=false;try{e=sessionStorage.getItem("nc-in")}catch(x){}if(e||(d&&d!=="accueil"))return;try{var t=JSON.parse(localStorage.getItem("sb-xinfglmherdiwcwqxoaz-auth-token")||"null");lg=!!(t&&t.user&&!t.user.is_anonymous)}catch(x){}var r=document.documentElement,i=document.getElementById("ncIntro"),n=document.getElementById("ncEntry");r.classList.add("splashing");i.hidden=false;if(!lg)n.hidden=false;try{sessionStorage.setItem("nc-in","1")}catch(x){}var dj=new Date().toDateString(),du=2500;try{if(localStorage.getItem("nc-intro-j")===dj)du=700;else{localStorage.setItem("nc-intro-j",dj);if(lg&&window.ncHi)ncHi()}}catch(x){}setTimeout(function(){i.classList.add("out");setTimeout(function(){i.hidden=true;if(n.hidden)r.classList.remove("splashing")},400)},du)})();</script>
+
+<!-- ===================== ACCUEIL ===================== -->
+<div class="pvbar" id="vwBar" hidden><span id="pvTxt">Aperçu</span><button id="pvExit">Quitter l'aperçu</button></div>
+<section id="v-accueil">
+<header class="hero photo art" id="hero">
+<script>(function(){var h=document.getElementById("hero"),d=location.hash.slice(1),e;try{e=sessionStorage.getItem("nc-in")}catch(x){}if(!e&&(!d||d==="accueil")){h.classList.add("splash");document.documentElement.classList.add("splashing")}else h.classList.add("compact")})();</script>
+<canvas id="heroCv" aria-hidden="true"></canvas><div class="hero-ph" id="heroPh" style="background-image:url(fond-accueil.svg?v=1)"></div>
+<div class="hero-in">
+<div class="hero-top"><span class="brand">Nauti<b>connect</b></span><a id="meChip" class="me new" href="#compte">Se connecter</a></div>
+<div class="hero-coord" id="heroCoord"></div>
+<h1 class="hero-t">On se retrouve sur l'eau&nbsp;?</h1>
+<p class="hero-s">Nauticonnect, le réseau social du Léman : bateau, voile, paddle, kayak…</p>
+<div class="hero-stat" id="heroStat" hidden></div>
+<div class="bubbles" aria-hidden="true">
+<div class="bb"><i style="background:#f29a5b">J</i><span><em>Julie · Voilier Mistral</em>Apéro au Bouveret ce soir&nbsp;?<small>18:02</small></span></div>
+<div class="bb r"><span>Partant&nbsp;! J'arrive dans 20 min<small>18:03 · Vu ✓✓</small></span><i style="background:#9fe3c4">M</i></div>
+<div class="bb"><i style="background:#a9c8f5">S</i><span><em>Sophie · Port du Bouveret</em>Je garde une place au ponton. Vive le Valais&nbsp;! 🍷<small>18:05</small></span></div>
+<div class="bb typ"><i style="background:#f29a5b">J</i><span aria-label="Julie écrit"><b></b><b></b><b></b></span></div>
+</div>
+<div class="cta"><a class="cta1" id="ctaMain" href="#compte">Rejoindre l'équipage</a><a class="cta2" href="#ponton" data-eau>Qui est sur l'eau&nbsp;?</a></div>
+<button class="enter" id="enterBtn">Entrer</button>
+<div class="hero-chips"><a class="hchip al" id="alertPill" href="#panne" hidden></a><a class="hchip" href="#ponton" id="msgChip" hidden>Messages<span class="dot" id="unreadHome"></span></a></div>
+</div>
+</header>
+<a class="sosbar sosbar2" href="#panne"><svg class="sos-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/></svg><b><span class="sos-w">SOS ·</span> En panne ou en difficulté</b><span class="arr" aria-hidden="true">›</span></a>
+<a class="eaub" id="flagChip" href="#ponton" data-eau hidden><span class="eaub-i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M12 7v14M8 11h8M5 14a7 7 0 0 0 14 0"/></svg></span><span class="eaub-tx"><b id="flagChipT">Rencontrer des amis</b><small id="flagChipS">Visible 2 h sur la carte</small></span><span class="arr" aria-hidden="true">›</span></a>
+<div class="nask" id="notifAsk" hidden><button class="eaub nask-b" id="notifAskGo" type="button"><span class="eaub-i nask-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><span class="eaub-tx"><b id="notifAskT">Activer les notifications</b><small id="notifAskS">Messages, vent, météo du week-end</small></span><span class="arr" aria-hidden="true">›</span></button><button class="linkb nask-no" id="notifAskNo" type="button">Plus tard</button></div>
+<div class="joinbar" id="joinBar" hidden><div><b id="joinTxt">Rejoignez les plaisanciers du Léman</b><span>Compte gratuit : chat, offres membres chez les restos partenaires, alerte vaudaire sur votre téléphone.</span></div><div class="jb-row"><a class="btn" id="joinGo" href="#compte">Créer mon compte</a><button class="linkb" id="joinLater">Plus tard</button></div></div>
+<div class="card sbwarn" id="sbWarn" hidden><b>Vous utilisez Samsung Internet</b><span>Il peut vous déconnecter et bloquer les alertes. Pour que tout fonctionne, utilisez Chrome.</span><button class="btn sm" id="sbWarnGo" type="button">Comment faire ?</button><button class="nw-x ng-x" id="sbWarnX" aria-label="Fermer">✕</button></div>
+<div class="card phc" id="pontonHome"><div class="phc-top"><a class="phc-hd" href="#ponton" data-sal><span class="pm-av" id="pNow"></span><span class="pm-tx"><b id="pmT">Le Ponton</b><span class="phc-last" id="phcLast"></span></span></a><span class="phc-new" id="phcNew" hidden></span><span class="phc-act"><a class="phc-go" id="phcGo" href="#ponton" data-sal>Ouvrir</a><button class="phc-inv" id="phcInv" data-invite hidden>+ Inviter</button></span></div><div class="phc-foot" id="phcFoot"><span id="stCnt"><b id="stMembers" class="sk-in"></b> <span>membres</span><span id="stOpenW"> · <b id="stOpen" class="sk-in"></b> sur l'eau</span></span></div></div>
+<div id="sdHome" hidden></div>
+
+<a class="cond" id="condHome" href="#meteo" hidden><svg class="cond-map" id="condMap" viewBox="30 30 380 225" aria-hidden="true"></svg><span class="cond-w" id="condW"></span><span class="cond-tx"><b id="condT"></b><small id="condS"></small><small class="cond-x" id="condX"></small></span><span class="cond-wt" id="condWt" hidden><b id="condWtV"></b><small>eau</small></span><span class="arr" aria-hidden="true">›</span></a>
+<a class="camh" id="camHome" href="#webcams" hidden><span class="camh-im" id="camIm"><span class="camh-live" id="camLive"><i></i><span id="camLiveT">EN DIRECT</span></span><span class="camh-play" id="camPlay" hidden aria-label="Voir la vidéo en direct"></span><span class="camh-tx"><b id="camT"></b><small id="camS"></small></span></span><span class="camh-go" id="camGo">Voir toutes les webcams ›</span></a>
+<div class="card nwcard" id="nwHome" hidden><span class="nw-k">Nouveau</span><b id="nwT"></b><span id="nwS"></span><strong id="nwB" hidden></strong><div class="nw-row"><a class="btn sm" id="nwGo" href="#">Découvrir</a><button class="nw-x" id="nwX" aria-label="Fermer">✕</button></div></div>
+<div id="favHome" hidden><h2 class="sec">Mes raccourcis</h2><div class="grid g3" id="favGrid"></div></div>
+<div class="grid g3 home-grid">
+<a class="tile t-lake" href="#ports"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><path d="M9.5 10.5h5M12 7.5v6"/></svg></span><span class="tt">Ports</span><span class="ts">Places visiteurs en direct</span></a><a class="tile t-sky" href="#webcams"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 11l5-3v8l-5-3"/></svg></span><span class="tt">Webcams</span><span class="ts">14 caméras sur la carte</span></a><a class="tile t-sun" href="#restos"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10"/><path d="M17 21V3c-2 1-3 4-3 7h3"/></svg></span><span class="tt">Escales</span><span class="ts">Restos avec ponton</span></a>
+<a class="tile t-lake" href="#carnet"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l5-6 4 3 7-9"/><circle cx="20" cy="6" r="1.5"/></svg></span><span class="tt">Mes sorties</span><span class="ts">Vos sorties, trajets et vitesses</span></a><a class="tile t-deep" href="#boussole"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><span class="tt">Boussole</span><span class="ts">Cap et port le plus proche</span></a><a class="tile t-sky" href="#ponton"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.8.3 5 2.6 5 5.8"/></svg></span><span class="tt">Amis</span><span class="ts">Partager où vous êtes</span></a>
+</div>
+<button class="simple-more" id="simpleMore" type="button"><b>Découvrir tout ce que fait Nauticonnect</b><small>Événements, Prix du lac, quiz, location, sorties à partager…</small><span class="arr" aria-hidden="true">›</span></button>
+<div class="card nudge" id="nudge" hidden><span class="ng-k" id="ngK"></span><b id="ngT"></b><span class="ng-s" id="ngS"></span><a class="ng-b" id="ngB" href="#"></a><button class="nw-x ng-x" id="ngX" aria-label="Fermer">✕</button></div>
+<div class="card qz" id="qzHome" hidden><div class="qz-hd"><span class="ng-k">Question du jour</span><span class="qz-sc" id="qzSc"></span></div><b id="qzQ"></b><div class="qz-o" id="qzO"></div><p class="qz-r" id="qzR" hidden></p></div>
+
+<section class="hso">
+<h2 class="sec">Places à bord</h2>
+<div id="homeSo"></div>
+<div class="row"><a class="btn g" id="homeSoAll" href="#sorties">Voir tout</a><button class="btn" id="homeSoAdd">+ Proposer</button></div>
+</section>
+
+<div class="card vdcard" id="vdHome"><div class="vd-top"><span class="vd-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h16a3 3 0 1 1-3 3"/><path d="M3 16h8"/></svg></span><div><b>Alerte vaudaire sur votre téléphone</b><span>Soyez prévenu avant que le foehn se lève sur le Haut-Lac : rafales, heure prévue, ports concernés. Gratuit, même appli fermée.</span></div></div><button class="btn vdGo">Recevoir l'alerte vaudaire</button><div class="vd-ok">Alerte vaudaire activée sur ce téléphone. Réglages dans Profil › Notifications.</div></div>
+<details class="more-rub"><summary><b>Plus de rubriques</b><small>Louer, À vendre, Événements, Prix du lac, Quiz, Vitesse, Nœuds, Épaves</small></summary>
+<div class="grid g3 small">
+<a class="tile t-lake" href="#location"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16l2 4h14l2-4z"/><path d="M12 3v11M12 4l6 8h-6"/><path d="M9 9l-3 5h6"/></svg></span><span class="tt">Louer un bateau</span><span class="ts">Réservez chez les loueurs du lac</span></a><a class="tile t-sun" href="#annonces"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg></span><span class="tt">À vendre</span><span class="ts">Matériel nautique</span></a><a class="tile t-sky" href="#evenements"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 13.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z"/></svg></span><span class="tt">Événements</span><span class="ts">Fêtes et rendez-vous au bord du lac</span></a><a class="tile t-deep" href="#vitesse"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 18a8.5 8.5 0 1 1 15 0"/><path d="M12 14l4-5"/><circle cx="12" cy="14" r="1"/></svg></span><span class="tt">Vitesse</span><span class="ts">Nœuds, cap, milles</span></a><a class="tile t-deep" href="#noeuds"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8c4-4 8 0 8 4s4 8 8 4"/><path d="M4 16c4 4 8 0 8-4s4-8 8-4"/></svg></span><span class="tt">Nœuds</span><span class="ts">12 nœuds marins</span></a><a class="tile t-sun" href="#prix"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v12H4z"/><path d="M4 11h16"/><path d="M9 15h2M14 15h2"/><path d="M8 7V5h8v2"/></svg></span><span class="tt">Prix du lac</span><span class="ts">Hivernage, chantiers : qui paie combien</span></a><a class="tile t-sky" href="#quiz"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17" r=".6"/></svg></span><span class="tt">Quiz du lac</span><span class="ts">Réviser les règles et le Léman</span></a><a class="tile t-deep" href="#epaves"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M12 7v14M8.5 11h7M5 14c.4 3.8 3.3 7 7 7s6.6-3.2 7-7"/></svg></span><span class="tt">Épaves</span><span class="ts">Carte et histoire</span></a>
+</div>
+</details>
+<a class="fav-link" id="favLink" href="#profil">Personnaliser mes raccourcis ›</a>
+
+<section class="feed" id="feedBox" hidden>
+<h2 class="sec">Sur le lac en ce moment</h2>
+<div id="feed"></div>
+</section>
+
+
+<a class="card windbar" id="homeMod" href="#meteo" hidden></a>
+<a class="card windbar" id="homeWind" href="#meteo" hidden></a>
+
+
+
+<div class="install" id="installBox" hidden><img src="icon-192.png" alt=""><div><b>Installer Nauticonnect</b>Ajoutez l'appli à votre écran d'accueil.</div><button class="btn sm" id="installBtn" style="margin:0">Installer</button></div>
+
+<div class="urgbox"><span>Danger pour des personnes ? Appelez d'abord</span><div class="urg"><a href="tel:117">117 Police</a><a href="tel:144">144 Ambulance</a><a href="tel:112">112 Europe</a></div><span>Radio VHF : canal 16</span></div>
+<p class="foot"><a href="confidentialite.html">Confidentialité</a> · Nauticonnect</p>
+</section>
+
+<!-- ===================== COMPTE ===================== -->
+<section id="v-compte" hidden>
+<div class="hd"><a class="back" href="#">← Accueil</a></div>
+<div class="auth">
+<h1 class="ph1" id="auTitle">Rejoindre l'équipage</h1>
+<p class="lead" id="auLead"></p>
+<p class="auwhy" id="auWhy" hidden></p>
+<div class="tabs" id="auTabs"><button data-m="up" class="on">Créer un compte</button><button data-m="in">J'ai déjà un compte</button></div>
+<div class="card">
+<div id="auGoogleW"><button class="btn gbtn" id="auGoogle" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Continuer avec Google</span></button><div class="au-or"><span>ou avec votre e-mail</span></div></div>
+<label class="l" for="auEmail">E-mail</label><input class="f" id="auEmail" type="email" autocomplete="email" inputmode="email">
+<label class="l" for="auPass" id="auPassL">Mot de passe (8 caractères min.)</label><input class="f" id="auPass" type="password" autocomplete="new-password" minlength="8">
+<button class="btn" id="auGo">Créer mon compte</button>
+<div class="err" id="auMsg"></div>
+<button class="linkbtn" id="auForgot" hidden>Mot de passe oublié ?</button>
+<div class="card au-otp" id="auSup" hidden>
+<b>Dernière étape : entrez le code reçu par e-mail</b>
+<div class="mu" id="auSupTx" style="margin:4px 0 8px">Nous venons d'envoyer un code à 6 chiffres à votre adresse. Pas reçu ? Regardez dans les indésirables (spams).</div>
+<input class="f au-code" id="auSupCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456">
+<button class="btn" id="auSupGo" type="button">Activer mon compte</button>
+<button class="linkbtn" id="auSupRe" type="button">Renvoyer le code</button>
+<div class="err" id="auSupMsg"></div>
+</div>
+<div class="card au-otp" id="auOtp" hidden>
+<b>Entrez le code reçu par e-mail</b>
+<div class="mu" style="margin:4px 0 8px">Le code est dans l'e-mail « Réinitialiser votre mot de passe ». Pas besoin de toucher le lien.</div>
+<input class="f au-code" id="auCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456">
+<label class="l" for="auNew">Nouveau mot de passe (8 caractères min.)</label><input class="f" id="auNew" type="password" autocomplete="new-password" minlength="8">
+<button class="btn" id="auOtpGo" type="button">Valider mon nouveau mot de passe</button>
+<div class="err" id="auOtpMsg"></div>
+</div>
+</div>
+<p class="mu">En créant un compte, vous acceptez notre <a href="confidentialite.html" style="text-decoration:underline">politique de confidentialité</a>.</p>
+</div>
+</section>
+
+<!-- ===================== PROFIL ===================== -->
+<section id="v-profil" hidden>
+<div class="hd pfhd"><a class="back" href="#">← Accueil</a><button class="pfx" id="pfClose" aria-label="Fermer">✕</button></div>
+<h1 class="ph1" id="pfTitle">Mon profil</h1>
+<p class="lead" id="pfLead">Elle vous identifie dans Le Ponton et dans les alertes de panne. Elle est visible par les membres.</p>
+<div class="card pfid"><span class="pfav" id="pfAv">?</span><div class="pfidt"><b id="pfName">Nouveau membre</b><span class="mu" id="accFicheSum">À remplir pour rejoindre le chat</span></div><button class="btn g sm" id="pfEdit" type="button" hidden>Modifier</button></div>
+<details class="card acc pfedit" id="accFiche"><summary><b>Modifier mon profil</b></summary>
+<label class="l">Photo de profil</label><div class="mu" id="pfPhSt"></div>
+<div class="pfbtns" id="pfPhLb"><label class="btn">Galerie<input type="file" id="pfPhIn" accept="image/jpeg,image/png,image/webp" hidden></label><label class="btn g">Appareil photo<input type="file" id="pfPhCam" accept="image/*" capture="user" hidden></label></div><button class="linkb" id="pfPhRm" hidden>Retirer ma photo</button>
+<label class="l" for="pPseudo">Prénom ou pseudo *</label><input class="f" id="pPseudo" maxlength="24" placeholder="ex. Julien">
+<label class="l">Vos activités sur le lac</label><p class="mu actg-h">Plusieurs choix possibles. La première est la principale.</p><div class="actg" id="pAct"></div>
+<div id="pBoatW"><label class="l" for="pBoat">Nom du bateau (facultatif)</label><input class="f" id="pBoat" maxlength="30" placeholder="Pas de bateau ? Laissez vide"></div>
+<div class="row"><div hidden><label class="l" for="pType">Type</label><select class="f" id="pType"><option value="">— Choisir —</option><option>Sans bateau (équipier, passager)</option><option>Je loue des bateaux</option><option>Voilier</option><option>Bateau à moteur</option><option>Jet / semi-rigide</option><option>Voile légère (dériveur, catamaran)</option><option>Planche / paddle</option><option>Kayak / canoë</option><option>Kite / wing / planche à voile</option><option>Aviron</option><option>Autre</option></select></div>
+<div><label class="l" for="pPort">Port d'attache</label><select class="f" id="pPort"></select></div></div>
+<div id="pImmW"><label class="l" for="pImm">Immatriculation (facultatif)</label><input class="f" id="pImm" maxlength="16" placeholder="ex. VS 1234"></div>
+<button class="btn" id="pSave">Enregistrer</button>
+<div class="err" id="pMsg"></div>
+<p class="mu" style="margin:8px 0 0">N'indiquez ni adresse ni numéro de téléphone dans votre profil.</p>
+</details>
+<div class="sec pfgt" id="pfTools">Outils</div>
+<button class="btn pfinv pfbig" id="admLink" hidden onclick="location.href='gestion.html'">⚙️ Nauti Gestion</button>
+<button class="btn pfinv pfbig" id="lrLink" hidden onclick="location.hash='loueur'">Espace loueur</button>
+<button class="btn pfinv sv-on" id="svLink" hidden onclick="location.hash='suivi'">Ma location en cours : partage actif</button>
+<button class="linkb lr-joinlink" id="lrJoinLink" hidden onclick="location.hash='loueur'">J'ai un code d'équipe loueur</button>
+<div class="sec pfgt">Réglages</div>
+<details class="card acc" id="favCard"><summary><b>Mes raccourcis</b><span class="mu" id="favSum">Vos rubriques préférées en haut de l'accueil</span></summary><p class="mu fav-help">Touchez jusqu'à 4 rubriques : elles s'affichent en premier sur votre accueil. Facultatif, vous pouvez changer quand vous voulez.</p><div class="fav-list" id="favList"></div><button class="btn g sm" id="favReset" type="button">Remettre par défaut</button></details>
+<details class="card acc" id="notifCard"><summary><b>Notifications et alertes vent</b><span class="mu" id="nfSum"></span></summary><div class="mu" id="nfState" style="margin:4px 0 10px;white-space:pre-line"></div>
+<button class="btn" id="nfOn">Activer les notifications</button>
+<div id="nfPrefs" hidden>
+<label class="chk"><input type="checkbox" id="nfMsg"> Messages reçus sur Le Ponton</label>
+<label class="chk"><input type="checkbox" id="nfSos"> Quelqu'un en difficulté sur le lac (SOS)</label>
+<label class="chk"><input type="checkbox" id="nfVent"> Alertes vaudaire et coups de vent</label>
+<label class="chk"><input type="checkbox" id="nfBaro"> Alerte baromètre (chute de pression)</label>
+<div id="nfBaroBox"><div class="baro-seg"><button type="button" data-s="5">Chute brutale<small>5 hPa en 3 h</small></button><button type="button" data-s="3">Plus tôt<small>3 hPa en 3 h</small></button></div>
+<p class="mu baro-warn" id="nfBaroW" hidden>En hiver, une baisse de 3 hPa arrive à chaque passage de front : vous recevrez plus souvent cette alerte.</p></div>
+<label class="chk"><input type="checkbox" id="nfAstuce"> Astuce du dimanche, météo du week-end et petits rappels</label>
+<div class="row"><button class="btn g sm" id="nfTest">Envoyer un test</button><button class="btn g sm" id="nfOff">Désactiver</button></div>
+<div class="pfsub cb-box"><b>🔊 Corne de brume pour les alertes</b>
+<div class="mu" style="margin:4px 0 8px">Appli ouverte, un SOS sonne déjà comme une corne de brume. Pour l'entendre aussi appli fermée, choisissez ce son pour les notifications de Nauticonnect :</div>
+<ol class="cb-steps"><li>Téléchargez le son ci-dessous.</li><li>Ouvrez les Paramètres du téléphone › Applications › Nauticonnect › Notifications.</li><li>Touchez la catégorie de notifications, puis « Son », et choisissez « corne-de-brume » (sur Samsung : « + » ou « Ajouter » pour le prendre dans vos fichiers).</li></ol>
+<div class="mu" style="margin-bottom:8px">Ce son s'appliquera à toutes les notifications de Nauticonnect, messages compris.</div>
+<div class="row"><button class="btn g sm" id="cbPlay" type="button">▶ Écouter</button><a class="btn sm" id="cbDl" href="corne-de-brume.mp3" download="corne-de-brume.mp3">Télécharger le son</a></div></div>
+</div>
+<div class="pfsub" id="vpBox" hidden><b>Alertes vent sur mesure</b> <span class="mu" id="vpSum">Vos ports, votre seuil, bulletin du matin</span>
+<div class="mu" style="margin:4px 0 10px">Choisissez jusqu'à 4 ports et le vent à partir duquel vous voulez être prévenu. Les notifications de Nauticonnect doivent être activées sur ce téléphone.</div>
+<div id="vpPorts"></div>
+<select class="f" id="vpAdd" aria-label="Ajouter un port"></select>
+<label class="chk"><input type="checkbox" id="vpOn"> Me prévenir quand le vent dépasse</label>
+<select class="f" id="vpSeuil" aria-label="Seuil de vent"></select>
+<label class="chk"><input type="checkbox" id="vpMatin"> Bulletin du matin : le vent prévu sur mes ports</label>
+<select class="f" id="vpHeure" aria-label="Heure du bulletin"></select>
+<button class="btn" id="vpSave" type="button">Enregistrer</button><div class="err" id="vpMsg"></div>
+</div>
+<div class="pfsub"><b>Autres réglages</b></div>
+<label class="chk" style="margin-top:12px"><input type="checkbox" id="nfCorne"> Corne de brume quand un bateau est en panne (appli ouverte)</label>
+<button class="btn g sm" id="nfCorneTest">Écouter la corne</button>
+<button class="linkb" id="nfFix">Réparer les notifications</button><div class="mu" id="nfDiag" style="white-space:pre-line;font-size:12px"></div></details>
+<details class="card acc" id="bdgBox" hidden><summary><b>Mes badges</b><span class="mu" id="bdgSum"></span></summary><div id="myBadges"></div></details>
+<details class="card acc"><summary><b>Inviter des amis (QR code)</b><span class="mu">Faire connaître Nauticonnect</span></summary>
+<button class="btn" data-invite>Inviter un ami sur Nauticonnect</button>
+<a class="btn g" href="affiche.html" target="_blank" rel="noopener" style="margin-top:8px">Affiche à imprimer pour votre port (QR code)</a></details>
+<details class="card acc"><summary><b>Mon compte</b><span class="mu">Mot de passe, déconnexion, suppression</span></summary><div class="mu" id="pEmail" style="margin:4px 0 10px"></div>
+<button class="btn g" id="pPass" type="button" style="margin-bottom:8px">Changer mon mot de passe</button>
+<button class="btn g" id="pLogout">Se déconnecter</button>
+<button class="btn g" id="pDelete" style="margin-top:8px;color:var(--red)">Supprimer mon compte</button>
+<div class="err" id="pDelMsg"></div></details>
+</section>
+
+<!-- ===================== ESPACE MODÉRATEUR ===================== -->
+<section id="v-admin" hidden>
+<div class="hd"><a class="back" href="#profil">← Mon profil</a></div>
+<h1 class="ph1">Espace modérateur</h1>
+<p class="lead">Les outils de gestion (annonces, exercice SOS, statistiques, membres, partenariats, sauvegarde…) sont maintenant dans Nauti Gestion.</p>
+<a class="btn" href="gestion.html" style="display:block;text-align:center;margin-bottom:12px">⚙️ Ouvrir Nauti Gestion</a>
+<div class="card" id="pvBox" hidden><b>Voir l'appli comme…</b><div class="mu" style="margin:4px 0 10px">Réservé à votre compte admin. Rien n'est modifié pour les autres.</div>
+<div class="pvbtns"><button class="btn" data-view="admin">Admin (modérateur)</button><button class="btn g" data-view="membre">Membre</button><button class="btn g" data-view="invite">Invité sans compte</button></div></div>
+<!-- anciens outils : remplacés par Nauti Gestion (14 déc. 2026), gardés cachés car le code de l'appli y fait référence -->
+<div id="admOld" hidden>
+<div class="card adm-todo" id="admTodo" hidden></div>
+<div class="adm-grid" id="admGrid"></div>
+<details class="card acc" id="exoBox" hidden><summary><b>Exercice SOS</b><span class="mu">Tester la réception des alertes sur les téléphones</span></summary>
+<p class="mu" style="margin:4px 0 10px">Envoie une fausse alerte « EXERCICE » seulement aux testeurs cochés, avec la même urgence qu'un vrai SOS. Chaque téléphone confirme tout seul la réception, puis l'ouverture.</p>
+<div id="exoMb"></div>
+<label class="l" for="exoSc">Situation testée</label><select class="f" id="exoSc"><option>Appli ouverte</option><option>Appli fermée</option><option>Téléphone en veille depuis 30 min</option></select>
+<button class="btn" id="exoGo" type="button" style="margin-top:10px">Envoyer l'exercice</button>
+<div class="err" id="exoMsg"></div>
+<h3 class="dh">Résultats</h3>
+<div class="row"><select class="f" id="exoSel" aria-label="Exercice"></select><button class="btn g sm" id="exoRf" type="button">Actualiser</button></div>
+<div id="exoRes"></div></details>
+<details class="card acc" id="stBox" hidden><summary><b>Tableau de bord et rubriques</b><span class="mu">Membres, activité, fréquentation par jour</span></summary><div class="st-tabs" id="stTabs"><button class="btn sm" type="button" data-st="dash">Tableau de bord</button><button class="btn g sm" type="button" data-st="rb">Rubriques</button></div><div id="stDash"><div id="dash"></div></div><div id="stRb" hidden><div class="rb-per" id="rbPer"><button class="btn sm" data-j="1">Aujourd'hui</button><button class="btn g sm" data-j="2">Hier</button><button class="btn g sm" data-j="7">7 jours</button><button class="btn g sm" data-j="30">30 jours</button></div><div id="rbOut"></div></div></details>
+<details class="card acc" id="evAdmin" hidden><summary><b>Événements à valider</b><span class="mu" id="evAdmSum">Admin · propositions des organisateurs</span></summary>
+<h2 style="margin-top:6px">Demandes à valider</h2>
+<div class="mu">Vérifiez puis publiez les événements proposés.</div><div id="evQueue"></div>
+<div hidden><h2>Admin · réglages</h2>
+<div class="card"><label class="l" for="evSetP">Prix de publication (CHF)</label><input class="f" id="evSetP" inputmode="numeric" maxlength="4">
+<label class="l" for="evSetL">Lien de paiement (Stripe, SumUp…) ou instructions (ex. TWINT au 079…)</label><input class="f" id="evSetL" maxlength="300">
+<button class="btn" id="evSetSv">Enregistrer</button></div></div>
+<h2>Tous les événements</h2><div id="evAll"></div>
+</details>
+<details class="card acc" id="pdBox" hidden><summary><b>Partenariats</b><span class="mu" id="pdSum">Restaurateurs qui veulent être mis en avant</span></summary><h3 class="dh">Demandes</h3><div id="pdList"></div><h3 class="dh" style="margin-top:18px">Partenaires</h3><div class="mu">Chiffres des 12 derniers mois : vues de la fiche, appels, itinéraires (Y aller, boussole), visites du site, offres montrées.</div><div id="paList"></div></details>
+<details class="card acc" id="nwAdm" hidden><summary><b>Carte « Nouveau » de l'accueil</b><span class="mu" id="nwAdmSum">Admin · annonce d'une nouveauté, pour tout le monde</span></summary>
+<div class="mu" style="margin:4px 0 10px">Elle s'affiche en haut de l'accueil. Chaque membre peut la fermer ; elle revient pour tous dès que vous enregistrez une nouvelle annonce.</div>
+<label class="l" for="nwInT">Titre</label><input class="f" id="nwInT" maxlength="60" placeholder="Nouveau : le carnet de bord">
+<label class="l" for="nwInS">Texte</label><textarea class="f" id="nwInS" rows="3" maxlength="200"></textarea>
+<label class="l" for="nwInB">Phrase en gras (facultatif)</label><input class="f" id="nwInB" maxlength="140" placeholder="Merci de votre aide pendant la période de test !">
+<label class="l" for="nwInGo">Le bouton « Découvrir » ouvre</label><select class="f" id="nwInGo"><option value="carnet">Mes sorties</option><option value="sorties">Places à bord</option><option value="ports">Ports et carburant</option><option value="meteo">Météo</option><option value="boussole">Boussole</option><option value="ponton">Le Ponton</option><option value="location">Louer un bateau</option><option value="restos">Escales et restos</option><option value="panne">SOS</option><option value="profil">Profil (alertes vent)</option><option value="evenements">Événements</option><option value="aide">Mode d'emploi</option><option value="notif">Activer les notifications</option></select>
+<div class="row" style="margin-top:10px"><button class="btn g sm" id="nwOff" type="button">Retirer la carte</button><button class="btn sm" id="nwSave" type="button">Publier</button></div></details>
+<details class="card acc" id="phBtn" hidden><summary><b>Bannière de l'accueil</b><span class="mu">Admin · photo en haut de l'appli, pour tout le monde</span></summary>
+<div class="mu" style="margin:4px 0 10px">Choisissez une photo en format paysage. Elle remplace l'image en haut de l'accueil pour tous les membres.</div>
+<div class="row"><label class="btn" id="phPick">Choisir une photo<input type="file" id="phIn" accept="image/jpeg,image/png,image/webp" hidden></label><button class="btn g" id="phReset" type="button">Image par défaut</button></div></details>
+<details class="card acc" id="modBox" hidden><summary><b>Message de bienvenue du chat</b><span class="mu">Épinglé en haut du salon du Ponton</span></summary>
+<label class="l" for="modWel">Message de bienvenue épinglé en haut du salon</label>
+<textarea class="f" id="modWel" rows="10" maxlength="1500"></textarea>
+<div class="row" style="margin-top:8px"><button class="btn g sm" id="modWelReset">Texte par défaut</button><button class="btn sm" id="modWelSave">Enregistrer</button></div></details>
+<div id="admSec">
+<details class="card acc" id="mbBox" hidden><summary><b>Gestion des membres</b><span class="mu">Admin · modifier ou supprimer un compte</span></summary>
+<input class="f" id="admQ" placeholder="Rechercher : pseudo, bateau, e-mail, port" style="margin:4px 0 10px"><div id="admList"></div></details>
+<details class="card acc" id="pfQueueBox" hidden><summary><b>Photos de profil des membres</b><span class="mu">Admin · retirer en cas d'abus</span></summary><div id="pfQueue"></div></details>
+<details class="card acc" id="bkBox" hidden><summary><b>Sauvegarde des données</b><span class="mu" id="bkSum">Admin · copie de sécurité à garder chez vous</span></summary><div class="mu" style="margin:4px 0 10px">Télécharge un fichier avec toutes les données de l'appli (membres, messages, alertes, locations, avis…). Gardez-le sur votre téléphone ou sur Google Drive. Une fois par mois suffit. En plus, une copie automatique est faite chaque nuit sur le serveur (14 derniers jours).</div><div class="row"><button class="btn" id="bkGo" type="button">Télécharger une sauvegarde</button><button class="btn g" id="bkShare" type="button" hidden>Envoyer vers Drive…</button></div><div class="mu" id="bkMsg" style="margin-top:8px"></div></details>
+<details class="card acc" id="chBox" hidden><summary><b>Vider le chat principal</b><span class="mu">Efface tout le salon, pour tout le monde</span></summary><div class="mu" style="margin:4px 0 10px">Efface tous les messages du salon (le chat principal), pour tout le monde. Les messages privés entre membres ne sont pas touchés. Action définitive.</div>
+<button class="btn g" id="modClear" style="color:var(--red)">Vider le chat principal</button><div class="err" id="modMsg"></div>
+</details>
+
+</div>
+</div>
+</section>
+
+<!-- ===================== PANNE ===================== -->
+<section id="v-panne" hidden>
+<div class="hd"><a class="back" href="#">← Accueil</a></div>
+<div class="sosbox"><div class="t">Un problème sur le lac ?</div>
+<div class="d">En bateau, en paddle, en kayak ou en kite : votre alerte est envoyée aux membres de l'appli, qui peuvent venir aider.</div>
+<div class="who" id="pnWho"></div>
+<div class="sos2"><button class="sosbtn" id="pnSos">JE SUIS<br>EN PANNE</button><button class="sosbtn sg" id="sgBtn">JE SIGNALE<br>UN BATEAU</button></div></div>
+<div class="card locc" id="locBox"><b>Localiser quelqu'un</b><div class="mu">Vous demandez sa position à quelqu'un, même s'il n'a pas l'appli, en lui envoyant un lien. C'est pour l'aider ou le retrouver quand il y a un souci. S'il accepte, sa position s'affiche ici pendant 30 minutes.</div><button class="btn g" id="locNew" type="button">Je recherche un ami en difficulté</button><div id="locList"></div></div>
+<div id="pnForm" class="card" hidden>
+<div class="step">1. Où êtes-vous ?</div>
+<select class="f" id="pnZone"></select>
+<button class="btn g" id="pnGps">Utiliser ma position GPS</button>
+<div class="mu" style="margin-top:4px">Ou touchez la carte plus bas pour choisir le port le plus proche.</div>
+<div class="step">2. Quel est le problème ?</div><div class="pbs" id="pnPbs"></div>
+<div class="step">3. Détails (facultatif)</div>
+<input class="f" id="pnDet" maxlength="140" placeholder="Nombre de personnes, besoin de remorquage…">
+<input class="f" id="pnTel" type="tel" maxlength="20" placeholder="Téléphone pour être rappelé (facultatif)">
+<div class="mu" style="margin:-2px 0 8px">Le numéro est visible par les membres connectés tant que l'alerte est active.</div>
+<button class="btn r" id="pnGo" style="font-size:18px;padding:14px">Envoyer l’alerte</button>
+</div>
+<div id="sgForm" class="card" hidden>
+<div class="mu" style="margin-bottom:4px">Un bateau qui n'est pas le vôtre a un problème ? Les membres proches et, s'il est inscrit, son propriétaire sont prévenus.</div>
+<div class="step">1. Que voyez-vous ?</div><div class="pbs" id="sgPbs"></div>
+<div class="step">2. Où ?</div>
+<select class="f" id="sgZone"></select>
+<button class="btn g" id="sgGps" type="button">Utiliser ma position GPS</button>
+<div class="step">3. Quel bateau ? (si vous le voyez)</div>
+<input class="f" id="sgBoat" maxlength="60" placeholder="Nom du bateau">
+<input class="f" id="sgImm" maxlength="20" placeholder="Immatriculation (ex. VS 1234)">
+<div class="step">4. Photo et détails (facultatif)</div>
+<label class="btn g" id="sgPhL">Ajouter une photo<input type="file" id="sgPh" accept="image/jpeg,image/png,image/webp" hidden></label>
+<input class="f" id="sgDet" maxlength="140" placeholder="Ponton, place, ce que vous avez vu…">
+<button class="btn r" id="sgGo" style="font-size:18px;padding:14px">Envoyer le signalement</button>
+</div>
+<div class="err" id="pnMsg"></div>
+<div class="card warn"><b>Danger pour des personnes ?</b> Appelez d’abord le <a href="tel:117"><b>117</b></a> (police) ou le <a href="tel:144"><b>144</b></a>, ou lancez un appel de détresse radio VHF canal 16. Cette appli est un complément, pas un service de secours.</div>
+<h2>Alertes et signalements</h2><div id="pnList"></div>
+<div class="card"><b>Carte</b><div class="mu">Touchez un port pour le choisir. Rouge = alerte active.</div><svg id="pnMap" class="map" viewBox="0 0 680 410"></svg><a class="btn g" id="pnRoute" target="_blank" rel="noopener">Itinéraire</a></div>
+<div class="card"><b>Sauvetage du lac (SISL) le plus proche</b>
+<div class="mu" id="scWhere" style="margin:2px 0 8px"></div>
+<div class="scurg"><b>Urgence sur le lac</b><span>La police alerte elle-même la section de sauvetage la plus proche.</span><div class="urg"><a href="tel:117">117 Suisse</a><a href="tel:112">112 Europe</a><a href="tel:18">18 France</a></div></div>
+<div id="scNear"></div>
+<button class="linkb" id="scAllBtn">Voir les 34 sections</button><div id="scAll" hidden></div>
+<div class="mu" style="margin-top:8px">Les numéros des sections sont ceux de leur local ou de leur comité, publiés par les sections. Ils ne remplacent pas le 117 ou le 112. Les sections sont bénévoles.</div>
+<details class="scadd"><summary>Signaler un numéro manquant ou faux</summary><div id="scList" style="margin:6px 0"></div>
+<input class="f" id="scName" list="scDl" placeholder="Section (ex. Le Bouveret)"><datalist id="scDl"></datalist><input class="f" id="scTel" type="tel" placeholder="Numéro de téléphone"><button class="btn g" id="scSave">Enregistrer le numéro</button></details></div>
+</section>
+
+<!-- ===================== LE PONTON ===================== -->
+<section id="v-ponton" hidden>
+<div class="selbar" id="selBar" hidden><button id="selX" aria-label="Annuler la sélection">✕</button><b id="selN">1 sélectionné</b><button id="selDel">Supprimer</button></div>
+<div class="wa-top"><a class="back" href="#" aria-label="Accueil">←</a><div class="wa-ti"><b>Le Ponton</b><span id="waSub">Le chat des plaisanciers du Léman</span></div></div>
+<div class="wa-tabs" role="tablist"><button data-t="salon" class="on">Salon<span class="dot" id="unreadSl" hidden></span></button><button data-t="prive">Privé<span class="dot" id="unreadRn" hidden></span></button><button data-t="amis">Amis<span class="dot" id="unreadAm" hidden></span></button><button data-t="eau">Sur l'eau<span class="dot" id="unreadEau" hidden></span></button></div>
+<div id="waJoin" class="card wa-join" hidden></div>
+<div id="waNotif" class="wa-notif" hidden><span>Soyez prévenu quand on vous écrit</span><button class="btn sm" id="waNotifGo">Activer</button></div>
+<div class="wa-pane" id="paneSalon">
+<div class="wa-msgs" id="slMsgs"></div>
+<div class="wa-sug" id="slSug" hidden></div>
+<div class="wa-re" id="slRe" hidden></div>
+<form class="wa-bar" id="slBar" hidden><label class="wa-cam" aria-label="Publier une photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" id="slPhIn" accept="image/jpeg,image/png,image/webp" hidden></label><input id="slIn" maxlength="300" autocomplete="off" placeholder="Message… (@ pour citer)" aria-label="Message au salon"><button class="wa-send" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></form>
+</div>
+<div class="wa-pane" id="panePrive" hidden>
+<div id="pvList">
+<div id="rnThreads" class="wa-list"></div>
+</div>
+<div id="pvConv" hidden>
+<div class="wa-chd"><button class="wa-bk" id="pvBack" aria-label="Retour aux discussions">←</button><span id="pvWho"></span><button class="wa-more" id="pvMore" type="button" aria-label="Options de la discussion" aria-haspopup="menu">⋮</button></div>
+<div class="wa-msgs" id="pvMsgs"></div>
+<div class="wa-typing" id="pvTyp" hidden aria-live="polite"></div>
+<div class="wa-pre" id="pvPre"></div>
+<div class="wa-re" id="pvRe" hidden></div>
+<form class="wa-bar" id="pvBar"><label class="wa-cam" aria-label="Envoyer une photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" id="pvPhIn" accept="image/jpeg,image/png,image/webp" hidden></label><input id="pvIn" maxlength="200" autocomplete="off" placeholder="Message…" aria-label="Message privé"><button class="wa-send" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></form>
+</div>
+</div>
+<div class="wa-pane" id="paneAmis" hidden>
+<input class="f wa-search" id="mbSearch" type="search" maxlength="40" placeholder="Prénom, bateau ou port" aria-label="Chercher un plaisancier" autocomplete="off">
+<div id="amHome">
+<div class="am-sum" id="amSum"></div>
+<h3 class="sub" id="amReqH" hidden>Demandes reçues</h3><div id="amReq"></div>
+<h3 class="sub" id="mbSugH" hidden>Vous connaissez peut-être</h3><div class="sgrow" id="mbSug"></div>
+<h3 class="sub" id="amOnH" hidden>Mes amis sur l'eau en ce moment</h3><div id="amOn" class="wa-list"></div>
+<h3 class="sub fold" id="amAllH" role="button" tabindex="0">Mes amis</h3><div id="amList" class="wa-list"></div>
+<h3 class="sub fold" id="amSentH" role="button" tabindex="0" hidden>Mes demandes en attente</h3><div id="amSent" class="wa-list"></div>
+</div>
+<h3 class="sub fold" id="mbHead" role="button" tabindex="0">Tous les membres</h3>
+<div class="chips" id="mbChips"><button data-f="tous" class="on">Tous</button><button data-f="port">Mon port</button><button data-f="eau">Sur l'eau</button></div>
+<div class="mu" id="mbHint" style="margin:4px 2px"></div>
+<div id="mbList" class="wa-list"></div>
+<div class="am-act"><button class="am-inv" data-invite>Inviter un ami sur Nauticonnect<span aria-hidden="true">›</span></button></div>
+</div>
+<div class="wa-pane" id="paneEau" hidden>
+<div class="card rn-act">
+<div class="rn-mode" role="group" aria-label="Qui me voit"><button type="button" id="rnModePub" data-m="pub">Tout le monde</button><button type="button" id="rnModeAmi" data-m="ami">Mes amis seulement</button></div>
+<div id="rnFrPick" class="rn-frp" hidden></div>
+<div class="rn-up" id="rnUp" hidden><span class="rn-flag" id="rnUpFlag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22V2.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><path class="pf" d="M7 3.5h12l-3.2 4.2L19 12H7z" fill="currentColor"/></svg></span><div class="rn-upt"><b>Vous êtes sur la carte</b><span id="rnUpS"></span><div class="rn-prog"><i id="rnProg"></i></div></div></div>
+<button class="btn rn-hisse" id="rnHisse" type="button"><span class="rn-flag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22V2.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><path class="pf" d="M7 3.5h12l-3.2 4.2L19 12H7z" fill="currentColor"/></svg></span><span id="rnHisseT">Rencontrer des amis</span></button>
+<div class="mu rn-safe" id="rnSafe"></div>
+<div id="rnMsgBox"><div class="rn-chips" id="rnChips"></div><input class="f rn-msg" id="rnMsgTxt" maxlength="60" placeholder="Mon message sur la carte (60 car.)" aria-label="Mon message sur la carte" hidden></div>
+<div class="rn-links"><button class="linkbtn" id="rnHow" type="button">Comment ça marche ?</button><button class="linkbtn" id="rnGps" type="button">Me localiser (GPS)</button></div>
+<div hidden><input type="checkbox" id="rnOpen"><input type="checkbox" id="rnFr"><input id="rnCode" type="hidden"></div>
+</div>
+<div class="err rn-err" id="rnErr"></div><div id="rnDet"></div>
+<h2 class="rn-h" id="rnOpenH">Sur l'eau en ce moment</h2><div id="rnOpenList"></div>
+<div class="card rn-mapc"><div class="lgd rn-lgd"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3v11H4.5z" fill="#2d7ff9"/><path d="M12.5 6l5 8h-5z" fill="#7fb3ff"/><path d="M2.5 16h19l-3 4.5h-13z" fill="#2d7ff9"/></svg>Moi</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22V2.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M7 3.5h12l-3.2 4.2L19 12H7z" fill="var(--or)"/></svg>Membre sur l'eau</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22V2.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M7 3.5h12l-3.2 4.2L19 12H7z" fill="var(--ok)"/></svg>Amis</span></div>
+<svg id="rnMap" class="map" viewBox="0 0 680 410"></svg>
+<div class="mu" id="rnTapHint">Sans GPS, touchez la carte pour indiquer où vous êtes.</div></div>
+<h2 class="rn-h" id="rnFrH" hidden>Mes amis sur l'eau</h2><div id="rnFriends"></div>
+</div>
+</section>
+
+<!-- ===================== BOÎTE À IDÉES ===================== -->
+<section id="v-avis" hidden>
+<div class="hd"><a class="back" href="#">← Accueil</a></div>
+<h1 class="ph1">Boîte à idées</h1>
+<p class="lead">Dites-nous ce qui vous plaît et ce qu'il faut améliorer. Votez pour les idées des autres : les plus soutenues passent en priorité.</p>
+<div class="card">
+<div class="tchips" id="avType"></div>
+<label class="l" for="avMod">Partie de l'appli</label><select class="f" id="avMod"></select>
+<label class="l" for="avTxt">Votre message</label><textarea class="f" id="avTxt" rows="3" maxlength="300"></textarea>
+<button class="btn" id="avSend">Envoyer</button><div class="err" id="avMsg"></div>
+</div>
+<div class="tchips" id="avFilt" style="margin-top:6px"></div>
+<div id="avList"></div>
+</section>
+
+<!-- ===================== PORTS ===================== -->
+<section id="v-ports" hidden>
+<div class="hd"><a class="back" href="#">← Accueil</a></div>
+<h1 class="ph1">Ports & places visiteurs</h1>
+<p class="lead">Les plaisanciers signalent en direct s'il reste des places visiteurs.</p>
+<input type="search" class="srch" id="poQ" placeholder="Port, commune ou quartier…" aria-label="Chercher un port">
+<div class="chips" id="poChips"></div>
+<div class="mapbox pomap"><svg id="poMap" class="map" viewBox="0 0 600 360" role="img" aria-label="Carte des ports du Léman" style="margin:0"></svg></div>
+<div class="leg"><span><i class="libre"></i>Places libres</span><span><i class="peu"></i>Peu de places</span><span><i class="complet"></i>Complet</span></div>
+<div id="poInfo" class="note" hidden></div>
+<div id="poList"></div>
+<p class="note">Les signalements datent de moins de 12 heures. Appelez la capitainerie avant d'arriver, surtout le week-end en été.</p>
+</section>
+
+<!-- ===================== MÉTÉO ===================== -->
+<section id="v-meteo" hidden>
+<div class="hd"><a class="back" href="#">← Accueil</a></div>
+<div id="wxMain">
+<h1 class="ph1">Météo Léman</h1>
+<p class="lead">L'état du lac et les alertes en un coup d'œil, tout le reste dans les carrés.</p>
+<h2>Le lac en ce moment</h2>
+<div id="lacBox"><div class="sk-box"><span class="sk sk-l0"></span><span class="sk sk-l1"></span><span class="sk sk-l2"></span></div></div>
+<h2>Alertes vent</h2>
+<div id="wxAlerts"><div class="sk-box"><span class="sk sk-l0"></span><span class="sk sk-l1"></span><span class="sk sk-l2"></span></div></div>
+<h2>Baromètre</h2>
+<div id="wxBaro"><div class="sk-box"><span class="sk sk-l0"></span><span class="sk sk-l1"></span></div></div>
+<h2>Plus de météo</h2>
+<div class="grid wxtiles"><button type="button" class="tile t-sky" data-wo="balises"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18"/><path d="M12 4l7 3-7 3"/><path d="M8 21h8"/></svg></span><span class="tt">Balises vent</span><span class="ts">Le vent en direct sur la carte</span></button><button type="button" class="tile t-lake" data-wo="ports"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><span class="tt">Mes ports</span><span class="ts">Prévisions 3 jours</span></button><button type="button" class="tile t-sun" data-wo="alertes"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><span class="tt">Mes alertes</span><span class="ts">Vaudaire et vent sur mesure</span></button><button type="button" class="tile t-sky" data-wo="eau"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16l2 4h14l2-4z"/><path d="M12 3v11M12 4l6 8h-6"/></svg></span><span class="tt">Sur l'eau</span><span class="ts">Ce que vivent les membres</span></button><button type="button" class="tile t-sky" data-wo="photos"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg></span><span class="tt">Le lac en photos</span><span class="ts">48 dernières heures</span></button><button type="button" class="tile t-lake" data-wo="sites"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><span class="tt">Sites météo</span><span class="ts">MétéoSuisse, Windy…</span></button><button type="button" class="tile t-deep" data-wo="vent"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9a3 3 0 1 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg></span><span class="tt">Comprendre le vent</span><span class="ts">Vents, feux, Beaufort</span></button><a class="tile t-deep" href="#boussole"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><span class="tt">Boussole</span><span class="ts">Cap vers mon port</span></a></div>
+</div>
+<div class="wxp" data-wp="balises" hidden><div class="wxp-hd"><button type="button" class="back wxp-x">← Météo</button></div><h2 class="wxp-t">Balises vent en direct</h2>
+<div class="chips" id="wxWhen"></div>
+<div class="mapbox"><svg id="wxMap" class="map" viewBox="0 0 600 360" role="img" aria-label="Carte du Léman avec les balises vent" style="margin:0"></svg></div>
+<div class="leg wxleg"><span><i style="background:var(--ok)"></i>&lt; 8 nd</span><span><i style="background:var(--ac)"></i>8–15</span><span><i style="background:var(--or)"></i>15–22</span><span><i style="background:var(--red)"></i>&gt; 22 nd</span></div>
+<div class="pdleg"><b>Pastille paddle</b> (paddle, kayak, petites embarcations) :<span><i class="pdv ok">idéal</i> vent jusqu'à 7 nœuds, rafales 11</span><span><i class="pdv mid">prudence</i> jusqu'à 11 nœuds, rafales 16</span><span><i class="pdv no">déconseillé</i> au-delà</span></div>
+<div id="wxList"></div>
+<p class="note" id="wxSrc">Valeurs du modèle météo MétéoSuisse (via Open-Meteo), mises à jour chaque heure. Les rafales locales peuvent être plus fortes : fiez-vous toujours aux feux d'avis de tempête.</p>
+</div>
+<div class="wxp" data-wp="ports" hidden><div class="wxp-hd"><button type="button" class="back wxp-x">← Météo</button></div><h2 class="wxp-t">Prévisions de mes ports (3 jours)</h2>
+<div id="fcBox"><div class="sk-box"><span class="sk sk-l0"></span><span class="sk sk-l1"></span><span class="sk sk-l2"></span></div></div>
+</div>
+<div class="wxp" data-wp="alertes" hidden><div class="wxp-hd"><button type="button" class="back wxp-x">← Météo</button></div><h2 class="wxp-t">Mes alertes</h2>
+<div class="card vdcard" id="vdMeteo"><div class="vd-top"><span class="vd-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h16a3 3 0 1 1-3 3"/><path d="M3 16h8"/></svg></span><div><b>Alerte vaudaire sur votre téléphone</b><span>Soyez prévenu avant que le foehn se lève sur le Haut-Lac : rafales, heure prévue, ports concernés. Gratuit, même appli fermée.</span></div></div><button class="btn vdGo">Recevoir l'alerte vaudaire</button><div class="vd-ok">Alerte vaudaire activée sur ce téléphone. Réglages dans Profil › Notifications.</div></div>
+
+<div class="card vp-met" id="vpMeteo"></div>
+</div>
+<div class="wxp" data-wp="eau" hidden><div class="wxp-hd"><button type="button" class="back wxp-x">← Météo</button></div><h2 class="wxp-t">Sur l'eau en direct</h2>
+<p class="mu" style="margin-top:-4px">Ce que les membres vivent sur le lac, ces 3 dernières heures.</p>
+<div id="moBox"></div>
+</div>
+<div class="wxp" data-wp="photos" hidden><div class="wxp-hd"><button type="button" class="back wxp-x">← Météo</button></div><h2 class="wxp-t">État du lac en photos</h2>
+<div class="card">
+<div class="mu" style="margin-bottom:8px">Partagez à quoi ressemble le lac là où vous êtes. Les photos des dernières 48 heures s'affichent ici.</div>
+<select id="mZone" class="f" aria-label="Zone du lac"></select>
+<button class="btn" id="mAdd">Partager l'état du lac</button>
+</div>
+<div id="phMod" hidden></div>
+<div id="mFeed"></div>
+</div>
+<div class="wxp" data-wp="sites" hidden><div class="wxp-hd"><button type="button" class="back wxp-x">← Météo</button></div><h2 class="wxp-t">Sites météo</h2>
+<div class="links">
+<a href="https://www.meteosuisse.admin.ch" target="_blank" rel="noopener">MétéoSuisse<small>Prévisions & alertes</small></a>
+<a href="https://www.windy.com/?46.45,6.55,10" target="_blank" rel="noopener">Windy<small>Carte des vents</small></a>
+<a href="https://www.meteoblue.com" target="_blank" rel="noopener">Meteoblue<small>Prévisions détaillées</small></a>
+<a href="https://www.meteofrance.com" target="_blank" rel="noopener">Météo-France<small>Rive française</small></a>
+</div>
+</div>
+<div class="wxp" data-wp="vent" hidden><div class="wxp-hd"><button type="button" class="back wxp-x">← Météo</button></div><h2 class="wxp-t">Comprendre le vent du Léman</h2>
+
+<h3>Quel vent souffle ?</h3>
+<div class="card"><div class="mu" style="margin-bottom:8px">D'où vient le vent ?</div><div class="rose" id="mRose"></div><div id="mRes" class="mu" style="margin-top:10px">Touchez une direction.</div></div>
+<div id="mWinds"></div>
+<h3>Feux d'avis de tempête</h3>
+<div class="card feu"><div class="lamp"></div><div><b>Avis de prudence</b><br><span class="mu">Environ 40 éclairs orange par minute. Du vent fort est attendu : petites embarcations, restez près de la rive.</span></div></div>
+<div class="card feu"><div class="lamp fast"></div><div><b>Avis de tempête</b><br><span class="mu">Environ 90 éclairs par minute. Tempête imminente : rentrez au port ou mettez-vous à l'abri immédiatement.</span></div></div>
+<h3>Convertisseur de vent</h3>
+<div class="card"><div class="conv"><input id="mV" type="number" inputmode="decimal" min="0" value="15" aria-label="Vitesse"><select id="mU" aria-label="Unité"><option value="kn">nœuds</option><option value="kmh">km/h</option><option value="ms">m/s</option></select></div><div id="mCv" style="margin-top:10px;font-weight:700"></div></div>
+<div class="card"><table id="mBf"><thead><tr><th>Beaufort</th><th>Nœuds</th><th>Sur le lac</th></tr></thead><tbody></tbody></table></div>
+</div>
+</section>
+
+<!-- ===================== WEBCAMS ===================== -->
+<section id="v-webcams" hidden>
+<div class="hd"><a class="back" href="#">← Accueil</a></div>
+<h1 class="ph1">Webcams du Léman</h1>
+<p class="lead">Regardez l'état du lac avant de rejoindre votre port. Touchez une caméra sur la carte.</p>
+<div id="wcNote" class="note" hidden></div>
+<div class="mapbox"><svg id="wcMap" class="map" viewBox="0 0 600 360" role="img" aria-label="Carte du Léman avec les webcams" style="margin:0"></svg></div>
+<div id="wcSel" class="card selcam" style="margin-top:12px"></div>
+<h2>Toutes les webcams</h2><div id="wcList"></div>
+<p class="note">Les images s'ouvrent sur le site de la webcam. Les « pages de webcams » regroupent plusieurs caméras proches. Autres caméras : <a href="https://www.windy.com/webcams" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">carte des webcams Windy</a>.</p>
+</section>
+
+<!-- ===================== ESCALES ===================== -->
+<section id="v-restos" hidden>
+<div class="hd"><a class="back" href="#">← Accueil</a></div>
+<h1 class="ph1">Escales gourmandes</h1>
+<p class="lead">Restaurants au bord du Léman, et ceux où l'on arrive en bateau.</p>
+<div class="mapbox big"><svg id="reMap" class="map" viewBox="0 0 600 360" role="img" aria-label="Carte des restaurants" style="margin:0"></svg></div>
+<button class="pd-cta" id="pdGo" type="button"><span><b>Vous êtes restaurateur au bord du lac ?</b><small>Mettez votre restaurant en avant auprès des plaisanciers</small></span><em>Devenir partenaire</em></button>
+<div class="chips" id="reChips"></div>
+<div id="reList" style="margin-top:10px"></div>
+<details class="card acc" id="paAdmin" hidden><summary><b>Gérer les restos partenaires</b><span class="mu">Admin · ajouter, modifier, supprimer</span></summary>
+<div>
+<div class="mu" style="margin-bottom:8px">Les partenaires apparaissent en tête de liste, mis en valeur, avec leur offre, un bouton « Appeler » et leur site. Ils disparaissent automatiquement après la date de fin.</div>
+<input class="f" id="paN" maxlength="60" placeholder="Nom du restaurant" aria-label="Nom du partenaire">
+<input class="f" id="paL" maxlength="50" placeholder="Lieu (ex. Le Bouveret)" aria-label="Lieu du partenaire">
+<select class="f" id="paA" aria-label="Accès en bateau"><option value="ponton">Accès en bateau : ponton du restaurant</option><option value="port">Au port, à pied depuis les places visiteurs</option><option value="non">Pas d'accès en bateau</option></select>
+<input class="f" id="paO" maxlength="160" placeholder="Offre membres (ex. apéro offert sur présentation de l'appli)" aria-label="Offre">
+<input class="f" id="paD" maxlength="200" placeholder="Description (spécialités, vue, ambiance…)" aria-label="Description du partenaire">
+<input class="f" id="paT" maxlength="20" type="tel" placeholder="Téléphone (réservations)" aria-label="Téléphone">
+<input class="f" id="paS" maxlength="200" type="url" placeholder="Site web (facultatif)" aria-label="Site web">
+<label class="mu">Photo du restaurant</label><img id="paPhV" class="mo-ph" alt="" hidden><div class="row" style="gap:6px;margin:6px 0"><label class="btn g sm">Choisir une photo<input type="file" id="paPhIn" accept="image/*" hidden></label><button class="btn g sm" id="paPhRm" type="button" hidden>Retirer la photo</button></div>
+<label class="mu" for="paJ">Partenaire jusqu'au</label>
+<input class="f" id="paJ" type="date" aria-label="Date de fin du partenariat">
+<button class="btn" id="paSave">Ajouter le partenaire</button>
+<div class="row" style="margin-top:8px"><button class="btn g sm" id="paNew" hidden>+ Nouveau partenaire</button><button class="btn g sm" id="paDel" hidden>Supprimer ce partenaire</button></div>
+<div class="err" id="paMsg"></div>
+</div>
+</details>
+<h2>Ajouter une adresse</h2>
+<div class="card">
+<input class="f" id="reN" maxlength="50" placeholder="Nom du restaurant" aria-label="Nom du restaurant">
+<input class="f" id="reL" maxlength="40" placeholder="Lieu (ex. Le Bouveret)" aria-label="Lieu">
+<div id="rePos" hidden></div>
+<select class="f" id="reA" aria-label="Accès en bateau"><option value="ponton">Accès en bateau : ponton du restaurant</option><option value="port">Au port, à pied depuis les places visiteurs</option><option value="non">Pas d'accès en bateau</option></select>
+<input class="f" id="reD" maxlength="140" placeholder="Pourquoi y aller ? (spécialité, vue, ambiance…)" aria-label="Description">
+<button class="btn" id="reAdd" style="background:#e0662b;color:#fff">Ajouter</button><div class="err" id="reMsg"></div>
+</div>
+<p class="mu">Horaires et ouverture saisonnière : vérifiez avant de partir et réservez en été.</p>
+</section>
+
+<!-- ===================== ÉPAVES ===================== -->
+<section id="v-epaves" hidden>
+<div class="hd"><a class="back" href="#">← Accueil</a></div>
+<h1 class="ph1">Épaves du Léman</h1>
+<div class="card warn"><b>Prudence.</b> Beaucoup d’épaves sont profondes (40 à plus de 200 m) : plongée réservée à des plongeurs très expérimentés. Certaines sont des sites protégés : ne rien prélever. Cette page n’est pas un guide de plongée.</div>
+<div class="card"><div class="lgd"><span><i style="background:#2e9e5b"></i>≤ 30 m</span><span><i style="background:#e08a00"></i>31–60 m</span><span><i style="background:#c0392b"></i>&gt; 60 m</span></div>
+<svg id="epMap" class="map" viewBox="0 0 680 410"></svg><div class="mu">Touchez une épave pour voir sa fiche.</div></div>
+<div class="err" id="epMsg"></div><div id="epDet"></div>
+<button class="btn" id="epAdd">+ Ajouter une épave</button>
+<div id="epForm" class="card" hidden style="margin-top:10px">
+<label class="l" for="epN">Nom</label><input class="f" id="epN" maxlength="60">
+<div class="row"><div><label class="l" for="epA">Année du naufrage</label><input class="f" id="epA" inputmode="numeric" maxlength="4"></div><div><label class="l" for="epP">Profondeur max (m)</label><input class="f" id="epP" type="number"></div></div>
+<label class="l" for="epT">Description et source</label><textarea class="f" id="epT" rows="3" maxlength="600"></textarea>
+<label class="sw"><input type="checkbox" id="epAp" checked><span>Position approximative</span></label>
+<div class="mu" id="epPs" style="margin:6px 0">Touchez la carte pour placer l’épave.</div>
+<div class="row"><button class="btn g" id="epCx">Annuler</button><button class="btn" id="epSv">Enregistrer</button></div></div>
+<h2>Épaves répertoriées</h2><div id="epList"></div>
+</section>
+
+<!-- ===================== VITESSE ===================== -->
+<section id="v-vitesse" hidden>
+<div class="hd"><a class="back" href="#">← Accueil</a></div>
+<h1 class="ph1">Compteur de vitesse</h1>
+<div class="card big"><div class="n" id="gV">0.0</div><div class="u">nœuds</div><div class="mu" id="gK" style="font-size:15px;margin-top:6px">0.0 km/h</div></div>
+<div class="gg">
+<div class="card"><b id="gMx">0.0</b><span>Vitesse max (nœuds)</span></div>
+<div class="card"><b id="gAv">0.0</b><span>Moyenne (nœuds)</span></div>
+<div class="card"><b id="gDs">0.00</b><span>Distance (milles nautiques)</span></div>
+<div class="card"><b id="gTm">00:00</b><span>Durée</span></div>
+<div class="card"><b id="gHd" class="g-wait">Au départ</b><span>Cap</span></div>
+<div class="card"><b id="gAc" class="g-wait">Au départ</b><span>Précision GPS</span></div>
+</div>
+<div class="err" id="gMsg"></div>
+<div class="row" style="margin-top:12px"><button class="btn" id="gGo" style="padding:14px;font-size:17px">▶ Démarrer</button><button class="btn g" id="gRs" style="padding:14px;font-size:17px">↺ Remise à zéro</button></div>
+<p class="mu">1 nœud = 1,852 km/h. Indicatif : ne remplace pas les instruments du bord. Autorisez la position et gardez l’écran allumé pendant la mesure.</p>
+</section>
+
+<!-- ===================== NŒUDS ===================== -->
+<section id="v-loueur" hidden>
+<div class="hd"><a class="back" href="#profil">← Mon profil</a></div>
+<h1 class="ph1" id="lrH1">Espace loueur</h1>
+<div class="note lr-teamban" id="lrTeamBan" hidden></div>
+<div id="lrNo" class="card" hidden><b>Réservé aux loueurs de bateaux</b><div class="mu" style="margin-top:6px">Vous louez des bateaux sur le Léman et souhaitez suivre vos locations ? Écrivez à info@nauticonnect.ch pour activer votre Espace loueur.</div></div>
+<div id="lrYes" hidden>
+<div id="lrOb" class="card lr-ob" hidden></div>
+<div id="lrHero" class="lr-hero"></div>
+<div id="lrTop">
+<div class="card lr-mapc" id="lrMapBox" hidden><div class="lfmap" id="lrMapL" style="height:280px"></div></div>
+<div id="lrRows"></div>
+<div id="lrList" hidden></div>
+</div>
+<div class="lr-gh">Gérer</div>
+<div class="adm-grid lr-grid" id="lrTabs"></div>
+<div class="lr-pane" data-p="resa" hidden><div id="lrResa"></div></div>
+<div class="lr-pane" data-p="wx" hidden><div id="lrWx"></div></div>
+<div class="lr-pane" data-p="hist" hidden><div id="lrHistB"></div></div>
+<div class="lr-pane" data-p="plan" hidden>
+<details class="card acc" id="lrPlan" open><summary><b>Planning</b><span class="mu">Réservations jour par jour, bateau par bateau</span></summary><div id="lrPlanB"></div></details>
+</div>
+<div class="lr-pane" data-p="flotte" hidden>
+<div id="lrBoard"></div>
+<details class="card acc" id="lrFleetBox" open><summary><b>Gestion de ma flotte</b><span class="mu" id="lrFleetSum">Port, zone et entretien de chaque bateau</span></summary>
+<button class="btn lr-addb" id="lrBoatNew" type="button">+ Ajouter un bateau</button>
+<div id="lrFleet"></div>
+</details>
+</div>
+<div class="lr-pane" data-p="plus" hidden>
+<div class="card lr-pub" id="lrPub" hidden><b>Soyez trouvé par les plaisanciers</b><div class="mu" style="margin:4px 0 10px">Publiez vos bateaux dans « Louer un bateau » : les plaisanciers réservent directement dans l'appli et vous recevez les demandes ici.</div><a class="btn g" href="#location">Publier mes bateaux</a></div>
+<details class="card acc" id="lrSet"><summary><b>Mes réglages de loueur</b><span class="mu" id="lrSetSum">Nom, téléphone, port de retour, zone autorisée</span></summary>
+<label class="l" for="lrNom">Nom affiché aux locataires</label><input class="f" id="lrNom" maxlength="40" placeholder="ex. Location Bateaux du Bouveret">
+<label class="l" for="lrTel">Téléphone (bouton « Appeler le loueur »)</label><input class="f" id="lrTel" maxlength="20" inputmode="tel" placeholder="ex. 079 123 45 67">
+<label class="l" for="lrPort">Port de retour par défaut</label><select class="f" id="lrPort"></select>
+<label class="l" for="lrZone">Zone par défaut autour du port</label><select class="f" id="lrZone"><option value="">Pas de zone</option><option value="1">1 km</option><option value="2">2 km</option><option value="3">3 km</option><option value="5">5 km</option><option value="8">8 km</option><option value="10">10 km</option><option value="15">15 km</option></select>
+<label class="l" for="lrCons">Consignes de sécurité pour vos locataires</label><textarea class="f" id="lrCons" rows="5" maxlength="1200" placeholder="Une consigne par ligne. Laissez vide pour les consignes standard : gilets, zone, vitesse près des rives, alcool, météo, heure de retour."></textarea>
+<div class="mu" style="margin:4px 0 6px">Le locataire doit les lire et les accepter avant que le suivi démarre. L'heure d'acceptation est notée sur la location.</div>
+<div class="mu" style="margin:6px 0">Vous êtes prévenu si un bateau sort de sa zone. Dans « Ma flotte », chaque bateau peut avoir son propre port de retour et sa propre zone ; sinon, ce sont ces réglages qui s'appliquent.</div>
+<button class="btn" id="lrSetSave" type="button">Enregistrer</button>
+</details>
+<details class="card acc" id="lrStats"><summary><b>Statistiques</b><span class="mu">Occupation, heures, chiffre d'affaires, export Excel</span></summary><div id="lrStatsB"></div></details>
+<details class="card acc" id="lrAvis"><summary><b>Avis clients</b><span class="mu" id="lrAvisSum">Notes laissées par vos locataires</span></summary><div id="lrAvisB"></div></details>
+<details class="card acc" id="lrTeam"><summary><b>Équipe</b><span class="mu">Employés qui gèrent la flotte avec vous</span></summary><div id="lrTeamB"></div></details>
+<div class="card" id="lrInfo"><p class="lead">Suivez vos bateaux loués pendant la location. Le locataire accepte le partage de sa position en scannant votre QR code.</p>
+<p class="mu">La position vient du téléphone du locataire, quand l'appli Nauticonnect est ouverte : ce n'est pas une balise antivol. Vous êtes prévenu en cas de SOS, de retard (15 min) ou si aucune position n'arrive pendant 30 min. Les positions sont effacées 48 h après la location. Mentionnez ce suivi dans votre contrat de location.</p></div>
+<button class="btn g" id="lrObShow" type="button" style="margin-top:10px">Revoir la liste « Bien démarrer »</button>
+</div>
+<div id="lrNew" hidden>
+<div class="lr-av" id="lrAvail"></div>
+<div class="row"><div><label class="l" for="lrCli">Nom du client</label><input class="f" id="lrCli" maxlength="40" placeholder="ex. Famille George" list="lrCliL" autocomplete="off"><datalist id="lrCliL"></datalist></div><div><label class="l" for="lrCliT">Téléphone</label><input class="f" id="lrCliT" type="tel" maxlength="25" placeholder="facultatif"></div></div>
+<label class="l" for="lrBatSel">Bateau</label><select class="f" id="lrBatSel"></select><input class="f" id="lrBat" maxlength="40" placeholder="ex. Bateau 3 (sans permis)" style="margin-top:6px"><div class="mu" id="lrZoneInfo" style="margin-top:6px"></div>
+<div class="lr-qd" id="lrQd"><button type="button" data-n="1">Partir maintenant</button><span></span><button type="button" data-d="60">1 h</button><button type="button" data-d="120">2 h</button><button type="button" data-d="240">½ journée</button><button type="button" data-d="480">Journée</button></div>
+<div class="row"><div><label class="l" for="lrDeb">Départ</label><input class="f" id="lrDeb" type="datetime-local"></div><div><label class="l" for="lrFin">Retour prévu</label><input class="f" id="lrFin" type="datetime-local"></div></div>
+<div class="err" id="lrConf"></div>
+<div id="lrAccBox"></div>
+<label class="l" for="lrPrix">Prix de la location (CHF, facultatif)</label><input class="f" id="lrPrix" type="number" inputmode="decimal" min="0" placeholder="ex. 250 · sert aux statistiques et à l'export">
+<button class="btn" id="lrAdd" type="button" style="margin-top:10px">Créer et afficher le QR code</button><div class="err" id="lrMsg"></div></div>
+<button class="lr-fab" id="lrFab" type="button">+ Nouvelle location</button>
+</div>
+</section>
+<section id="v-suivi" hidden>
+<div class="hd"><a class="back" href="#">← Accueil</a></div>
+<h1 class="ph1">Suivi de location</h1>
+<div id="svBox"></div>
+</section>
+<section id="v-boussole" hidden>
+<div class="hd"><a class="back" href="#">← Accueil</a></div>
+<h1 class="ph1">Boussole</h1>
+<div class="card bs-card">
+<div class="bs-tgt" id="bsTgt" hidden><span>Cap vers : <b id="bsTgtN"></b></span><button type="button" id="bsTgtX" aria-label="Revenir au port d'attache">✕</button></div>
+<div class="bs-cap"><b id="bsDeg">—</b><span id="bsDir">Touchez « Activer »</span></div>
+<div class="bs-wrap">
+<svg class="bs-svg" viewBox="0 0 300 300" role="img" aria-label="Rose des vents">
+<g id="bsRose">
+<circle cx="150" cy="150" r="138" fill="#0E2A3B"/>
+<circle cx="150" cy="150" r="138" fill="none" stroke="#F2C230" stroke-width="2"/>
+<g id="bsTicks"></g>
+<g font-family="Fraunces,Georgia,serif" font-weight="800" text-anchor="middle" fill="#F4F1EA">
+<text x="150" y="52" font-size="26" fill="#ff6b5b">N</text><text x="252" y="159" font-size="22">E</text><text x="150" y="264" font-size="22">S</text><text x="48" y="159" font-size="22">O</text></g>
+<path d="M150 66 L162 150 L150 142 L138 150 Z" fill="#ff6b5b"/><path d="M150 234 L162 150 L150 158 L138 150 Z" fill="#F4F1EA" opacity=".85"/>
+<g id="bsPort" style="display:none"><path d="M150 18 l9 16 h-18 z" fill="#F2C230" stroke="#0E2A3B" stroke-width="1.5"/></g>
+</g>
+<circle cx="150" cy="150" r="7" fill="#F2C230" stroke="#0E2A3B" stroke-width="2"/>
+<path d="M150 4 L160 22 L140 22 Z" fill="#F2C230"/>
+</svg></div>
+<div class="row" style="margin-top:12px"><button class="btn" id="bsGo" type="button">Activer la boussole</button><button class="btn g" id="bsGps" type="button">Repère vers mon port (GPS)</button></div>
+<div class="mu" id="bsPortTxt" style="margin-top:10px"></div>
+<div class="err" id="bsMsg"></div>
+</div>
+<div class="card mu" style="font-size:14px">Tenez le téléphone à plat. Si le cap semble faux, éloignez-vous du moteur et des objets métalliques, puis dessinez quelques <b>8</b> dans l'air avec le téléphone pour le calibrer. <b>Indicatif seulement : ne remplace pas un compas de navigation.</b></div>
+</section>
+<section id="v-carnet" hidden>
+<div class="hd"><a class="back" href="#">← Accueil</a></div>
+<h1 class="ph1">Mes sorties</h1>
+<p class="lead">Enregistrez vos sorties : trajet, distance, vitesse. Gardez-les pour vous ou partagez-les avec les membres.</p>
+<div class="card cb-live">
+<div class="cb-stats"><div><b id="cbKm">0,0</b><span>km</span></div><div><b id="cbDur">0:00</b><span>durée</span></div><div><b id="cbV">0,0</b><span>nœuds</span></div><div><b id="cbVx">0,0</b><span>max (nœuds)</span></div></div>
+<svg id="cbMap" class="cb-map" viewBox="0 0 680 410" role="img" aria-label="Trajet de la sortie"></svg>
+<button class="btn" id="cbStart" type="button">Démarrer ma sortie</button>
+<button class="btn r" id="cbStop" type="button" hidden>Terminer la sortie</button>
+<button class="btn g" id="cbPh" type="button" hidden style="margin-top:8px">📷 Photo à cet endroit</button><input type="file" id="cbPhIn" accept="image/*" capture="environment" hidden><div class="ck-ph" id="cbPhL"></div>
+<button class="btn g" id="cbMo" type="button" style="margin-top:8px">Signaler ce que je vis sur l'eau</button>
+<div class="mu" id="cbSt" style="margin-top:8px"></div><div class="err" id="cbErr"></div>
+</div>
+<div class="card mu" style="font-size:14px">Gardez l'appli ouverte pendant la sortie : si vous la quittez, l'enregistrement se met en pause.</div>
+<div id="cbEnd"></div>
+<h2>Mes sorties</h2><div id="cbMine"></div>
+<h2>Sorties partagées par les membres</h2><div id="cbPub"></div>
+</section>
+<section id="v-aide" hidden>
+<div class="hd"><a class="back" href="#">← Accueil</a></div>
+<h1 class="ph1">Mode d'emploi</h1>
+<p class="lead">Toutes les fonctions de Nauticonnect, expliquées en quelques étapes. Touchez une fiche pour l'ouvrir.</p>
+<input class="f" id="aiQ" type="search" placeholder="Rechercher : vaudaire, carburant, bloquer…" aria-label="Rechercher dans le mode d'emploi">
+<div id="aiList"></div>
+</section>
+<section id="v-noeuds" hidden>
+<div class="hd"><a class="back" href="#">← Accueil</a></div>
+<h1 class="ph1">Nœuds marins</h1>
+<div class="mu" id="knPg">Appris : 0 sur 12</div><div class="bar"><i id="knPb"></i></div>
+<input class="f" id="knQ" type="search" placeholder="Rechercher un nœud (chaise, taquet, amarrage…)" aria-label="Rechercher un nœud">
+<select class="f" id="knC" aria-label="Usage"><option value="">Tous les usages</option><option>Amarrage</option><option>Boucle</option><option>Jonction</option><option>Arrêt</option><option>Divers</option></select>
+<div id="knList"></div>
+<p class="mu">Entraînez-vous à terre, avec un bout de 1 m, avant de vous en servir sur l’eau. Vérifiez toujours un nœud avant de le charger. Pour tout usage de sécurité, exercez-vous d’abord auprès d’un moniteur ou d’une société de sauvetage.</p>
+</section>
+
+<!-- ===================== ANNONCES ===================== -->
+<section id="v-annonces" hidden>
+<div class="hd"><a class="back" href="#">← Accueil</a></div>
+<h1 class="ph1">À vendre · Je recherche</h1>
+<p class="mu">Vente, troc, dons… et si vous cherchez quelque chose, dites-le : un membre l'a peut-être au fond de son coffre.</p>
+<div class="card warn"><b>Restez prudent.</b> Voyez l’objet avant de payer, ne versez jamais d’avance et privilégiez une remise en main propre dans un port. Pour le matériel de sécurité, vérifiez l’état et les dates de validité.</div>
+<input class="f" id="anQ" type="search" placeholder="Rechercher (moteur, gilet, ancre…)" aria-label="Rechercher une annonce">
+<div class="row"><select class="f" id="anFt" aria-label="Type"><option value="">Tout</option><option>Vente</option><option value="Recherche">Je recherche</option><option>Troc</option><option>Don</option></select><select class="f" id="anFc" aria-label="Catégorie"></select></div>
+<div class="row"><button class="btn" id="anAdd">+ Publier une annonce</button><button class="btn g" id="anAddR">Je recherche…</button></div>
+<div id="anForm" class="card" hidden style="margin-top:10px">
+<label class="l" for="anTi">Titre</label><input class="f" id="anTi" maxlength="70" placeholder="Ex. Moteur hors-bord 15 CV, révisé">
+<div class="row"><div><label class="l" for="anTy">Type</label><select class="f" id="anTy"><option>Vente</option><option value="Recherche">Je recherche</option><option>Troc</option><option>Don</option></select></div><div><label class="l" for="anPr" id="anPrL">Prix (CHF)</label><input class="f" id="anPr" type="number" inputmode="decimal"></div></div>
+<div class="row"><div><label class="l" for="anCt">Catégorie</label><select class="f" id="anCt"></select></div><div><label class="l" for="anEt">État</label><select class="f" id="anEt"><option>Neuf</option><option>Très bon</option><option selected>Bon</option><option>Usagé</option><option>À réparer</option></select></div></div>
+<label class="l" for="anLo">Lieu (port ou localité)</label><input class="f" id="anLo" maxlength="40" placeholder="Ex. Morges">
+<label class="l" for="anDs">Description (pour un troc : ce que vous cherchez)</label><textarea class="f" id="anDs" rows="3" maxlength="500"></textarea>
+<div class="row"><button class="btn g" id="anCx">Annuler</button><button class="btn" id="anSv">Publier</button></div></div>
+<div class="err" id="anMsg"></div>
+<div id="anList" style="margin-top:12px"></div>
+</section>
+
+<!-- ===================== QUIZ DU LAC ===================== -->
+<section id="v-quiz" hidden>
+<div class="hd"><a class="back" href="#">← Accueil</a></div>
+<h1 class="ph1">Quiz du lac</h1>
+<p class="lead">Les questions du jour auxquelles vous avez répondu, avec les explications. Idéal pour réviser le permis pendant l'hiver.</p>
+<div class="qzst" id="qzStat"></div>
+<button class="btn g" id="qzErrB" hidden>Revoir mes erreurs</button>
+<div id="qzList" style="margin-top:10px"></div>
+<a class="btn g" href="#regles" style="margin-top:10px">Revoir les règles du lac</a>
+<p class="mu">Pour l'examen, référez-vous toujours au manuel officiel du permis bateau.</p>
+</section>
+
+<!-- ===================== RÈGLES DU LAC ===================== -->
+<section id="v-regles" hidden>
+<div class="hd"><a class="back" href="#" id="rgBack">← Retour</a></div>
+<h1 class="ph1">Les règles du lac</h1>
+<p class="lead">Les 6 règles à connaître avant de partir sur le Léman.</p>
+<div class="card rg"><span class="rg-n">1</span><div><b>Les 150 premiers mètres</b><p>Seulement pour accoster ou partir, par le chemin le plus court. Interdit de longer la rive. 10 km/h au maximum.</p></div></div>
+<div class="card rg"><span class="rg-n">2</span><div><b>De 150 à 300 m de la rive</b><p>On peut longer la rive, à 10 km/h au maximum. Les distances se mesurent depuis la rive, les roseaux ou les digues des ports.</p></div></div>
+<div class="card rg"><span class="rg-n">3</span><div><b>Au-delà de 300 m</b><p>Pas de limite générale, mais une vitesse adaptée au trafic, au vent et à la visibilité. Rade de Genève : 30 km/h au maximum.</p></div></div>
+<div class="card rg"><span class="rg-n">4</span><div><b>Qui a la priorité</b><p>Les bateaux de la CGN passent avant tout le monde. Un bateau à moteur laisse passer les voiliers, les bateaux à rames et les paddles.</p></div></div>
+<div class="card rg"><span class="rg-n">5</span><div><b>Bouées jaunes : on n'entre pas</b><p>Elles entourent une zone de baignade ou une réserve naturelle. Certaines réserves sont fermées seulement en hiver.</p></div></div>
+<div class="card rg"><span class="rg-n">6</span><div><b>Feux orange clignotants</b><p>Lent (40 fois par minute) : prudence, le vent se lève. Rapide (90 fois par minute) : tempête, rejoignez tout de suite un abri ou un port.</p></div></div>
+<div class="card"><b>À bord</b><p>Un gilet de sauvetage par personne. En paddle, une aide à la flottaison au-delà de 300 m de la rive.</p></div>
+<p class="mu">Résumé simplifié, mis à jour en décembre 2026. Seul le règlement officiel fait foi : <a href="https://www.vd.ch/environnement/eaux/utilisation-des-eaux/restrictions-pour-la-navigation-interieure" target="_blank" rel="noopener">canton de Vaud</a> · <a href="https://www.ge.ch/naviguer-geneve/consignes-generales-navigation" target="_blank" rel="noopener">canton de Genève</a>.</p>
+</section>
+
+<!-- ===================== PRIX DU LAC ===================== -->
+<section id="v-prix" hidden>
+<div class="hd"><a class="back" href="#">← Accueil</a></div>
+<h1 class="ph1">Prix du lac</h1>
+<p class="lead">Hivernage, grutage, antifouling, service moteur… Les plaisanciers partagent ce qu'ils ont vraiment payé, et où. Sans nom : personne ne voit qui a publié quel prix.</p>
+<div class="card warn"><b>Restez factuel.</b> Indiquez le prix payé et ce qui était compris. Pas d'insultes ni d'attaques contre une personne : les abus sont retirés.</div>
+<div class="row"><select class="f" id="pxFc" aria-label="Prestation"></select><input class="f" id="pxQ" type="search" placeholder="Chantier ou port…" aria-label="Rechercher un chantier ou un port"></div>
+<div id="pxStat"></div>
+<button class="btn" id="pxAdd">+ Partager un prix</button>
+<div id="pxForm" class="card" hidden style="margin-top:10px">
+<label class="l" for="pxCt">Prestation</label><select class="f" id="pxCt"></select>
+<label class="l" for="pxLi">Chantier ou port</label><input class="f" id="pxLi" maxlength="60" list="pxLiL" placeholder="Ex. Chantier naval de Corsier-Port"><datalist id="pxLiL"></datalist>
+<div class="row"><div><label class="l" for="pxMt">Prix payé (CHF)</label><input class="f" id="pxMt" type="number" inputmode="numeric" min="1"></div><div><label class="l" for="pxLg">Longueur du bateau (m)</label><input class="f" id="pxLg" type="number" inputmode="decimal" step="0.1" placeholder="Ex. 7,5"></div></div>
+<div class="row"><div><label class="l" for="pxAn">Année</label><select class="f" id="pxAn"></select></div><div><label class="l" for="pxNt">Satisfaction</label><select class="f" id="pxNt"><option value="">Sans avis</option><option value="5">★★★★★ Excellent</option><option value="4">★★★★ Bien</option><option value="3">★★★ Correct</option><option value="2">★★ Décevant</option><option value="1">★ À éviter</option></select></div></div>
+<label class="l" for="pxCo">Ce qui était compris (facultatif)</label><textarea class="f" id="pxCo" rows="2" maxlength="200" placeholder="Ex. sortie, lavage HP, stockage dehors, remise à l'eau"></textarea>
+<div class="row"><button class="btn g" id="pxCx">Annuler</button><button class="btn" id="pxSv">Publier</button></div></div>
+<div class="err" id="pxMsg"></div>
+<div id="pxList" style="margin-top:12px"></div>
+<p class="mu">Les prix sont indiqués par les membres et ne sont pas vérifiés. Demandez toujours un devis écrit.</p>
+</section>
+
+<!-- ===================== SORTIES ===================== -->
+<section id="v-sorties" hidden>
+<div class="hd"><a class="back" href="#">← Accueil</a></div>
+<h1 class="ph1">Places à bord</h1>
+<p class="lead">Vous avez de la place sur votre bateau ? Proposez-la. Pas de bateau ? Demandez une place : l'organisateur accepte les équipiers qu'il veut.</p>
+<button class="btn" id="soAdd">+ Proposer des places à bord</button>
+<div id="soForm" class="card" hidden style="margin-top:10px">
+<label class="l" for="soTi">Titre</label><input class="f" id="soTi" maxlength="80" placeholder="Ex. Balade vers Yvoire, apéro au large…">
+<div class="row"><div><label class="l" for="soDe">Départ</label><input class="f" id="soDe" maxlength="50" list="soPorts" placeholder="Port de départ"></div><div><label class="l" for="soDs">Destination (facultatif)</label><input class="f" id="soDs" maxlength="50" list="soPorts" placeholder="Ex. Yvoire"></div></div>
+<datalist id="soPorts"></datalist>
+<div class="row"><div><label class="l" for="soJo">Date</label><input class="f" id="soJo" type="date"></div><div><label class="l" for="soHe">Heure</label><input class="f" id="soHe" type="time"></div></div>
+<label class="l" for="soPl">Places disponibles à bord</label><input class="f" id="soPl" type="number" min="1" max="50" inputmode="numeric" placeholder="Ex. 2">
+<label class="l" for="soFr">Participation aux frais (facultatif)</label><input class="f" id="soFr" maxlength="60" placeholder="Ex. 20 CHF pour l'essence, à régler sur place">
+<label class="l" for="soTx">Détails (facultatif)</label><textarea class="f" id="soTx" rows="3" maxlength="400" placeholder="Ex. Rendez-vous ponton C, prévoyez un coupe-vent. Débutants bienvenus."></textarea>
+<div class="row"><button class="btn g" id="soCx">Annuler</button><button class="btn" id="soSv">Publier</button></div></div>
+<div class="err" id="soMsg"></div>
+<div id="soList" style="margin-top:12px"></div>
+</section>
+
+<!-- ===================== LOCATION ===================== -->
+<section id="v-location" hidden>
+<div class="hd"><a class="back" href="#">← Accueil</a></div>
+<h1 class="ph1">Louer un bateau</h1>
+<p class="lead">Réservez un bateau chez les loueurs professionnels du Léman, directement dans l'appli. Le loueur confirme, vous naviguez.</p>
+<button class="btn g" id="loAdd">Gérer mes bateaux à louer</button>
+<input class="f" id="loQ" type="search" placeholder="Rechercher : port, modèle, wakeboard…" aria-label="Rechercher un bateau" style="margin-top:12px">
+<div class="chips" id="loChips"></div>
+<div id="loMod"></div>
+<div id="loList"></div>
+<div id="loForm" class="card lo-form" hidden>
+<div class="lo-steps" id="loSteps"><span class="on">1. Le bateau</span><span>2. Prix</span><span>3. Annonce</span></div>
+<div id="loS1">
+<label class="l" for="loNo">Nom du bateau et modèle</label><input class="f" id="loNo" maxlength="60" placeholder="ex. Shaydane – Quicksilver 605">
+<label class="l" for="loTy">Type</label><select class="f" id="loTy"></select>
+<div class="row"><div><label class="l" for="loPo">Port</label><select class="f" id="loPo"></select></div><div><label class="l" for="loPl">Personnes max.</label><input class="f" id="loPl" type="number" inputmode="numeric" min="1" max="30" value="6"></div></div>
+<label class="l">Photos du bateau *</label>
+<div class="mu" id="loPhSt">Au moins une photo. La première sera la photo principale.</div>
+<div class="lo-phs" id="loPhs"></div>
+<label class="btn g" style="margin-top:8px">Ajouter des photos<input type="file" id="loPhIn" accept="image/jpeg,image/png,image/webp" multiple hidden></label>
+</div>
+<div id="loS2" hidden>
+<div class="row"><div><label class="l" for="loPd">Prix ½ journée (CHF)</label><input class="f" id="loPd" type="number" inputmode="decimal" min="0" placeholder="ex. 250"></div><div><label class="l" for="loPj">Prix journée (CHF)</label><input class="f" id="loPj" type="number" inputmode="decimal" min="0" placeholder="ex. 420"></div></div>
+<label class="l" for="loCa">Caution (CHF)</label><input class="f" id="loCa" type="number" inputmode="decimal" min="0" placeholder="0 si aucune">
+<label class="chk"><input type="checkbox" id="loPe" checked> Permis bateau obligatoire</label>
+<label class="chk"><input type="checkbox" id="loSk"> Skipper disponible sur demande</label>
+<div class="note">Vérifiez avec votre assurance que la location à des tiers est couverte. Vous restez responsable de vérifier le permis de la personne qui loue.</div>
+</div>
+<div id="loS3" hidden>
+<label class="l" for="loDs">Description</label><textarea class="f" id="loDs" rows="5" maxlength="800" placeholder="Équipement (bimini, échelle, glacière…), carburant compris ou non, disponibilités…"></textarea>
+<label class="chk" id="loVisL" hidden><input type="checkbox" id="loVis"> Visible tout de suite dans « Louer un bateau »</label>
+<label class="l">Aperçu de votre annonce</label><div id="loPrev"></div>
+</div>
+<div class="err" id="loMsg"></div>
+<div class="row lo-nav"><button class="btn g" id="loCx" type="button">Annuler</button><button class="btn" id="loNx" type="button">Suivant</button></div>
+</div>
+</section>
+
+<!-- ===================== ÉVÉNEMENTS ===================== -->
+<section id="v-evenements" hidden>
+<div class="hd"><a class="back" href="#">← Accueil</a></div>
+<h1 class="ph1">Événements au bord du lac</h1>
+<p class="lead">Fêtes, concerts, régates, marchés… les rendez-vous autour du Léman.</p>
+<div id="evList"></div>
+<h2 id="evMineH" hidden>Mes demandes</h2><div id="evMine"></div><div id="evPay" class="card" style="display:none"></div>
+<h2>Vous organisez un événement ?</h2>
+<div class="card"><div>Faites-le connaître <b>gratuitement</b> aux plaisanciers du Léman. Chaque événement est vérifié avant publication, puis reste visible jusqu'à sa date de fin.<span id="evPrice" hidden></span></div>
+<button class="btn" id="evAdd" style="margin-top:10px">+ Proposer un événement</button></div>
+<div id="evForm" class="card" hidden>
+<label class="l" for="evTi">Nom de l'événement</label><input class="f" id="evTi" maxlength="80" placeholder="Ex. Fête du port du Bouveret">
+<label class="l" for="evLi">Lieu</label><input class="f" id="evLi" maxlength="60" placeholder="Ex. Port du Bouveret">
+<label class="l" for="evZo">Région</label><select class="f" id="evZo"><option value="">Choisir…</option><option value="valais">Valais</option><option value="vaud">Vaud</option><option value="geneve">Genève</option><option value="france">France</option></select>
+<div class="row"><div><label class="l" for="evD1">Date</label><input class="f" id="evD1" type="date"></div><div><label class="l" for="evD2">Jusqu'au (facultatif)</label><input class="f" id="evD2" type="date"></div></div>
+<label class="l" for="evHe">Horaires (facultatif)</label><input class="f" id="evHe" maxlength="40" placeholder="Ex. dès 18h">
+<label class="l" for="evDs">Description</label><textarea class="f" id="evDs" rows="3" maxlength="600" placeholder="Programme, accès en bateau, places au port…"></textarea>
+<label class="l">Photo (facultatif)</label><img id="evPhV" class="mo-ph" alt="" hidden><div class="row" style="gap:6px;margin:6px 0"><label class="btn g sm">Ajouter une photo<input type="file" id="evPhIn" accept="image/*" hidden></label><button class="btn g sm" id="evPhRm" type="button" hidden>Retirer la photo</button></div>
+<label class="l" for="evSi">Site ou billetterie (facultatif)</label><input class="f" id="evSi" type="url" maxlength="200" placeholder="https://…">
+<label class="l" for="evCt">E-mail ou téléphone de contact (affiché sur l'événement)</label><input class="f" id="evCt" maxlength="120">
+<div class="row"><button class="btn g" id="evCx">Annuler</button><button class="btn" id="evSv">Envoyer</button></div></div>
+<div class="err" id="evMsg"></div>
+
+</section>
+
+<!-- ===================== NAVIGATION ===================== -->
+<div id="mnBg" hidden></div>
+<aside id="mnDr" hidden aria-label="Menu">
+<div class="mnhd"><b>Nauti<span>connect</span></b><button id="mnX" aria-label="Fermer">✕</button></div>
+<div class="mnt">Sur l'eau</div><a href="#ports">Ports</a><a href="#webcams">Webcams</a><a href="#vitesse">Vitesse</a><a href="#boussole">Boussole</a><a href="#carnet">Mes sorties</a>
+<div class="mnt">Entre membres</div><a href="#sorties">Places à bord</a><button type="button" class="mngrp" id="mnLoc" aria-expanded="false">Louer un bateau<span aria-hidden="true">›</span></button><div class="mnsub" id="mnLocSub" hidden><a href="#location">Voir les bateaux à louer</a><a href="#suivi" id="mnSv">J'ai loué un bateau : scanner le QR</a></div><a href="#annonces">À vendre</a><a href="#prix">Prix du lac</a><a href="#evenements">Événements</a><a href="#restos">Escales</a>
+<div class="mnt">Découvrir</div><a href="#quiz">Quiz du lac</a><a href="#noeuds">Nœuds</a><a href="#epaves">Épaves</a>
+<div class="mnt">Aide</div><a href="#aide">Mode d'emploi</a><a href="#avis">Votre avis et vos idées</a><a href="gestion.html" id="mnAdm" hidden>Nauti Gestion</a>
+<button class="mnlang" id="langBtn" type="button" data-nt>DE</button>
+<div class="mnft"><b>Nauticonnect</b> · L'appli des plaisanciers du Léman<br><a href="mailto:info@nauticonnect.ch">info@nauticonnect.ch</a> · <a href="confidentialite.html">Confidentialité</a></div>
+</aside>
+<nav id="nav">
+<a data-v="accueil" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Accueil</a>
+<a data-v="ponton" href="#ponton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Chat<span class="dot" id="unreadNav" hidden></span></a>
+<a data-v="panne" href="#panne" class="navsos"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.8"/><path d="M5.6 5.6l3.7 3.7M14.7 14.7l3.7 3.7M18.4 5.6l-3.7 3.7M9.3 14.7l-3.7 3.7"/></svg></span>SOS</a>
+<a data-v="meteo" href="#meteo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h16a3 3 0 1 1-3 3"/><path d="M3 16h8"/></svg>Météo</a>
+<a data-v="profil" href="#profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>Profil</a>
+</nav>
+
+<script src="i18n.js?v=127"></script>
+<script src="config.js?v=40"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.78.0"></script>
+<script>if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.78.0/dist/umd/supabase.js"><\/script>')</script>
+<script src="app.js?v=341"></script>
+<script src="noel.js?v=3"></script>
+</body>
+</html>

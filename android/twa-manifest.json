@@ -1,0 +1,72 @@
+{
+  "packageId": "ch.nauticonnect.app",
+  "host": "nauticonnect.ch",
+  "name": "Nauticonnect",
+  "launcherName": "Nauticonnect",
+  "display": "standalone",
+  "themeColor": "#0A2740",
+  "themeColorDark": "#0A2740",
+  "navigationColor": "#0A2740",
+  "navigationColorDark": "#0A2740",
+  "navigationDividerColor": "#0A2740",
+  "navigationDividerColorDark": "#0A2740",
+  "backgroundColor": "#0A2740",
+  "enableNotifications": true,
+  "startUrl": "/",
+  "iconUrl": "https://nauticonnect.ch/icon-512.png?v=2",
+  "maskableIconUrl": "https://nauticonnect.ch/maskable-512.png?v=2",
+  "monochromeIconUrl": "https://nauticonnect.ch/monochrome-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "my-key-alias"
+  },
+  "appVersionName": "1.0.3",
+  "appVersionCode": 4,
+  "shortcuts": [
+    {
+      "name": "SOS panne",
+      "shortName": "SOS",
+      "url": "https://nauticonnect.ch/#panne",
+      "chosenIconUrl": "https://nauticonnect.ch/sc-sos.png"
+    },
+    {
+      "name": "Météo et vent",
+      "shortName": "Météo",
+      "url": "https://nauticonnect.ch/#meteo",
+      "chosenIconUrl": "https://nauticonnect.ch/sc-meteo.png"
+    },
+    {
+      "name": "Chat · Le Ponton",
+      "shortName": "Chat",
+      "url": "https://nauticonnect.ch/#ponton",
+      "chosenIconUrl": "https://nauticonnect.ch/sc-chat.png"
+    },
+    {
+      "name": "Ports et places",
+      "shortName": "Ports",
+      "url": "https://nauticonnect.ch/#ports",
+      "chosenIconUrl": "https://nauticonnect.ch/sc-ports.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://nauticonnect.ch/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://nauticonnect.ch/",
+  "minSdkVersion": 24,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "appVersion": "1.0.3",
+  "serviceAccountJsonFile": ""
+}
