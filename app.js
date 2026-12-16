@@ -4338,12 +4338,16 @@ function camYt() {
 }
 function camPauseHome(on) {
   var P = $("camPause"), A = $("camHome");
-  if (!on || !CAMPAUSE.bouveret) { if (P) P.hidden = true; return; }
+  var vu = false; try { vu = !!localStorage.getItem("nc-campz-vu"); } catch (e) {}
+  if (!on || !CAMPAUSE.bouveret || vu) { if (P) P.hidden = true; return; }
   if (!P && A) {
     var de = DE_; P = el("a", "card campz"); P.id = "camPause"; P.href = "#meteo";
     P.appendChild(el("b", 0, de ? "📷 Webcam Le Bouveret pausiert" : "📷 Webcam du Bouveret en pause"));
     P.appendChild(el("span", 0, camPauseTxt(de)));
     P.appendChild(el("span", "campz-go", de ? "Teilen Sie inzwischen ein Foto vom See ›" : "En attendant, partagez une photo du lac ›"));
+    var x = el("button", "campz-x", "✕"); x.type = "button"; x.setAttribute("aria-label", de ? "Schliessen" : "Fermer");
+    x.onclick = function (e) { e.preventDefault(); e.stopPropagation(); try { localStorage.setItem("nc-campz-vu", "1"); } catch (er) {} P.hidden = true; };
+    P.appendChild(x);
     A.parentNode.insertBefore(P, A.nextSibling);
   }
   if (P) P.hidden = false;
