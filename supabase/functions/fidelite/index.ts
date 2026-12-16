@@ -1,6 +1,7 @@
 // Nauticonnect – notifications pour garder les membres actifs (déc. 2026)
 //  • relance : un membre qui n'a pas ouvert l'appli depuis 3 jours reçoit un petit mot du marin (au plus une fois tous les 3 jours)
 //  • weekend : le vendredi à 17h, la météo du samedi et du dimanche sur le Léman
+//  • noel : le 24 décembre à 10h, un mot du marin pour les fêtes (une seule fois par an)
 // Fonction séparée de « notifier » pour ne jamais toucher aux SOS.
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -98,12 +99,31 @@ async function weekend(dry: boolean, force: boolean) {
   return { sent: await send(data || [], m) };
 }
 
+const NOEL = { title: "Joyeux Noël, moussaillon !", body: "Le marin et toute l'équipe Nauticonnect vous souhaitent de belles fêtes. Passez laisser un petit mot sur le Ponton !", url: "#salon", tag: "noel" };
+const NOEL_DE = { ...NOEL, title: "Frohe Weihnachten, Matrose!", body: "Der Seemann und das ganze Nauticonnect-Team wünschen Ihnen schöne Festtage. Hinterlassen Sie ein kleines Wort im Ponton!" };
+async function noel(dry: boolean) {
+  if (dry) return { message: NOEL, de: NOEL_DE };
+  if (!jourZ().endsWith("-12-24")) return { skip: "pas le 24 decembre" };
+  if (await recent("noel", 24 * 300)) return { skip: "deja envoye" };
+  await sb.from("notif_etat").upsert({ k: "noel", t: new Date().toISOString() });
+  const { data } = await sb.from("push_abos").select("endpoint,p256dh,auth,lang");
+  const vus = new Set<string>(); const abos = (data || []).filter((a: Abo) => !vus.has(a.endpoint) && vus.add(a.endpoint));
+  const fr = abos.filter((a: Abo) => a.lang !== "de"), de = abos.filter((a: Abo) => a.lang === "de");
+  let ok = 0; await secrets();
+  await Promise.all([...fr.map((a: Abo) => [a, NOEL] as const), ...de.map((a: Abo) => [a, NOEL_DE] as const)].map(async ([a, m]) => {
+    try { await webpush.sendNotification({ endpoint: a.endpoint, keys: { p256dh: a.p256dh, auth: a.auth } }, JSON.stringify(m), { TTL: 12 * 3600, urgency: "normal" }); ok++; }
+    catch (e) { const st = (e as { statusCode?: number }).statusCode; if (st === 404 || st === 410) await sb.from("push_abos").delete().eq("endpoint", a.endpoint); }
+  }));
+  return { sent: ok, cibles: abos.length };
+}
+
 Deno.serve(async (req) => {
   try {
     const s = await secrets();
     if (req.headers.get("x-nc-key") !== s.hook) return new Response("non", { status: 401 });
     const b = await req.json();
     if (b.type === "relance") return Response.json(await relance(!!b.dry));
+    if (b.type === "noel") return Response.json(await noel(!!b.dry));
     if (b.type === "weekend") return Response.json(await weekend(!!b.dry, !!b.force));
     return Response.json({ skip: 1 });
   } catch (e) { console.log(String(e)); return new Response(String(e), { status: 500 }); }
