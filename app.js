@@ -3132,9 +3132,10 @@ function renderWebcams() {
   });
   realMap($("wcMap"), function (m, LF) { CAMS.forEach(function (c, i) { rmPin(m, LF, c.la, c.lo, "rm-num" + (c.id === wcCur ? " on" : ""), String(i + 1), 24, function () { wcPick(c.id, true); }, c.n); }); });
   var L = $("wcList"); L.textContent = "";
-  CAMS.forEach(function (c, i) { var b = el("button", "item" + (c.id === wcCur ? " on" : "")), d = el("div"); b.appendChild(el("i", 0, i + 1)); d.appendChild(el("b", 0, c.n)); d.appendChild(el("span", "mu", c.k + " · " + c.s)); b.appendChild(d); b.onclick = function () { wcPick(c.id); window.scrollTo({ top: 0, behavior: "smooth" }); }; L.appendChild(b); });
+  CAMS.forEach(function (c, i) { var b = el("button", "item" + (c.id === wcCur ? " on" : "")), d = el("div"); b.appendChild(el("i", 0, i + 1)); d.appendChild(el("b", 0, c.n)); d.appendChild(el("span", "mu", CAMPAUSE[c.id] ? "En pause · à la demande du port" : c.k + " · " + c.s)); b.appendChild(d); b.onclick = function () { wcPick(c.id); window.scrollTo({ top: 0, behavior: "smooth" }); }; L.appendChild(b); });
   var c = CAMS.filter(function (x) { return x.id === wcCur; })[0] || CAMS[0], S = $("wcSel"); S.textContent = "";
   S.appendChild(el("b", 0, c.n)); S.lastChild.style.cssText = "font-size:18px;display:block"; S.appendChild(el("div", "mu", c.d)); S.appendChild(el("span", "pill", c.k + " · " + c.s));
+  if (CAMPAUSE[c.id]) { S.lastChild.textContent = "En pause"; S.appendChild(el("div", "campz-n", camPauseTxt(DE_))); return; }
   var a = el("a", "btn", "Voir la webcam"); a.href = c.u; a.target = "_blank"; a.rel = "noopener"; a.style.marginTop = "12px"; S.appendChild(a);
 }
 function wcPick(id, scroll) { wcCur = id; renderWebcams(); if (scroll) $("wcSel").scrollIntoView({ behavior: "smooth", block: "nearest" }); }
@@ -4326,12 +4327,29 @@ document.addEventListener("visibilitychange", function () { if (!document.hidden
    sinon l'image du direct YouTube de la webcam du port du Bouveret (rafraîchie toutes les 3 min).
    Si aucune image ne charge, la carte reste cachée. */
 var camTimer = null;
+/* 16 déc. 2026 : à la demande du port (vérification protection des données), la webcam du Bouveret n'est plus diffusée.
+   Pour la remettre : retirer "bouveret" de CAMPAUSE. */
+var CAMPAUSE = { bouveret: true };
+function camPauseTxt(de) { return de ? "Der Hafen Port-Valais überprüft derzeit seine Webcam (Datenschutz). Bis dahin zeigen wir sie auf seinen Wunsch nicht mehr. Sie kommt zurück, sobald es möglich ist." : "Le port de Port-Valais vérifie actuellement sa webcam (protection des données). En attendant, à sa demande, nous ne la diffusons plus. Elle reviendra dès que possible."; }
 function camYt() {
+  if (CAMPAUSE.bouveret) return null;
   var c = CAMS.filter(function (x) { return x.id === "bouveret"; })[0]; if (!c || !c.u) return null;
   var m = /(?:youtube\.com\/(?:live\/|watch\?v=|embed\/)|youtu\.be\/)([\w-]{11})/.exec(c.u); return m ? { id: m[1], c: c } : null;
 }
+function camPauseHome(on) {
+  var P = $("camPause"), A = $("camHome");
+  if (!on || !CAMPAUSE.bouveret) { if (P) P.hidden = true; return; }
+  if (!P && A) {
+    var de = DE_; P = el("a", "card campz"); P.id = "camPause"; P.href = "#meteo";
+    P.appendChild(el("b", 0, de ? "📷 Webcam Le Bouveret pausiert" : "📷 Webcam du Bouveret en pause"));
+    P.appendChild(el("span", 0, camPauseTxt(de)));
+    P.appendChild(el("span", "campz-go", de ? "Teilen Sie inzwischen ein Foto vom See ›" : "En attendant, partagez une photo du lac ›"));
+    A.parentNode.insertBefore(P, A.nextSibling);
+  }
+  if (P) P.hidden = false;
+}
 function renderCamHome() {
-  var A = $("camHome"), I = $("camIm"); if (!A) return;
+  var A = $("camHome"), I = $("camIm"); if (!A) return; camPauseHome(false);
   var lim = Date.now() - 48 * 36e5, de = DE_;
   var p = PH.filter(function (x) { return x.k && x.k.indexOf("meteo-") === 0 && pub(x) && ts(x.t) > lim; }).sort(function (a, b) { return ts(b.t) - ts(a.t); })[0];
   var src = "", yt = null;
@@ -4343,7 +4361,7 @@ function renderCamHome() {
     $("camS").textContent = (de ? "Foto von " : "Photo de ") + String(nameOf(p.auteur)).split(" · ")[0] + " · " + ago(p.t);
     A.href = "#meteo"; $("camGo").textContent = de ? "Alle Fotos vom See ›" : "Voir les photos du lac ›";
   } else {
-    yt = camYt(); if (!yt) { A.hidden = true; return; }
+    yt = camYt(); if (!yt) { A.hidden = true; camPauseHome(true); return; }
     src = "https://i.ytimg.com/vi/" + yt.id + "/maxresdefault_live.jpg?t=" + Math.floor(Date.now() / 18e4);
     $("camLive").classList.remove("ph");
     $("camT").textContent = "Le Bouveret · Port-Valais";

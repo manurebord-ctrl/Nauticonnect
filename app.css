@@ -1973,3 +1973,5 @@ html.simple .simple-more{display:flex;flex-direction:column;gap:2px;width:100%;t
 .camv-x{position:absolute;right:0;top:0;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:18px}
 .camv-f{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000}
 .camv-n{color:#fff;opacity:.7;font-size:13px;margin:10px 0 0}.camv-a{color:#7cc4f0;font-weight:700;margin-top:12px;text-decoration:none}
+.campz{display:block;text-decoration:none;color:var(--tx);border-left:4px solid #f2c230}.campz b{display:block;font-size:16px;margin-bottom:4px}.campz span{display:block;font-size:14px;line-height:1.4}.campz .campz-go{margin-top:8px;font-weight:700;color:var(--ac,#0b6e99)}
+.campz-n{margin-top:12px;padding:12px;border-radius:12px;background:#fff6d6;border-left:4px solid #f2c230;font-size:14px;line-height:1.4;color:#10263a}
