@@ -2065,6 +2065,7 @@
     "Maintenant": "Jetzt",
     "moins d'une minute": "weniger als einer Minute",
     "Voir la webcam": "Webcam ansehen",
+    "Voir sur YouTube": "Auf YouTube ansehen",
     "ce port": "diesem Hafen",
     "Ponton du restaurant": "Steg des Restaurants",
     "Au port": "Im Hafen",

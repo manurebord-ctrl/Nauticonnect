@@ -334,6 +334,14 @@ var CAMS = [];
 function renderCams() {
   loading(); sb.from("webcams").select("*").order("ordre").then(function (r) {
     CAMS = r.data || []; var M = screen();
+    /* 17 déc. 2026 : la webcam du Bouveret reste en lien dans Webcams ; en grand sur l'accueil seulement quand le port donne son accord */
+    var ca = el("div", "card"), cl = el("label"), cx = el("input"); cx.type = "checkbox"; cx.style.width = "auto"; cl.style.cssText = "display:flex;gap:8px;align-items:center;font-weight:600";
+    cl.appendChild(cx); cl.appendChild(el("span", 0, "Webcam du Bouveret en grand sur l'accueil")); ca.appendChild(cl);
+    var cm = el("div", "mu", "Chargement…"); ca.appendChild(cm); M.appendChild(ca);
+    function camTx() { cm.textContent = cx.checked ? "Affichée sur l'accueil (vidéo en direct)." : "Pas sur l'accueil : seulement un lien vers YouTube dans la rubrique Webcams. À cocher quand le port de Port-Valais donne son accord."; }
+    reglLoad().then(function () { cx.checked = REGL.cam_accueil === "1"; camTx(); });
+    cx.onchange = function () { var v = cx.checked; if (v && !confirm("Remettre la webcam du Bouveret en grand sur l'accueil ? À faire seulement avec l'accord du port.")) { cx.checked = false; return; }
+      reglPut("cam_accueil", v ? "1" : "0").then(function (q) { if (q.error) { cx.checked = !v; toast("Enregistrement impossible"); } else toast(v ? "Webcam remise sur l'accueil" : "Webcam retirée de l'accueil"); camTx(); }); };
     M.appendChild(el("p", "mu", "Les webcams de la rubrique Webcams, dans l'ordre d'affichage. Un lien ne marche plus ? Corrigez-le ou masquez la webcam."));
     M.appendChild(btn("+ Nouvelle webcam", "", function () { editCam(null); }));
     CAMS.forEach(function (x, i) { var c = el("div", "card it"), t = el("div", "tx"); t.appendChild(el("b", 0, (i + 1) + ". " + x.nom)); t.appendChild(el("span", "mu", x.source + " · " + x.genre)); c.appendChild(t);
