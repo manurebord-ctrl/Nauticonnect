@@ -3115,7 +3115,6 @@ var CAMS = [
   { id: "cully", n: "Bourg-en-Lavaux (Cully)", d: "Vue plein sud sur le lac depuis Lavaux.", la: 46.488, lo: 6.732, u: "https://windy.com/webcams/1252954428", s: "Windy", k: "Vue directe" },
   { id: "vevey", n: "Vevey & La Tour-de-Peilz", d: "Panoramas 360° de Vevey, Chexbres et La Tour-de-Peilz.", la: 46.461, lo: 6.842, u: "https://www.windfinder.com/webcams/vevey", s: "Windfinder", k: "Page de webcams" },
   { id: "montreux", n: "Montreux", d: "Panoramas 360° de Montreux et des Rochers-de-Naye.", la: 46.432, lo: 6.910, u: "https://www.windfinder.com/webcams/montreux", s: "Windfinder", k: "Page de webcams" },
-  { id: "bouveret", n: "Le Bouveret – Port-Valais", d: "Vidéo en direct du port de Port-Valais, au Bouveret.", la: 46.386, lo: 6.854, u: "https://www.youtube.com/live/Du8kmgjsOew", s: "YouTube · Port-Valais", k: "Vidéo en direct" },
   { id: "thonon", n: "Thonon – Port de Rives", d: "Vue sur le port de Rives. Webcams d'Évian à proximité sur la même page.", la: 46.377, lo: 6.478, u: "https://www.windy.com/webcams/1759008664", s: "Windy", k: "Vue directe" },
   { id: "sciez", n: "Sciez & Excenevex", d: "Webcams autour de Sciez, dont la plage d'Excenevex.", la: 46.347, lo: 6.358, u: "https://www.windfinder.com/webcams/sciez", s: "Windfinder", k: "Page de webcams" }];
 /* déc. 2026 : les webcams viennent de la base (Nauti Gestion) ; la liste ci-dessus sert de secours */
@@ -4329,10 +4328,10 @@ document.addEventListener("visibilitychange", function () { if (!document.hidden
    Si aucune image ne charge, la carte reste cachée. */
 var camTimer = null;
 /* 16 déc. 2026 : à la demande du port (vérification protection des données), la webcam du Bouveret n'est plus diffusée en grand sur l'accueil.
-   17 déc. 2026 : elle reste accessible dans la rubrique Webcams, par un simple lien vers le direct YouTube du port (pas intégrée dans l'appli).
+   17 déc. 2026 : retirée aussi de la rubrique Webcams (webcam masquée dans Nauti Gestion) en attendant la réponse du port.
    Pour la remettre sur l'accueil : Nauti Gestion › Webcams › « Webcam du Bouveret sur l'accueil » (réglage cam_accueil = "1"). */
 function camAccueil() { return !!(REG && REG.cam_accueil === "1"); }
-function camPauseTxt(de) { return de ? "Die Webcam von Le Bouveret wird vorübergehend nicht mehr auf der Startseite gezeigt, während der Hafen Port-Valais sie überprüft (Datenschutz). Sie finden sie weiterhin unter Webcams." : "La webcam du Bouveret n'est plus affichée sur l'accueil pendant que le port de Port-Valais la vérifie (protection des données). Vous la retrouvez dans la rubrique Webcams."; }
+function camPauseTxt(de) { return de ? "Der Hafen Port-Valais überprüft derzeit seine Webcam (Datenschutz). Bis dahin zeigen wir sie auf seinen Wunsch nicht mehr. Sie kommt zurück, sobald es möglich ist." : "Le port de Port-Valais vérifie actuellement sa webcam (protection des données). En attendant, à sa demande, nous ne la diffusons plus. Elle reviendra dès que possible."; }
 function camYt() {
   if (!camAccueil()) return null;
   var c = CAMS.filter(function (x) { return x.id === "bouveret"; })[0]; if (!c || !c.u) return null;
