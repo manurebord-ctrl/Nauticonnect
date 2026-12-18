@@ -1319,11 +1319,11 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   function swGo() { if (swReloading) return; swReloading = true; location.reload(); }
   navigator.serviceWorker.addEventListener("controllerchange", function () {
     if (!swHad) { swHad = true; return; } /* première installation : rien à recharger */
-    if (document.hidden || !swBusy()) return swGo();
-    swPending = true; toast("Nouvelle version prête : elle s'installera dès que vous quittez la saisie");
+    if (document.hidden) return swGo();
+    /* appli à l'écran : on ne recharge pas sous les yeux du membre ; la nouvelle version s'applique quand il quitte l'appli (18 déc. 2026) */
+    swPending = true;
   });
   document.addEventListener("visibilitychange", function () { if (swPending && document.hidden) swGo(); });
-  document.addEventListener("focusout", function () { if (swPending) setTimeout(function () { if (!swBusy()) swGo(); }, 1500); });
 }
 
 /* retour dans l'appli après une pause (ex. laissée ouverte toute la nuit) : on remet TOUT à jour, météo comprise */
