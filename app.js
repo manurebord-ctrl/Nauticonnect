@@ -245,6 +245,8 @@ var WHYV = {
   prix: "Les prix du lac (hivernage, chantiers, places) sont partagés entre membres. Créez votre compte gratuit pour les voir et comparer."
 };
 function cur() { var h = location.hash.slice(1); if (h.indexOf("suivi=") === 0) { SVCODE = decodeURIComponent(h.slice(6)).toUpperCase(); return "suivi"; } return VIEWS.indexOf(h) < 0 ? "accueil" : h; }
+var authReady = false;
+function authDone() { if (authReady) return; authReady = true; try { route(); } catch (e) { showErr(e); } }
 function goAuth(ret, why) { try { sessionStorage.setItem("nc-ret", ret || cur()); sessionStorage.setItem("nc-why", why || ""); } catch (e) {} location.hash = "compte"; }
 /* Consulter = libre. Participer (publier, voter, aider, notifications) = compte gratuit */
 function memberOk(msgEl, why) {
@@ -290,6 +292,8 @@ function route() {
   if (rh.indexOf("alerte=") === 0) { ALGO = { id: rh.slice(7).replace(/[^0-9]/g, ""), t: Date.now() }; try { history.replaceState(null, "", "#panne"); } catch (e) { location.hash = "panne"; return; } }
   var h = cur(); if (h !== lastView) { prevView = lastView; lastView = h; if (SEL) selEnd(true); if (typeof RM === "object") for (var rk in RM) if (RM[rk]) RM[rk]._ncFit = 0; } /* cartes : retour sur le Léman entier à chaque ouverture de rubrique */
   if (h !== "compte" && prevView === "compte") { try { sessionStorage.removeItem("nc-why"); } catch (e) {} }
+  /* au démarrage, la connexion enregistrée n'est pas encore relue : on attend avant de décider (sinon l'écran de connexion clignote, 18 déc. 2026) */
+  if (NEEDS_AUTH[h] && !real() && sb && !authReady) { VIEWS.forEach(function (v) { var e = $("v-" + v); if (e) e.hidden = true; }); return; }
   if (NEEDS_AUTH[h] && !real() && sb) { goAuth(h, WHYV[h]); return; }
   if (h === "admin" && !realAdmin && sb) { if (uid) { location.hash = "profil"; return; } }
   if (h === "ponton" && !chSt() && typeof waTab !== "undefined" && waTab !== "salon" && !openWith) chPushTab(waTab);
@@ -4407,7 +4411,8 @@ if (!configured || !sb) {
 /* la connexion passe AVANT l'affichage : une erreur d'affichage ne doit jamais empêcher de se connecter */
 if (sb) {
   sb.auth.onAuthStateChange(function (ev, s) { if (ev === "INITIAL_SESSION") return; if (ev === "TOKEN_REFRESHED") { session = s; return; } try { onSession(s, ev); } catch (e) { showErr(e); } });
-  sb.auth.getSession().then(function (r) { var rec = NC_RECOV && r.data.session; NC_RECOV = false; try { onSession(r.data.session, rec ? "PASSWORD_RECOVERY" : "INITIAL"); } catch (e) { showErr(e); } if (rec) setTimeout(function () { location.hash = "compte"; setAuthMode("reset"); var m = $("auMsg"); if (m) { m.className = "okm"; m.textContent = "Choisissez votre nouveau mot de passe, puis validez."; } }, 400); if (!r.data.session) { subscribeAll(); loadAll(); } });
+  setTimeout(authDone, 8000); /* réseau très lent : on n'attend pas plus de 8 s */
+  sb.auth.getSession().then(function (r) { var rec = NC_RECOV && r.data.session; NC_RECOV = false; try { onSession(r.data.session, rec ? "PASSWORD_RECOVERY" : "INITIAL"); } catch (e) { showErr(e); } authDone(); if (rec) setTimeout(function () { location.hash = "compte"; setAuthMode("reset"); var m = $("auMsg"); if (m) { m.className = "okm"; m.textContent = "Choisissez votre nouveau mot de passe, puis validez."; } }, 400); if (!r.data.session) { subscribeAll(); loadAll(); } });
 }
 try { route(); } catch (e) { showErr(e); }
 
