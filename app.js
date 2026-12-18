@@ -7228,7 +7228,7 @@ function demainBlock() {
   var now = new Date(), auj = ymd(now), dem = ymd(new Date(now.getTime() + 864e5)), quand = v.d === auj ? 0 : v.d === dem ? 1 : -1;
   if (quand < 0) return null;
   var c = el("div", "wa-pin dm-lac"), hd = el("button", "wa-pin-h"); hd.type = "button";
-  hd.appendChild(el("span", "wa-pin-ic dm-ic", v.ic || "⛅"));
+  var mic = el("span", "wa-pin-ic dm-ic"), mim = el("img"); mim.src = "marin-face-300.png"; mim.alt = ""; mic.appendChild(mim); hd.appendChild(mic); /* la tête du marin, pas d'emoji */
   var tt = el("span", "wa-pin-t"); tt.appendChild(el("b", 0, de ? (quand ? "Morgen auf dem See" : "Heute auf dem See") : (quand ? "Demain sur le lac" : "Aujourd'hui sur le lac")));
   tt.appendChild(el("small", 0, "NautiMétéo · " + (de ? "Daten " : "données ") + (v.src || "Open-Meteo"))); hd.appendChild(tt);
   hd.appendChild(el("span", "wa-pin-tg", de ? "Details ›" : "Détails ›")); hd.onclick = function () { location.hash = "meteo"; }; c.appendChild(hd);
