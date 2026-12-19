@@ -18,11 +18,14 @@ Deno.serve(async (req) => {
     const ev = await nb(sb.from("evenements").select("id", { count: "exact", head: true }).eq("statut", "attente"));
     const sg = await nb(sb.from("signalements").select("id", { count: "exact", head: true }).is("traite", null));
     const ph = await nb(sb.from("photos").select("id", { count: "exact", head: true }).neq("statut", "publie"));
+    // avis de la boîte à idées sans statut (déc. 2026)
+    const av = await nb(sb.from("avis").select("id", { count: "exact", head: true }).or("statut.is.null,statut.eq."));
     const L: string[] = [];
     if (ev) L.push(ev + (ev > 1 ? " événements" : " événement"));
     if (sg) L.push(sg + (sg > 1 ? " signalements" : " signalement"));
     if (ph) L.push(ph + (ph > 1 ? " photos" : " photo"));
-    const total = ev + sg + ph, resume = L.join(", ");
+    if (av) L.push(av + (av > 1 ? " avis de membres" : " avis de membre"));
+    const total = ev + sg + ph + av, resume = L.join(", ");
     // rien à traiter : on n'envoie rien (un push sans notification affichée est mal vu par Chrome) ; Nauti Gestion retire sa notification à l'ouverture
     const msg = { gp: 1, title: "À traiter dans Nauti Gestion", body: resume };
     const { data: abos } = await sb.from("gestion_abos").select("endpoint,p256dh,auth,dernier");

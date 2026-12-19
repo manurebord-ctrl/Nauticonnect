@@ -2680,7 +2680,7 @@ function mwBlock(p) {
 }
 /* ports avec station de carburant pour bateaux (sources : bateau-geneve.ch, ports-du-leman.ch, sites des ports) */
 var FUEL = { gen: "Essence et diesel (La Nautique, à côté de Port-Noir)", ver: "Essence", nyo: "Essence et diesel (prépaiement)", rol: "Essence",
-  mor: "Essence et diesel (port de la Baie de l'Église)", ssu: "Essence (port des Pierrettes)", ouc: "Essence et diesel", cul: "Essence (port de Moratel)",
+  mor: "Essence et diesel (port de la Baie de l'Église)", ssu: "Essence (port des Pierrettes)", ouc: "Sans plomb 95, sans plomb 98 et diesel", cul: "Essence (port de Moratel)",
   vev: "Essence (port de la Pichette Est, Corseaux)", bou: "Essence et diesel", evi: "Sans plomb 98 et gasoil, 24 h/24 par carte", tho: "Essence et diesel" };
 /* recherche des ports : autres noms, quartiers, communes voisines + position pour « Près de moi » */
 var PALIAS = { gen: "port-noir eaux-vives cologny geneve", her: "hermance", ver: "choiseul versoix", cop: "coppet", nyo: "nyon", rol: "rolle",

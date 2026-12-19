@@ -139,6 +139,10 @@ function renderHome() {
   TILES.forEach(function (g) { M.appendChild(el("div", "sec", g[0])); var G = el("div", "grid"); g[1].forEach(function (t) {
     var b = el("button", "tile " + t[2]); b.type = "button"; b.innerHTML = '<span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICO[t[0]] + '</svg></span>'; b.appendChild(el("span", "tt", t[1]));
     if (NB[t[0]]) b.appendChild(el("span", "nb", String(NB[t[0]]))); b.onclick = function () { go(t[0]); }; G.appendChild(b); }); M.appendChild(G); });
+  /* déc. 2026 : avis de la boîte à idées pas encore traités (statut à donner dans Nauticonnect › Boîte à idées) */
+  if (NB.avis) { var ac = el("a", "card"); ac.href = "./#avis"; ac.style.cssText = "display:block;margin-top:18px;text-decoration:none;color:inherit;border:2px solid #E2554A";
+    ac.appendChild(el("b", 0, NB.avis + (NB.avis > 1 ? " avis de membres à traiter" : " avis de membre à traiter")));
+    ac.appendChild(el("p", "mu", "Ouvrez la boîte à idées de Nauticonnect et donnez-leur un statut (Prévu, En cours, Fait, Pas retenu) : la pastille s'éteint et le membre voit votre réponse.")); M.appendChild(ac); }
   if (gpOk() && Notification.permission !== "granted") {
     var gc = el("div", "card"); gc.style.marginTop = "18px"; gc.appendChild(el("b", 0, "Pastille sur l'icône"));
     gc.appendChild(el("p", "mu", Notification.permission === "denied" ? "Les notifications de Nauti Gestion sont bloquées. Autorisez-les dans les réglages du téléphone (Applis › Nauti Gestion › Notifications) pour voir la pastille." : "Autorisez les notifications pour voir une pastille sur l'icône de Nauti Gestion quand quelque chose vous attend. Une seule notification, silencieuse."));
@@ -160,7 +164,7 @@ function gpReg() {
 }
 function gpSync(n) {
   if (!gpOk() || Notification.permission !== "granted" || !ME) return;
-  var L = []; if (n.events) L.push(n.events + (n.events > 1 ? " événements" : " événement")); if (n.sig) L.push(n.sig + (n.sig > 1 ? " signalements" : " signalement")); if (n.photos) L.push(n.photos + (n.photos > 1 ? " photos" : " photo"));
+  var L = []; if (n.events) L.push(n.events + (n.events > 1 ? " événements" : " événement")); if (n.sig) L.push(n.sig + (n.sig > 1 ? " signalements" : " signalement")); if (n.photos) L.push(n.photos + (n.photos > 1 ? " photos" : " photo")); if (n.avis) L.push(n.avis + (n.avis > 1 ? " avis de membres" : " avis de membre"));
   var resume = L.join(", ");
   gpReg().then(function (r) {
     r.getNotifications({ tag: "gestion" }).then(function (ns) {
@@ -177,8 +181,8 @@ window.addEventListener("popstate", function () { var t = location.hash.slice(1)
 $("back").onclick = function () { if (history.state && history.state.t && history.state.t !== "accueil") history.back(); else go("accueil"); };
 /* pastilles : ce qui attend une action */
 function badges() {
-  Promise.all([sb.from("evenements").select("id").eq("statut", "attente"), sb.from("signalements").select("id").is("traite", null), sb.from("photos").select("id").neq("statut", "publie")]).then(function (r) {
-    var n = { events: (r[0].data || []).length, sig: (r[1].data || []).length, photos: (r[2].data || []).length }, ch = JSON.stringify(n) !== JSON.stringify(NB); NB = n; if (ch && TAB === "accueil") renderHome(); try { gpSync(n); } catch (e) {} });
+  Promise.all([sb.from("evenements").select("id").eq("statut", "attente"), sb.from("signalements").select("id").is("traite", null), sb.from("photos").select("id").neq("statut", "publie"), sb.from("avis").select("id").or("statut.is.null,statut.eq.")]).then(function (r) {
+    var n = { events: (r[0].data || []).length, sig: (r[1].data || []).length, photos: (r[2].data || []).length, avis: (r[3].data || []).length }, ch = JSON.stringify(n) !== JSON.stringify(NB); NB = n; if (ch && TAB === "accueil") renderHome(); try { gpSync(n); } catch (e) {} });
 }
 function render() { if (sb && ME) badges(); $("back").hidden = TAB === "accueil"; $("logo").hidden = TAB !== "accueil"; $("htitle").textContent = TAB === "accueil" ? "Nauti Gestion" : NAMES[TAB] || "Nauti Gestion"; var f = { accueil: renderHome, escales: renderEscales, membres: renderMembres, events: renderEvents, sig: renderSig, cams: renderCams, prix: renderPrix, photos: renderPhotos, annonce: renderAnnonce, banniere: renderBanniere, bienvenue: renderBienvenue, exo: renderExo, stats: renderStats, comptes: renderComptes, partenaires: renderPartenaires, sauvegarde: renderSauvegarde, vider: renderVider }[TAB] || renderBientot; f(); window.scrollTo(0, 0); }
 
