@@ -541,6 +541,7 @@ $("auOtpGo").onclick = function () {
   }, 600);
 })();
 function onSession(s, ev) {
+  try { wxAlLoad(); } catch (e) {}
   var was = uid; session = s; uid = s ? s.user.id : null; guest = !!(s && s.user && s.user.is_anonymous);
   if (ev === "PASSWORD_RECOVERY") { NC_RECOV = false; location.hash = "compte"; setAuthMode("reset"); }
   if (uid !== was) {
@@ -4397,7 +4398,7 @@ function renderAll() {
   renderHome(); renderFeed(); renderHomeSorties(); renderVd(); try { renderCamHome(); } catch (e) {}
   var v = cur();
   if (v === "panne") renderPanne(); else if (v === "ponton") renderPonton();
-  else if (v === "avis") renderAvis(); else if (v === "ports") renderPorts(); else if (v === "meteo") { moDraw(); try { mzAuto(); } catch (e) {} renderMeteoFeed(); renderPhotoMod(); loadWind(); wxRender(); loadLac(); renderLac(); fcLoad(); renderVpMeteo(); }
+  else if (v === "avis") renderAvis(); else if (v === "ports") renderPorts(); else if (v === "meteo") { moDraw(); try { mzAuto(); } catch (e) {} renderMeteoFeed(); renderPhotoMod(); loadWind(); wxRender(); loadLac(); renderLac(); fcLoad(); renderVpMeteo(); wxAlVu(); }
   else if (v === "profil") { notifUI(); renderMyBadges(); }
   else if (v === "admin") { admGrid(); $("stBox").hidden = !isAdmin; $("chBox").hidden = !isAdmin; $("bkBox").hidden = !isAdmin; $("modBox").hidden = !isAdmin; $("mbBox").hidden = !isAdmin; $("exoBox").hidden = !isAdmin; if (isAdmin) exoLoad(); drawPfQueue(); renderEvAdmin(); pdLoad(); }
   else if (v === "sorties") renderSorties(); else if (v === "carnet") renderCarnet(); else if (v === "aide") renderAide();
@@ -7266,3 +7267,30 @@ function demainBlock() {
     document.body.appendChild(o); setTimeout(function () { window.addEventListener("hashchange", fermer); }, 0);
   });
 })();
+
+/* déc. 2026 : alertes météo visibles dans l'appli (vaudaire, coup de vent, baromètre, vent au-dessus de mon seuil).
+   Gardées 24 h par le serveur (table alertes_meteo) ; on montre celles des 12 dernières heures :
+   ligne encadrée sous le bandeau météo de l'accueil, chiffre rouge sur Météo tant qu'on ne les a pas vues, liste en haut de Météo. */
+var WXAL = [];
+function wxAlTitre(a) { return String(a.titre || "").replace(/ vers \d+h00$/, ""); }
+function wxAlLoad() {
+  if (!sb) return;
+  sb.from("alertes_meteo").select("k,titre,corps,t").gte("t", new Date(Date.now() - 12 * 36e5).toISOString()).order("t", { ascending: false }).limit(30).then(function (r) {
+    var vu = {}; WXAL = (r.data || []).filter(function (a) { if (vu[a.k]) return false; vu[a.k] = 1; return true; }); wxAlShow();
+  }, function () {});
+}
+function wxAlShow() {
+  var de = DE_, h = $("wxAlHome"), n = 0, vu = +ls("nc-wxal-vu") || 0;
+  WXAL.forEach(function (a) { if (ts(a.t) > vu) n++; });
+  if (h) { h.hidden = !WXAL.length; $("wxAlHomeK").textContent = de ? (WXAL.length > 1 ? "Aktive Wetterwarnungen" : "Aktive Wetterwarnung") : (WXAL.length > 1 ? "Alertes météo en cours" : "Alerte météo en cours"); $("wxAlHomeT").textContent = WXAL.map(wxAlTitre).join(" · "); }
+  var d = $("wxNav"); if (d) { d.hidden = !n; d.textContent = n || ""; }
+  var L = $("wxAlList"); if (!L) return;
+  L.innerHTML = ""; L.hidden = !WXAL.length; if (!WXAL.length) return;
+  L.appendChild(el("h2", 0, de ? "Aktive Warnungen" : "Alertes en cours"));
+  WXAL.forEach(function (a) { var c = el("div", "wxal-it"); c.appendChild(el("b", 0, a.titre)); if (a.corps) c.appendChild(el("span", 0, a.corps)); c.appendChild(el("small", 0, ago(a.t))); L.appendChild(c); });
+  L.appendChild(el("p", "wxal-n", de ? "Prognose Nauticonnect. Massgebend sind die offiziellen Sturmwarnleuchten." : "Prévision Nauticonnect. Les feux d'avis de tempête officiels font foi."));
+}
+function wxAlVu() { ls("nc-wxal-vu", String(Date.now())); wxAlShow(); }
+wxAlLoad();
+document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") wxAlLoad(); });
+setInterval(function () { if (document.visibilityState === "visible") wxAlLoad(); }, 10 * 60000);

@@ -1976,3 +1976,12 @@ html.simple .simple-more{display:flex;flex-direction:column;gap:2px;width:100%;t
 .campz{position:relative;padding-right:44px!important;display:block;text-decoration:none;color:var(--tx);border-left:4px solid #f2c230}.campz b{display:block;font-size:16px;margin-bottom:4px}.campz span{display:block;font-size:14px;line-height:1.4}.campz .campz-go{margin-top:8px;font-weight:700;color:var(--ac,#0b6e99)}
 .campz-n{margin-top:12px;padding:12px;border-radius:12px;background:#fff6d6;border-left:4px solid #f2c230;font-size:14px;line-height:1.4;color:#10263a}
 .campz-x{position:absolute;top:6px;right:6px;width:40px;height:40px;border:0;background:none;font-size:18px;color:var(--mu,#5b6b78);cursor:pointer;border-radius:50%}
+
+/* déc. 2026 : alertes météo en cours (accueil + Météo) */
+.wxal{display:flex;align-items:center;gap:10px;margin:8px 16px 0;padding:12px 14px;border-radius:16px;background:#FDECEA;color:#6E1A12;border:2px solid #E2554A;text-decoration:none}
+.wxal .wxal-tx{flex:1;min-width:0}.wxal b{display:block;font-size:15px}.wxal small{display:block;font-size:13px;margin-top:2px}.wxal .arr{font-size:22px}
+.wxal-l{margin:10px 0 4px}.wxal-l h2{margin-top:0}
+.wxal-it{padding:12px 14px;margin:8px 0;border-radius:14px;background:#FDECEA;color:#6E1A12;border:2px solid #E2554A}
+.wxal-it b{display:block;font-size:15px}.wxal-it span{display:block;font-size:14px;margin-top:4px}.wxal-it small{display:block;font-size:12px;opacity:.8;margin-top:4px}
+.wxal-n{font-size:12px;color:var(--mu);margin:6px 2px 0}
+@media (prefers-color-scheme:dark){.wxal,.wxal-it{background:#4A1A16;color:#FFE3DF;border-color:#E2554A}}

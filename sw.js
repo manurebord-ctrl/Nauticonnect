@@ -1,5 +1,5 @@
 /* Nauticonnect – service worker : l'appli s'ouvre même avec peu de réseau */
-const CACHE = "nauticonnect-v438";
+const CACHE = "nauticonnect-v439";
 const SHELL = ["./", "index.html", "app.css", "app.js", "config.js", "manifest.webmanifest", "confidentialite.html", "securite-enfants.html", "loc.html", "fond-aube.svg?v=2", "fond-jour.svg?v=2", "fond-accueil.svg?v=2", "fond-nuit.svg?v=2", "fond-accueil.svg", "filigrane-marin.png", "i18n.js", "noel.js",
   "icon-192.png", "icon-512.png", "maskable-512.png", "apple-180.png", "favicon-64.png", "sc-sos.png", "sc-meteo.png", "sc-chat.png", "sc-ports.png", "corne-de-brume.mp3"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
@@ -47,8 +47,8 @@ self.addEventListener("notificationclick", e => {
     : tg === "relance" && (e.notification.data && e.notification.data.url) === "#ponton" ? "#salon"
     : (e.notification.data && e.notification.data.url || "#");
   /* déc. 2026 : les notifications d'information (bulletin du matin, alertes vent, vaudaire, astuces…) s'ouvrent avec une fenêtre qui reprend leur texte */
-  const info = tg === "vm" || pre("vp-") || tg === "vaudaire" || tg === "coupdevent" || tg === "pression" || tg === "astuce" || pre("saison-");
-  const meteo = info && (tg === "vm" || pre("vp-") || tg === "vaudaire" || tg === "coupdevent" || tg === "pression" || (e.notification.data && e.notification.data.url) === "#meteo");
+  const info = tg === "meteo" || tg === "vm" || pre("vp-") || tg === "vaudaire" || tg === "coupdevent" || tg === "pression" || tg === "astuce" || pre("saison-");
+  const meteo = info && (tg === "meteo" || tg === "vm" || pre("vp-") || tg === "vaudaire" || tg === "coupdevent" || tg === "pression" || (e.notification.data && e.notification.data.url) === "#meteo");
   const hh = meteo ? "#meteo" : h;
   const q = info ? "?nf=" + encodeURIComponent(JSON.stringify({ t: e.notification.title || "", b: e.notification.body || "", m: meteo ? 1 : 0 })) : "";
   const url = new URL("./" + q + hh, self.registration.scope).href;

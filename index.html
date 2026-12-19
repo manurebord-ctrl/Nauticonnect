@@ -22,7 +22,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;600;700&family=IBM+Plex+Mono:wght@500&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=246">
+<link rel="stylesheet" href="app.css?v=247">
 <script>/* ciel de l'écran d'accueil selon l'heure réelle et la saison (déc. 2026) */ window.ncSky = function () {   var d = new Date(), m = d.getMonth(), h = d.getHours() + d.getMinutes() / 60;   var LEV = [8.1, 7.6, 6.9, 6.9, 6.1, 5.7, 5.9, 6.5, 7.2, 7.9, 7.4, 8.1], COU = [17.1, 17.8, 18.5, 20.2, 20.9, 21.5, 21.4, 20.8, 19.8, 18.8, 17.0, 16.8];   var f = h < LEV[m] - 1 || h >= COU[m] + 0.75 ? "nuit" : h < LEV[m] + 1.5 ? "aube" : h < COU[m] - 1 ? "jour" : "accueil";   return "fond-" + f + ".svg?v=2"; }; </script>
 </head>
 <body>
@@ -63,6 +63,7 @@
 <div id="sdHome" hidden></div>
 
 <a class="cond" id="condHome" href="#meteo" hidden><svg class="cond-map" id="condMap" viewBox="30 30 380 225" aria-hidden="true"></svg><span class="cond-w" id="condW"></span><span class="cond-tx"><b id="condT"></b><small id="condS"></small><small class="cond-x" id="condX"></small></span><span class="cond-wt" id="condWt" hidden><b id="condWtV"></b><small>eau</small></span><span class="arr" aria-hidden="true">›</span></a>
+<a class="wxal" id="wxAlHome" href="#meteo" hidden><span class="wxal-tx"><b id="wxAlHomeK">Alertes météo en cours</b><small id="wxAlHomeT"></small></span><span class="arr" aria-hidden="true">›</span></a>
 <a class="camh" id="camHome" href="#webcams" hidden><span class="camh-im" id="camIm"><span class="camh-live" id="camLive"><i></i><span id="camLiveT">EN DIRECT</span></span><span class="camh-play" id="camPlay" hidden aria-label="Voir la vidéo en direct"></span><span class="camh-tx"><b id="camT"></b><small id="camS"></small></span></span><span class="camh-go" id="camGo">Voir toutes les webcams ›</span></a>
 <div class="card nwcard" id="nwHome" hidden><span class="nw-k">Nouveau</span><b id="nwT"></b><span id="nwS"></span><strong id="nwB" hidden></strong><div class="nw-row"><a class="btn sm" id="nwGo" href="#">Découvrir</a><button class="nw-x" id="nwX" aria-label="Fermer">✕</button></div></div>
 <div id="favHome" hidden><h2 class="sec">Mes raccourcis</h2><div class="grid g3" id="favGrid"></div></div>
@@ -413,6 +414,7 @@
 <div id="wxMain">
 <h1 class="ph1">Météo Léman</h1>
 <p class="lead">L'état du lac et les alertes en un coup d'œil, tout le reste dans les carrés.</p>
+<div class="wxal-l" id="wxAlList" hidden></div>
 <h2>Le lac en ce moment</h2>
 <div id="lacBox"><div class="sk-box"><span class="sk sk-l0"></span><span class="sk sk-l1"></span><span class="sk sk-l2"></span></div></div>
 <h2>Alertes vent</h2>
@@ -853,7 +855,7 @@
 <a data-v="accueil" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Accueil</a>
 <a data-v="ponton" href="#ponton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Chat<span class="dot" id="unreadNav" hidden></span></a>
 <a data-v="panne" href="#panne" class="navsos"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.8"/><path d="M5.6 5.6l3.7 3.7M14.7 14.7l3.7 3.7M18.4 5.6l-3.7 3.7M9.3 14.7l-3.7 3.7"/></svg></span>SOS</a>
-<a data-v="meteo" href="#meteo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h16a3 3 0 1 1-3 3"/><path d="M3 16h8"/></svg>Météo</a>
+<a data-v="meteo" href="#meteo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h16a3 3 0 1 1-3 3"/><path d="M3 16h8"/></svg>Météo<span class="dot" id="wxNav" hidden></span></a>
 <a data-v="profil" href="#profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>Profil</a>
 </nav>
 
@@ -861,7 +863,7 @@
 <script src="config.js?v=40"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.78.0"></script>
 <script>if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.78.0/dist/umd/supabase.js"><\/script>')</script>
-<script src="app.js?v=350"></script>
+<script src="app.js?v=351"></script>
 <script src="noel.js?v=3"></script>
 </body>
 </html>
