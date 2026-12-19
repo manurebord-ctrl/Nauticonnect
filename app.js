@@ -7271,7 +7271,7 @@ function demainBlock() {
 /* déc. 2026 : alertes météo visibles dans l'appli (vaudaire, coup de vent, baromètre, vent au-dessus de mon seuil).
    Gardées 24 h par le serveur (table alertes_meteo) ; on montre celles des 12 dernières heures :
    ligne encadrée sous le bandeau météo de l'accueil, chiffre rouge sur Météo tant qu'on ne les a pas vues, liste en haut de Météo. */
-var WXAL = [];
+var WXAL = WXAL || []; /* peut déjà être rempli : la page Météo peut s'afficher avant la fin du chargement de ce fichier */
 function wxAlTitre(a) { return String(a.titre || "").replace(/ vers \d+h00$/, ""); }
 function wxAlLoad() {
   if (!sb) return;
@@ -7280,6 +7280,7 @@ function wxAlLoad() {
   }, function () {});
 }
 function wxAlShow() {
+  if (!WXAL) WXAL = [];
   var de = DE_, h = $("wxAlHome"), n = 0, vu = +ls("nc-wxal-vu") || 0;
   WXAL.forEach(function (a) { if (ts(a.t) > vu) n++; });
   if (h) { h.hidden = !WXAL.length; $("wxAlHomeK").textContent = de ? (WXAL.length > 1 ? "Aktive Wetterwarnungen" : "Aktive Wetterwarnung") : (WXAL.length > 1 ? "Alertes météo en cours" : "Alerte météo en cours"); $("wxAlHomeT").textContent = WXAL.map(wxAlTitre).join(" · "); }
