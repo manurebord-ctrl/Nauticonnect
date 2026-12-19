@@ -139,7 +139,38 @@ function renderHome() {
   TILES.forEach(function (g) { M.appendChild(el("div", "sec", g[0])); var G = el("div", "grid"); g[1].forEach(function (t) {
     var b = el("button", "tile " + t[2]); b.type = "button"; b.innerHTML = '<span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICO[t[0]] + '</svg></span>'; b.appendChild(el("span", "tt", t[1]));
     if (NB[t[0]]) b.appendChild(el("span", "nb", String(NB[t[0]]))); b.onclick = function () { go(t[0]); }; G.appendChild(b); }); M.appendChild(G); });
+  if (gpOk() && Notification.permission !== "granted") {
+    var gc = el("div", "card"); gc.style.marginTop = "18px"; gc.appendChild(el("b", 0, "Pastille sur l'icône"));
+    gc.appendChild(el("p", "mu", Notification.permission === "denied" ? "Les notifications de Nauti Gestion sont bloquées. Autorisez-les dans les réglages du téléphone (Applis › Nauti Gestion › Notifications) pour voir la pastille." : "Autorisez les notifications pour voir une pastille sur l'icône de Nauti Gestion quand quelque chose vous attend. Une seule notification, silencieuse."));
+    if (Notification.permission !== "denied") { var gb = el("button", "btn", "Activer la pastille"); gb.type = "button"; gb.onclick = function () { Notification.requestPermission().then(function (p) { if (p === "granted") { toast("Pastille activée"); badges(); } renderHome(); }); }; gc.appendChild(gb); }
+    M.appendChild(gc);
+  }
   var a = el("a", "btn g", "Ouvrir Nauticonnect"); a.href = "./"; a.style.marginTop = "22px"; M.appendChild(a);
+}
+/* déc. 2026 : pastille sur l'icône de Nauti Gestion. Android n'allume l'icône que s'il y a une notification :
+   on tient donc à jour une seule notification silencieuse « À traiter » (retirée quand tout est traité).
+   Le serveur (fonction gestion_pastille, toutes les 10 min) fait de même quand Nauti Gestion est fermée. */
+function gpOk() { return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && !!CFG.vapid; }
+function gpU8(b) { var p = "=".repeat((4 - b.length % 4) % 4), r = atob((b + p).replace(/-/g, "+").replace(/_/g, "/")), o = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; }
+function gpReg() {
+  return navigator.serviceWorker.register("sw-gestion.js", { scope: "./gestion.html" }).then(function (r) {
+    if (r.active) return r; var w = r.installing || r.waiting;
+    return new Promise(function (ok) { w.addEventListener("statechange", function () { if (w.state === "activated") ok(r); }); });
+  });
+}
+function gpSync(n) {
+  if (!gpOk() || Notification.permission !== "granted" || !ME) return;
+  var L = []; if (n.events) L.push(n.events + (n.events > 1 ? " événements" : " événement")); if (n.sig) L.push(n.sig + (n.sig > 1 ? " signalements" : " signalement")); if (n.photos) L.push(n.photos + (n.photos > 1 ? " photos" : " photo"));
+  var resume = L.join(", ");
+  gpReg().then(function (r) {
+    r.getNotifications({ tag: "gestion" }).then(function (ns) {
+      if (!resume) ns.forEach(function (x) { x.close(); });
+      else if (!ns.length || ns[0].body !== resume) r.showNotification("À traiter dans Nauti Gestion", { body: resume, icon: "gestion-192.png", badge: "badge-96.png?v=2", tag: "gestion", silent: true, renotify: false });
+    });
+    return r.pushManager.getSubscription().then(function (s) { return s || r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: gpU8(CFG.vapid) }); });
+  }).then(function (s) {
+    var j = s.toJSON(); return sb.from("gestion_abos").upsert({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, uid: ME.id, dernier: resume, maj: new Date().toISOString() });
+  }).catch(function (e) { console.log("pastille", e); });
 }
 function go(t, noHist) { TAB = t; if (!noHist) { try { history.pushState({ t: t }, "", t === "accueil" ? location.pathname : "#" + t); } catch (e) {} } render(); }
 window.addEventListener("popstate", function () { var t = location.hash.slice(1); TAB = NAMES[t] ? t : "accueil"; render(); });
@@ -147,7 +178,7 @@ $("back").onclick = function () { if (history.state && history.state.t && histor
 /* pastilles : ce qui attend une action */
 function badges() {
   Promise.all([sb.from("evenements").select("id").eq("statut", "attente"), sb.from("signalements").select("id").is("traite", null), sb.from("photos").select("id").neq("statut", "publie")]).then(function (r) {
-    var n = { events: (r[0].data || []).length, sig: (r[1].data || []).length, photos: (r[2].data || []).length }, ch = JSON.stringify(n) !== JSON.stringify(NB); NB = n; if (ch && TAB === "accueil") renderHome(); });
+    var n = { events: (r[0].data || []).length, sig: (r[1].data || []).length, photos: (r[2].data || []).length }, ch = JSON.stringify(n) !== JSON.stringify(NB); NB = n; if (ch && TAB === "accueil") renderHome(); try { gpSync(n); } catch (e) {} });
 }
 function render() { if (sb && ME) badges(); $("back").hidden = TAB === "accueil"; $("logo").hidden = TAB !== "accueil"; $("htitle").textContent = TAB === "accueil" ? "Nauti Gestion" : NAMES[TAB] || "Nauti Gestion"; var f = { accueil: renderHome, escales: renderEscales, membres: renderMembres, events: renderEvents, sig: renderSig, cams: renderCams, prix: renderPrix, photos: renderPhotos, annonce: renderAnnonce, banniere: renderBanniere, bienvenue: renderBienvenue, exo: renderExo, stats: renderStats, comptes: renderComptes, partenaires: renderPartenaires, sauvegarde: renderSauvegarde, vider: renderVider }[TAB] || renderBientot; f(); window.scrollTo(0, 0); }
 
