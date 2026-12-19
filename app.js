@@ -2582,15 +2582,17 @@ var PORTS = [["gen","Genève – Port Noir","Genève","Petit-Lac"],["her","Herma
 ["gpa","Genève – Pâquis","Genève","Petit-Lac"],["ven","Bellevue – Port du Vengeron","Genève","Petit-Lac"],["gth","Genthod","Genève","Petit-Lac"],["mie","Mies","Vaud","Petit-Lac"],["cel","Céligny","Genève","Petit-Lac"],["pra","Prangins – Promenthoux","Vaud","Petit-Lac"],["ani","Anières","Genève","Petit-Lac"],["cbe","Collonge-Bellerive","Genève","Petit-Lac"],["gla","Gland – La Dullive","Vaud","Côte vaudoise"],["aub","Buchillon – Port de l'Aubonne","Vaud","Côte vaudoise"],["pre","Préverenges","Vaud","Côte vaudoise"],["pau","Paudex","Vaud","Côte vaudoise"],["chn","Chens – Port de Tougues","Haute-Savoie","Rive française"],["mes","Messery","Haute-Savoie","Rive française"],["ner","Nernier","Haute-Savoie","Rive française"],["exc","Excenevex","Haute-Savoie","Rive française"],["sci","Sciez – Port de Sciez","Haute-Savoie","Rive française"],["cou","Sciez – Château de Coudrée","Haute-Savoie","Rive française"],["sec","Margencel – Port de Séchex","Haute-Savoie","Rive française"],["amp","Publier – Amphion","Haute-Savoie","Rive française"],["lug","Lugrin – Tourronde","Haute-Savoie","Rive française"],["mei","Meillerie","Haute-Savoie","Rive française"]].map(function (a) { return { id: a[0], n: a[1], r: a[2], z: a[3] }; });
 /* prix du carburant signalés par les membres (table carbu) */
 var CB = [], cbForm = null, CBOLD = 30 * 864e5;
-function cbLast(port, type) { for (var i = 0; i < CB.length; i++) if (CB[i].port === port && CB[i].type === type) return CB[i]; return null; } /* CB est trié du plus récent au plus ancien */
+var CBT = [["sp95", "Sans plomb 95", "SP95 "], ["sp98", "Sans plomb 98", "SP98 "], ["diesel", "Diesel", "diesel "]];
+function cbLast(port, type) { for (var i = 0; i < CB.length; i++) if (CB[i].port === port && (CB[i].type === type || (type === "sp95" && CB[i].type === "essence"))) return CB[i]; return null; } /* « essence » = anciens signalements, comptés en 95 */
+function cbShort(ty) { return ty === "sp98" ? "SP98 " : ty === "diesel" ? "diesel " : "SP95 "; } /* CB est trié du plus récent au plus ancien */
 function cbFmt(r) { return (+r.prix).toFixed(2).replace(".", ",") + " " + r.devise; }
-function cbMin(port) { var e = cbLast(port, "essence"), d = cbLast(port, "diesel"), x = [e, d].filter(function (r) { return r && Date.now() - ts(r.t) < CBOLD; }); return x.length ? x.sort(function (a, b) { return a.prix - b.prix; })[0] : null; }
+function cbMin(port) { var x = CBT.map(function (t) { return cbLast(port, t[0]); }).filter(function (r) { return r && Date.now() - ts(r.t) < CBOLD; }); return x.length ? x.sort(function (a, b) { return a.prix - b.prix; })[0] : null; }
 function cbBlock(p) {
   var w = el("div", "cbx");
-  ["essence", "diesel"].forEach(function (ty) {
-    var r = cbLast(p.id, ty); if (!r) return;
+  CBT.forEach(function (tt) {
+    var ty = tt[0], r = cbLast(p.id, ty); if (!r) return;
     var old = Date.now() - ts(r.t) > CBOLD, ln = el("div", "cbl" + (old ? " old" : ""));
-    ln.appendChild(el("b", 0, (ty === "essence" ? "Essence" : "Diesel") + " : " + cbFmt(r) + "/l"));
+    ln.appendChild(el("b", 0, tt[1] + " : " + cbFmt(r) + "/l"));
     ln.appendChild(el("span", 0, " · " + ((P[r.auteur] && P[r.auteur].pseudo) || "un membre") + " · " + ago(r.t) + (old ? " · peut-être plus à jour" : "")));
     if (uid && (r.auteur === uid || isAdmin)) { var x = el("button", "cbdel", "Retirer"); x.type = "button"; x.onclick = function (e) { e.stopPropagation(); sb.from("carbu").delete().eq("id", r.id).then(function (q) { if (q.error) toast("Action impossible."); else load("carbu"); }); }; ln.appendChild(x); }
     w.appendChild(ln);
@@ -2602,7 +2604,7 @@ function cbBlock(p) {
     w.appendChild(b); return w;
   }
   var f = el("form", "cbf"), ty = el("select", "f"), pr = el("input", "f"), dv = el("select", "f"), ok = el("button", "btn sm", "Envoyer"), cx = el("button", "btn g sm", "Annuler");
-  ["essence", "diesel"].forEach(function (t) { var o = el("option", 0, t === "essence" ? "Essence" : "Diesel"); o.value = t; ty.appendChild(o); });
+  CBT.forEach(function (t) { var o = el("option", 0, t[1]); o.value = t[0]; ty.appendChild(o); });
   ["CHF", "EUR"].forEach(function (t) { var o = el("option", 0, t); o.value = t; dv.appendChild(o); }); dv.value = p.z === "Rive française" ? "EUR" : "CHF";
   pr.type = "number"; pr.inputMode = "decimal"; pr.step = "0.01"; pr.min = "0.5"; pr.max = "5"; pr.placeholder = "Prix au litre, ex. 2.45";
   ty.setAttribute("aria-label", "Carburant"); pr.setAttribute("aria-label", "Prix au litre"); dv.setAttribute("aria-label", "Monnaie");
@@ -2839,7 +2841,7 @@ function renderPorts() {
     if (s) sub.push(LBL[s.s] + " " + ago(s.t)); nm.appendChild(el("span", 0, sub.join(" · ")));
     var ast = apoStats(p.id); if (ast) nm.appendChild(apoNote(ast));
     if (!open && mwHas(p.id)) nm.appendChild(el("span", "pmw", mwTags(p.id)));
-    if (FUEL[p.id] && !open) { var cm = cbMin(p.id); nm.appendChild(el("span", "pfuel", cm ? "Carburant · " + (cm.type === "essence" ? "essence " : "diesel ") + cbFmt(cm) : "Carburant")); }
+    if (FUEL[p.id] && !open) { var cm = cbMin(p.id); nm.appendChild(el("span", "pfuel", cm ? "Carburant · " + cbShort(cm.type) + cbFmt(cm) : "Carburant")); }
     var fv = el("button", "fav" + (favs[p.id] ? " on" : ""), "★"); fv.setAttribute("aria-label", "Favori"); fv.onclick = function (e) { e.stopPropagation(); if (favs[p.id]) delete favs[p.id]; else favs[p.id] = 1; ls("nc-favs", JSON.stringify(Object.keys(favs))); renderPorts(); };
     var ch = el("span", "pchev", open ? "−" : "+");
     top.appendChild(d); top.appendChild(nm); top.appendChild(fv); top.appendChild(ch); c.appendChild(top);

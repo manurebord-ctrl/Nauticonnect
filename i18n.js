@@ -1050,6 +1050,7 @@
     "Envoyer un e-mail": "E-Mail senden",
     "Espace modérateur": "Moderatorbereich",
     "Essence": "Benzin",
+    "Sans plomb 95": "Bleifrei 95", "Sans plomb 98": "Bleifrei 98", "Diesel": "Diesel",
     "Essence (port de la Pichette Est, Corseaux)": "Benzin (Hafen La Pichette Est, Corseaux)",
     "Essence (port de Moratel)": "Benzin (Hafen Moratel)",
     "Essence (port des Pierrettes)": "Benzin (Hafen Les Pierrettes)",
