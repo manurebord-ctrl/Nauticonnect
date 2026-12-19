@@ -3936,6 +3936,9 @@ function b64u(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length 
 var hornLast = 0;
 function corne(force) { if (!force && (!hornOn() || Date.now() - hornLast < 15000)) return; hornLast = Date.now(); horn(); }
 if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", function (e) { if (e.data && e.data.nc === "sos" && document.visibilityState === "visible") corne(); });
+/* déc. 2026 : à l'ouverture de l'appli, on efface les notifications Nauticonnect restées dans le volet (sinon Samsung garde un chiffre fantôme sur l'icône) ; les alertes SOS, bateaux en difficulté et exercices SOS restent jusqu'à ce que le membre les touche */
+function notifsClear() { if (!("serviceWorker" in navigator) || document.visibilityState !== "visible") return; navigator.serviceWorker.getRegistration().then(function (r) { return r && r.getNotifications ? r.getNotifications() : []; }).then(function (ns) { ns.forEach(function (n) { if (!/^(sos|sig|exo)-/.test(n.tag || "")) n.close(); }); }).catch(function () {}); }
+notifsClear(); document.addEventListener("visibilitychange", notifsClear);
 if ($("cbPlay")) $("cbPlay").onclick = function () { corne(true); };
 function swReg() { return navigator.serviceWorker.getRegistration().then(function (r) { return r || navigator.serviceWorker.register("sw.js"); }).then(function () { return navigator.serviceWorker.ready; }); }
 var pushKnown = false;
