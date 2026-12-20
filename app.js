@@ -2533,7 +2533,11 @@ function vidList() {
     bx.appendChild(it);
   });
 }
-document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("#vidList"); if (b) vidList(); });
+document.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest("#vidList, #mnVid"); if (!b) return;
+  if (b.id === "mnVid") e.preventDefault();
+  vidList();
+});
 function modal(title, onClose) {
   var ov = el("div", "ph-ov"), bx = el("div", "ph-box"); ov.appendChild(bx);
   var hd = el("div", "ph-hd"); hd.appendChild(el("b", 0, title)); var x = el("button", "ph-x", "✕"); x.setAttribute("aria-label", "Fermer"); hd.appendChild(x); bx.appendChild(hd);
