@@ -700,6 +700,21 @@ setTimeout(function joinSheet() {
   var go = el("a", "btn", "Créer mon compte gratuit"); go.href = "#compte"; go.onclick = function () { md.close(); }; bx.appendChild(go);
   var lt = el("button", "linkb js-later", "Plus tard"); lt.onclick = md.close; bx.appendChild(lt);
 }, 15000);
+/* annonce unique : les vidéos explicatives (déc. 2026) — une seule fois par appareil */
+setTimeout(function vidAnn() {
+  if (ls("nc-vid-ann") || preview()) return;
+  if (document.querySelector(".ph-ov") || document.hidden || location.hash === "#compte" || ($("ncEntry") && !$("ncEntry").hidden)) { setTimeout(vidAnn, 20000); return; }
+  ls("nc-vid-ann", "1");
+  var md = modal(DE_ ? "Neu: die Erklärvideos" : "Nouveau : les vidéos explicatives"), bx = md.bx;
+  var im = el("img", "va-img"); im.src = "videos/marin-tatoue.png"; im.alt = ""; bx.appendChild(im);
+  bx.appendChild(el("p", "va-t", DE_ ? "5 Videos von 30 Sekunden, um den Léman besser zu kennen:" : "5 vidéos de 30 secondes pour mieux connaître le Léman :"));
+  var u = el("ul", "js-list");
+  (DE_ ? ["Die Sturmwarnleuchten", "Die Vaudaire", "Wer hat Vortritt?", "Die 300-m-Uferzone", "Der Klampenschlag"] : ["Les feux d'avis de tempête", "La vaudaire", "Qui a la priorité ?", "La bande des 300 m", "Le nœud de taquet"]).forEach(function (t) { u.appendChild(el("li", 0, t)); });
+  bx.appendChild(u);
+  bx.appendChild(el("p", "mu", DE_ ? "Wo? Im Wetter, direkt unter « Windwarnungen ». (Videos auf Französisch)" : "Où ? Dans Météo, juste sous « Alertes vent »."));
+  var go = el("a", "btn", DE_ ? "Videos ansehen" : "Voir les vidéos"); go.href = "#meteo"; go.onclick = function () { md.close(); setTimeout(function () { var b = $("vidList"); if (b) { b.scrollIntoView({ block: "center" }); vidList(); } }, 500); }; bx.appendChild(go);
+  var lt = el("button", "linkb js-later", DE_ ? "Später" : "Plus tard"); lt.onclick = md.close; bx.appendChild(lt);
+}, 6000);
 /* bandeau « conditions du moment » sur l'accueil : port du membre (ou Le Bouveret), vent de la balise la plus proche, eau du lac */
 var CONDNOW = null;
 /* ===== écran d'entrée vivant (déc. 2026) : le lac en ce moment + le marin qui parle ===== */
