@@ -2529,7 +2529,7 @@ function vidList() {
     var it = el("button", "vid-it"); it.type = "button";
     var im = el("img"); im.src = "videos/" + v.f + ".jpg"; im.alt = ""; im.loading = "lazy"; it.appendChild(im);
     var tx = el("span", "vid-tx"); tx.appendChild(el("b", 0, DE_ ? v.tde : v.t)); tx.appendChild(el("small", 0, DE_ ? v.dde : v.d)); it.appendChild(tx);
-    it.onclick = function () { md.close(); playVid("videos/" + v.f + ".mp4", "videos/" + v.f + ".jpg", DE_ ? v.tde : v.t); };
+    it.onclick = function () { md.close(); vue("video:" + v.f); playVid("videos/" + v.f + ".mp4", "videos/" + v.f + ".jpg", DE_ ? v.tde : v.t); };
     bx.appendChild(it);
   });
 }
@@ -4815,7 +4815,7 @@ function loadDash() {
 }
 
 /* ================= RUBRIQUES LES PLUS UTILISÉES (admin) ================= */
-var RBN = { accueil: "Accueil", compte: "Connexion / inscription", profil: "Mon profil", panne: "SOS / signalement", "ponton:salon": "Chat · salon", "ponton:prive": "Chat · messages privés", "ponton:amis": "Chat · amis", "ponton:eau": "Chat · sur l'eau", avis: "Boîte à idées", ports: "Ports", meteo: "Météo", webcams: "Webcams", restos: "Escales gourmandes", epaves: "Épaves", vitesse: "Compteur de vitesse", noeuds: "Nœuds marins", boussole: "Boussole", carnet: "Mes sorties", aide: "Mode d'emploi", annonces: "À vendre / recherche", location: "Louer un bateau", evenements: "Événements", sorties: "Places à bord", prix: "Prix du lac", quiz: "Quiz du lac", regles: "Règles du lac" };
+var RBN = { "video:feux-tempete": "Vidéo · feux de tempête", "video:vaudaire": "Vidéo · vaudaire", "video:priorite": "Vidéo · priorité", "video:zone-300m": "Vidéo · bande des 300 m", "video:noeud-taquet": "Vidéo · nœud de taquet", accueil: "Accueil", compte: "Connexion / inscription", profil: "Mon profil", panne: "SOS / signalement", "ponton:salon": "Chat · salon", "ponton:prive": "Chat · messages privés", "ponton:amis": "Chat · amis", "ponton:eau": "Chat · sur l'eau", avis: "Boîte à idées", ports: "Ports", meteo: "Météo", webcams: "Webcams", restos: "Escales gourmandes", epaves: "Épaves", vitesse: "Compteur de vitesse", noeuds: "Nœuds marins", boussole: "Boussole", carnet: "Mes sorties", aide: "Mode d'emploi", annonces: "À vendre / recherche", location: "Louer un bateau", evenements: "Événements", sorties: "Places à bord", prix: "Prix du lac", quiz: "Quiz du lac", regles: "Règles du lac" };
 
 var RBV = { accueil: "ouvert l'accueil", compte: "ouvert la page connexion / inscription", profil: "ouvert leur profil", panne: "ouvert SOS / signalement", chat: "utilisé le chat", "ponton:salon": "lu le salon", "ponton:prive": "ouvert les messages privés", "ponton:amis": "regardé les amis et membres", "ponton:eau": "regardé qui est sur l'eau", avis: "ouvert la boîte à idées", ports: "consulté les ports", meteo: "regardé la météo", webcams: "regardé les webcams", restos: "consulté les escales gourmandes", epaves: "regardé les épaves", vitesse: "utilisé le compteur de vitesse", noeuds: "regardé les nœuds marins", boussole: "utilisé la boussole", carnet: "ouvert Mes sorties", aide: "lu le mode d'emploi", annonces: "regardé les annonces", location: "regardé la location entre membres", evenements: "regardé les événements", sorties: "regardé les places à bord", prix: "consulté les prix du lac", quiz: "utilisé le quiz du lac", regles: "lu les règles du lac" };
 function vue(r) {

@@ -594,19 +594,21 @@ function renderStats() {
     O.appendChild(el("div", "sec", "Ce qu'ils ont fait " + per));
     if (!R.length) { O.appendChild(el("p", "mu", "Pas encore de données sur cette période.")); return; }
     O.appendChild(el("p", 0, (r.data.total || 0) + " personne" + ((r.data.total || 0) > 1 ? "s ont" : " a") + " ouvert l'appli " + per + "."));
-    var sub = R.filter(function (x) { return x.r.indexOf("ponton:") === 0; }), L = R.filter(function (x) { return x.r.indexOf("ponton:") !== 0; });
+    var sub = R.filter(function (x) { return x.r.indexOf("ponton:") === 0; }), vid = R.filter(function (x) { return x.r.indexOf("video:") === 0; }), L = R.filter(function (x) { return x.r.indexOf("ponton:") !== 0 && x.r.indexOf("video:") !== 0; });
     if (sub.length && r.data.chat) L.push({ r: "chat", m: r.data.chat.m, n: r.data.chat.n, sub: sub });
+    /* vidéos explicatives : lectures regroupées sous une seule ligne (20 déc. 2026) */
+    if (vid.length) L.push({ r: "videos", m: Math.max.apply(null, vid.map(function (x) { return x.m; })), n: vid.reduce(function (a, x) { return a + x.n; }, 0), sub: vid.sort(function (x, y) { return y.n - x.n; }), vid: 1 });
     L.sort(function (x, y) { return y.m - x.m || y.n - x.n; }); var mm = Math.max.apply(null, L.map(function (x) { return x.m; }).concat([1]));
     L.forEach(function (x) {
       var it = el("div", "rb"); it.appendChild(el("b", 0, (RBN[x.r] || x.r))); it.appendChild(el("span", "mu", " · " + x.m + " personne" + (x.m > 1 ? "s" : "") + ", " + x.n + " fois"));
       var b = el("div", "rbar"), i = el("i"); i.style.width = Math.max(3, Math.round(x.m / mm * 100)) + "%"; b.appendChild(i); it.appendChild(b);
-      if (x.sub) x.sub.forEach(function (y) { it.appendChild(el("div", "mu", "dont " + (RBN[y.r] || y.r) + " : " + y.m + " pers., " + y.n + " fois")); });
+      if (x.sub) x.sub.forEach(function (y) { it.appendChild(el("div", "mu", "dont " + (RBN[y.r] || y.r) + " : " + y.m + " pers., " + y.n + (x.vid ? " lecture" + (y.n > 1 ? "s" : "") : " fois"))); });
       O.appendChild(it);
     });
     O.appendChild(el("p", "mu", "Compté par téléphone, sans savoir qui. Vos propres visites ne sont pas comptées."));
   });
 }
-var RBN = { accueil: "Accueil", compte: "Connexion / inscription", profil: "Mon profil", panne: "SOS / signalement", chat: "Chat (Ponton)", "ponton:salon": "salon", "ponton:prive": "messages privés", "ponton:amis": "amis", "ponton:eau": "sur l'eau", avis: "Boîte à idées", ports: "Ports", meteo: "Météo", webcams: "Webcams", restos: "Escales", epaves: "Épaves", vitesse: "Vitesse", noeuds: "Nœuds marins", boussole: "Boussole", carnet: "Mes sorties", aide: "Mode d'emploi", annonces: "À vendre", location: "Louer un bateau", evenements: "Événements", sorties: "Places à bord", prix: "Prix du lac", quiz: "Quiz du lac", regles: "Règles du lac" };
+var RBN = { videos: "Vidéos explicatives", "video:feux-tempete": "feux de tempête", "video:vaudaire": "vaudaire", "video:priorite": "priorité", "video:zone-300m": "bande des 300 m", "video:noeud-taquet": "nœud de taquet", accueil: "Accueil", compte: "Connexion / inscription", profil: "Mon profil", panne: "SOS / signalement", chat: "Chat (Ponton)", "ponton:salon": "salon", "ponton:prive": "messages privés", "ponton:amis": "amis", "ponton:eau": "sur l'eau", avis: "Boîte à idées", ports: "Ports", meteo: "Météo", webcams: "Webcams", restos: "Escales", epaves: "Épaves", vitesse: "Vitesse", noeuds: "Nœuds marins", boussole: "Boussole", carnet: "Mes sorties", aide: "Mode d'emploi", annonces: "À vendre", location: "Louer un bateau", evenements: "Événements", sorties: "Places à bord", prix: "Prix du lac", quiz: "Quiz du lac", regles: "Règles du lac" };
 var MBS = null, LRS = {}, MBQ = "", MBF = "tous";
 function renderComptes() {
   if (!MBS) { loading(); Promise.all([sb.rpc("admin_membres"), sb.from("loueurs").select("uid")]).then(function (r) { if (r[0].error) { screen(el("p", "err", "Liste indisponible : " + r[0].error.message)); return; } MBS = r[0].data || []; LRS = {}; (r[1].data || []).forEach(function (x) { LRS[x.uid] = 1; }); renderComptes(); }); return; }
