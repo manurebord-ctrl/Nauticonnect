@@ -2380,7 +2380,7 @@
     "Les balises vent en direct, les alertes, l'état du lac en photos, les vents, les feux de tempête et les bonnes sources avant de partir.": "Live-Windstationen, Warnungen, der See in Fotos, die Winde, die Sturmwarnlichter und gute Quellen vor dem Auslaufen.",
     "Le lac en ce moment": "Der See gerade jetzt",
     "Alertes vent": "Windwarnungen",
-    "Les feux d'avis de tempête": "Die Sturmwarnleuchten", "Comprendre en 30 secondes · vidéo": "In 30 Sekunden erklärt · Video (auf Französisch)",
+    "Les feux d'avis de tempête": "Die Sturmwarnleuchten", "Comprendre en 30 secondes · vidéo": "In 30 Sekunden erklärt · Video (auf Französisch)", "La vaudaire": "Die Vaudaire", "Le fœhn du Léman en 30 secondes · vidéo": "Der Föhn am Léman in 30 Sekunden · Video (auf Französisch)",
     "Balises vent en direct": "Windstationen live",
     "Valeurs du modèle météo MétéoSuisse (via Open-Meteo), mises à jour chaque heure. Les rafales locales peuvent être plus fortes : fiez-vous toujours aux feux d'avis de tempête.": "Werte des Wettermodells von MeteoSchweiz (über Open-Meteo), stündlich aktualisiert. Lokale Böen können stärker sein: verlassen Sie sich immer auf die Sturmwarnlichter.",
     "État du lac en photos": "Der See in Fotos",

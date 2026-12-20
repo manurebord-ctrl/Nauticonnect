@@ -2500,7 +2500,11 @@ function playVid(src, poster, title) {
   var md = modal(title, function () { try { v.pause(); } catch (x) {} }); md.bx.appendChild(v);
   var p = v.play(); if (p && p.catch) p.catch(function () {});
 }
-document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("#vidFeux"); if (b) playVid("videos/feux-tempete.mp4", "videos/feux-tempete.jpg", DE_ ? "Sturmwarnleuchten" : "Les feux d'avis de tempête"); });
+document.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest("#vidFeux, #vidVaud"); if (!b) return;
+  if (b.id === "vidFeux") playVid("videos/feux-tempete.mp4", "videos/feux-tempete.jpg", DE_ ? "Sturmwarnleuchten" : "Les feux d'avis de tempête");
+  else playVid("videos/vaudaire.mp4", "videos/vaudaire.jpg", DE_ ? "Die Vaudaire" : "La vaudaire");
+});
 function modal(title, onClose) {
   var ov = el("div", "ph-ov"), bx = el("div", "ph-box"); ov.appendChild(bx);
   var hd = el("div", "ph-hd"); hd.appendChild(el("b", 0, title)); var x = el("button", "ph-x", "✕"); x.setAttribute("aria-label", "Fermer"); hd.appendChild(x); bx.appendChild(hd);
