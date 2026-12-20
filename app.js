@@ -2495,6 +2495,12 @@ function shrink(file, max) {
 }
 function pub(p) { return !p.statut || p.statut === "publie"; }
 function photosOf(k) { return PH.filter(function (p) { return p.k === k && pub(p); }).sort(function (a, b) { return ts(b.t) - ts(a.t); }); }
+function playVid(src, poster, title) {
+  var v = el("video", "vid-full"); v.src = src; v.poster = poster; v.controls = true; v.autoplay = true; v.muted = true; v.loop = true; v.setAttribute("playsinline", ""); v.preload = "auto";
+  var md = modal(title, function () { try { v.pause(); } catch (x) {} }); md.bx.appendChild(v);
+  var p = v.play(); if (p && p.catch) p.catch(function () {});
+}
+document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("#vidFeux"); if (b) playVid("videos/feux-tempete.mp4", "videos/feux-tempete.jpg", DE_ ? "Sturmwarnleuchten" : "Les feux d'avis de tempête"); });
 function modal(title, onClose) {
   var ov = el("div", "ph-ov"), bx = el("div", "ph-box"); ov.appendChild(bx);
   var hd = el("div", "ph-hd"); hd.appendChild(el("b", 0, title)); var x = el("button", "ph-x", "✕"); x.setAttribute("aria-label", "Fermer"); hd.appendChild(x); bx.appendChild(hd);
