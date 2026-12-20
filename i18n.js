@@ -13,6 +13,8 @@
 
   /* textes exacts */
   var D = {
+    /* ajouts 20 déc. 2026 : carte du lac depuis les alertes */
+    "Voir sur la carte": "Auf der Karte zeigen", "Fermer la carte": "Karte schliessen", "Carte du Léman": "Karte des Léman",
     /* ajouts 9 déc. 2026 : baromètre */
     "Baromètre": "Barometer",
     "Le baromètre de Météo vous prévient quand la pression chute d'un coup : souvent un coup de vent ou un orage qui arrive. Réglez l'alerte dans Profil › Notifications.": "Das Barometer unter Wetter warnt Sie, wenn der Luftdruck plötzlich fällt: oft kommt dann Sturmwind oder ein Gewitter. Stellen Sie die Warnung unter Profil › Benachrichtigungen ein.",

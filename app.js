@@ -3089,16 +3089,16 @@ function wxAlertsCalc() {
   function when(r) { return r.h === 0 ? "en ce moment" : "vers " + hourTxt(r.t); }
   function where(r) { var n = r.hit.map(function (x) { return x[0].n; }); return n.slice(0, 3).join(", ") + (n.length > 3 ? "…" : ""); }
   var v = scan(function (b, x) { return b.z === "haut" && inDir(x.d, 100, 210) && (x.g >= 18 || x.s >= 12); });
-  if (v) { var g = maxG(v); A.push({ k: "vaudaire", lv: g >= 30 ? 2 : 1, t: "Alerte vaudaire " + when(v), d: "Foehn du sud-est sur le Haut-Lac (" + where(v) + "), rafales jusqu'à " + g + " nœuds. Vent chaud qui arrive brutalement par rafales : attention aux amarres et au retour au port." }); }
+  if (v) { var g = maxG(v); A.push({ hit: v.hit, k: "vaudaire", lv: g >= 30 ? 2 : 1, t: "Alerte vaudaire " + when(v), d: "Foehn du sud-est sur le Haut-Lac (" + where(v) + "), rafales jusqu'à " + g + " nœuds. Vent chaud qui arrive brutalement par rafales : attention aux amarres et au retour au port." }); }
   var bi = scan(function (b, x) { return inDir(x.d, 20, 95) && x.s >= 12; });
-  if (bi && bi.hit.length >= 3) { var g2 = maxG(bi); A.push({ k: "bise", lv: g2 >= 30 ? 2 : 1, t: "Bise " + when(bi), d: "Vent du nord-est (" + where(bi) + "), rafales jusqu'à " + g2 + " nœuds. Vagues courtes et creuses, surtout vers Genève." }); }
+  if (bi && bi.hit.length >= 3) { var g2 = maxG(bi); A.push({ hit: bi.hit, k: "bise", lv: g2 >= 30 ? 2 : 1, t: "Bise " + when(bi), d: "Vent du nord-est (" + where(bi) + "), rafales jusqu'à " + g2 + " nœuds. Vagues courtes et creuses, surtout vers Genève." }); }
   var jo = scan(function (b, x) { return (b.z === "nord" || b.z === "petit" || b.z === "large") && inDir(x.d, 280, 350) && x.g >= 20; });
-  if (jo) { var g3 = maxG(jo); A.push({ k: "joran", lv: g3 >= 30 ? 2 : 1, t: "Joran possible " + when(jo), d: "Vent du nord-ouest qui descend du Jura (" + where(jo) + "), rafales jusqu'à " + g3 + " nœuds. Il peut se lever en quelques minutes." }); }
+  if (jo) { var g3 = maxG(jo); A.push({ hit: jo.hit, k: "joran", lv: g3 >= 30 ? 2 : 1, t: "Joran possible " + when(jo), d: "Vent du nord-ouest qui descend du Jura (" + where(jo) + "), rafales jusqu'à " + g3 + " nœuds. Il peut se lever en quelques minutes." }); }
   var so = scan(function (b, x) { return inDir(x.d, 200, 265) && x.s >= 15; });
-  if (so && so.hit.length >= 2) { var g4 = maxG(so); A.push({ k: "vent", lv: g4 >= 30 ? 2 : 1, t: "Vent du sud-ouest " + when(so), d: "Le « vent » souffle fort sur le Grand-Lac (" + where(so) + "), rafales jusqu'à " + g4 + " nœuds, souvent avec la pluie." }); }
+  if (so && so.hit.length >= 2) { var g4 = maxG(so); A.push({ hit: so.hit, k: "vent", lv: g4 >= 30 ? 2 : 1, t: "Vent du sud-ouest " + when(so), d: "Le « vent » souffle fort sur le Grand-Lac (" + where(so) + "), rafales jusqu'à " + g4 + " nœuds, souvent avec la pluie." }); }
   var cov = {}; [v, bi, jo, so].forEach(function (r) { if (r) r.hit.forEach(function (x) { cov[x[0].id] = 1; }); });
   var cv = scan(function (b, x) { return x.g >= 25 && !cov[b.id]; });
-  if (cv) { var g5 = maxG(cv); A.push({ k: "fort", lv: g5 >= 34 ? 2 : 1, t: (g5 >= 34 ? "Rafales de tempête prévues " : "Coup de vent prévu ") + when(cv), d: "Rafales jusqu'à " + g5 + " nœuds (" + where(cv) + "). Petites embarcations : restez au port ou près de la rive." }); }
+  if (cv) { var g5 = maxG(cv); A.push({ hit: cv.hit, k: "fort", lv: g5 >= 34 ? 2 : 1, t: (g5 >= 34 ? "Rafales de tempête prévues " : "Coup de vent prévu ") + when(cv), d: "Rafales jusqu'à " + g5 + " nœuds (" + where(cv) + "). Petites embarcations : restez au port ou près de la rive." }); }
   try { var ba = baroAlert(); if (ba) A.push(ba); } catch (e) {}
   return A.sort(function (a, b) { return b.lv - a.lv; });
 }
@@ -3118,15 +3118,20 @@ function wxRender() { try { condRender(); } catch (e) {} try { baroRender(); } c
   hb.textContent = "";
   if (A.length) { hb.hidden = false; hb.className = "card windbar" + (A[0].lv === 2 ? " red" : ""); var hi = el("span", "ic"); hi.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h16a3 3 0 1 1-3 3"/><path d="M3 16h8"/></svg>'; hb.appendChild(hi); var d = el("div"); d.appendChild(el("b", 0, A[0].t)); d.appendChild(el("span", "mu", "Prévision Nauticonnect · " + (A.length > 1 ? "+ " + (A.length - 1) + " autre" + (A.length > 2 ? "s" : "") + " alerte" + (A.length > 2 ? "s" : "") + " ›" : "voir les balises ›"))); hb.appendChild(d); }
   else hb.hidden = true;
+  hb.onclick = function (e) { if (!A.length) return; e.preventDefault(); lkOpen(A.map(lkFromCalc), 0); }; /* le bandeau rouge montre l'endroit sur la carte (20 déc. 2026) */
+  try { var lk = $("lkFs"); if (lk && !lk.hidden) { if (LKI < 0) lkOpen(); else lkDraw(); } } catch (e) {} /* carte générale ouverte avant l'arrivée des balises */
   if (!AL) return;
   AL.textContent = "";
   if (!A.filter(function (a) { return a.k !== "pression"; }).length) { var c0 = el("div", "card wxal ok"); c0.appendChild(el("b", 0, "Pas de vent fort prévu")); c0.appendChild(el("div", "mu", "Aucun vent fort prévu sur le lac dans les 12 prochaines heures.")); c0.appendChild(el("div", "wx-off", WX_OFF)); AL.appendChild(c0); }
-  A.forEach(function (a) { if (a.k === "pression") return; var c = el("div", "card wxal" + (a.lv === 2 ? " red" : "")); c.appendChild(el("b", 0, a.t)); c.appendChild(el("div", "mu", a.d)); c.appendChild(el("div", "wx-off", WX_OFF)); AL.appendChild(c); });
+  A.forEach(function (a, j) { if (a.k === "pression") return; var c = el("div", "card wxal" + (a.lv === 2 ? " red" : "")); c.appendChild(el("b", 0, a.t)); c.appendChild(el("div", "mu", a.d));
+    var mb = el("button", "btn sm g lk-go", "Voir sur la carte"); mb.type = "button"; mb.onclick = function () { lkOpen(A.map(lkFromCalc), j); }; c.appendChild(mb);
+    c.appendChild(el("div", "wx-off", WX_OFF)); AL.appendChild(c); });
   /* échéances */
   var W = $("wxWhen"); W.textContent = "";
   [0, 3, 6, 9, 12].forEach(function (h) { var b = el("button", h === wxH ? "on" : "", h ? "+" + h + " h · " + hourTxt(wxAt(0, h).t) : "Maintenant"); b.onclick = function () { wxH = h; wxRender(); }; W.appendChild(b); });
   /* carte */
   var g = detailedLake($("wxMap"));
+  Object.keys(LKZ).forEach(function (k) { var t = svgEl("text", { x: X2(LKZ[k].s[1]).toFixed(1), y: Y2(LKZ[k].s[0]).toFixed(1), "text-anchor": "middle", class: "lk-zt" }, g); t.textContent = LKZ[k].n; });
   BAL.forEach(function (b, i) {
     var v = wxAt(i, wxH); if (!v || v.s == null || b.hide) return;
     var n = svgEl("g", { class: "bal" + (b.id === wxSel ? " on" : ""), tabindex: 0, role: "button", "aria-label": b.n + " : " + Math.round(v.s) + " nœuds du " + dirTxt(v.d), transform: "translate(" + X2(b.lo).toFixed(1) + "," + Y2(b.la).toFixed(1) + ")" }, g);
@@ -3135,7 +3140,7 @@ function wxRender() { try { condRender(); } catch (e) {} try { baroRender(); } c
     var t = svgEl("text", { "text-anchor": "middle", y: 24 }, n); t.textContent = Math.round(v.s) + (v.g >= v.s + 5 ? "/" + Math.round(v.g) : "");
     n.onclick = function () { wxSel = b.id; wxRender(); var r = $("bl-" + b.id); if (r) r.scrollIntoView({ behavior: "smooth", block: "center" }); };
   });
-  realMap($("wxMap"), function (m, LF) { BAL.forEach(function (b, i) {
+  realMap($("wxMap"), function (m, LF) { lkLabels(m, LF); BAL.forEach(function (b, i) {
     var v = wxAt(i, wxH); if (!v || v.s == null || b.hide) return;
     var h = '<svg viewBox="-10 -10 20 20" width="18" height="18" aria-hidden="true"><g transform="rotate(' + Math.round((v.d + 180) % 360) + ')"><path d="M0,-9 L5,4.5 L0,1.8 L-5,4.5Z" style="fill:' + knCol(v.s) + '"/></g></svg><b>' + Math.round(v.s) + (v.g >= v.s + 5 ? "/" + Math.round(v.g) : "") + "</b>";
     rmPin(m, LF, b.la, b.lo, "rm-wind" + (b.id === wxSel ? " on" : ""), h, 34, function () { wxSel = b.id; wxRender(); var r = $("bl-" + b.id); if (r) r.scrollIntoView({ behavior: "smooth", block: "center" }); }, b.n);
@@ -3154,6 +3159,120 @@ function wxRender() { try { condRender(); } catch (e) {} try { baroRender(); } c
   $("wxSrc").textContent = "Valeurs du modèle météo (Open-Meteo, modèle MétéoSuisse), mises à jour il y a " + (mn < 1 ? "moins d'une minute" : mn + " min") + ". Les rafales locales peuvent être plus fortes : fiez-vous toujours aux feux d'avis de tempête.";
 }
 loadWind(); setInterval(function () { if (!document.hidden) loadWind(); }, 15 * 6e4);
+/* ===== carte du lac en plein écran (20 déc. 2026) =====
+   Toucher une alerte (bandeau rouge, « Alertes météo en cours », notification, alerte de Météo) ou la petite carte de l'accueil
+   ouvre le Léman en grand : la partie du lac concernée (Petit-Lac, Grand-Lac, Haut-Lac) est colorée et nommée,
+   les balises ou ports touchés sont entourés. Une croix (ou le bouton retour du téléphone) referme la carte. */
+/* c : nom au milieu de la partie colorée ; s : nom en petit, posé à côté des balises pour ne pas les cacher */
+/* les trois parties du lac, découpées sur le contour du plan : Petit-Lac jusqu'à la ligne Promenthoux – Yvoire,
+   Haut-Lac à l'est de la ligne Vevey – Saint-Gingolph */
+var LKN = [46.471, 6.800], LKS = [46.397, 6.770];
+var LKZ = {
+  petit: { n: "Petit-Lac", c: [46.300, 6.205], s: [46.345, 6.120], p: SHORE.slice(0, 6).concat(SHORE.slice(28)) },
+  grand: { n: "Grand-Lac", c: [46.440, 6.540], s: [46.415, 6.390], p: SHORE.slice(5, 15).concat([LKN, LKS]).concat(SHORE.slice(22, 29)) },
+  haut: { n: "Haut-Lac", c: [46.425, 6.865], s: [46.343, 6.860], p: [LKN].concat(SHORE.slice(15, 22)).concat([LKS]) }
+};
+function lkZoneOf(la, lo) { return lo >= 6.775 ? "haut" : lo <= 6.29 ? "petit" : "grand"; }
+/* lieux cités par les alertes du serveur (mêmes noms que le serveur) */
+var LKPL = { "Le Bouveret": [46.388, 6.858], "Villeneuve": [46.398, 6.918], "Montreux": [46.438, 6.895], "Saint-Gingolph": [46.398, 6.785], "Vevey": [46.455, 6.842],
+  "Genève": [46.212, 6.165], "Nyon": [46.38, 6.245], "Morges": [46.5, 6.5], "Lausanne": [46.502, 6.63], "Grand-Lac": [46.445, 6.6], "Thonon": [46.382, 6.478], "Évian": [46.405, 6.59] };
+function lkFind(txt) { /* lieux nommés dans un texte : lieux du serveur, balises, puis ports */
+  var out = [], seen = {}; txt = String(txt || "");
+  function add(n, g) { if (!g || seen[n]) return; seen[n] = 1; out.push([g[0], g[1], n]); }
+  Object.keys(LKPL).forEach(function (n) { if (txt.indexOf(n) >= 0) add(n, LKPL[n]); });
+  BAL.forEach(function (b) { if (txt.indexOf(b.n) >= 0) add(b.n, [b.la, b.lo]); });
+  if (!out.length) PORTS.forEach(function (p) { if (txt.indexOf(p.n) >= 0) add(p.n, PGPS[p.id]); });
+  /* nom court (« Vent sur Ouchy ») : on cherche aussi dans les noms complets des balises et des ports */
+  if (!out.length && txt.length > 2 && txt.length < 40) { BAL.forEach(function (b) { if (b.n.indexOf(txt) >= 0) add(b.n, [b.la, b.lo]); }); if (!out.length) PORTS.forEach(function (p) { if (p.n.indexOf(txt) >= 0) add(txt, PGPS[p.id]); }); out = out.slice(0, 1); }
+  return out;
+}
+/* alerte calculée dans l'appli (bandeau rouge, alertes de Météo) */
+function lkFromCalc(a) {
+  var pts = (a.hit || []).map(function (x) { return [x[0].la, x[0].lo, x[0].n]; });
+  var z = a.k === "vaudaire" ? ["haut"] : a.k === "vent" ? ["grand"] : null;
+  return { t: a.t, d: a.d, lv: a.lv, pts: pts, z: z, all: a.k === "pression" ? 1 : 0 };
+}
+/* alerte reçue du serveur (notification, « Alertes météo en cours ») : vaudaire, coup de vent, vent sur mon port, baromètre */
+function lkFromSrv(k, titre, corps) {
+  k = k || ""; titre = titre || ""; corps = corps || "";
+  if (!k) k = /^Alerte vaudaire/.test(titre) ? "vaudaire" : /^Coup de vent/.test(titre) ? "coupdevent" : /^Vent sur /.test(titre) ? "vp" : /pression/i.test(titre) ? "pression" : "";
+  var o = { t: titre, d: corps.replace(/^Prévision Nauticonnect · /, ""), lv: /vaudaire|coupdevent/.test(k) ? 2 : 1, pts: [], z: null };
+  if (k === "vaudaire") { o.z = ["haut"]; o.pts = lkFind(corps); }
+  else if (k === "coupdevent") { var m = / vers ([^.]+?)(?: vers \d+h00)?\./.exec(corps); o.pts = lkFind(m ? m[1] : corps); }
+  else if (k.indexOf("vp") === 0) { var g = /^vp-(-?[\d.]+),(-?[\d.]+)/.exec(k), n = titre.replace(/^Vent sur /, ""); o.pts = g ? [[+g[1], +g[2], n]] : lkFind(n); }
+  else if (k === "pression") o.all = 1;
+  else o.pts = lkFind(titre + " " + corps);
+  return o;
+}
+function lkZones(o) { if (!o) return []; if (o.z) return o.z; var z = []; o.pts.forEach(function (p) { var k = lkZoneOf(p[0], p[1]); if (z.indexOf(k) < 0) z.push(k); }); return z; }
+function lkLabels(m, LF) { Object.keys(LKZ).forEach(function (k) { LF.marker(LKZ[k].s, { zIndexOffset: -1000, icon: LF.divIcon({ className: "lk-zl", html: "<span>" + LKZ[k].n + "</span>", iconSize: [110, 28], iconAnchor: [55, 14] }), interactive: false, keyboard: false }).addTo(m); }); }
+var LKL = null, LKI = 0;
+function lkBox() {
+  var c = $("lkFs"); if (c) return c;
+  c = el("div", "lkfs"); c.id = "lkFs"; c.hidden = true; c.setAttribute("role", "dialog"); c.setAttribute("aria-label", "Carte du Léman");
+  var hd = el("div", "lkfs-hd"); hd.appendChild(el("b", "lkfs-t")); var x = el("button", "lkfs-x"); x.type = "button"; x.setAttribute("aria-label", "Fermer la carte");
+  x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; x.onclick = lkClose; hd.appendChild(x); c.appendChild(hd);
+  c.appendChild(el("div", "chips lkfs-ch"));
+  var mb = el("div", "lkfs-m"), s = document.createElementNS(NS, "svg"); s.id = "lkMap"; s.setAttribute("class", "map"); s.setAttribute("role", "img"); s.setAttribute("aria-label", "Carte du Léman"); mb.appendChild(s); c.appendChild(mb);
+  c.appendChild(el("div", "lkfs-b"));
+  document.body.appendChild(c); return c;
+}
+/* L : liste d'alertes (déjà converties), i : celle à montrer ; sans liste : carte générale avec les alertes du moment */
+var LKBK = 0; /* retour en cours après la croix : on attend qu'il soit fait avant de rouvrir */
+function lkOpen(L, i) {
+  if (LKBK) { var aa = arguments; setTimeout(function () { LKBK = 0; lkOpen.apply(null, aa); }, 80); return; }
+  if (!L || !L.length) { var A = []; try { A = wxAlertsCalc().filter(function (a) { return a.k !== "pression"; }).map(lkFromCalc); } catch (e) {} L = A; i = 0; LKL = L; LKI = -1; }
+  else { LKL = L; LKI = i || 0; }
+  var c = lkBox(), was = !c.hidden; c.hidden = false; document.documentElement.classList.add("rn-noscroll");
+  if (!was) try { history.pushState({ nc: "lkfs" }, "", location.hash || "#"); } catch (e) {}
+  if (RM && RM.lkMapL) RM.lkMapL._ncUser = 0;
+  lkDraw();
+}
+function lkHide() { var c = $("lkFs"); if (!c || c.hidden) return; c.hidden = true; document.documentElement.classList.remove("rn-noscroll"); }
+function lkClose() { var c = $("lkFs"); if (!c || c.hidden) return; if (history.state && history.state.nc === "lkfs") { LKBK = 1; lkHide(); history.back(); } else lkHide(); }
+window.addEventListener("popstate", function () { LKBK = 0; if (!(history.state && history.state.nc === "lkfs")) lkHide(); });
+window.addEventListener("hashchange", lkHide);
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") lkClose(); });
+function lkDraw() {
+  var c = lkBox(), L = LKL || [], a = LKI >= 0 ? L[LKI] : null, de = DE_;
+  /* zones à colorer : celle de l'alerte choisie, ou celles de toutes les alertes sur la vue générale */
+  var hz = {}, pts = [], col = "var(--or)";
+  (a ? [a] : L).forEach(function (o) { lkZones(o).forEach(function (z) { hz[z] = Math.max(hz[z] || 0, o.lv || 1); }); var one = (o.pts || []).length === 1; (o.pts || []).forEach(function (p) { pts.push([p[0], p[1], one ? p[2] : "", o.lv === 2]); }); });
+  if (a && a.lv === 2) col = "var(--red)";
+  c.querySelector(".lkfs-t").textContent = a ? a.t : de ? "Der Léman · Wind live" : "Le Léman · vent en direct";
+  var ch = c.querySelector(".lkfs-ch"); ch.textContent = ""; ch.hidden = L.length < 2 && !(L.length === 1 && LKI < 0);
+  if (!ch.hidden) {
+    var b0 = el("button", LKI < 0 ? "on" : "", de ? "Ganzer See" : "Tout le lac"); b0.type = "button"; b0.onclick = function () { LKI = -1; lkDraw(); }; ch.appendChild(b0);
+    L.forEach(function (o, j) { var b = el("button", j === LKI ? "on" : "", o.t); b.type = "button"; b.onclick = function () { LKI = j; if (RM && RM.lkMapL) RM.lkMapL._ncUser = 0; lkDraw(); }; ch.appendChild(b); });
+  }
+  var B = c.querySelector(".lkfs-b"); B.textContent = "";
+  var zn = Object.keys(hz).map(function (z) { return LKZ[z].n; });
+  if (a) { if (zn.length) B.appendChild(el("b", "lkfs-z", (de ? "Betroffen: " : "Zone concernée : ") + zn.join(", "))); else if (a.all) B.appendChild(el("b", "lkfs-z", de ? "Ganzer Léman" : "Tout le Léman")); if (a.d) B.appendChild(el("div", "mu", a.d)); }
+  else B.appendChild(el("div", "mu", L.length ? (de ? "Rot oder orange: Seeteile mit einer Warnung. Tippen Sie oben auf eine Warnung." : "En couleur : les parties du lac où une alerte est en cours. Touchez une alerte en haut pour la voir seule.") : (de ? "Keine Sturmwarnung. Die drei Teile des Sees: Petit-Lac, Grand-Lac, Haut-Lac." : "Pas d'alerte vent en ce moment. Les trois parties du lac : Petit-Lac, Grand-Lac et Haut-Lac.")));
+  B.appendChild(el("div", "wx-off", WX_OFF));
+  if (cur() !== "meteo") { var gm = el("button", "btn sm g", de ? "Detailliertes Wetter" : "Voir la météo détaillée"); gm.type = "button"; gm.onclick = function () { lkHide(); location.hash = "#meteo"; }; B.appendChild(gm); }
+  /* plan dessiné (secours sans réseau) */
+  var s = $("lkMap"), g = detailedLake(s);
+  Object.keys(LKZ).forEach(function (k) { var Z = LKZ[k];
+    if (hz[k] || (a && a.all)) svgEl("path", { d: "M" + Z.p.map(function (p) { return X2(p[1]).toFixed(1) + "," + Y2(p[0]).toFixed(1); }).join(" L") + "Z", style: "fill:" + (hz[k] === 2 ? "var(--red)" : col) + ";fill-opacity:.3" }, g);
+    var q = hz[k] ? Z.c : Z.s, t = svgEl("text", { x: X2(q[1]).toFixed(1), y: Y2(q[0]).toFixed(1), "text-anchor": "middle", class: "lk-zt" + (hz[k] ? " on" : "") }, g); t.textContent = Z.n; });
+  pts.forEach(function (p) { svgEl("circle", { cx: X2(p[1]).toFixed(1), cy: Y2(p[0]).toFixed(1), r: 9, style: "fill:none;stroke:" + (p[3] ? "var(--red)" : "var(--or)") + ";stroke-width:3" }, g); });
+  /* vraie carte */
+  realMap(s, function (m, LF) {
+    var bb = [];
+    Object.keys(LKZ).forEach(function (k) { var Z = LKZ[k], on = hz[k] || (a && a.all);
+      if (on) { var cc = hz[k] === 2 || (a && a.lv === 2) ? "#d62f2f" : "#e08a00"; LF.polygon(Z.p, { color: cc, weight: 2, dashArray: "6 5", fillColor: cc, fillOpacity: .28, interactive: false }).addTo(m); if (hz[k]) bb = bb.concat(Z.p); }
+      LF.marker(hz[k] ? Z.c : Z.s, { zIndexOffset: hz[k] ? 500 : -1000, icon: LF.divIcon({ className: "lk-zl" + (hz[k] ? " on" + (hz[k] === 2 ? " red" : "") : ""), html: "<span>" + Z.n + "</span>", iconSize: [110, 28], iconAnchor: [55, 14] }), interactive: false, keyboard: false }).addTo(m);
+    });
+    if (WX && WX.st) BAL.forEach(function (b, i) { var v = wxAt(i, 0); if (!v || v.s == null || b.hide) return;
+      var h = '<svg viewBox="-10 -10 20 20" width="18" height="18" aria-hidden="true"><g transform="rotate(' + Math.round((v.d + 180) % 360) + ')"><path d="M0,-9 L5,4.5 L0,1.8 L-5,4.5Z" style="fill:' + knCol(v.s) + '"/></g></svg><b>' + Math.round(v.s) + (v.g >= v.s + 5 ? "/" + Math.round(v.g) : "") + "</b>";
+      rmPin(m, LF, b.la, b.lo, "rm-wind", h, 34, null, b.n); });
+    pts.forEach(function (p) { LF.circleMarker([p[0], p[1]], { radius: 22, color: p[3] ? "#d62f2f" : "#e08a00", weight: 3, fill: false, interactive: false }).addTo(m); bb.push([p[0], p[1]]);
+      if (p[2]) LF.marker([p[0], p[1]], { icon: LF.divIcon({ className: "lk-pn", html: "<span>" + p[2].replace(/</g, "") + "</span>", iconSize: [120, 20], iconAnchor: [60, -22] }), interactive: false, keyboard: false }).addTo(m); });
+    return bb.length ? LF.latLngBounds(bb).pad(0.15) : null;
+  });
+}
+
 
 /* ================= WEBCAMS ================= */
 var CAMS = [
@@ -7251,6 +7370,7 @@ function renderAide() {
   try { history.replaceState(history.state, "", location.pathname + location.hash); } catch (e) {}
   function show() {
     var it = $("ncIntro"); if (it && !it.hidden) { setTimeout(show, 400); return; }
+    if (o.m) { var lo = lkFromSrv("", o.t, o.b); if (lo.pts.length || lo.z) { lkOpen([lo], 0); return; } } /* alerte avec un lieu : carte du lac (20 déc. 2026) */
     var md = modal(o.t || "Nauticonnect"), bx = md.bx; bx.classList.add("nf-pop");
     var L = String(o.b || "").split(" · ").filter(Boolean);
     if (L.length > 1) { var W = el("div", "nf-lines"); L.forEach(function (x) { var d = el("div", "nf-l"), k = x.indexOf(" : "); if (k > 0) { d.appendChild(el("b", 0, x.slice(0, k))); d.appendChild(el("span", 0, x.slice(k + 3))); } else d.appendChild(el("span", 0, x)); W.appendChild(d); }); bx.appendChild(W); }
@@ -7336,9 +7456,15 @@ function wxAlShow() {
   var L = $("wxAlList"); if (!L) return;
   L.innerHTML = ""; L.hidden = !WXAL.length; if (!WXAL.length) return;
   L.appendChild(el("h2", 0, de ? "Aktive Warnungen" : "Alertes en cours"));
-  WXAL.forEach(function (a) { var c = el("div", "wxal-it"); c.appendChild(el("b", 0, a.titre)); if (a.corps) c.appendChild(el("span", 0, a.corps)); c.appendChild(el("small", 0, ago(a.t))); L.appendChild(c); });
+  WXAL.forEach(function (a, j) { var c = el("div", "wxal-it"); c.appendChild(el("b", 0, a.titre)); if (a.corps) c.appendChild(el("span", 0, a.corps)); c.appendChild(el("small", 0, ago(a.t)));
+    var mb = el("button", "btn sm g lk-go", de ? "Auf der Karte zeigen" : "Voir sur la carte"); mb.type = "button"; mb.onclick = function () { lkOpen(wxAlLk(), j); }; c.appendChild(mb); L.appendChild(c); });
   L.appendChild(el("p", "wxal-n", de ? "Prognose Nauticonnect. Massgebend sind die offiziellen Sturmwarnleuchten." : "Prévision Nauticonnect. Les feux d'avis de tempête officiels font foi."));
 }
+function wxAlLk() { return WXAL.map(function (a) { return lkFromSrv(a.k, a.titre, a.corps); }); }
+/* « Alertes météo en cours » de l'accueil : ouvre la carte sur l'alerte (20 déc. 2026) */
+if ($("wxAlHome")) $("wxAlHome").addEventListener("click", function (e) { if (!WXAL.length) return; e.preventDefault(); wxAlVu(); lkOpen(wxAlLk(), 0); });
+/* petite carte du bandeau météo de l'accueil : elle s'ouvre en grand (le reste du bandeau mène toujours à Météo) */
+if ($("condMap")) $("condMap").addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); lkOpen(); });
 function wxAlVu() { ls("nc-wxal-vu", String(Date.now())); wxAlShow(); }
 wxAlLoad();
 document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") wxAlLoad(); });
