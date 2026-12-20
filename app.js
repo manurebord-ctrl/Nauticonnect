@@ -2500,11 +2500,22 @@ function playVid(src, poster, title) {
   var md = modal(title, function () { try { v.pause(); } catch (x) {} }); md.bx.appendChild(v);
   var p = v.play(); if (p && p.catch) p.catch(function () {});
 }
-document.addEventListener("click", function (e) {
-  var b = e.target.closest && e.target.closest("#vidFeux, #vidVaud"); if (!b) return;
-  if (b.id === "vidFeux") playVid("videos/feux-tempete.mp4", "videos/feux-tempete.jpg", DE_ ? "Sturmwarnleuchten" : "Les feux d'avis de tempête");
-  else playVid("videos/vaudaire.mp4", "videos/vaudaire.jpg", DE_ ? "Die Vaudaire" : "La vaudaire");
-});
+var VIDS = [
+  { f: "feux-tempete", t: "Les feux d'avis de tempête", d: "Lent ou rapide : ce que le feu orange veut dire", tde: "Die Sturmwarnleuchten", dde: "Langsam oder schnell: was das orange Licht bedeutet" },
+  { f: "vaudaire", t: "La vaudaire", d: "Le fœhn du Léman : d'où il vient, comment le voir venir", tde: "Die Vaudaire", dde: "Der Föhn am Léman: woher er kommt, wie man ihn erkennt" }
+];
+function vidList() {
+  var md = modal(DE_ ? "Erklärvideos" : "Vidéos explicatives"), bx = md.bx;
+  if (DE_) bx.appendChild(el("div", "mu", "Die Videos sind auf Französisch."));
+  VIDS.forEach(function (v) {
+    var it = el("button", "vid-it"); it.type = "button";
+    var im = el("img"); im.src = "videos/" + v.f + ".jpg"; im.alt = ""; im.loading = "lazy"; it.appendChild(im);
+    var tx = el("span", "vid-tx"); tx.appendChild(el("b", 0, DE_ ? v.tde : v.t)); tx.appendChild(el("small", 0, DE_ ? v.dde : v.d)); it.appendChild(tx);
+    it.onclick = function () { md.close(); playVid("videos/" + v.f + ".mp4", "videos/" + v.f + ".jpg", DE_ ? v.tde : v.t); };
+    bx.appendChild(it);
+  });
+}
+document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("#vidList"); if (b) vidList(); });
 function modal(title, onClose) {
   var ov = el("div", "ph-ov"), bx = el("div", "ph-box"); ov.appendChild(bx);
   var hd = el("div", "ph-hd"); hd.appendChild(el("b", 0, title)); var x = el("button", "ph-x", "✕"); x.setAttribute("aria-label", "Fermer"); hd.appendChild(x); bx.appendChild(hd);

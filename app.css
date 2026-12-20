@@ -1986,6 +1986,8 @@ html.simple .simple-more{display:flex;flex-direction:column;gap:2px;width:100%;t
 .vidbtn{display:flex;align-items:center;gap:14px;width:100%;margin:10px 0 4px;padding:14px 16px;border-radius:16px;border:2px solid var(--ac);background:var(--card);color:inherit;text-align:left;font:inherit;cursor:pointer}
 .vidbtn .vb-ic{flex:none;width:52px;height:52px;border-radius:50%;background:var(--ac);display:flex;align-items:center;justify-content:center}.vidbtn .vb-ic svg{width:24px;height:24px;fill:#fff;stroke:none;margin-left:3px}
 .vidbtn .vb-tx{flex:1;min-width:0}.vidbtn b{display:block;font-size:16px}.vidbtn small{display:block;font-size:13px;color:var(--mu);margin-top:2px}
+.vid-it{display:flex;align-items:center;gap:14px;width:100%;margin:10px 0 0;padding:10px;border-radius:14px;border:2px solid var(--ac);background:var(--card);color:inherit;text-align:left;font:inherit;cursor:pointer}
+.vid-it img{flex:none;width:72px;height:128px;object-fit:cover;border-radius:10px;background:#12293a}.vid-tx{flex:1;min-width:0}.vid-tx b{display:block;font-size:16px}.vid-tx small{display:block;font-size:13px;color:var(--mu);margin-top:4px}
 .vid-full{display:block;width:100%;max-height:72vh;border-radius:12px;background:#000;margin-top:6px}
 .wxal-n{font-size:12px;color:var(--mu);margin:6px 2px 0}
 @media (prefers-color-scheme:dark){.wxban,.wxal-it{background:#4A1A16;color:#FFE3DF;border-color:#E2554A}}
