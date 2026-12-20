@@ -1993,19 +1993,24 @@ html.simple .simple-more{display:flex;flex-direction:column;gap:2px;width:100%;t
 .wxal-n{font-size:12px;color:var(--mu);margin:6px 2px 0}
 @media (prefers-color-scheme:dark){.wxban,.wxal-it{background:#4A1A16;color:#FFE3DF;border-color:#E2554A}}
 /* carte du lac en plein écran depuis une alerte ou la petite carte de l'accueil (20 déc. 2026) */
-.lkfs{position:fixed;inset:0;z-index:3000;display:flex;flex-direction:column;background:var(--card);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.lkfs{margin:6px 0 14px;background:var(--card);border:1px solid var(--bd);border-radius:18px;overflow:hidden;scroll-margin-top:70px}
+.lkfs.full{position:fixed;inset:0;z-index:3000;margin:0;border:0;border-radius:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .lkfs[hidden]{display:none}
-.lkfs-hd{display:flex;align-items:center;gap:10px;padding:10px 12px 8px 16px}
-.lkfs-t{flex:1;font:700 17px/1.25 var(--fd);color:var(--tx)}
-.lkfs-x{flex:none;width:44px;height:44px;border-radius:10px;border:0;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
-.lkfs-x svg{width:24px;height:24px;fill:none;stroke:#12212b;stroke-width:2.4;stroke-linecap:round}
+.lkfs-hd{display:flex;align-items:center;gap:8px;padding:10px 10px 8px 14px}
+.lkfs-t{flex:1;font:700 16px/1.25 var(--fd);color:var(--tx)}
+.lkfs.full .lkfs-t{font-size:17px}
+.lkfs-x,.lkfs-fs{flex:none;width:44px;height:44px;border-radius:10px;border:0;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.lkfs-x svg,.lkfs-fs svg{width:24px;height:24px;fill:none;stroke:#12212b;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.lkfs.full .lkfs-fs{display:none}
 .lkfs-ch{padding:0 12px 8px;margin:0;flex-wrap:nowrap;overflow-x:auto}
 .lkfs-ch button{white-space:nowrap}
-.lkfs-m{flex:1;min-height:0;position:relative;background:var(--land)}
+.lkfs-m{height:260px;position:relative;background:var(--land)}
+.lkfs.full .lkfs-m{flex:1;height:auto;min-height:0}
 .lkfs-m .rmap{height:100%!important;margin:0;border-radius:0}
 .lkfs-m svg.map{width:100%;height:100%}
-.lkfs-b{flex:none;max-height:34vh;overflow:auto;padding:10px 16px 12px;border-top:1px solid var(--bd)}
+.lkfs-b{flex:none;overflow:auto;padding:10px 16px 12px;border-top:1px solid var(--bd)}
 .lkfs-b .mu{margin-top:3px}
+.lkfs.full .lkfs-b{max-height:34vh}
 .lkfs-b .btn{margin-top:10px}
 .lkfs-z{display:block;font-size:15px;color:var(--tx)}
 .lk-go{margin-top:8px}

@@ -3118,13 +3118,13 @@ function wxRender() { try { condRender(); } catch (e) {} try { baroRender(); } c
   hb.textContent = "";
   if (A.length) { hb.hidden = false; hb.className = "card windbar" + (A[0].lv === 2 ? " red" : ""); var hi = el("span", "ic"); hi.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h16a3 3 0 1 1-3 3"/><path d="M3 16h8"/></svg>'; hb.appendChild(hi); var d = el("div"); d.appendChild(el("b", 0, A[0].t)); d.appendChild(el("span", "mu", "Prévision Nauticonnect · " + (A.length > 1 ? "+ " + (A.length - 1) + " autre" + (A.length > 2 ? "s" : "") + " alerte" + (A.length > 2 ? "s" : "") + " ›" : "voir les balises ›"))); hb.appendChild(d); }
   else hb.hidden = true;
-  hb.onclick = function (e) { if (!A.length) return; e.preventDefault(); lkOpen(A.map(lkFromCalc), 0); }; /* le bandeau rouge montre l'endroit sur la carte (20 déc. 2026) */
-  try { var lk = $("lkFs"); if (lk && !lk.hidden) { if (LKI < 0) lkOpen(); else lkDraw(); } } catch (e) {} /* carte générale ouverte avant l'arrivée des balises */
+  hb.onclick = function (e) { if (!A.length) return; e.preventDefault(); lkInline(A.map(lkFromCalc), 0); }; /* le bandeau rouge montre l'endroit sur la carte (20 déc. 2026) */
+  try { var lk = $("lkFs"); if (lk && !lk.hidden) { if (LKI < 0) lkSet(); lkDraw(); } } catch (e) {} /* carte générale ouverte avant l'arrivée des balises */
   if (!AL) return;
   AL.textContent = "";
   if (!A.filter(function (a) { return a.k !== "pression"; }).length) { var c0 = el("div", "card wxal ok"); c0.appendChild(el("b", 0, "Pas de vent fort prévu")); c0.appendChild(el("div", "mu", "Aucun vent fort prévu sur le lac dans les 12 prochaines heures.")); c0.appendChild(el("div", "wx-off", WX_OFF)); AL.appendChild(c0); }
   A.forEach(function (a, j) { if (a.k === "pression") return; var c = el("div", "card wxal" + (a.lv === 2 ? " red" : "")); c.appendChild(el("b", 0, a.t)); c.appendChild(el("div", "mu", a.d));
-    var mb = el("button", "btn sm g lk-go", "Voir sur la carte"); mb.type = "button"; mb.onclick = function () { lkOpen(A.map(lkFromCalc), j); }; c.appendChild(mb);
+    var mb = el("button", "btn sm g lk-go", "Voir sur la carte"); mb.type = "button"; mb.onclick = function () { lkInline(A.map(lkFromCalc), j); }; c.appendChild(mb);
     c.appendChild(el("div", "wx-off", WX_OFF)); AL.appendChild(c); });
   /* échéances */
   var W = $("wxWhen"); W.textContent = "";
@@ -3207,31 +3207,64 @@ function lkFromSrv(k, titre, corps) {
 function lkZones(o) { if (!o) return []; if (o.z) return o.z; var z = []; o.pts.forEach(function (p) { var k = lkZoneOf(p[0], p[1]); if (z.indexOf(k) < 0) z.push(k); }); return z; }
 function lkLabels(m, LF) { Object.keys(LKZ).forEach(function (k) { LF.marker(LKZ[k].s, { zIndexOffset: -1000, icon: LF.divIcon({ className: "lk-zl", html: "<span>" + LKZ[k].n + "</span>", iconSize: [110, 28], iconAnchor: [55, 14] }), interactive: false, keyboard: false }).addTo(m); }); }
 var LKL = null, LKI = 0;
+/* déc. 2026 : depuis une alerte, la carte s'ouvre d'abord en petit en haut de Météo, avec un bouton pour l'agrandir ;
+   la petite carte de l'accueil, elle, s'ouvre directement en grand. En grand, la croix ramène à la carte en petit. */
+var LKM = "", LKBK = 0, LKGO = 0;
 function lkBox() {
   var c = $("lkFs"); if (c) return c;
-  c = el("div", "lkfs"); c.id = "lkFs"; c.hidden = true; c.setAttribute("role", "dialog"); c.setAttribute("aria-label", "Carte du Léman");
-  var hd = el("div", "lkfs-hd"); hd.appendChild(el("b", "lkfs-t")); var x = el("button", "lkfs-x"); x.type = "button"; x.setAttribute("aria-label", "Fermer la carte");
+  c = el("div", "lkfs"); c.id = "lkFs"; c.hidden = true; c.setAttribute("aria-label", "Carte du Léman");
+  var hd = el("div", "lkfs-hd"); hd.appendChild(el("b", "lkfs-t"));
+  var f = el("button", "lkfs-fs"); f.type = "button"; f.setAttribute("aria-label", "Agrandir la carte");
+  f.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'; f.onclick = lkFull; hd.appendChild(f);
+  var x = el("button", "lkfs-x"); x.type = "button"; x.setAttribute("aria-label", "Fermer la carte");
   x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; x.onclick = lkClose; hd.appendChild(x); c.appendChild(hd);
   c.appendChild(el("div", "chips lkfs-ch"));
   var mb = el("div", "lkfs-m"), s = document.createElementNS(NS, "svg"); s.id = "lkMap"; s.setAttribute("class", "map"); s.setAttribute("role", "img"); s.setAttribute("aria-label", "Carte du Léman"); mb.appendChild(s); c.appendChild(mb);
   c.appendChild(el("div", "lkfs-b"));
   document.body.appendChild(c); return c;
 }
-/* L : liste d'alertes (déjà converties), i : celle à montrer ; sans liste : carte générale avec les alertes du moment */
-var LKBK = 0; /* retour en cours après la croix : on attend qu'il soit fait avant de rouvrir */
+function lkSet(L, i) {
+  if (!L || !L.length) { var A = []; try { A = wxAlertsCalc().filter(function (a) { return a.k !== "pression"; }).map(lkFromCalc); } catch (e) {} LKL = A; LKI = -1; }
+  else { LKL = L; LKI = i || 0; }
+  if (RM && RM.lkMapL) RM.lkMapL._ncUser = 0;
+}
+function lkRefit() { [40, 300].forEach(function (d) { setTimeout(function () { var m = RM && RM.lkMapL; if (m) { m.invalidateSize(); if (m._ncFitFn && !m._ncUser) m._ncFitFn(); } }, d); }); }
+/* alerte : carte en petit en haut de Météo */
+function lkInline(L, i) {
+  if (LKBK) { var aa = arguments; setTimeout(function () { LKBK = 0; lkInline.apply(null, aa); }, 80); return; }
+  lkSet(L, i); LKM = "in";
+  var c = lkBox(), h = $("lkHost"); if (c.classList.contains("full")) lkUnfull();
+  if (h && c.parentNode !== h) h.appendChild(c);
+  if (cur() !== "meteo") { LKGO = 1; location.hash = "#meteo"; }
+  try { if (WXP) wxPane(null); } catch (e) {}
+  setTimeout(function () { c.hidden = false; lkDraw(); lkRefit(); setTimeout(function () { try { c.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }, 250); }, 60);
+}
+/* petite carte de l'accueil : directement en grand */
 function lkOpen(L, i) {
   if (LKBK) { var aa = arguments; setTimeout(function () { LKBK = 0; lkOpen.apply(null, aa); }, 80); return; }
-  if (!L || !L.length) { var A = []; try { A = wxAlertsCalc().filter(function (a) { return a.k !== "pression"; }).map(lkFromCalc); } catch (e) {} L = A; i = 0; LKL = L; LKI = -1; }
-  else { LKL = L; LKI = i || 0; }
-  var c = lkBox(), was = !c.hidden; c.hidden = false; document.documentElement.classList.add("rn-noscroll");
-  if (!was) try { history.pushState({ nc: "lkfs" }, "", location.hash || "#"); } catch (e) {}
-  if (RM && RM.lkMapL) RM.lkMapL._ncUser = 0;
-  lkDraw();
+  lkSet(L, i); LKM = "fs"; var c = lkBox(); c.hidden = false; lkFull(); lkDraw();
 }
-function lkHide() { var c = $("lkFs"); if (!c || c.hidden) return; c.hidden = true; document.documentElement.classList.remove("rn-noscroll"); }
-function lkClose() { var c = $("lkFs"); if (!c || c.hidden) return; if (history.state && history.state.nc === "lkfs") { LKBK = 1; lkHide(); history.back(); } else lkHide(); }
-window.addEventListener("popstate", function () { LKBK = 0; if (!(history.state && history.state.nc === "lkfs")) lkHide(); });
-window.addEventListener("hashchange", lkHide);
+function lkFull() {
+  var c = lkBox(); if (c.classList.contains("full")) return;
+  if (c.parentNode !== document.body) document.body.appendChild(c);
+  c.classList.add("full"); c.setAttribute("role", "dialog"); document.documentElement.classList.add("rn-noscroll");
+  try { history.pushState({ nc: "lkfs" }, "", location.hash || "#"); } catch (e) {}
+  lkRefit();
+}
+function lkUnfull() { /* sortie du grand écran : retour à la carte en petit dans Météo, ou fermeture si on venait de l'accueil */
+  var c = $("lkFs"); if (!c || !c.classList.contains("full")) return;
+  c.classList.remove("full"); c.removeAttribute("role"); document.documentElement.classList.remove("rn-noscroll");
+  var h = $("lkHost");
+  if (LKM === "in" && h && cur() === "meteo") { h.appendChild(c); lkRefit(); } else c.hidden = true;
+}
+function lkHide() { var c = $("lkFs"); if (!c) return; if (c.classList.contains("full")) { LKM = ""; lkUnfull(); } c.hidden = true; }
+function lkClose() {
+  var c = $("lkFs"); if (!c || c.hidden) return;
+  if (!c.classList.contains("full")) { c.hidden = true; return; } /* croix de la carte en petit : on la range */
+  if (history.state && history.state.nc === "lkfs") { LKBK = 1; lkUnfull(); history.back(); } else lkUnfull();
+}
+window.addEventListener("popstate", function () { LKBK = 0; if (!(history.state && history.state.nc === "lkfs")) lkUnfull(); });
+window.addEventListener("hashchange", function () { if (LKGO) { LKGO = 0; return; } var c = $("lkFs"); if (!c) return; if (c.classList.contains("full")) lkUnfull(); if (cur() !== "meteo") c.hidden = true; });
 document.addEventListener("keydown", function (e) { if (e.key === "Escape") lkClose(); });
 function lkDraw() {
   var c = lkBox(), L = LKL || [], a = LKI >= 0 ? L[LKI] : null, de = DE_;
@@ -7370,7 +7403,7 @@ function renderAide() {
   try { history.replaceState(history.state, "", location.pathname + location.hash); } catch (e) {}
   function show() {
     var it = $("ncIntro"); if (it && !it.hidden) { setTimeout(show, 400); return; }
-    if (o.m) { var lo = lkFromSrv("", o.t, o.b); if (lo.pts.length || lo.z) { lkOpen([lo], 0); return; } } /* alerte avec un lieu : carte du lac (20 déc. 2026) */
+    if (o.m) { var lo = lkFromSrv("", o.t, o.b); if (lo.pts.length || lo.z) { lkInline([lo], 0); return; } } /* alerte avec un lieu : carte du lac (20 déc. 2026) */
     var md = modal(o.t || "Nauticonnect"), bx = md.bx; bx.classList.add("nf-pop");
     var L = String(o.b || "").split(" · ").filter(Boolean);
     if (L.length > 1) { var W = el("div", "nf-lines"); L.forEach(function (x) { var d = el("div", "nf-l"), k = x.indexOf(" : "); if (k > 0) { d.appendChild(el("b", 0, x.slice(0, k))); d.appendChild(el("span", 0, x.slice(k + 3))); } else d.appendChild(el("span", 0, x)); W.appendChild(d); }); bx.appendChild(W); }
@@ -7457,12 +7490,12 @@ function wxAlShow() {
   L.innerHTML = ""; L.hidden = !WXAL.length; if (!WXAL.length) return;
   L.appendChild(el("h2", 0, de ? "Aktive Warnungen" : "Alertes en cours"));
   WXAL.forEach(function (a, j) { var c = el("div", "wxal-it"); c.appendChild(el("b", 0, a.titre)); if (a.corps) c.appendChild(el("span", 0, a.corps)); c.appendChild(el("small", 0, ago(a.t)));
-    var mb = el("button", "btn sm g lk-go", de ? "Auf der Karte zeigen" : "Voir sur la carte"); mb.type = "button"; mb.onclick = function () { lkOpen(wxAlLk(), j); }; c.appendChild(mb); L.appendChild(c); });
+    var mb = el("button", "btn sm g lk-go", de ? "Auf der Karte zeigen" : "Voir sur la carte"); mb.type = "button"; mb.onclick = function () { lkInline(wxAlLk(), j); }; c.appendChild(mb); L.appendChild(c); });
   L.appendChild(el("p", "wxal-n", de ? "Prognose Nauticonnect. Massgebend sind die offiziellen Sturmwarnleuchten." : "Prévision Nauticonnect. Les feux d'avis de tempête officiels font foi."));
 }
 function wxAlLk() { return WXAL.map(function (a) { return lkFromSrv(a.k, a.titre, a.corps); }); }
 /* « Alertes météo en cours » de l'accueil : ouvre la carte sur l'alerte (20 déc. 2026) */
-if ($("wxAlHome")) $("wxAlHome").addEventListener("click", function (e) { if (!WXAL.length) return; e.preventDefault(); wxAlVu(); lkOpen(wxAlLk(), 0); });
+if ($("wxAlHome")) $("wxAlHome").addEventListener("click", function (e) { if (!WXAL.length) return; e.preventDefault(); wxAlVu(); lkInline(wxAlLk(), 0); });
 /* petite carte du bandeau météo de l'accueil : elle s'ouvre en grand (le reste du bandeau mène toujours à Météo) */
 if ($("condMap")) $("condMap").addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); lkOpen(); });
 function wxAlVu() { ls("nc-wxal-vu", String(Date.now())); wxAlShow(); }
