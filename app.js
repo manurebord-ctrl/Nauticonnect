@@ -2511,9 +2511,10 @@ function shrink(file, max) {
 function pub(p) { return !p.statut || p.statut === "publie"; }
 function photosOf(k) { return PH.filter(function (p) { return p.k === k && pub(p); }).sort(function (a, b) { return ts(b.t) - ts(a.t); }); }
 function playVid(src, poster, title) {
-  var v = el("video", "vid-full"); v.src = src; v.poster = poster; v.controls = true; v.autoplay = true; v.muted = true; v.loop = true; v.setAttribute("playsinline", ""); v.preload = "auto";
+  var v = el("video", "vid-full"); v.src = src; v.poster = poster; v.controls = true; v.autoplay = true; v.muted = false; v.loop = false; v.setAttribute("playsinline", ""); v.preload = "auto";
   var md = modal(title, function () { try { v.pause(); } catch (x) {} }); md.bx.appendChild(v);
-  var p = v.play(); if (p && p.catch) p.catch(function () {});
+  /* vidéos doublées (voix, 20 déc. 2026) : lecture avec le son ; si le téléphone refuse, on relance sans le son */
+  var p = v.play(); if (p && p.catch) p.catch(function () { v.muted = true; var q = v.play(); if (q && q.catch) q.catch(function () {}); });
 }
 var VIDS = [
   { f: "feux-tempete", t: "Les feux d'avis de tempête", d: "Lent ou rapide : ce que le feu orange veut dire", tde: "Die Sturmwarnleuchten", dde: "Langsam oder schnell: was das orange Licht bedeutet" },
@@ -2529,7 +2530,7 @@ function vidList() {
     var it = el("button", "vid-it"); it.type = "button";
     var im = el("img"); im.src = "videos/" + v.f + ".jpg"; im.alt = ""; im.loading = "lazy"; it.appendChild(im);
     var tx = el("span", "vid-tx"); tx.appendChild(el("b", 0, DE_ ? v.tde : v.t)); tx.appendChild(el("small", 0, DE_ ? v.dde : v.d)); it.appendChild(tx);
-    it.onclick = function () { md.close(); vue("video:" + v.f); playVid("videos/" + v.f + ".mp4", "videos/" + v.f + ".jpg", DE_ ? v.tde : v.t); };
+    it.onclick = function () { md.close(); vue("video:" + v.f); playVid("videos/" + v.f + ".mp4?v=2", "videos/" + v.f + ".jpg", DE_ ? v.tde : v.t); };
     bx.appendChild(it);
   });
 }
