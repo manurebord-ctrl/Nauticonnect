@@ -2502,7 +2502,10 @@ function playVid(src, poster, title) {
 }
 var VIDS = [
   { f: "feux-tempete", t: "Les feux d'avis de tempête", d: "Lent ou rapide : ce que le feu orange veut dire", tde: "Die Sturmwarnleuchten", dde: "Langsam oder schnell: was das orange Licht bedeutet" },
-  { f: "vaudaire", t: "La vaudaire", d: "Le fœhn du Léman : d'où il vient, comment le voir venir", tde: "Die Vaudaire", dde: "Der Föhn am Léman: woher er kommt, wie man ihn erkennt" }
+  { f: "vaudaire", t: "La vaudaire", d: "Le fœhn du Léman : d'où il vient, comment le voir venir", tde: "Die Vaudaire", dde: "Der Föhn am Léman: woher er kommt, wie man ihn erkennt" },
+  { f: "priorite", t: "Qui a la priorité ?", d: "Du bateau en service régulier au kitesurf, et la règle des 50 m", tde: "Wer hat Vortritt?", dde: "Vom Kursschiff bis zum Kitesurf, und die 50-m-Regel" },
+  { f: "zone-300m", t: "La bande des 300 m", d: "Près de la rive : 10 km/h maximum, et pourquoi", tde: "Die 300-m-Uferzone", dde: "In Ufernähe: höchstens 10 km/h, und warum" },
+  { f: "noeud-taquet", t: "Le nœud de taquet", d: "Bien amarrer son bateau en 3 gestes", tde: "Der Klampenschlag", dde: "Das Boot in 3 Handgriffen richtig festmachen" }
 ];
 function vidList() {
   var md = modal(DE_ ? "Erklärvideos" : "Vidéos explicatives"), bx = md.bx;
