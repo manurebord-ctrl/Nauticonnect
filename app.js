@@ -73,7 +73,16 @@ function badge(id, fb) { var b = el("span", "badge"); b.appendChild(zoomable(put
 
 var Q = {
   profils: function () { return sb.from("profils").select("id,pseudo,bateau,type,autres,port,immat,photo,photo_ok,cree,raccourcis").limit(5000); },
-  alertes: function () { return sb.from("alertes").select("*").gte("maj", iso(12 * 36e5)); },
+  alertes: function () { return sb.from("alertes").select("*").gte("maj", iso(12 * 36e5)).then(function (r) {
+    /* le téléphone d'un SOS est rangé à part (sos_tel), lisible seulement par les membres inscrits */
+    var ids = (r && !r.error && r.data || []).filter(function (a) { return a.etat === "ouverte"; }).map(function (a) { return a.id; });
+    if (!ids.length) return r;
+    return sb.from("sos_tel").select("alerte,tel").in("alerte", ids).then(function (t) {
+      var T = {}; ((t && t.data) || []).forEach(function (x) { T[x.alerte] = x.tel; });
+      r.data.forEach(function (a) { if (T[a.id]) a.tel = T[a.id]; });
+      return r;
+    }, function () { return r; });
+  }); },
   ouverts: function () { return sb.from("ouverts").select("*").gte("maj", iso(2 * 36e5)); },
   likes: function () { return sb.from("salon_likes").select("salon_id,uid,emoji").limit(5000); },
   salon: function () { return sb.from("salon").select("*").order("t", { ascending: false }).limit(200); },
