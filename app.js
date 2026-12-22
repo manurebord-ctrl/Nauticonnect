@@ -676,7 +676,7 @@ function renderCoord() {
   var p = me(), z = p && p.port ? Z.filter(function (x) { return x[0] === p.port; })[0] : null;
   var lat = z ? z[1] : 46.45, lon = z ? z[2] : 6.55, nom = z ? z[0].replace(/\s*\((F|CH)\)\s*$/, "") : "Le Léman";
   var de = window.NC_LANG === "de", dt = new Date().toLocaleDateString(de ? "de-CH" : "fr-CH", { weekday: "long", day: "numeric", month: "long" });
-  e.textContent = (de && nom === "Le Léman" ? "Genfersee" : nom) + " · " + dt; /* texte simple, sans coordonnées ni majuscules (déc. 2026) */
+  e.textContent = (de && nom === "Le Léman" ? "Léman" : nom) + " · " + dt; /* texte simple, sans coordonnées ni majuscules (déc. 2026) */
 }
 function renderChip() {
   renderCoord();

@@ -2,6 +2,7 @@
 //  • relance : un membre qui n'a pas ouvert l'appli depuis 3 jours reçoit un petit mot du marin (au plus une fois tous les 3 jours)
 //  • weekend : le vendredi à 17h, la météo du samedi et du dimanche sur le Léman
 //  • noel : le 24 décembre à 10h, un mot du marin pour les fêtes (une seule fois par an)
+//  • an : le 1er janvier à 11h, les vœux du marin (une seule fois par an)
 // Fonction séparée de « notifier » pour ne jamais toucher aux SOS.
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -101,16 +102,20 @@ async function weekend(dry: boolean, force: boolean) {
 
 const NOEL = { title: "Joyeux Noël, moussaillon !", body: "Le marin et toute l'équipe Nauticonnect vous souhaitent de belles fêtes. Passez laisser un petit mot sur le Ponton !", url: "#salon", tag: "noel" };
 const NOEL_DE = { ...NOEL, title: "Frohe Weihnachten, Matrose!", body: "Der Seemann und das ganze Nauticonnect-Team wünschen Ihnen schöne Festtage. Hinterlassen Sie ein kleines Wort im Ponton!" };
-async function noel(dry: boolean) {
-  if (dry) return { message: NOEL, de: NOEL_DE };
-  if (!jourZ().endsWith("-12-24")) return { skip: "pas le 24 decembre" };
-  if (await recent("noel", 24 * 300)) return { skip: "deja envoye" };
-  await sb.from("notif_etat").upsert({ k: "noel", t: new Date().toISOString() });
+const AN = () => ({ title: "Bonne année, moussaillon !", body: `Que ${jourZ().slice(0, 4)} t'apporte du soleil, un bon petit vent et de belles rencontres sur le Léman. Passe faire un coucou sur le Ponton !`, url: "#salon", tag: "an" });
+const AN_DE = () => ({ ...AN(), title: "Gutes neues Jahr, Matrose!", body: `Möge dir ${jourZ().slice(0, 4)} Sonne, eine gute Brise und schöne Begegnungen auf dem Léman bringen. Schau im Ponton vorbei und sag hallo!` });
+const noel = (dry: boolean) => fete("noel", "-12-24", NOEL, NOEL_DE, dry);
+const an = (dry: boolean) => fete("an", "-01-01", AN(), AN_DE(), dry);
+async function fete(cle: string, jour: string, FR: typeof NOEL, ALL: typeof NOEL, dry: boolean) {
+  if (dry) return { message: FR, de: ALL };
+  if (!jourZ().endsWith(jour)) return { skip: "pas le bon jour" };
+  if (await recent(cle, 24 * 300)) return { skip: "deja envoye" };
+  await sb.from("notif_etat").upsert({ k: cle, t: new Date().toISOString() });
   const { data } = await sb.from("push_abos").select("endpoint,p256dh,auth,lang");
   const vus = new Set<string>(); const abos = (data || []).filter((a: Abo) => !vus.has(a.endpoint) && vus.add(a.endpoint));
   const fr = abos.filter((a: Abo) => a.lang !== "de"), de = abos.filter((a: Abo) => a.lang === "de");
   let ok = 0; await secrets();
-  await Promise.all([...fr.map((a: Abo) => [a, NOEL] as const), ...de.map((a: Abo) => [a, NOEL_DE] as const)].map(async ([a, m]) => {
+  await Promise.all([...fr.map((a: Abo) => [a, FR] as const), ...de.map((a: Abo) => [a, ALL] as const)].map(async ([a, m]) => {
     try { await webpush.sendNotification({ endpoint: a.endpoint, keys: { p256dh: a.p256dh, auth: a.auth } }, JSON.stringify(m), { TTL: 12 * 3600, urgency: "normal" }); ok++; }
     catch (e) { const st = (e as { statusCode?: number }).statusCode; if (st === 404 || st === 410) await sb.from("push_abos").delete().eq("endpoint", a.endpoint); }
   }));
@@ -124,6 +129,7 @@ Deno.serve(async (req) => {
     const b = await req.json();
     if (b.type === "relance") return Response.json(await relance(!!b.dry));
     if (b.type === "noel") return Response.json(await noel(!!b.dry));
+    if (b.type === "an") return Response.json(await an(!!b.dry));
     if (b.type === "weekend") return Response.json(await weekend(!!b.dry, !!b.force));
     return Response.json({ skip: 1 });
   } catch (e) { console.log(String(e)); return new Response(String(e), { status: 500 }); }

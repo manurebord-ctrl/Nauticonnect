@@ -1921,7 +1921,7 @@ html.rn-noscroll,html.rn-noscroll body{overflow:hidden}
 /* accueil simplifié des nouveaux membres + max 2 cartes de saison (déc. 2026) */
 .simple-more{display:none}
 html.simple #nwHome,html.simple #favHome,html.simple #nudge,html.simple #qzHome,html.simple .hso,html.simple #vdHome,html.simple .more-rub,html.simple #favLink{display:none!important}
-html.simple .simple-more{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;margin-top:14px;padding:14px 44px 14px 16px;border:2px dashed var(--bd);border-radius:16px;background:var(--card);color:inherit;font:inherit;position:relative;cursor:pointer}
+html.simple .simple-more{display:flex;flex-direction:column;gap:2px;width:calc(100% - 32px);text-align:left;margin-top:14px;padding:14px 44px 14px 16px;border:2px dashed var(--bd);border-radius:16px;background:var(--card);color:inherit;font:inherit;position:relative;cursor:pointer}
 .simple-more small{color:var(--mu);font-size:.9rem}
 .simple-more .arr{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:26px;color:var(--mu)}
 #nwHome:not([hidden])~#nudge:not([hidden])~#qzHome{display:none!important}
@@ -2034,4 +2034,13 @@ html.simple .simple-more{display:flex;flex-direction:column;gap:2px;width:100%;t
 .noel .hero.compact .noel-ligne{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:12px;white-space:nowrap;font:700 min(18px,4.8vw) var(--fd);color:#FFE9B0;text-shadow:0 1px 8px rgba(4,16,30,.6)}
 .noel-ligne svg{width:16px;height:16px;fill:#F6D58E}
 .noel-fil{display:none}.noel .hero.compact .noel-fil{display:block;position:absolute;left:0;right:0;bottom:4px;z-index:2;pointer-events:none}
-.noel-fil svg{display:block;width:100%;height:auto;overflow:visible}
+.noel-fil svg{display:block;width:100%;height:auto;overflow:visible}.noel-fil svg{display:block;width:100%;height:auto;overflow:visible}/* ---- Nouvel An (nouvelan.js, 31 déc. – 2 janv.) ---- */
+.hero canvas.an-feux,.an-feux{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:block!important}
+.nci .an-feux{z-index:0}.nci>:not(canvas){position:relative;z-index:1}
+.an-mot{margin-top:18px;font:700 22px var(--fd);color:#F6D58E}
+.nouvelan .hero.compact{background:#071c33}
+.nouvelan .hero.compact .hero-ph{filter:brightness(.55)}
+.nouvelan .hero.compact .hero-in{padding-bottom:20px}
+.an-ligne{display:none}
+.nouvelan .hero.compact .an-ligne{display:block;margin-top:12px;text-align:center;white-space:nowrap;font:700 min(20px,5.2vw) var(--fd);color:#FFE9B0;text-shadow:0 1px 8px rgba(4,16,30,.8);font-variant-numeric:tabular-nums}
+.nouvelan .hero.compact canvas.an-feux{opacity:.42}.nce .an-feux{opacity:.8}
