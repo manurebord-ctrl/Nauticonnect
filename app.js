@@ -340,9 +340,9 @@ function foldUI() {
 function foldKey(k) { return function (e) { if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return; if (e.type === "keydown") e.preventDefault(); FOLD[k] = !FOLD[k]; foldUI(); }; }
 $("amSentH").onclick = foldKey("se"); $("amSentH").onkeydown = foldKey("se"); $("amAllH").onclick = foldKey("am"); $("amAllH").onkeydown = foldKey("am"); $("mbHead").onclick = foldKey("mb"); $("mbHead").onkeydown = foldKey("mb");
 /* écran d'entrée (photo + se connecter / créer un compte / découvrir) */
-setTimeout(function () { try { nceLive(); } catch (e) {} }, 400);
+setTimeout(function () { try { nceLive(); if ($("ncEntry") && !$("ncEntry").hidden) vue("entree"); } catch (e) {} }, 400);
 function nceClose() { var n = $("ncEntry"); if (n && !n.hidden) { n.classList.add("out"); setTimeout(function () { n.hidden = true; n.classList.remove("out"); }, 300); } if ($("ncIntro").hidden) document.documentElement.classList.remove("splashing"); }
-$("nceSkip").onclick = nceClose;
+$("nceSkip").onclick = function () { vue("entree:sans-compte"); nceClose(); };
 /* retour dans l'appli (sans la fermer) : pas d'écran d'intro, on reprend directement là où on était.
    Exception (déc. 2026) : 1re ouverture du jour d'un membre connecté, après plus d'une heure d'absence
    (ex. appli laissée en arrière-plan la nuit) → le phare revient 2,5 s avec « Bonjour <prénom> ».
@@ -731,8 +731,10 @@ var CONDNOW = null;
 var DE_ = window.NC_LANG === "de";
 function nceLive() {
   var E = $("ncEntry"); if (!E || E.hidden) return;
-  var B = $("nceBul"), L = $("nceLive"), c = typeof CONDNOW === "object" && CONDNOW ? CONDNOW : null, h = new Date().getHours();
-  if (c) {
+  var L = $("nceLive"), c = typeof CONDNOW === "object" && CONDNOW ? CONDNOW : null;
+  /* 22 déc. 2026 : l'écran d'entrée montre trois raisons de s'inscrire ; le lac en direct ne les remplace que si une alerte est en cours */
+  var W3 = $("nceWhy"); W3.hidden = !!(c && c.al); L.hidden = true;
+  if (c && c.al) {
     L.textContent = "";
     L.appendChild(el("small", 0, DE_ ? "Der See jetzt" : "Le lac en ce moment"));
     var r = el("div", "nce-lr");
@@ -741,14 +743,6 @@ function nceLive() {
     var pl = el("span", "nce-p"); pl.appendChild(el("b", 0, c.pn)); pl.appendChild(el("i", 0, c.q)); r.appendChild(pl);
     L.appendChild(r); L.classList.toggle("warn", c.al || c.s >= 16); L.hidden = false;
   }
-  var hi = h < 5 || h >= 22 ? (DE_ ? "Noch wach, Matrose?" : "Encore debout, moussaillon ?") : h < 11 ? (DE_ ? "Hallo Matrose!" : "Salut moussaillon !") : h < 14 ? (DE_ ? "Mahlzeit, Matrose!" : "Bon appétit, moussaillon !") : h < 18 ? (DE_ ? "Hallo Matrose!" : "Salut moussaillon !") : (DE_ ? "Guten Abend, Matrose!" : "Bonsoir, moussaillon !");
-  var tx = "";
-  if (c && c.al) tx = (DE_ ? "Vorsicht: " : "Prudence : ") + c.q.charAt(0).toLowerCase() + c.q.slice(1) + ".";
-  else if (c) { var mo = h < 11 ? (DE_ ? " heute Morgen" : " ce matin") : h >= 18 ? (DE_ ? " heute Abend" : " ce soir") : "";
-    tx = c.s < 5 ? (DE_ ? "Der See ist ruhig" + mo + "." : "Le lac est calme" + mo + ".") : c.s < 10 ? (DE_ ? "Leichte Brise auf dem See." : "Petite brise sur le lac.") : c.s < 16 ? (DE_ ? "Schöne Brise, das wird segeln!" : "Bonne brise, ça va naviguer !") : (DE_ ? "Es bläst kräftig, bleib im Hafen." : "Ça souffle fort, reste au port."); }
-  else tx = DE_ ? "Willkommen auf dem Léman." : "Bienvenue sur le Léman.";
-  if (ACTIFS >= 5) tx += " " + ACTIFS + (DE_ ? " Bootsfahrer waren heute da." : " plaisanciers sont passés aujourd'hui.");
-  B.textContent = hi + " " + tx; B.hidden = false;
 }
 function condRender() {
   var A = $("condHome"); if (!A) return;
@@ -2522,7 +2516,7 @@ function pub(p) { return !p.statut || p.statut === "publie"; }
 function photosOf(k) { return PH.filter(function (p) { return p.k === k && pub(p); }).sort(function (a, b) { return ts(b.t) - ts(a.t); }); }
 function playVid(src, poster, title) {
   var v = el("video", "vid-full"); v.src = src; v.poster = poster; v.controls = true; v.autoplay = true; v.muted = false; v.loop = false; v.setAttribute("playsinline", ""); v.preload = "auto";
-  var md = modal(title, function () { try { v.pause(); } catch (x) {} }); md.bx.appendChild(v);
+  var md = modal(title, function () { try { v.pause(); } catch (x) {} }, true); md.bx.appendChild(v); modFin(md);
   /* vidéos doublées (voix, 20 déc. 2026) : lecture avec le son ; si le téléphone refuse, on relance sans le son */
   var p = v.play(); if (p && p.catch) p.catch(function () { v.muted = true; var q = v.play(); if (q && q.catch) q.catch(function () {}); });
 }
@@ -2536,25 +2530,38 @@ var VIDS = [
   { f: "paddle", t: "Les règles du paddle", d: "Gilet, leash, lumière : l'essentiel avant de partir", tde: "Die Regeln fürs Paddeln", dde: "Weste, Leash, Licht: das Wichtigste vor dem Start" }
 ];
 function vidList() {
-  var md = modal(DE_ ? "Erklärvideos" : "Vidéos explicatives"), bx = md.bx;
+  var md = modal(DE_ ? "Erklärvideos" : "Vidéos explicatives", null, true), bx = md.bx;
   if (DE_) bx.appendChild(el("div", "mu", "Die Videos sind auf Französisch."));
   VIDS.forEach(function (v) {
     var it = el("button", "vid-it"); it.type = "button";
     var im = el("img"); im.src = "videos/" + v.f + ".jpg"; im.alt = ""; im.loading = "lazy"; it.appendChild(im);
     var tx = el("span", "vid-tx"); tx.appendChild(el("b", 0, DE_ ? v.tde : v.t)); tx.appendChild(el("small", 0, DE_ ? v.dde : v.d)); it.appendChild(tx);
-    it.onclick = function () { md.close(); vue("video:" + v.f); playVid("videos/" + v.f + ".mp4?v=2", "videos/" + v.f + ".jpg", DE_ ? v.tde : v.t); };
+    it.onclick = function () { /* la liste reste dessous : le retour y ramène */ vue("video:" + v.f); playVid("videos/" + v.f + ".mp4?v=2", "videos/" + v.f + ".jpg", DE_ ? v.tde : v.t); };
     bx.appendChild(it);
   });
+  modFin(md);
 }
+function modFin(md) { var b = el("button", "btn g mod-fin", DE_ ? "Schliessen" : "Fermer"); b.type = "button"; b.onclick = md.close; md.bx.appendChild(b); }
 document.addEventListener("click", function (e) {
   var b = e.target.closest && e.target.closest("#vidList, #mnVid"); if (!b) return;
   if (b.id === "mnVid") e.preventDefault();
   vidList();
 });
-function modal(title, onClose) {
+/* fenêtres que le bouton retour du téléphone ferme (22 déc. 2026) : modal(titre, fin, true). Une étape d'historique par fenêtre ouverte. */
+var MBK = [], MBKQ = 0; /* MBKQ : retours demandés par la croix, à ne pas transmettre à la page dessous */
+window.addEventListener("popstate", function (e) {
+  if (!MBK.length && !MBKQ) return; if (MBKQ) MBKQ--; e.stopImmediatePropagation(); /* ce retour ne concerne que la fenêtre, pas la page dessous */
+  var st = history.state, d = st && st.nc === "mod" ? st.n : 0; MBK.slice().reverse().forEach(function (m) { if (m.n > d) m.off(); });
+}, true);
+window.addEventListener("hashchange", function () { MBK.slice().forEach(function (m) { m.off(); }); });
+function modal(title, onClose, back) {
   var ov = el("div", "ph-ov"), bx = el("div", "ph-box"); ov.appendChild(bx);
   var hd = el("div", "ph-hd"); hd.appendChild(el("b", 0, title)); var x = el("button", "ph-x", "✕"); x.setAttribute("aria-label", "Fermer"); hd.appendChild(x); bx.appendChild(hd);
-  function close() { if (!ov.isConnected) return; ov.remove(); document.removeEventListener("keydown", esc); if (onClose) onClose(); } function esc(e) { if (e.key === "Escape") close(); }
+  var mb = null;
+  function off() { if (!ov.isConnected) return; ov.remove(); document.removeEventListener("keydown", esc); if (mb) MBK = MBK.filter(function (m) { return m !== mb; }); if (onClose) onClose(); }
+  function close() { if (!ov.isConnected) return; var st = history.state, h = mb && st && st.nc === "mod" && st.n === mb.n; if (h) MBKQ++; off(); if (h) history.back(); }
+  function esc(e) { if (e.key === "Escape" && (!mb || MBK[MBK.length - 1] === mb)) close(); }
+  if (back) { mb = { n: MBK.length + 1, off: off }; MBK.push(mb); try { history.pushState({ nc: "mod", n: mb.n }, "", location.href); } catch (e) {} }
   x.onclick = close; ov.onclick = function (e) { if (e.target === ov) close(); }; document.addEventListener("keydown", esc); document.body.appendChild(ov);
   return { bx: bx, close: close };
 }
@@ -4980,7 +4987,7 @@ function loadDash() {
 }
 
 /* ================= RUBRIQUES LES PLUS UTILISÉES (admin) ================= */
-var RBN = { "video:feux-tempete": "Vidéo · feux de tempête", "video:vaudaire": "Vidéo · vaudaire", "video:priorite": "Vidéo · priorité", "video:zone-300m": "Vidéo · bande des 300 m", "video:noeud-taquet": "Vidéo · nœud de taquet", "video:remorquage": "Vidéo · remorquage", "video:paddle": "Vidéo · paddle", accueil: "Accueil", compte: "Connexion / inscription", profil: "Mon profil", panne: "SOS / signalement", "ponton:salon": "Chat · salon", "ponton:prive": "Chat · messages privés", "ponton:amis": "Chat · amis", "ponton:eau": "Chat · sur l'eau", avis: "Boîte à idées", ports: "Ports", meteo: "Météo", webcams: "Webcams", restos: "Escales gourmandes", epaves: "Épaves", vitesse: "Compteur de vitesse", noeuds: "Nœuds marins", boussole: "Boussole", carnet: "Mes sorties", aide: "Mode d'emploi", annonces: "À vendre / recherche", location: "Louer un bateau", evenements: "Événements", sorties: "Places à bord", prix: "Prix du lac", quiz: "Quiz du lac", regles: "Règles du lac", bulletin: "Bulletin météo vocal" };
+var RBN = { "video:feux-tempete": "Vidéo · feux de tempête", "video:vaudaire": "Vidéo · vaudaire", "video:priorite": "Vidéo · priorité", "video:zone-300m": "Vidéo · bande des 300 m", "video:noeud-taquet": "Vidéo · nœud de taquet", "video:remorquage": "Vidéo · remorquage", "video:paddle": "Vidéo · paddle", accueil: "Accueil", compte: "Connexion / inscription", profil: "Mon profil", panne: "SOS / signalement", "ponton:salon": "Chat · salon", "ponton:prive": "Chat · messages privés", "ponton:amis": "Chat · amis", "ponton:eau": "Chat · sur l'eau", avis: "Boîte à idées", ports: "Ports", meteo: "Météo", webcams: "Webcams", restos: "Escales gourmandes", epaves: "Épaves", vitesse: "Compteur de vitesse", noeuds: "Nœuds marins", boussole: "Boussole", carnet: "Mes sorties", aide: "Mode d'emploi", annonces: "À vendre / recherche", location: "Louer un bateau", evenements: "Événements", sorties: "Places à bord", prix: "Prix du lac", quiz: "Quiz du lac", regles: "Règles du lac", bulletin: "Bulletin météo vocal", entree: "Écran d'entrée", "entree:sans-compte": "Entrée · continuer sans compte" };
 
 var RBV = { accueil: "ouvert l'accueil", compte: "ouvert la page connexion / inscription", profil: "ouvert leur profil", panne: "ouvert SOS / signalement", chat: "utilisé le chat", "ponton:salon": "lu le salon", "ponton:prive": "ouvert les messages privés", "ponton:amis": "regardé les amis et membres", "ponton:eau": "regardé qui est sur l'eau", avis: "ouvert la boîte à idées", ports: "consulté les ports", meteo: "regardé la météo", webcams: "regardé les webcams", restos: "consulté les escales gourmandes", epaves: "regardé les épaves", vitesse: "utilisé le compteur de vitesse", noeuds: "regardé les nœuds marins", boussole: "utilisé la boussole", carnet: "ouvert Mes sorties", aide: "lu le mode d'emploi", annonces: "regardé les annonces", location: "regardé la location entre membres", evenements: "regardé les événements", sorties: "regardé les places à bord", prix: "consulté les prix du lac", quiz: "utilisé le quiz du lac", regles: "lu les règles du lac" };
 function vue(r) {
@@ -7468,9 +7475,24 @@ function bulClips() {
   var now = new Date(), q = v.d === ymd(now) ? "j" : v.d === ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)) ? "d" : ""; if (!q) return null;
   function lim(n, a, b) { return Math.max(a, Math.min(b, n)); }
   var f = v.fr, L = [q + new Date(v.d + "T12:00:00").getDay()], r = String(f.r || "").toLowerCase(), c = String(f.c || "").toLowerCase();
-  /* alerte en cours : dite tout de suite après le bonjour */
-  var al = (WXAL || []).map(function (a) { return a.k + " " + a.titre; }).concat(WX && WX.st ? wxAlertsCalc().filter(function (a) { return a.k !== "pression"; }).map(function (a) { return a.k; }) : []);
-  if (al.length) L.push(/vaudaire/i.test(al.join(" ")) ? "a_vaudaire" : "a_vent");
+  /* vents du lac (vaudaire, bise, joran, sud-ouest, coup de vent) : nommés tout de suite après le bonjour */
+  var al = {}, W = [["vaudaire", "a_vaudaire"], ["bise", "a_bise"], ["joran", "a_joran"], ["vent", "a_vent"], ["fort", "a_fort"]];
+  /* 1) alertes des 12 prochaines heures, avec l'heure et les rafales */
+  if (WX && WX.st) wxAlertsCalc().forEach(function (x) {
+    if (x.k === "pression") return; var h = x.t.match(/vers (\d+)h/), g = x.d.match(/jusqu'à (\d+) nœuds/i);
+    al[x.k] = [/en ce moment/.test(x.t) ? "hn" : h ? "h" + (+h[1] % 24) : ""].concat(g ? ["r" + lim(+g[1], 0, 70)] : []).filter(Boolean);
+  });
+  else (WXAL || []).forEach(function (x) { var t = x.k + " " + x.titre, k = /vaudaire|foehn/i.test(t) ? "vaudaire" : /bise/i.test(t) ? "bise" : /joran/i.test(t) ? "joran" : /coup de vent|tempête/i.test(t) ? "fort" : ""; if (k) al[k] = []; });
+  /* 2) prévision de toute la journée (utile le soir pour le lendemain) : mêmes seuils que les alertes de l'appli */
+  var P = (f.l || []).map(function (x) { var m = String(x).match(/(\d+)–(\d+) nd (NE|NO|SE|SO|N|E|S|O), rafales (\d+)/); return m ? { s: +m[2], d: m[3], g: +m[4] } : null; });
+  function pr(k, t) { if (al[k]) return; var q2 = P.filter(function (x, i) { return x && t(x, i); }); if (q2.length >= (k === "bise" ? 2 : 1)) al[k] = []; }
+  pr("vaudaire", function (x, i) { return i === 0 && (x.d === "SE" || x.d === "S") && (x.g >= 18 || x.s >= 12); });
+  pr("bise", function (x) { return (x.d === "NE" || x.d === "E") && x.s >= 12; });
+  pr("joran", function (x, i) { return i > 0 && x.d === "NO" && x.g >= 20; });
+  pr("vent", function (x, i) { return i > 0 && x.d === "SO" && x.s >= 15; });
+  if (!Object.keys(al).length) pr("fort", function (x) { return x.g >= 25; });
+  W.forEach(function (w) { if (al[w[0]]) L.push.apply(L, [w[1]].concat(al[w[0]])); });
+  al = Object.keys(al);
   var S = [["clair", "ciel clair"], ["soleil", "ensoleillé"], ["couvert", "couvert"], ["brouillard", "brouillard"], ["bruine", "bruine"], ["pluie", "pluie"], ["neige", "neige"], ["orages", "orages"], ["nuageux", "nuageux"]].filter(function (x) { return c.indexOf(x[1]) >= 0; })[0];
   if (S) L.push("s_" + S[0] + (c.indexOf("averses") >= 0 ? "_a" : ""));
   var t = c.match(/(-?\d+) à (-?\d+) °c/); if (t) L.push("tn" + lim(+t[1], -12, 25), "tx" + lim(+t[2], -8, 38));
@@ -7488,7 +7510,7 @@ function bulClips() {
   var X = String(f.x || ""), cx = /^Brouillard/.test(X) ? "c_brouillard" : /^Vent fort/.test(X) ? "c_vent" : /^Froid/.test(X) ? "c_froid" : /^Belle/.test(X) ? "c_beau" : "";
   if (cx && !(cx === "c_beau" && al.length)) L.push(cx);
   L.push("fin"); var vx = Math.round(new Date(v.d + "T12:00:00Z").getTime() / 864e5) % 2 ? "f" : "a";
-  return L.map(function (n) { return "voix/" + vx + "_" + n + ".mp3?v=2"; });
+  return L.map(function (n) { return "voix/" + vx + "_" + n + ".mp3?v=3"; });
 }
 var bulA = null, bulN = 0;
 function bulUi(on) { var b = $("bulBtn"); if (!b) return; b.classList.toggle("on", on); b.querySelector("b").textContent = on ? "Arrêter" : "Écouter la météo"; b.querySelector("path").setAttribute("d", on ? "M7 6h4v12H7zM13 6h4v12h-4z" : "M8 5v14l11-7z"); }

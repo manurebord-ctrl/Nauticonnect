@@ -2023,3 +2023,15 @@ html.simple .simple-more{display:flex;flex-direction:column;gap:2px;width:100%;t
 .lk-zt{font:700 11px var(--fb);fill:#0b4f75;opacity:.75;pointer-events:none}
 .lk-zt.on{font-size:14px;opacity:1}
 #condMap{cursor:zoom-in}
+
+/* écran d'entrée : trois raisons de s'inscrire (22 déc. 2026) */
+.nce-in{padding-top:calc(34px + env(safe-area-inset-top,0px));padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));overflow-y:auto}
+.nce-logo.nce-marin{width:112px;height:112px;flex:none}.nce h1{margin-top:12px}.nce-b{gap:10px;padding-top:16px}
+.nce-why{list-style:none;margin:18px auto 0;padding:4px 16px;width:100%;max-width:360px;box-sizing:border-box;background:rgba(14,42,59,.6);border:1px solid rgba(255,255,255,.3);border-radius:18px;text-align:left}
+.nce-why li{display:flex;align-items:center;gap:14px;padding:12px 0;font-size:15px;line-height:1.3}.nce-why li+li{border-top:1px solid rgba(255,255,255,.18)}
+.nce-why svg{flex:none;width:26px;height:26px;fill:none;stroke:#F2C230;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nce-why b{display:block;font-size:16px}.nce-why span{opacity:.92}
+.nce-in2{font:500 15px var(--fb);color:#fff}.nce-in2 a{color:#fff;font-weight:700;text-decoration:none;display:inline-block;padding:10px 4px}
+.nce-3{font-size:14px;font-weight:500;padding:8px}
+@media (max-height:720px){.nce-in{padding-top:calc(18px + env(safe-area-inset-top,0px))}.nce-logo.nce-marin{width:76px;height:76px}.nce h1{font-size:25px;margin-top:8px}.nce-why{margin-top:12px}.nce-why li{padding:8px 0;font-size:14px}.nce-why b{font-size:15px}.nce-b{gap:6px;padding-top:12px}.nce-g,.nce-2{padding:13px}}
+.mod-fin{margin-top:14px}
