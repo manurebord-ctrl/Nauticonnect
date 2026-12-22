@@ -31,7 +31,7 @@ const DE: [string, string][] = [
   ["En panne sur le lac ? Le bouton SOS prévient tout de suite les bateaux proches.", "Panne auf dem See? Die SOS-Taste warnt sofort die Boote in der Nähe."],
   ["Créez votre alerte vent sur mesure : votre port, la force et la direction qui vous intéressent.", "Erstellen Sie Ihre Windwarnung nach Mass: Ihr Hafen und die Windstärke, die Sie interessiert."],
   ["Lancez « Mes sorties » en quittant le port : trajet, distance et vitesse sont enregistrés.", "Starten Sie « Meine Ausfahrten » beim Ablegen: Strecke, Distanz und Geschwindigkeit werden aufgezeichnet."],
-  ["Combien avez-vous payé votre hivernage ? Partagez-le dans Prix du lac et comparez les chantiers.", "Wie viel haben Sie für das Winterlager bezahlt? Teilen Sie es unter Seepreise und vergleichen Sie die Werften."],
+  ["Feux de tempête, vaudaire, priorités : de courtes vidéos expliquent tout dans Météo › Vidéos explicatives.", "Sturmwarnlichter, Vaudaire, Vortritt: Kurze Videos erklären alles unter Wetter › Erklärvideos."],
   ["Le baromètre de Météo vous prévient quand la pression chute d'un coup : souvent un coup de vent ou un orage qui arrive. Réglez l'alerte dans Profil › Notifications.", "Das Barometer unter Wetter warnt Sie, wenn der Luftdruck plötzlich fällt: oft kommt dann Sturmwind oder ein Gewitter. Stellen Sie die Warnung unter Profil › Benachrichtigungen ein."],
   ["Vous avez fait le plein ? Indiquez le prix dans Ports, ça aide tous les plaisanciers.", "Getankt? Geben Sie den Preis unter Häfen an, das hilft allen Bootsfahrern."],
   ["La boussole vous donne le cap et la direction du port le plus proche.", "Der Kompass zeigt Ihnen den Kurs und die Richtung zum nächsten Hafen."],
@@ -255,7 +255,7 @@ const TIPS: { b: string; u: string }[] = [
   { b: "Grue ou rampe de mise à l'eau ? Filtrez « Mise à l'eau » dans Ports pour trouver où sortir ou mettre votre bateau.", u: "#ports" },
   { b: "Envoyez une photo dans vos messages privés : seuls vous et votre contact peuvent la voir.", u: "#ponton" },
   { b: "Touchez « Boussole » sur un port ou une escale : l'appli vous guide jusqu'à lui, même sans réseau mobile.", u: "#ports" },
-  { b: "Combien avez-vous payé votre hivernage ? Partagez-le dans Prix du lac et comparez les chantiers.", u: "#prix" },
+  { b: "Feux de tempête, vaudaire, priorités : de courtes vidéos expliquent tout dans Météo › Vidéos explicatives.", u: "#meteo" },
   { b: "Le baromètre de Météo vous prévient quand la pression chute d'un coup : souvent un coup de vent ou un orage qui arrive. Réglez l'alerte dans Profil › Notifications.", u: "#meteo" },
 ];
 async function astuce() {

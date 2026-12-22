@@ -129,6 +129,7 @@
     /* ajouts 7 déc. 2026 */
     "Voir la vidéo en direct": "Live-Video ansehen",
     "Découvrir tout ce que fait Nauticonnect": "Alles entdecken, was Nauticonnect kann",
+    "Événements, quiz, location, sorties à partager…": "Events, Quiz, Bootsmiete, gemeinsame Ausfahrten…",
     "Événements, Prix du lac, quiz, location, sorties à partager…": "Events, Seepreise, Quiz, Bootsmiete, gemeinsame Ausfahrten…",
     "Voir la météo détaillée": "Detailliertes Wetter ansehen",
     "Régler mes alertes vent": "Meine Windwarnungen einstellen",
@@ -205,6 +206,7 @@
     "Comment les débloquer": "So heben Sie die Sperre auf",
     "Quiz du lac": "Seequiz",
     "Réviser les règles et le Léman": "Regeln und Léman üben",
+    "Louer, À vendre, Événements, Quiz, Vitesse, Nœuds, Épaves": "Mieten, Zu verkaufen, Anlässe, Quiz, Tempo, Knoten, Wracks",
     "Louer, À vendre, Événements, Prix du lac, Quiz, Vitesse, Nœuds, Épaves": "Mieten, Zu verkaufen, Anlässe, Seepreise, Quiz, Tempo, Knoten, Wracks",
     "Les questions du jour auxquelles vous avez répondu, avec les explications. Idéal pour réviser le permis pendant l'hiver.": "Die beantworteten Fragen des Tages, mit Erklärungen. Ideal, um im Winter für die Bootsprüfung zu üben.",
     "Pour l'examen, référez-vous toujours au manuel officiel du permis bateau.": "Für die Prüfung gilt immer das offizielle Lehrmittel.",
@@ -1944,6 +1946,7 @@
     "Lancez le carnet de bord en quittant le port : trajet, distance et vitesse sont enregistrés.": "Starten Sie das Logbuch beim Ablegen: Strecke, Distanz und Geschwindigkeit werden aufgezeichnet.",
     "Vous avez fait le plein ? Indiquez le prix dans Ports, ça aide tous les plaisanciers.": "Getankt? Geben Sie den Preis unter Häfen an, das hilft allen Bootsfahrern.",
     "La boussole vous donne le cap et la direction du port le plus proche.": "Der Kompass zeigt Ihnen den Kurs und die Richtung zum nächsten Hafen.",
+    "Feux de tempête, vaudaire, priorités : de courtes vidéos expliquent tout dans Météo › Vidéos explicatives.": "Sturmwarnlichter, Vaudaire, Vortritt: Kurze Videos erklären alles unter Wetter › Erklärvideos.",
     "14 webcams pour regarder le lac avant de partir.": "14 Webcams, um den See vor der Abfahrt anzusehen.",
     "Envie d'une escale ? Les restos avec ponton sont dans Escales.": "Lust auf einen Halt? Die Restaurants mit Steg finden Sie unter Einkehr.",
     "Hissez le pavillon sur Le Ponton : les autres voient que vous êtes sur l'eau.": "Hissen Sie die Flagge auf dem Ponton: die anderen sehen, dass Sie auf dem Wasser sind.",

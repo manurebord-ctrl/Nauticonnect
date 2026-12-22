@@ -50,6 +50,7 @@ function real() { return !!uid && !guest && !(realAdmin && viewAs === "invite");
 
 /* ---------------- données ---------------- */
 /* sorties : mises en pause (true pour les réactiver) */
+var PRIX_ON = false; /* Prix du lac : caché (22 déc. 2026, trop peu de prix partagés). Pour le ressortir : true ici, plus la tuile et le lien de menu en commentaire dans index.html et les 2 entrées de gestion.html (voir git) */
 var SORTIES_ON = false; /* Places à bord : mis en pause (nov. 2026), remettre à true pour réactiver */
 /* Abonnement « Nauticonnect+ » : préparé mais désactivé. Passer à true le jour du lancement (il faudra aussi le paiement Google Play). */
 var PREMIUM_ON = false;
@@ -242,7 +243,7 @@ function skel(n, label) { var w = el("div", "sk-box"); w.setAttribute("aria-labe
 })();
 
 /* ---------------- navigation ---------------- */
-var VIEWS = ["accueil", "compte", "profil", "panne", "ponton", "avis", "ports", "meteo", "webcams", "restos", "epaves", "vitesse", "noeuds", "boussole", "carnet", "aide", "annonces", "location", "evenements", "admin", "loueur", "suivi", "prix", "quiz", "regles"].concat(SORTIES_ON ? ["sorties"] : []);
+var VIEWS = ["accueil", "compte", "profil", "panne", "ponton", "avis", "ports", "meteo", "webcams", "restos", "epaves", "vitesse", "noeuds", "boussole", "carnet", "aide", "annonces", "location", "evenements", "admin", "loueur", "suivi", "quiz", "regles"].concat(PRIX_ON ? ["prix"] : [], SORTIES_ON ? ["sorties"] : []);
 var NEEDS_AUTH = { loueur: 1, profil: 1, admin: 1, location: 1, annonces: 1, vitesse: 1, epaves: 1, noeuds: 1, prix: 1, webcams: 1 }; /* webcams réservées aux membres depuis le 17 déc. 2026 (webcam du Bouveret) */
 var WHYV = {
   location: "La location de bateaux chez les loueurs du lac est réservée aux membres. Créez votre compte gratuit pour voir les bateaux et réserver.",
@@ -876,7 +877,7 @@ function ngList() {
   }
   if (mo === 11) L.push({ id: "amarrage-vs", k: "Liste d'attente au port", t: "Valais : confirmez votre inscription", s: "En fin d'année, le port vous demande si vous restez sur la liste d'attente. Répondez à temps pour garder votre rang.", b: "Port du Bouveret", go: "https://www.port-valais.ch" });
   if (mo <= 1) L.push({ id: "amarrage", k: "Liste d'attente au port", t: "Genève : renouvelez avant le 1er mars", s: "Les demandes de place non renouvelées entre le 1er janvier et fin février sont rayées. Faites-le chaque année.", b: "Renouveler en ligne", go: "https://www.ge.ch/c/edem/terrenouvplaceamarrage" });
-  if (mo >= 9 || mo <= 2) L.push({ id: "prix", k: "Hivernage", t: "Combien payez-vous votre hivernage ?", s: "Partagez votre prix (sans nom) et comparez les chantiers du lac.", b: "Voir les prix du lac", go: "prix" });
+  if (PRIX_ON && (mo >= 9 || mo <= 2)) L.push({ id: "prix", k: "Hivernage", t: "Combien payez-vous votre hivernage ?", s: "Partagez votre prix (sans nom) et comparez les chantiers du lac.", b: "Voir les prix du lac", go: "prix" });
   L = L.filter(function (x) { return ls("nc-ngx-" + x.id) !== td; });
   /* astuce de la semaine ou carte publiée par l'admin : la carte admin passe en premier */
   var w = typeof nwShow === "function" ? nwShow() : null;
@@ -1277,7 +1278,7 @@ $("phReset").onclick = function () {
   sb.from("reglages").upsert({ k: "banniere", v: "" }).then(function (r) { if (r.error) { toast("Action impossible."); return; } REG.banniere = ""; applyBanner(); toast("Image par défaut remise"); if (old && old.indexOf(uid + "/") === 0) sb.storage.from("photos").remove([old]); });
 };
 /* carte « Nouveau » de l'accueil (réglée par l'admin, fermable par chacun) */
-var TIPS = [["En panne sur le lac ? Le bouton SOS prévient tout de suite les bateaux proches.", "panne"], ["Créez votre alerte vent sur mesure : votre port, la force et la direction qui vous intéressent.", "profil"], ["Lancez « Mes sorties » en quittant le port : trajet, distance et vitesse sont enregistrés.", "carnet"], ["Vous avez fait le plein ? Indiquez le prix dans Ports, ça aide tous les plaisanciers.", "ports"], ["La boussole vous donne le cap et la direction du port le plus proche.", "boussole"], ["14 webcams pour regarder le lac avant de partir.", "webcams"], ["Envie d'une escale ? Les restos avec ponton sont dans Escales.", "restos"], ["Touchez « Rencontrer des amis » sur l'accueil : les autres voient que vous êtes sur l'eau.", "ponton"], ["Partagez votre position avec vos amis le temps d'une sortie, puis elle s'arrête toute seule.", "ponton"], ["Ajoutez vos ports dans Météo pour voir les prévisions de vent des prochains jours.", "meteo"], ["Révisez les 12 nœuds marins essentiels, expliqués pas à pas.", "noeuds"], ["Une question sur une fonction ? Tout est expliqué dans le mode d'emploi de l'appli.", "aide"], ["Vous voyez un bateau qui coule, abîmé ou mal amarré ? Signalez-le depuis le bouton SOS, le propriétaire est prévenu.", "panne"], ["Grue ou rampe de mise à l'eau ? Filtrez « Mise à l'eau » dans Ports pour trouver où sortir ou mettre votre bateau.", "ports"], ["Envoyez une photo dans vos messages privés : seuls vous et votre contact peuvent la voir.", "ponton"], ["Touchez « Boussole » sur un port ou une escale : l'appli vous guide jusqu'à lui, même sans réseau mobile.", "ports"], ["Combien avez-vous payé votre hivernage ? Partagez-le dans Prix du lac et comparez les chantiers.", "prix"], ["Le baromètre de Météo vous prévient quand la pression chute d'un coup : souvent un coup de vent ou un orage qui arrive. Réglez l'alerte dans Profil › Notifications.", "meteo"]];
+var TIPS = [["En panne sur le lac ? Le bouton SOS prévient tout de suite les bateaux proches.", "panne"], ["Créez votre alerte vent sur mesure : votre port, la force et la direction qui vous intéressent.", "profil"], ["Lancez « Mes sorties » en quittant le port : trajet, distance et vitesse sont enregistrés.", "carnet"], ["Vous avez fait le plein ? Indiquez le prix dans Ports, ça aide tous les plaisanciers.", "ports"], ["La boussole vous donne le cap et la direction du port le plus proche.", "boussole"], ["14 webcams pour regarder le lac avant de partir.", "webcams"], ["Envie d'une escale ? Les restos avec ponton sont dans Escales.", "restos"], ["Touchez « Rencontrer des amis » sur l'accueil : les autres voient que vous êtes sur l'eau.", "ponton"], ["Partagez votre position avec vos amis le temps d'une sortie, puis elle s'arrête toute seule.", "ponton"], ["Ajoutez vos ports dans Météo pour voir les prévisions de vent des prochains jours.", "meteo"], ["Révisez les 12 nœuds marins essentiels, expliqués pas à pas.", "noeuds"], ["Une question sur une fonction ? Tout est expliqué dans le mode d'emploi de l'appli.", "aide"], ["Vous voyez un bateau qui coule, abîmé ou mal amarré ? Signalez-le depuis le bouton SOS, le propriétaire est prévenu.", "panne"], ["Grue ou rampe de mise à l'eau ? Filtrez « Mise à l'eau » dans Ports pour trouver où sortir ou mettre votre bateau.", "ports"], ["Envoyez une photo dans vos messages privés : seuls vous et votre contact peuvent la voir.", "ponton"], ["Touchez « Boussole » sur un port ou une escale : l'appli vous guide jusqu'à lui, même sans réseau mobile.", "ports"], ["Feux de tempête, vaudaire, priorités : de courtes vidéos expliquent tout dans Météo › Vidéos explicatives.", "meteo"], ["Le baromètre de Météo vous prévient quand la pression chute d'un coup : souvent un coup de vent ou un orage qui arrive. Réglez l'alerte dans Profil › Notifications.", "meteo"]];
 /* astuce de la semaine : la même que la notification du dimanche 10h03, affichée jusqu'au dimanche suivant */
 function tipNow() {
   var d = new Date(), z = new Date(d.toLocaleString("en-US", { timeZone: "Europe/Zurich" })), back = z.getDay();
@@ -7367,7 +7368,7 @@ function renderAide() {
   var L = $("aiList"); if (!L) return; L.textContent = "";
   var q = norm(($("aiQ").value || "").trim()), words = q ? q.split(/\s+/) : [], n = 0;
   AIDE.forEach(function (sec) {
-    var items = sec[1].filter(function (f) { if (!SORTIES_ON && f[0] === "Places à bord") return false; if (!words.length) return true; var hay = norm(f[0] + " " + f[1] + " " + f[2].join(" ")); return words.every(function (w) { return hay.indexOf(w) >= 0; }); });
+    var items = sec[1].filter(function (f) { if (!SORTIES_ON && f[0] === "Places à bord") return false; if (!PRIX_ON && f[0] === "Prix du lac") return false; if (!words.length) return true; var hay = norm(f[0] + " " + f[1] + " " + f[2].join(" ")); return words.every(function (w) { return hay.indexOf(w) >= 0; }); });
     if (!items.length) return;
     L.appendChild(el("h2", 0, sec[0]));
     items.forEach(function (f) {
