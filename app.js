@@ -142,7 +142,7 @@ function store(t, rows) {
   else if (t === "amities") FS = rows;
   else if (t === "evenements") EV = rows;
   else if (t === "photos") PH = rows; else if (t === "sauvetages") SC = rows;
-  else if (t === "reglages") { var g = {}; rows.forEach(function (r) { g[r.k] = r.v; }); REG = g; applyBanner(); renderNw(); renderSondage(); try { renderCamHome(); } catch (e) {} if ($("modWel") && document.activeElement !== $("modWel")) $("modWel").value = welText(); }
+  else if (t === "reglages") { var g = {}; rows.forEach(function (r) { g[r.k] = r.v; }); REG = g; try { bulShow(); } catch (e) {} applyBanner(); renderNw(); renderSondage(); try { renderCamHome(); } catch (e) {} if ($("modWel") && document.activeElement !== $("modWel")) $("modWel").value = welText(); }
 }
 var pending = {}, reloadT = {};
 function load(t, again) {
@@ -3117,7 +3117,7 @@ function arrow(g, d, k, sz) { /* flèche dans le sens où va le vent */
   svgEl("path", { d: "M0,-" + sz + " L" + (sz * .55) + "," + (sz * .5) + " L0," + (sz * .2) + " L-" + (sz * .55) + "," + (sz * .5) + "Z", style: "fill:" + knCol(k) + ";stroke:var(--card);stroke-width:1" }, a);
 }
 var WX_OFF = "Prévision Nauticonnect. Sur le lac, ce sont les feux d'avis de tempête qui font foi.";
-function wxRender() { try { condRender(); } catch (e) {} try { baroRender(); } catch (e) {}
+function wxRender() { try { bulShow(); } catch (e) {} try { condRender(); } catch (e) {} try { baroRender(); } catch (e) {}
   var AL = $("wxAlerts"), hb = $("homeWind");
   if (!WX || WX.err || !WX.st) {
     if (AL) { AL.textContent = ""; AL.appendChild(WX && WX.err ? el("p", "mu", "Données de vent indisponibles (pas de connexion ?). Consultez MétéoSuisse dans « Sites météo ».") : skel(3, "Chargement des données de vent")); }
@@ -4980,7 +4980,7 @@ function loadDash() {
 }
 
 /* ================= RUBRIQUES LES PLUS UTILISÉES (admin) ================= */
-var RBN = { "video:feux-tempete": "Vidéo · feux de tempête", "video:vaudaire": "Vidéo · vaudaire", "video:priorite": "Vidéo · priorité", "video:zone-300m": "Vidéo · bande des 300 m", "video:noeud-taquet": "Vidéo · nœud de taquet", "video:remorquage": "Vidéo · remorquage", "video:paddle": "Vidéo · paddle", accueil: "Accueil", compte: "Connexion / inscription", profil: "Mon profil", panne: "SOS / signalement", "ponton:salon": "Chat · salon", "ponton:prive": "Chat · messages privés", "ponton:amis": "Chat · amis", "ponton:eau": "Chat · sur l'eau", avis: "Boîte à idées", ports: "Ports", meteo: "Météo", webcams: "Webcams", restos: "Escales gourmandes", epaves: "Épaves", vitesse: "Compteur de vitesse", noeuds: "Nœuds marins", boussole: "Boussole", carnet: "Mes sorties", aide: "Mode d'emploi", annonces: "À vendre / recherche", location: "Louer un bateau", evenements: "Événements", sorties: "Places à bord", prix: "Prix du lac", quiz: "Quiz du lac", regles: "Règles du lac" };
+var RBN = { "video:feux-tempete": "Vidéo · feux de tempête", "video:vaudaire": "Vidéo · vaudaire", "video:priorite": "Vidéo · priorité", "video:zone-300m": "Vidéo · bande des 300 m", "video:noeud-taquet": "Vidéo · nœud de taquet", "video:remorquage": "Vidéo · remorquage", "video:paddle": "Vidéo · paddle", accueil: "Accueil", compte: "Connexion / inscription", profil: "Mon profil", panne: "SOS / signalement", "ponton:salon": "Chat · salon", "ponton:prive": "Chat · messages privés", "ponton:amis": "Chat · amis", "ponton:eau": "Chat · sur l'eau", avis: "Boîte à idées", ports: "Ports", meteo: "Météo", webcams: "Webcams", restos: "Escales gourmandes", epaves: "Épaves", vitesse: "Compteur de vitesse", noeuds: "Nœuds marins", boussole: "Boussole", carnet: "Mes sorties", aide: "Mode d'emploi", annonces: "À vendre / recherche", location: "Louer un bateau", evenements: "Événements", sorties: "Places à bord", prix: "Prix du lac", quiz: "Quiz du lac", regles: "Règles du lac", bulletin: "Bulletin météo vocal" };
 
 var RBV = { accueil: "ouvert l'accueil", compte: "ouvert la page connexion / inscription", profil: "ouvert leur profil", panne: "ouvert SOS / signalement", chat: "utilisé le chat", "ponton:salon": "lu le salon", "ponton:prive": "ouvert les messages privés", "ponton:amis": "regardé les amis et membres", "ponton:eau": "regardé qui est sur l'eau", avis: "ouvert la boîte à idées", ports: "consulté les ports", meteo: "regardé la météo", webcams: "regardé les webcams", restos: "consulté les escales gourmandes", epaves: "regardé les épaves", vitesse: "utilisé le compteur de vitesse", noeuds: "regardé les nœuds marins", boussole: "utilisé la boussole", carnet: "ouvert Mes sorties", aide: "lu le mode d'emploi", annonces: "regardé les annonces", location: "regardé la location entre membres", evenements: "regardé les événements", sorties: "regardé les places à bord", prix: "consulté les prix du lac", quiz: "utilisé le quiz du lac", regles: "lu les règles du lac" };
 function vue(r) {
@@ -7458,6 +7458,64 @@ function demainBlock() {
   if (v.sem && v.sem.act) b.appendChild(el("div", "dm-sem", de ? "Diese Woche auf Nauticonnect: " + v.sem.act + " aktive Bootsfahrer, " + v.sem.msg + " Nachrichten im Salon." : "Cette semaine sur Nauticonnect : " + v.sem.act + " plaisanciers actifs, " + v.sem.msg + " messages dans le salon."));
   c.appendChild(b); return c;
 }
+
+/* « Écouter la météo » (22 déc. 2026) : bulletin vocal du jour, réservé aux membres.
+   Le texte vient de reglages.demain_lac (fonction serveur « demain », 6 h et 19 h). Les phrases sont enregistrées d'avance
+   (dossier voix/, a_ = Ariane, f_ = Fabrice, un jour sur deux) et mises bout à bout : rien à fabriquer chaque jour. */
+function bulClips() {
+  var v = null; try { v = JSON.parse(REG.demain_lac || "null"); } catch (e) {} if (!v || !v.d || !v.fr) return null;
+  function ymd(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  var now = new Date(), q = v.d === ymd(now) ? "j" : v.d === ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)) ? "d" : ""; if (!q) return null;
+  function lim(n, a, b) { return Math.max(a, Math.min(b, n)); }
+  var f = v.fr, L = [q + new Date(v.d + "T12:00:00").getDay()], r = String(f.r || "").toLowerCase(), c = String(f.c || "").toLowerCase();
+  /* alerte en cours : dite tout de suite après le bonjour */
+  var al = (WXAL || []).map(function (a) { return a.k + " " + a.titre; }).concat(WX && WX.st ? wxAlertsCalc().filter(function (a) { return a.k !== "pression"; }).map(function (a) { return a.k; }) : []);
+  if (al.length) L.push(/vaudaire/i.test(al.join(" ")) ? "a_vaudaire" : "a_vent");
+  var S = [["clair", "ciel clair"], ["soleil", "ensoleillé"], ["couvert", "couvert"], ["brouillard", "brouillard"], ["bruine", "bruine"], ["pluie", "pluie"], ["neige", "neige"], ["orages", "orages"], ["nuageux", "nuageux"]].filter(function (x) { return c.indexOf(x[1]) >= 0; })[0];
+  if (S) L.push("s_" + S[0] + (c.indexOf("averses") >= 0 ? "_a" : ""));
+  var t = c.match(/(-?\d+) à (-?\d+) °c/); if (t) L.push("tn" + lim(+t[1], -12, 25), "tx" + lim(+t[2], -8, 38));
+  var E = ["lac plat", "petit clapot", "lac agité", "lac fort, prudence"], b = r.indexOf("bise") >= 0 ? 1 : 0, r0 = r.replace(/, bise$/, ""), k = "";
+  E.forEach(function (x, i) { E.forEach(function (y, j) { if (r0 === (i === j ? x + " toute la journée" : x + " le matin, " + y + " l'après-midi")) k = "e" + i + j + b; }); });
+  if (k) L.push(k);
+  var D = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"], eau = [], ok = 0;
+  (f.l || []).forEach(function (x, i) {
+    var m = String(x).match(/(\d+)–(\d+) nd (NE|NO|SE|SO|N|E|S|O), rafales (\d+)/); if (!m || i > 2) return; ok++;
+    L.push("z" + i); if (+m[2] <= 3) L.push("vf"); else L.push("v" + D.indexOf(m[3]), "k" + lim(+m[2], 0, 45)); L.push("r" + lim(+m[4], 0, 70));
+    var o = String(x).match(/eau (\d+(?:,\d+)?)/); if (o) eau.push(+o[1].replace(",", "."));
+  });
+  if (ok < 3) return null; /* prévision incomplète : mieux vaut pas de bulletin */
+  if (eau.length) L.push("o" + lim(Math.round(eau.reduce(function (a, z) { return a + z; }, 0) / eau.length), 3, 27));
+  var X = String(f.x || ""), cx = /^Brouillard/.test(X) ? "c_brouillard" : /^Vent fort/.test(X) ? "c_vent" : /^Froid/.test(X) ? "c_froid" : /^Belle/.test(X) ? "c_beau" : "";
+  if (cx && !(cx === "c_beau" && al.length)) L.push(cx);
+  L.push("fin"); var vx = Math.round(new Date(v.d + "T12:00:00Z").getTime() / 864e5) % 2 ? "f" : "a";
+  return L.map(function (n) { return "voix/" + vx + "_" + n + ".mp3?v=1"; });
+}
+var bulA = null, bulN = 0;
+function bulUi(on) { var b = $("bulBtn"); if (!b) return; b.classList.toggle("on", on); b.querySelector("b").textContent = on ? "Arrêter" : "Écouter la météo"; b.querySelector("path").setAttribute("d", on ? "M7 6h4v12H7zM13 6h4v12h-4z" : "M8 5v14l11-7z"); }
+function bulStop() { bulN++; if (bulA) { bulA.onended = bulA.onerror = null; try { bulA.pause(); } catch (e) {} } bulUi(false); }
+function bulShow() { var b = $("bulBtn"); if (b) b.hidden = DE_ || !bulClips(); }
+function bulPlay() {
+  if (!real()) { goAuth("meteo", "Le bulletin météo vocal est réservé aux membres. Créez votre compte gratuit pour l'écouter."); return; }
+  if ($("bulBtn").classList.contains("on")) { bulStop(); return; }
+  var L = bulClips(); if (!L) { toast("Le bulletin du jour n'est pas encore prêt."); bulShow(); return; }
+  var me_ = ++bulN; if (!bulA) bulA = new Audio(); bulUi(true); vue("bulletin");
+  function rate() { if (me_ !== bulN) return; bulStop(); toast("Lecture impossible. Vérifiez votre connexion."); }
+  /* le bonjour part tout de suite (geste du doigt), la suite se charge pendant ce temps en un seul morceau */
+  var suite = Promise.all(L.slice(1).map(function (u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }); })).then(function (B) { return URL.createObjectURL(new Blob(B, { type: "audio/mpeg" })); });
+  suite.catch(function () {});
+  bulA.onerror = rate; bulA.src = L[0];
+  bulA.onended = function () {
+    suite.then(function (u) {
+      if (me_ !== bulN) { URL.revokeObjectURL(u); return; }
+      bulA.onended = function () { URL.revokeObjectURL(u); if (me_ === bulN) bulStop(); };
+      bulA.src = u; var p = bulA.play(); if (p && p.catch) p.catch(rate);
+    }, rate);
+  };
+  var p0 = bulA.play(); if (p0 && p0.catch) p0.catch(rate);
+}
+if ($("bulBtn")) $("bulBtn").onclick = bulPlay;
+window.addEventListener("hashchange", function () { if (cur() !== "meteo" && $("bulBtn") && $("bulBtn").classList.contains("on")) bulStop(); if (cur() === "meteo") bulShow(); });
+bulShow();
 
 /* accueil : toucher l'image de la webcam du Bouveret ouvre la vraie vidéo en direct, en plein écran (15 déc. 2026).
    Son coupé au départ (obligatoire pour le lancement automatique), le membre peut le remettre dans le lecteur. */
