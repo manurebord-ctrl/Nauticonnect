@@ -1,99 +1,64 @@
-/* Nauticonnect – décoration des fêtes
-   Active automatiquement du 23 novembre au 25 décembre (Noël compris).
-   Pour la voir avant : ouvrir l'appli avec ?noel=1 (et ?noel=0 pour revenir au réglage auto). */
+/* Nauticonnect – habillage de Noël : le phare devient sapin de lumière (jusqu'au 25 décembre compris).
+   Aperçu hors période : ?noel=1 (et ?noel=0 pour annuler). */
 (function () {
-  var d = new Date(), m = d.getMonth(), j = d.getDate();
-  var saison = (m === 10 && j >= 23) || (m === 11 && j <= 25);
-  var force = null;
+  var d = new Date(), force = null, de = false;
   try {
     var q = new URLSearchParams(location.search).get("noel");
     if (q === "1") localStorage.setItem("nc-noel", "1");
     if (q === "0") localStorage.removeItem("nc-noel");
-    force = localStorage.getItem("nc-noel");
+    force = localStorage.getItem("nc-noel"); de = localStorage.getItem("nc-lang") === "de";
   } catch (e) {}
-  if (!saison && force !== "1") return;
-
-  var hero = document.getElementById("hero");
-  if (!hero) return;
-  document.documentElement.classList.add("noel");
+  if (!(d.getMonth() === 11 && d.getDate() <= 25) && force !== "1") return;
   var calme = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var MOT = de ? "Frohe Weihnachten" : "Joyeux Noël", R = document.documentElement;
+  R.classList.add("noel");
 
-  /* guirlande lumineuse en haut de la bannière */
-  var cols = ["#ff5a4e", "#ffd34d", "#5fd38a", "#ffffff", "#6cc4ff"];
-  var n = 13, w = 400, bulbs = "";
-  for (var i = 0; i < n; i++) {
-    var x = 12 + i * (w - 24) / (n - 1);
-    var t = (x % (w / 4)) / (w / 4);            // position dans l'arc
-    var y = 6 + Math.sin(t * Math.PI) * 12;     // le fil pend entre les accroches
-    bulbs += '<g class="nb" style="--c:' + cols[i % cols.length] + ';animation-delay:' + ((i % 4) * 0.45) + 's">' +
-      '<rect x="' + (x - 2) + '" y="' + (y - 1) + '" width="4" height="4" rx="1" fill="#1d3a2a"/>' +
-      '<ellipse cx="' + x + '" cy="' + (y + 8) + '" rx="4.2" ry="6.4"/></g>';
+  function ampoule(x, y, r, i) {
+    return '<g class="nl" style="animation-delay:-' + (i * 0.37 % 2.6).toFixed(2) + 's"><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r * 3 + '" fill="#F6D58E" opacity=".18"/><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '" fill="#FFE9B0"/></g>';
   }
-  var g = document.createElement("div");
-  g.className = "noel-guirlande";
-  g.setAttribute("aria-hidden", "true");
-  g.innerHTML = '<svg viewBox="0 0 ' + w + ' 34" preserveAspectRatio="none">' +
-    '<path d="M0 6 Q50 30 100 6 Q150 30 200 6 Q250 30 300 6 Q350 30 400 6" fill="none" stroke="#1d3a2a" stroke-width="1.6"/>' + bulbs + '</svg>';
-  hero.appendChild(g);
+  /* neige fine en trois profondeurs, arrêtée dès qu'elle n'est plus visible */
+  function neige(boite, avant, dens) {
+    var c = document.createElement("canvas"), x = c.getContext("2d"), W, H, k = Math.min(devicePixelRatio || 1, 2), f = [], vu = true, on = false;
+    c.className = "noel-neige"; c.setAttribute("aria-hidden", "true"); boite.insertBefore(c, avant);
+    function neuf(p) { var z = Math.random(); z *= z; return { x: Math.random() * W, y: p ? Math.random() * H : -4, r: 0.6 + z * 2, v: 0.2 + z * 0.8, o: Math.random() * 6.28, a: 0.25 + z * 0.6 }; }
+    function taille() { W = boite.clientWidth; H = boite.clientHeight; c.width = W * k; c.height = H * k; var n = Math.round(Math.min(80, W * H / dens)); while (f.length < n) f.push(neuf(true)); f.length = n; dessine(); }
+    function dessine() { x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, W, H); x.fillStyle = "#fff"; f.forEach(function (s) { x.globalAlpha = s.a; x.beginPath(); x.arc(s.x, s.y, s.r, 0, 6.283); x.fill(); }); }
+    function tour() { if (!vu || document.hidden || !c.offsetParent && !c.getClientRects().length) { on = false; return; } f.forEach(function (s, i) { s.o += 0.01; s.y += s.v; s.x += Math.sin(s.o) * 0.25; if (s.y > H + 4) f[i] = neuf(false); }); dessine(); requestAnimationFrame(tour); }
+    function go() { if (!on && !calme) { on = true; requestAnimationFrame(tour); } }
+    if (window.ResizeObserver) new ResizeObserver(function () { taille(); go(); }).observe(boite); else taille();
+    if (window.IntersectionObserver) new IntersectionObserver(function (e) { vu = e[0].isIntersecting; if (vu) go(); }).observe(boite);
+    document.addEventListener("visibilitychange", go); taille(); go();
+  }
 
-  /* petit message de saison sous le slogan */
-  var s = hero.querySelector(".hero-s");
+  /* 1. écran du phare : guirlandes tendues comme un grand pavois */
+  var i = document.getElementById("ncIntro"), s = i && i.querySelector("svg");
   if (s) {
-    var p = document.createElement("p");
-    p.className = "noel-voeux";
-    /* compte à rebours jusqu'à Noël, puis « Joyeux Noël » le 25 */
-    var noel = new Date(d.getFullYear(), 11, 25), jours = Math.ceil((noel - new Date(d.getFullYear(), m, j)) / 864e5);
-    p.textContent = jours <= 0 ? "Joyeux Noël sur le Léman !" : jours === 1 ? "Joyeuses fêtes sur le Léman · Noël, c'est demain !" : "Joyeuses fêtes sur le Léman · Noël dans " + jours + " jours";
-    s.parentNode.insertBefore(p, s.nextSibling);
+    var h = "", n = 0;
+    [-104, -72, -42, 42, 72, 104].forEach(function (dx) {
+      var x2 = 150 + dx, y2 = 176 - Math.abs(dx) * 0.06, mx = 150 + dx * 0.36, my = 120;
+      h += '<path d="M150 30 Q' + mx + " " + my + " " + x2 + " " + y2 + '" fill="none" stroke="#F6D58E" stroke-opacity=".35" stroke-width=".8"/>';
+      var N = 9;
+      for (var j = 1; j <= N; j++) { var t = j / N, u = 1 - t; h += ampoule(u * u * 150 + 2 * u * t * mx + t * t * x2, u * u * 30 + 2 * u * t * my + t * t * y2, 1.7, n++ * 1.7); }
+    });
+    h += '<g class="nstar"><circle cx="150" cy="20" r="20" fill="#F6D58E" opacity=".16"/><path d="M150 2 L153 17 L166 20 L153 23 L150 38 L147 23 L134 20 L147 17 Z" fill="#FFE9B0"/></g>';
+    var g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.innerHTML = h; s.appendChild(g);
+    var m = document.createElement("div"); m.className = "noel-mot"; m.textContent = MOT; i.appendChild(m);
+    neige(i, i.firstChild, 5200);
   }
+  /* 2. écran d'entrée : neige discrète derrière le texte */
+  var n2 = document.getElementById("ncEntry"); if (n2) neige(n2, n2.querySelector(".nce-in"), 6500);
 
-  /* neige qui tombe sur la bannière */
-  var cv = document.createElement("canvas");
-  cv.className = "noel-neige";
-  cv.setAttribute("aria-hidden", "true");
-  hero.insertBefore(cv, hero.querySelector(".hero-in"));
-  var cx = cv.getContext("2d"), W = 0, H = 0, R = 1, flocons = [];
-  function taille() {
-    R = Math.min(window.devicePixelRatio || 1, 2);
-    W = hero.clientWidth; H = hero.clientHeight;
-    cv.width = W * R; cv.height = H * R;
-    var nb = Math.round(Math.min(90, W * H / 6000));
-    while (flocons.length < nb) flocons.push(nouveau(true));
-    flocons.length = nb;
+  /* 3. accueil : bandeau de nuit, guirlande dorée et vœux */
+  function accueil() {
+    var a = document.getElementById("hero"); if (!a || a.querySelector(".noel-ligne")) return;
+    var p = document.createElement("div"); p.className = "noel-ligne";
+    p.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 L13.8 10.2 L23 12 L13.8 13.8 L12 23 L10.2 13.8 L1 12 L10.2 10.2 Z"/></svg><span>' + MOT + (de ? " am Léman" : " sur le Léman") + "</span>";
+    a.querySelector(".hero-in").appendChild(p);
+    var w = 390, b = "", z = 0;
+    for (var o = 0; o < 3; o++) for (var j = 0; j < 7; j++) { var t = (j + .5) / 7; b += ampoule(o * 130 + t * 130, 4 + 4 * 13 * t * (1 - t), 1.8, z++ * 1.7); }
+    var e = document.createElement("div"); e.className = "noel-fil"; e.setAttribute("aria-hidden", "true");
+    e.innerHTML = '<svg viewBox="0 0 ' + w + ' 24"><path d="M0 4 Q65 30 130 4 Q195 30 260 4 Q325 30 390 4" fill="none" stroke="#F6D58E" stroke-opacity=".45" stroke-width=".9"/>' + b + "</svg>";
+    a.appendChild(e); neige(a, a.querySelector(".hero-in"), 1500);
   }
-  function nouveau(partout) {
-    return { x: Math.random() * W, y: partout ? Math.random() * H : -6, r: 0.8 + Math.random() * 2.2,
-      v: 0.25 + Math.random() * 0.6, o: Math.random() * 6.28, a: 0.45 + Math.random() * 0.5 };
-  }
-  function dessine() {
-    cx.setTransform(R, 0, 0, R, 0, 0);
-    cx.clearRect(0, 0, W, H);
-    for (var i = 0; i < flocons.length; i++) {
-      var f = flocons[i];
-      cx.globalAlpha = f.a;
-      cx.fillStyle = "#fff";
-      cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill();
-    }
-  }
-  function bouge() {
-    for (var i = 0; i < flocons.length; i++) {
-      var f = flocons[i];
-      f.o += 0.012; f.y += f.v * (0.6 + f.r / 3); f.x += Math.sin(f.o) * 0.35;
-      if (f.y > H + 6 || f.x < -10 || f.x > W + 10) flocons[i] = nouveau(false);
-    }
-  }
-  var on = false;
-  function boucle() {
-    if (!on) return;
-    if (hero.classList.contains("compact")) { on = false; return; } /* dans l'appli : pas de neige */
-    bouge(); dessine();
-    requestAnimationFrame(boucle);
-  }
-  function demarre() { if (!on && !calme && !document.hidden) { on = true; requestAnimationFrame(boucle); } }
-  taille();
-  if (calme) dessine(); else demarre();
-  window.addEventListener("resize", function () { taille(); if (calme) dessine(); });
-  document.addEventListener("visibilitychange", function () { if (document.hidden) on = false; else demarre(); });
-  /* la bannière change de taille quand on entre dans l'appli */
-  if (window.ResizeObserver) new ResizeObserver(function () { taille(); if (calme) dessine(); else demarre(); }).observe(hero);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", accueil); else accueil();
 })();

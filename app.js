@@ -4573,7 +4573,7 @@ function camPauseHome(on) {
   if (!on || camAccueil() || vu) { if (P) P.hidden = true; return; }
   if (!P && A) {
     var de = DE_; P = el("a", "card campz"); P.id = "camPause"; P.href = "#meteo";
-    P.appendChild(el("b", 0, de ? "📷 Webcam Le Bouveret pausiert" : "📷 Webcam du Bouveret en pause"));
+    P.appendChild(el("b", 0, de ? "Webcam Le Bouveret pausiert" : "Webcam du Bouveret en pause"));
     P.appendChild(el("span", 0, camPauseTxt(de)));
     P.appendChild(el("span", "campz-go", de ? "Teilen Sie inzwischen ein Foto vom See ›" : "En attendant, partagez une photo du lac ›"));
     var x = el("button", "campz-x", "✕"); x.type = "button"; x.setAttribute("aria-label", de ? "Schliessen" : "Fermer");
