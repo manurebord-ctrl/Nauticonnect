@@ -7488,7 +7488,7 @@ function bulClips() {
   var X = String(f.x || ""), cx = /^Brouillard/.test(X) ? "c_brouillard" : /^Vent fort/.test(X) ? "c_vent" : /^Froid/.test(X) ? "c_froid" : /^Belle/.test(X) ? "c_beau" : "";
   if (cx && !(cx === "c_beau" && al.length)) L.push(cx);
   L.push("fin"); var vx = Math.round(new Date(v.d + "T12:00:00Z").getTime() / 864e5) % 2 ? "f" : "a";
-  return L.map(function (n) { return "voix/" + vx + "_" + n + ".mp3?v=1"; });
+  return L.map(function (n) { return "voix/" + vx + "_" + n + ".mp3?v=2"; });
 }
 var bulA = null, bulN = 0;
 function bulUi(on) { var b = $("bulBtn"); if (!b) return; b.classList.toggle("on", on); b.querySelector("b").textContent = on ? "Arrêter" : "Écouter la météo"; b.querySelector("path").setAttribute("d", on ? "M7 6h4v12H7zM13 6h4v12h-4z" : "M8 5v14l11-7z"); }
