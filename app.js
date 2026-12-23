@@ -696,11 +696,26 @@ function renderJoinBar(nm) {
   if (J.hidden) return;
   $("joinTxt").textContent = nm >= 10 ? "Rejoignez les " + nm + " plaisanciers du Léman" : "Rejoignez les plaisanciers du Léman";
 }
-/* visiteur sans compte : après 15 s (déc. 2026, avant 40 s), une fenêtre montre ce que le compte gratuit apporte (au plus une fois tous les 3 jours) */
-setTimeout(function joinSheet() {
-  if (!sb || real() || preview()) return;
+/* ===== fenêtres automatiques (23 déc. 2026) : une seule par visite (nouvelle visite = appli rouverte ou 6 h plus tard), les autres attendent la prochaine fois.
+   Un visiteur sans compte n'en voit aucune, sauf l'invitation à s'inscrire, après une minute et deux rubriques ouvertes. Les SOS ne passent pas par ici. */
+var POPT = 0;
+function popFree() {
+  var t = POPT; try { t = Math.max(t, +sessionStorage.getItem("nc-pop") || 0); } catch (e) {}
+  if (real() && !me()) return false; /* inscription pas terminée : on ne dérange pas */
+  return Date.now() - t > 216e5 && !document.hidden && !document.querySelector(".ph-ov,.ann-ov") && !($("ncEntry") && !$("ncEntry").hidden);
+}
+function popMark() { POPT = Date.now(); try { sessionStorage.setItem("nc-pop", String(POPT)); } catch (e) {} }
+var JSV = {}, JST = 0;
+var JSI = setInterval(function () {
+  if (!sb || real() || preview()) { JST = 0; return; }
+  if (document.hidden || ($("ncEntry") && !$("ncEntry").hidden)) return;
+  var v = cur(); if (v !== "accueil" && v !== "compte") JSV[v] = 1;
+  if (++JST < 60 || Object.keys(JSV).length < 2 || v === "compte" || v === "panne" || !popFree()) return;
+  clearInterval(JSI); joinSheet();
+}, 1000);
+function joinSheet() {
   if (Date.now() - (+ls("nc-join-sheet") || 0) < 3 * 864e5) return;
-  if (document.querySelector(".ph-ov") || location.hash === "#compte" || document.hidden || ($("ncEntry") && !$("ncEntry").hidden)) { setTimeout(joinSheet, 20000); return; }
+  popMark();
   ls("nc-join-sheet", String(Date.now()));
   var md = modal("Bienvenue sur Nauticonnect"), bx = md.bx;
   bx.appendChild(el("p", "mu", "Avec un compte gratuit, vous profitez de tout :"));
@@ -709,11 +724,12 @@ setTimeout(function joinSheet() {
   bx.appendChild(u);
   var go = el("a", "btn", "Créer mon compte gratuit"); go.href = "#compte"; go.onclick = function () { md.close(); }; bx.appendChild(go);
   var lt = el("button", "linkb js-later", "Plus tard"); lt.onclick = md.close; bx.appendChild(lt);
-}, 15000);
+}
 /* annonce unique : les vidéos explicatives (déc. 2026) — une seule fois par appareil */
 setTimeout(function vidAnn() {
   if (ls("nc-vid-ann") || preview()) return;
-  if (document.querySelector(".ph-ov") || document.hidden || location.hash === "#compte" || ($("ncEntry") && !$("ncEntry").hidden)) { setTimeout(vidAnn, 20000); return; }
+  if (!real() || !popFree() || location.hash === "#compte" || cur() === "panne") { setTimeout(vidAnn, 20000); return; }
+  popMark();
   ls("nc-vid-ann", "1");
   var md = modal(DE_ ? "Neu: die Erklärvideos" : "Nouveau : les vidéos explicatives"), bx = md.bx;
   var im = el("img", "va-img"); im.src = "videos/marin-tatoue.png"; im.alt = ""; bx.appendChild(im);
@@ -1301,7 +1317,7 @@ function tipNow() {
 }
 function nwShow() {
   var o = null; try { o = JSON.parse(REG.nouveau || "null"); } catch (e) {}
-  if (!(o && o.t)) o = null;
+  if (!(o && o.t) || (o.go === "notif" && !real())) o = null; /* « activez les notifications » : il faut un compte */
   var tp = tipNow();
   if (o && ls("nc-nouveau") !== String(o.id) && (+o.id || 0) > tp.at) return o; /* carte publiée par l'admin depuis dimanche : prioritaire */
   if (ls("nc-tip") !== tp.id) return tp;
@@ -1310,7 +1326,7 @@ function nwShow() {
 /* annonce jaune de l'admin : s'ouvre en fenêtre au-dessus de l'accueil, une seule fois par membre (10 déc. 2026) */
 var annDone = false;
 function annPop(w) {
-  if (annDone || $("annPop")) return; annDone = true;
+  if (annDone || $("annPop") || !real() || !popFree()) return; annDone = true; popMark();
   var ov = el("div", "ann-ov"); ov.id = "annPop"; var bx = el("div", "ann-bx"); bx.setAttribute("role", "dialog"); bx.setAttribute("aria-modal", "true");
   var x = el("button", "ann-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Fermer");
   bx.appendChild(x); bx.appendChild(el("span", "ann-k", w.k || "Nouveau")); bx.appendChild(el("b", "ann-t", w.t)); if (w.s) bx.appendChild(el("p", "ann-s", w.s));
@@ -4259,8 +4275,8 @@ function notifInvite(on, den) {
   if (nfInvDone || on || !pushOk || !pushKnown || !real() || Date.now() - (+ls("nc-notif-inv") || 0) < 7 * 864e5) return;
   nfInvDone = true;
   setTimeout(function () {
-    if (mySub && myAbo) return; var it = $("ncIntro"); if ((it && !it.hidden) || document.querySelector(".ph-ov")) { nfInvDone = false; setTimeout(function () { notifUI(); }, 2500); return; }
-    ls("nc-notif-inv", String(Date.now()));
+    if (mySub && myAbo) return; var it = $("ncIntro"); if ((it && !it.hidden) || !popFree()) { setTimeout(function () { nfInvDone = false; notifUI(); }, it && !it.hidden ? 2500 : 6e5); return; }
+    popMark(); ls("nc-notif-inv", String(Date.now()));
     var md = modal(den ? "Notifications bloquées" : "Ne ratez pas les SOS du lac"), bx = md.bx; bx.classList.add("nf-inv");
     var im = el("img", "nf-inv-m"); im.src = "marin-face-300.png"; im.alt = ""; bx.appendChild(im);
     bx.appendChild(el("p", 0, den ? "Les notifications de Nauticonnect sont bloquées sur ce téléphone : vous ne recevrez pas les SOS des bateaux proches." : "Activez les notifications pour être prévenu quand un bateau est en difficulté près de vous, en cas de vaudaire ou de coup de vent, et quand on vous écrit sur le Ponton."));
@@ -4894,7 +4910,7 @@ $("soSv").onclick = function () {
 /* ================= ACCUEIL DES NOUVEAUX ================= */
 function welcome(ret) {
   var p = me(); if (!p) return;
-  var md = modal("Bienvenue à bord, " + p.pseudo + " !"), bx = md.bx;
+  popMark(); var md = modal("Bienvenue à bord, " + p.pseudo + " !"), bx = md.bx;
   bx.appendChild(el("p", "mu", "Trois petites choses pour bien démarrer sur Nauticonnect."));
   function step(n, t, sub) { var c = el("div", "card wl-st"); var h = el("div", "wl-h"); h.appendChild(el("span", "wl-n", String(n))); h.appendChild(el("b", 0, t)); c.appendChild(h); if (sub) c.appendChild(el("div", "mu", sub)); bx.appendChild(c); return c; }
   var s1 = step(1, "Activez les notifications", "Alerte vaudaire, appels à l'aide sur le lac, messages et amis sur l'eau.");
