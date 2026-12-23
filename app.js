@@ -1104,10 +1104,10 @@ function qzHist() { var h; try { h = JSON.parse(ls("nc-qz-h") || "{}"); } catch 
 function qzAnswer(k, i, daily) {
   var h = qzHist(), good = i === QZ[k][2];
   if (daily) { var s = qzSc(), dn = qzDay(); s.st = s.d === dn - 1 ? (s.st || 0) + 1 : 1; s.d = dn; s.k = k; s.c = i; s.n = (s.n || 0) + 1; s.ok = (s.ok || 0) + (good ? 1 : 0); ls("nc-qz", JSON.stringify(s)); vue("quiz"); }
-  h[k] = { c: i, ok: good ? 1 : 0, d: qzDay(), r: daily ? 0 : 1 }; ls("nc-qz-h", JSON.stringify(h));
+  h[k] = { c: i, ok: good ? 1 : 0, d: qzDay(), r: !daily && h[k] ? 1 : 0 }; ls("nc-qz-h", JSON.stringify(h));
 }
 var qzJust = false; /* la carte reste visible juste après la réponse, puis disparaît jusqu'au lendemain */
-window.addEventListener("hashchange", function () { qzJust = false; });
+window.addEventListener("hashchange", function () { qzJust = false; if (qzCur && qzCur.a != null) qzCur = null; });
 function qzOpts(box, k, ans, onPick) {
   var q = QZ[k]; box.textContent = "";
   q[1].forEach(function (t, i) {
@@ -1126,8 +1126,26 @@ function renderQuiz() {
   if (ans != null) { R.appendChild(document.createTextNode((ans === q[2] ? "Bravo ! " : "Pas tout à fait. ") + q[3] + " Nouvelle question demain. ")); var a = el("a", 0, "Toutes mes questions ›"); a.href = "#quiz"; R.appendChild(a); }
 }
 /* rubrique Quiz du lac : score, questions déjà vues, revoir ses erreurs */
-var qzErr = false;
+var qzErr = false, qzCur = null;
+/* la question se joue ici même, quoi qu'affiche l'accueil (déc. 2026) : d'abord celle du jour, puis autant d'autres qu'on veut */
+function qzNext() {
+  var s = qzSc(), h = qzHist(), old = qzCur ? qzCur.k : -1;
+  if (s.d !== qzDay()) return { k: qzToday(), j: true, a: null };
+  var A = QZ.map(function (q, i) { return i; }).filter(function (i) { return i !== old; });
+  var P = A.filter(function (i) { return !h[i]; }); if (!P.length) P = A.filter(function (i) { return !h[i].ok; }); if (!P.length) P = A;
+  return { k: P[Math.floor(Math.random() * P.length)], j: false, a: null };
+}
+function qzPlay() {
+  var B = $("qzPlay"); B.textContent = ""; B.hidden = qzErr; if (qzErr) return;
+  if (!qzCur || (qzCur.a == null && qzCur.j !== (qzSc().d !== qzDay()))) qzCur = qzNext();
+  var c = qzCur, q = QZ[c.k], hd = el("div", "qz-hd"); hd.appendChild(el("span", "ng-k", c.j ? "Question du jour" : "Pour s'entraîner")); B.appendChild(hd); B.appendChild(el("b", 0, q[0]));
+  var O = el("div", "qz-o"); B.appendChild(O); qzOpts(O, c.k, c.a, function (i) { c.a = i; qzAnswer(c.k, i, c.j); renderQuizPage(); });
+  if (c.a == null) return;
+  B.appendChild(el("p", "qz-r", (c.a === q[2] ? "Bravo ! " : "Pas tout à fait. ") + q[3]));
+  var b = el("button", "btn", "Une autre question"); b.type = "button"; b.onclick = function () { qzCur = qzNext(); renderQuizPage(); $("qzPlay").scrollIntoView({ block: "center" }); }; B.appendChild(b);
+}
 function renderQuizPage() {
+  qzPlay();
   var h = qzHist(), s = qzSc(), K = Object.keys(h).map(Number).filter(function (k) { return QZ[k]; }).sort(function (a, b) { return h[b].d - h[a].d || b - a; });
   var S = $("qzStat"); S.textContent = "";
   var n = K.length, ok = K.filter(function (k) { return h[k].ok; }).length, ko = n - ok;
@@ -1135,8 +1153,8 @@ function renderQuizPage() {
   $("qzErrB").hidden = !ko; $("qzErrB").textContent = qzErr ? "Voir toutes les questions" : "Revoir mes erreurs (" + ko + ")";
   if (!ko) qzErr = false;
   var L = $("qzList"); L.textContent = "";
-  if (!n) { L.appendChild(el("p", "mu", "Répondez à la question du jour sur l'accueil : vos questions s'ajoutent ici, avec les explications.")); return; }
-  K.filter(function (k) { return !qzErr || !h[k].ok; }).forEach(function (k) {
+  if (!n) { L.appendChild(el("p", "mu", "Vos réponses s'ajoutent ici, avec les explications.")); return; }
+  K.filter(function (k) { return qzErr ? !h[k].ok : !(qzCur && qzCur.a != null && qzCur.k === k); }).forEach(function (k) {
     var q = QZ[k], e = h[k], c = el("div", "card qz qzl");
     var hd = el("div", "qz-hd"); hd.appendChild(el("span", "ng-k" + (e.ok ? " qz-okk" : " qz-kok"), e.ok ? (e.r ? "✓ Rattrapée" : "✓ Bonne réponse") : "✗ À revoir")); c.appendChild(hd);
     c.appendChild(el("b", 0, q[0]));
@@ -1146,7 +1164,7 @@ function renderQuizPage() {
     else { qzOpts(O, k, e.c, function () {}); R.textContent = q[3]; }
     c.appendChild(R); L.appendChild(c);
   });
-  L.appendChild(el("p", "mu", n + " question" + (n > 1 ? "s" : "") + " sur " + QZ.length + " déjà vue" + (n > 1 ? "s" : "") + ". Une nouvelle chaque jour sur l'accueil."));
+  L.appendChild(el("p", "mu", n + " question" + (n > 1 ? "s" : "") + " sur " + QZ.length + " déjà vue" + (n > 1 ? "s" : "") + "."));
 }
 if ($("rgBack")) $("rgBack").onclick = function (e) { if (history.length > 1) { e.preventDefault(); history.back(); } };
 if ($("qzErrB")) $("qzErrB").onclick = function () { qzErr = !qzErr; renderQuizPage(); window.scrollTo(0, 0); };
@@ -7363,7 +7381,7 @@ var AIDE = [
 ]],
 ["Découvrir", [
  ["Prix du lac", "prix hivernage chantier naval antifouling grutage service moteur place port devis", ["Ouvrez Prix du lac (accueil › Plus de rubriques, ou menu).", "Chaque prestation affiche le prix médian payé par les membres, et le prix au mètre quand la longueur du bateau est connue.", "Touchez une prestation pour voir chaque prix, le chantier et ce qui était compris.", "Touchez « + Partager un prix » pour ajouter le vôtre. Personne ne voit qui l'a publié."], "prix"],
- ["Question du jour", "question quiz permis bateau reviser regles", ["Une nouvelle question sur les règles de navigation et le Léman chaque jour, sur l'accueil.", "Touchez une réponse pour voir l'explication. La carte disparaît ensuite jusqu'au lendemain.", "Retrouvez toutes vos questions dans Quiz du lac (menu › Découvrir) et touchez « Revoir mes erreurs » pour réviser.", "Votre score et votre série de jours restent sur votre téléphone."], "quiz"],
+ ["Question du jour", "question quiz permis bateau reviser regles", ["Une nouvelle question sur les règles de navigation et le Léman chaque jour, sur l'accueil.", "Touchez une réponse pour voir l'explication. Pour continuer, ouvrez Quiz du lac et touchez « Une autre question ».", "Retrouvez toutes vos questions dans Quiz du lac (menu › Découvrir) et touchez « Revoir mes erreurs » pour réviser.", "Votre score et votre série de jours restent sur votre téléphone."], "quiz"],
  ["Nœuds marins", "noeuds apprendre", ["Ouvrez Nœuds (menu) et apprenez les 12 nœuds essentiels pas à pas.", "Cochez ceux que vous maîtrisez pour suivre vos progrès."], "noeuds"],
  ["Épaves du Léman", "epaves carte histoire", ["Ouvrez Épaves (menu, membres) pour découvrir les épaves du lac sur la carte."], "epaves"]
 ]],
