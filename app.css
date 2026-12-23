@@ -2044,3 +2044,10 @@ html.simple .simple-more{display:flex;flex-direction:column;gap:2px;width:calc(1
 .an-ligne{display:none}
 .nouvelan .hero.compact .an-ligne{display:block;margin-top:12px;text-align:center;white-space:nowrap;font:700 min(20px,5.2vw) var(--fd);color:#FFE9B0;text-shadow:0 1px 8px rgba(4,16,30,.8);font-variant-numeric:tabular-nums}
 .nouvelan .hero.compact canvas.an-feux{opacity:.42}.nce .an-feux{opacity:.8}
+/* nouveau marin (23 déc. 2026) : accueil, bulletin vocal, ouverture dès le 1er janvier */
+.brand-m{width:34px;height:34px;border-radius:50%;flex:none;margin-right:-3px;box-shadow:0 1px 5px rgba(0,0,0,.35)}
+.hero-top .me{flex:0 1 auto;min-width:0}.hero-top .brand{flex:1 0 auto}
+@media (max-width:350px){.brand-m{display:none}}
+#bulBtn .vb-ic{position:relative;background:url(marin-face-300.png?v=2) center/cover no-repeat;border-radius:50%}
+#bulBtn .vb-ic svg{position:absolute;right:-5px;bottom:-4px;width:20px;height:20px;padding:3px;box-sizing:border-box;border-radius:50%;background:var(--ac);fill:#fff;box-shadow:0 0 0 2px var(--card)}
+.nci img.nci-badge{width:min(250px,64vw);height:auto;border-radius:50%;box-shadow:0 12px 40px rgba(0,0,0,.45)}
