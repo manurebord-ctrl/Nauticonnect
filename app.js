@@ -2052,7 +2052,7 @@ function drawBubbles(box, list, group) {
     var mine = m.de === uid, cont = m.de === lastDe && ts(m.t) - lastT < 5 * 6e4;
     if (group && m.tous) { /* annonce de l'équipe (@tous) : encadré officiel, distinct des discussions */
       var ar = el("div", "wa-row ann" + (isSel(m, group) ? " sel" : "")); ar.id = "sl-" + m.id;
-      var ab = el("div", "wa-b wa-ann"), hd = el("div", "ann-hd"), lg = el("img", "ann-lg"); lg.src = "icon-192.png"; lg.alt = ""; hd.appendChild(lg); hd.appendChild(el("b", 0, "Équipe Nauticonnect")); hd.appendChild(el("small", 0, hhmm(m.t))); ab.appendChild(hd);
+      var ab = el("div", "wa-b wa-ann"), hd = el("div", "ann-hd"), lg = el("img", "ann-lg"); lg.src = "marin-face-300.png?v=2"; lg.alt = ""; hd.appendChild(lg); hd.appendChild(el("b", 0, "Équipe Nauticonnect")); hd.appendChild(el("small", 0, hhmm(m.t))); ab.appendChild(hd);
       if (m.photo) ab.appendChild(photoBlock(m));
       if (m.txt) ab.appendChild(el("div", "ann-tx", m.txt.replace(/(^|\s)@tous(?![\wÀ-ÿ])\s*/gi, "$1").trim()));
       var rr0 = reactRow(m, group); if (rr0) ab.appendChild(rr0);
@@ -4278,7 +4278,7 @@ function notifInvite(on, den) {
     if (mySub && myAbo) return; var it = $("ncIntro"); if ((it && !it.hidden) || !popFree()) { setTimeout(function () { nfInvDone = false; notifUI(); }, it && !it.hidden ? 2500 : 6e5); return; }
     popMark(); ls("nc-notif-inv", String(Date.now()));
     var md = modal(den ? "Notifications bloquées" : "Ne ratez pas les SOS du lac"), bx = md.bx; bx.classList.add("nf-inv");
-    var im = el("img", "nf-inv-m"); im.src = "marin-face-300.png"; im.alt = ""; bx.appendChild(im);
+    var im = el("img", "nf-inv-m"); im.src = "marin-face-300.png?v=2"; im.alt = ""; bx.appendChild(im);
     bx.appendChild(el("p", 0, den ? "Les notifications de Nauticonnect sont bloquées sur ce téléphone : vous ne recevrez pas les SOS des bateaux proches." : "Activez les notifications pour être prévenu quand un bateau est en difficulté près de vous, en cas de vaudaire ou de coup de vent, et quand on vous écrit sur le Ponton."));
     var go = el("button", "btn", den ? "Comment les débloquer" : "Activer les notifications"); go.type = "button";
     go.onclick = function () { md.close(); if (den) toast(notifHelp(), 15000); else pushEnable(); }; bx.appendChild(go);
@@ -7501,7 +7501,7 @@ function demainBlock() {
   var now = new Date(), auj = ymd(now), dem = ymd(new Date(now.getTime() + 864e5)), quand = v.d === auj ? 0 : v.d === dem ? 1 : -1;
   if (quand < 0) return null;
   var c = el("div", "wa-pin dm-lac"), hd = el("button", "wa-pin-h"); hd.type = "button";
-  var mic = el("span", "wa-pin-ic dm-ic"), mim = el("img"); mim.src = "marin-face-300.png"; mim.alt = ""; mic.appendChild(mim); hd.appendChild(mic); /* la tête du marin, pas d'emoji */
+  var mic = el("span", "wa-pin-ic dm-ic"), mim = el("img"); mim.src = "marin-face-300.png?v=2"; mim.alt = ""; mic.appendChild(mim); hd.appendChild(mic); /* la tête du marin, pas d'emoji */
   var tt = el("span", "wa-pin-t"); tt.appendChild(el("b", 0, de ? (quand ? "Morgen auf dem See" : "Heute auf dem See") : (quand ? "Demain sur le lac" : "Aujourd'hui sur le lac")));
   tt.appendChild(el("small", 0, "NautiMétéo · " + (de ? "Daten " : "données ") + (v.src || "Open-Meteo"))); hd.appendChild(tt);
   hd.appendChild(el("span", "wa-pin-tg", de ? "Details ›" : "Détails ›")); hd.onclick = function () { location.hash = "meteo"; }; c.appendChild(hd);

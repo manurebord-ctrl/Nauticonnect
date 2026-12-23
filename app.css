@@ -1626,9 +1626,9 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 @media (prefers-reduced-motion:reduce){.nci .ph-beam,.nci .ph-glow{animation:none}}
 /* le marin qui parle sur les écrans vides + filigrane de la carte membre (7 déc. 2026) */
 .vide{position:relative;align-self:stretch;margin:14px 4px 14px 66px;padding:12px 14px;background:var(--card);border:1px solid var(--bd);border-radius:18px 18px 18px 4px;color:var(--tx);font-size:14px;line-height:1.4;text-align:left}
-.vide::before{content:"";position:absolute;left:-62px;bottom:-2px;width:52px;height:52px;border-radius:50%;background:#0b2a3d url(marin-face-300.png?v=1) center/cover no-repeat;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.vide::before{content:"";position:absolute;left:-62px;bottom:-2px;width:52px;height:52px;border-radius:50%;background:#0b2a3d url(marin-face-300.png?v=2) center/cover no-repeat;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .mcarte{position:relative;overflow:hidden}
-.mcarte::after{content:"";position:absolute;right:-34px;bottom:-34px;width:190px;height:190px;background:#fff;-webkit-mask:url(filigrane-marin.png?v=1) center/contain no-repeat;mask:url(filigrane-marin.png?v=1) center/contain no-repeat;opacity:.11;pointer-events:none}
+.mcarte::after{content:"";position:absolute;right:-34px;bottom:-34px;width:190px;height:190px;background:#fff;-webkit-mask:url(filigrane-marin.png?v=2) center/contain no-repeat;mask:url(filigrane-marin.png?v=2) center/contain no-repeat;opacity:.11;pointer-events:none}
 .mcarte>*{position:relative;z-index:1}
 /* onglet Sur l'eau compact (7 déc. 2026) */
 .rn-act{margin-top:8px}.rn-act .stt{margin-bottom:10px}
