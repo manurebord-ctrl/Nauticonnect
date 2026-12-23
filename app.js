@@ -4980,7 +4980,14 @@ function loadDash() {
     D.appendChild(ch);
     tiles("Activité", [["messages salon (7 j)", s.salon7], ["messages privés (7 j)", s.prives7], ].concat(SORTIES_ON ? [["sorties à venir", s.sorties], ["inscrits aux sorties", s.inscrits]] : [], [["alertes panne (30 j)", s.alertes30]]));
     tiles("Visites", [["visites (7 j)", s.visites7], ["nouveaux visiteurs (7 j)", s.nouvvis7], ["depuis l'appli Play (7 j)", s.play7 || 0], ["appli Play aujourd'hui", s.playjour || 0]]);
-    var SRC = { direct: "Accès direct", affiche: "Affiche QR", qr: "QR d'invitation", partage: "Contenu partagé", invitation: "Invitation d'un membre", autre: "Autre" };
+    /* jeu « C'est quel port ? » : totaux anonymes sur 7 jours */
+    var JX = el("div"); D.appendChild(JX);
+    sb.rpc("jeu_stats").then(function (q) {
+      if (q.error || !q.data) return; var j = q.data, g = el("div", "dgrid"); JX.appendChild(el("h3", "dh", "Jeu des vieux ports (7 j)"));
+      [["ont vu la photo", j.vu], ["ont joué", j.joue], ["ont fini", j.fini], ["ont trouvé", j.trouve], ["ont partagé", j.partage], ["venus par un ami", j.arrive], ["passés sur l'appli", j.appli], ["inscrits ensuite", j.inscrit]].forEach(function (x) { var c = el("div", "dt"); c.appendChild(el("b", 0, String(x[1] || 0))); c.appendChild(el("span", 0, x[0])); g.appendChild(c); });
+      JX.appendChild(g);
+    });
+    var SRC = { direct: "Accès direct", affiche: "Affiche QR", qr: "QR d'invitation", partage: "Contenu partagé", invitation: "Invitation d'un membre", jeu: "Jeu des vieux ports", autre: "Autre" };
     var src = {}, raw = s.sources || {};
     Object.keys(raw).forEach(function (k) { var c = SRC[k] ? k : "autre"; src[c] = (src[c] || 0) + (Number(raw[k]) || 0); });
     var ks = Object.keys(src).sort(function (a, b) { return a === "autre" ? 1 : b === "autre" ? -1 : src[b] - src[a]; });
