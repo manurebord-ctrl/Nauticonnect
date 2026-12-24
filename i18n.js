@@ -13,6 +13,8 @@
 
   /* textes exacts */
   var D = {
+    /* 24 déc. 2026 : entraide du lac */
+    "Entraide du lac": "Hilfe auf dem See", "Lecture des alertes…": "Alarme werden geladen…",
     /* ajouts 20 déc. 2026 : carte du lac depuis les alertes */
     "Voir sur la carte": "Auf der Karte zeigen", "Fermer la carte": "Karte schliessen", "Carte du Léman": "Karte des Léman",
     /* ajouts 9 déc. 2026 : baromètre */

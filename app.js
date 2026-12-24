@@ -814,7 +814,7 @@ function renderHome() {
   $("flagChipS").textContent = fUp ? "Vous êtes sur la carte, " + rnLeft() : rnMode() === "ami" && ls("nc-rn-mode") ? "Visible par vos amis sur la carte" : "Visible 2 h sur la carte";
   c.textContent = !p ? "Rejoindre l'équipage" : "Rencontrer des amis"; c.href = p ? "#ponton" : real() ? "#profil" : "#compte";
   var n = activeAlerts().length; $("alertPill").hidden = !n; $("alertPill").textContent = n + " alerte" + (n > 1 ? "s" : "") + " active" + (n > 1 ? "s" : "");
-  if (VEILLE) veHome();
+  veHome();
   var u = unread() + pendingIn().length; $("msgChip").hidden = !u; $("unreadHome").textContent = u; $("unreadNav").hidden = !u; $("unreadNav").textContent = u;
   if ($("avCount")) $("avCount").textContent = AV.length ? AV.length + " avis · donner le vôtre ›" : "Donner mon avis ›";
   if (real() && !$("ncEntry").hidden) nceClose();
@@ -1470,17 +1470,10 @@ $("nfCorne").checked = hornOn();
 $("nfCorne").onchange = function () { ls("nc-corne", this.checked ? "1" : "0"); };
 $("nfCorneTest").onclick = horn;
 
-/* ================= ENTRAIDE DU LAC (24 déc. 2026, en essai) =================
+/* ================= ENTRAIDE DU LAC (en ligne le 24 déc. 2026) =================
    Bandeau calme quand il n'y a rien, rouge et précis quand une alerte est en cours ; page SOS réordonnée.
-   Visible seulement avec ?veille=1 (gardé sur ce téléphone), ?veille=alerte = exemple inventé, jamais écrit dans la base, ?veille=0 = retour à l'affichage actuel.
    L'envoi des alertes, les notifications et la corne ne passent pas par ici. */
-var VEILLE = false, VEX = null;
-(function () {
-  var m = /[?&]veille=(\w+)/.exec(location.search), v = m && m[1];
-  try { if (v === "0") localStorage.removeItem("nc-veille"); else if (v) localStorage.setItem("nc-veille", "1"); VEILLE = localStorage.getItem("nc-veille") === "1"; } catch (e) { VEILLE = !!v && v !== "0"; }
-  if (v === "alerte") VEX = { id: "exemple", exemple: true, auteur: "exemple", par: "Exemple", etat: "ouverte", genre: "sos", probleme: "Panne moteur", detail: window.NC_LANG === "de" ? "2 Personen an Bord, brauchen einen Schlepp." : "2 personnes à bord, besoin d'un remorquage.", zone: "Saint-Gingolph", lat: 46.412, lon: 6.80, maj: new Date(Date.now() - 4 * 6e4).toISOString(), aides: [] };
-  if (VEILLE) document.documentElement.classList.add("veille");
-})();
+try { localStorage.removeItem("nc-veille"); } catch (e) {}
 function veT(f, d) { return DE_ ? d : f; }
 /* lecture trop vieille ou ratée : on ne dit pas « aucune alerte » */
 function veOk() { return Date.now() - VAT < 10 * 6e4 && navigator.onLine !== false; }
@@ -1514,7 +1507,6 @@ function vePage() {
   $("veHint").textContent = f ? veT("Touchez le port le plus proche de vous.", "Tippen Sie auf den nächsten Hafen.") : n ? veT("Touchez un point rouge pour voir l'alerte.", "Tippen Sie auf einen roten Punkt, um den Alarm zu sehen.") : veOk() ? veT("Les pannes et les bateaux signalés par les membres s'affichent ici.", "Hier erscheinen Pannen und Boote, die Mitglieder melden.") : veT("Vérifiez votre connexion. En cas de danger, appelez le 117.", "Prüfen Sie Ihre Verbindung. Bei Gefahr die 117 anrufen.");
   $("pnRoute").hidden = !f;
   var W = $("pnWho"); if (me() && W.firstChild) W.firstChild.nodeValue = veT("Votre alerte partira au nom de ", "Ihr Alarm geht im Namen von ");
-  var c = $("al-exemple"); if (c) { c.insertBefore(el("div", "ve-ex", veT("Exemple pour l'essai", "Beispiel zum Testen")), c.firstChild); Array.prototype.forEach.call(c.querySelectorAll("button"), function (b) { b.onclick = function () { toast(veT("Ceci est un exemple : rien n'est envoyé.", "Das ist ein Beispiel: es wird nichts gesendet.")); }; }); }
 }
 function veMap() {
   veLayout(); var s = $("pnMap"); s.textContent = ""; s.setAttribute("viewBox", "0 10 680 400");
@@ -1534,7 +1526,7 @@ function veMap() {
     g.onclick = function () { var t = $("al-" + a.id); if (t) t.scrollIntoView({ behavior: "smooth", block: "center" }); }; g.onkeydown = function (e) { if (e.key === "Enter") g.onclick(); };
   });
 }
-if (VEILLE) ["online", "offline"].forEach(function (e) { window.addEventListener(e, function () { if (e === "online") load("alertes"); veHome(); if (cur() === "panne") vePage(); }); });
+["online", "offline"].forEach(function (e) { window.addEventListener(e, function () { if (e === "online") load("alertes"); veHome(); if (cur() === "panne") vePage(); }); });
 
 /* ================= PANNE ================= */
 var gp = null, pbv = "", PB = ["Panne moteur", "Batterie / électricité", "Panne de carburant", "Échouement", "Hélice / safran", "Vent ou courant trop fort", "Matériel cassé (pagaie, aileron, mât…)", "Autre"];
@@ -1605,7 +1597,7 @@ $("pnGo").onclick = function () {
       toast("Alerte envoyée. Restez à bord, gilets mis."); load("alertes"); window.scrollTo({ top: 0, behavior: "smooth" });
     }).then(function () { $("pnGo").disabled = false; });
 };
-function activeAlerts() { var lim = Date.now() - 6 * 36e5; var r = A.filter(function (a) { return a.etat === "ouverte" && ts(a.maj) > lim; }); return VEILLE && VEX ? r.concat([VEX]) : r; }
+function activeAlerts() { var lim = Date.now() - 6 * 36e5; return A.filter(function (a) { return a.etat === "ouverte" && ts(a.maj) > lim; }); }
 function renderPanne() {
   locLoad();
   var p = me(), W = $("pnWho"); W.textContent = "";
@@ -1614,7 +1606,6 @@ function renderPanne() {
   var L = $("pnList"); L.textContent = ""; var pos = pnPos();
   {
     var r = activeAlerts().map(function (a) { return { a: a, d: km(pos.lat, pos.lon, a.lat, a.lon) }; }).sort(function (x, y) { return (x.a.auteur === uid ? 0 : 1) - (y.a.auteur === uid ? 0 : 1) || x.d - y.d; });
-    if (!r.length && !VEILLE) L.appendChild(el("p", "mu vide", "Aucune alerte active. Bonne navigation !"));
     r.forEach(function (o) {
       var a = o.a, m = a.auteur === uid, sg = a.genre === "signal", c = el("div", "card" + (m ? " mine" : "") + (sg ? " sgc" + (a.urgent ? " urg" : "") : ""));
       c.id = "al-" + a.id; if (ALGO && String(a.id) === ALGO.id) { c.classList.add("al-go"); if (Date.now() - ALGO.t < 10000) { var cc = c; setTimeout(function () { try { cc.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {} }, 120); } }
@@ -1654,18 +1645,9 @@ function renderPanne() {
       L.appendChild(c);
     });
   }
-  drawPanneMap(); renderSc(); if (VEILLE) vePage();
+  drawPanneMap(); renderSc(); vePage();
 }
-function drawPanneMap() {
-  if (VEILLE) { veMap(); return; }
-  var s = $("pnMap"), mk = baseMap(s, false), sel = +$("pnZone").value;
-  activeAlerts().forEach(function (a) { mk("circle", { cx: X(a.lon), cy: Y(a.lat), r: 11 }, "fill:var(--red);fill-opacity:.85"); });
-  Z.forEach(function (z, i) { var x = X(z[2]), y = Y(z[1]), on = i === sel && !gp; mk("circle", { cx: x, cy: y, r: on ? 9 : 5 }, "fill:" + (on ? "var(--tx)" : "var(--mu)") + ";stroke:var(--bg);stroke-width:2"); var h = mk("circle", { cx: x, cy: y, r: 15 }, "fill:transparent;cursor:pointer"); h.onclick = function () { gp = null; $("pnZone").value = i; ls("nc-zone", i); renderPanne(); }; });
-  var z = Z[sel] || Z[0], zx = X(z[2]);
-  if (gp) mk("circle", { cx: X(gp.lon), cy: Y(gp.lat), r: 8 }, "fill:#2d7ff9;stroke:#fff;stroke-width:3");
-  else { var t = mk("text", { x: zx, y: Y(z[1]) - 16, "text-anchor": zx > 520 ? "end" : zx < 120 ? "start" : "middle", "font-size": 20 }, "fill:var(--tx);font-weight:600"); t.textContent = z[0]; }
-  var r = $("pnRoute"); r.href = "https://www.google.com/maps/dir/?api=1&destination=" + z[1] + "," + z[2]; r.textContent = "Itinéraire jusqu’à " + z[0];
-}
+function drawPanneMap() { veMap(); }
 /* Sections SISL : position du local + coordonnées publiées par les sections (vérifiées nov. 2026) */
 var SISL = [
   { n: "Genève", la: 46.2105, lo: 6.1530, pays: "CH", tel: "022 731 11 82", lieu: "Bains des Pâquis" },
