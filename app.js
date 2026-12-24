@@ -1477,6 +1477,8 @@ try { localStorage.removeItem("nc-veille"); } catch (e) {}
 function veT(f, d) { return DE_ ? d : f; }
 /* lecture trop vieille ou ratée : on ne dit pas « aucune alerte » */
 function veOk() { return Date.now() - VAT < 10 * 6e4 && navigator.onLine !== false; }
+function veWait() { return !VAT && navigator.onLine !== false && performance.now() < 12000; }
+setTimeout(function () { if (!VAT) { veHome(); if (cur() === "panne") vePage(); } }, 12500);
 function veWhere(a) { return veT("Près de ", "Bei ") + (a.zone === "Position GPS" && a.lat != null ? nearZ(a.lat, a.lon)[0] : a.zone) + " · " + ago(a.maj); }
 function veTitle(a) { return a.auteur === uid ? (a.genre === "signal" ? veT("Votre signalement", "Ihre Meldung") : veT("Votre alerte est active", "Ihr Alarm ist aktiv")) : a.genre === "signal" ? veT("Bateau signalé", "Boot gemeldet") : /pagaie|^Autre$/.test(a.probleme || "") ? veT("Besoin d'aide", "Hilfe gebraucht") : veT("Bateau en panne", "Boot mit Panne"); }
 function veHome() {
@@ -1484,7 +1486,7 @@ function veHome() {
   var t = b.querySelector("b"), r = activeAlerts().sort(function (x, y) { return (y.genre !== "signal" || y.urgent ? 1 : 0) - (x.genre !== "signal" || x.urgent ? 1 : 0) || ts(y.maj) - ts(x.maj); }), a = r[0];
   b.classList.toggle("ve-on", !!a); t.textContent = "";
   t.appendChild(el("span", "ve-k", !a ? veT("Entraide du lac", "Hilfe auf dem See") : r.length > 1 ? r.length + veT(" alertes en cours", " aktive Alarme") : veTitle(a)));
-  t.appendChild(el("small", 0, a ? veWhere(a) : veOk() ? veT("Aucune alerte en cours", "Kein aktiver Alarm") : navigator.onLine === false || performance.now() > 12000 ? veT("Alertes pas à jour, vérifiez la connexion", "Alarme nicht aktuell, Verbindung prüfen") : veT("Lecture des alertes…", "Alarme werden geladen…")));
+  t.appendChild(el("small", 0, a ? veWhere(a) : veOk() ? veT("Aucune alerte en cours", "Kein aktiver Alarm") : !veWait() ? veT("Alertes pas à jour, vérifiez la connexion", "Alarme nicht aktuell, Verbindung prüfen") : veT("Lecture des alertes…", "Alarme werden geladen…")));
 }
 var veOrd = false;
 function veLayout() {
@@ -1503,8 +1505,8 @@ function veLayout() {
 }
 function vePage() {
   veLayout(); var n = activeAlerts().length, f = !$("pnForm").hidden;
-  $("veSt").textContent = n ? n + (n > 1 ? veT(" alertes en cours", " aktive Alarme") : veT(" alerte en cours", " aktiver Alarm")) : veOk() ? veT("Aucune alerte en cours", "Kein aktiver Alarm") : veT("Alertes pas à jour", "Alarme nicht aktuell");
-  $("veHint").textContent = f ? veT("Touchez le port le plus proche de vous.", "Tippen Sie auf den nächsten Hafen.") : n ? veT("Touchez un point rouge pour voir l'alerte.", "Tippen Sie auf einen roten Punkt, um den Alarm zu sehen.") : veOk() ? veT("Les pannes et les bateaux signalés par les membres s'affichent ici.", "Hier erscheinen Pannen und Boote, die Mitglieder melden.") : veT("Vérifiez votre connexion. En cas de danger, appelez le 117.", "Prüfen Sie Ihre Verbindung. Bei Gefahr die 117 anrufen.");
+  $("veSt").textContent = n ? n + (n > 1 ? veT(" alertes en cours", " aktive Alarme") : veT(" alerte en cours", " aktiver Alarm")) : veOk() ? veT("Aucune alerte en cours", "Kein aktiver Alarm") : veWait() ? veT("Lecture des alertes…", "Alarme werden geladen…") : veT("Alertes pas à jour", "Alarme nicht aktuell");
+  $("veHint").textContent = f ? veT("Touchez le port le plus proche de vous.", "Tippen Sie auf den nächsten Hafen.") : n ? veT("Touchez un point rouge pour voir l'alerte.", "Tippen Sie auf einen roten Punkt, um den Alarm zu sehen.") : veOk() ? veT("Les pannes et les bateaux signalés par les membres s'affichent ici.", "Hier erscheinen Pannen und Boote, die Mitglieder melden.") : veWait() ? "" : veT("Vérifiez votre connexion. En cas de danger, appelez le 117.", "Prüfen Sie Ihre Verbindung. Bei Gefahr die 117 anrufen.");
   $("pnRoute").hidden = !f;
   var W = $("pnWho"); if (me() && W.firstChild) W.firstChild.nodeValue = veT("Votre alerte partira au nom de ", "Ihr Alarm geht im Namen von ");
 }
