@@ -126,11 +126,12 @@ function toggleBlock(id) {
   if (!confirm("Bloquer " + nm + " ? Vous ne verrez plus ses messages et il ne pourra plus vous écrire en privé.")) return;
   sb.from("blocages").insert({ bloque: id }).then(function (r) { if (r.error) { toast("Blocage impossible. Réessayez."); return; } load("blocages"); toast(nm + " est bloqué."); });
 }
+var VAT = 0; /* heure de la dernière lecture réussie des alertes */
 function store(t, rows) {
   rows = rows || [];
   if (t === "blocages") { BL = rows.map(function (r) { return r.bloque; }); return; }
   if (t === "profils") { var o = {}; rows.forEach(function (r) { o[r.id] = r; }); P = o; }
-  else if (t === "alertes") { sosCheck(rows); A = rows; } else if (t === "ouverts") O = rows; else if (t === "messages") M = rows.slice().reverse(); else if (t === "salon") SL = rows.slice().reverse(); else if (t === "likes") LK = rows;
+  else if (t === "alertes") { sosCheck(rows); A = rows; VAT = Date.now(); } else if (t === "ouverts") O = rows; else if (t === "messages") M = rows.slice().reverse(); else if (t === "salon") SL = rows.slice().reverse(); else if (t === "likes") LK = rows;
   else if (t === "avis") AV = rows; else if (t === "votes") VO = rows; else if (t === "places") PL = rows; else if (t === "avis_ports") APO = rows; else if (t === "carbu") CB = rows; else if (t === "misealeau") MW = rows; else if (t === "carnet") CK = rows; else if (t === "sortie_likes") SLK = rows;
   else if (t === "meteo_obs") { MO = rows; if (cur() === "loueur" && typeof lrWxDraw === "function") lrWxDraw(); }
   else if (t === "webcams") { camsSet(rows); try { localStorage.setItem("nc-webcams", JSON.stringify(rows)); } catch (e) {} }
@@ -813,6 +814,7 @@ function renderHome() {
   $("flagChipS").textContent = fUp ? "Vous êtes sur la carte, " + rnLeft() : rnMode() === "ami" && ls("nc-rn-mode") ? "Visible par vos amis sur la carte" : "Visible 2 h sur la carte";
   c.textContent = !p ? "Rejoindre l'équipage" : "Rencontrer des amis"; c.href = p ? "#ponton" : real() ? "#profil" : "#compte";
   var n = activeAlerts().length; $("alertPill").hidden = !n; $("alertPill").textContent = n + " alerte" + (n > 1 ? "s" : "") + " active" + (n > 1 ? "s" : "");
+  if (VEILLE) veHome();
   var u = unread() + pendingIn().length; $("msgChip").hidden = !u; $("unreadHome").textContent = u; $("unreadNav").hidden = !u; $("unreadNav").textContent = u;
   if ($("avCount")) $("avCount").textContent = AV.length ? AV.length + " avis · donner le vôtre ›" : "Donner mon avis ›";
   if (real() && !$("ncEntry").hidden) nceClose();
@@ -1468,6 +1470,72 @@ $("nfCorne").checked = hornOn();
 $("nfCorne").onchange = function () { ls("nc-corne", this.checked ? "1" : "0"); };
 $("nfCorneTest").onclick = horn;
 
+/* ================= ENTRAIDE DU LAC (24 déc. 2026, en essai) =================
+   Bandeau calme quand il n'y a rien, rouge et précis quand une alerte est en cours ; page SOS réordonnée.
+   Visible seulement avec ?veille=1 (gardé sur ce téléphone), ?veille=alerte = exemple inventé, jamais écrit dans la base, ?veille=0 = retour à l'affichage actuel.
+   L'envoi des alertes, les notifications et la corne ne passent pas par ici. */
+var VEILLE = false, VEX = null;
+(function () {
+  var m = /[?&]veille=(\w+)/.exec(location.search), v = m && m[1];
+  try { if (v === "0") localStorage.removeItem("nc-veille"); else if (v) localStorage.setItem("nc-veille", "1"); VEILLE = localStorage.getItem("nc-veille") === "1"; } catch (e) { VEILLE = !!v && v !== "0"; }
+  if (v === "alerte") VEX = { id: "exemple", exemple: true, auteur: "exemple", par: "Exemple", etat: "ouverte", genre: "sos", probleme: "Panne moteur", detail: window.NC_LANG === "de" ? "2 Personen an Bord, brauchen einen Schlepp." : "2 personnes à bord, besoin d'un remorquage.", zone: "Saint-Gingolph", lat: 46.412, lon: 6.80, maj: new Date(Date.now() - 4 * 6e4).toISOString(), aides: [] };
+  if (VEILLE) document.documentElement.classList.add("veille");
+})();
+function veT(f, d) { return DE_ ? d : f; }
+/* lecture trop vieille ou ratée : on ne dit pas « aucune alerte » */
+function veOk() { return Date.now() - VAT < 10 * 6e4 && navigator.onLine !== false; }
+function veWhere(a) { return veT("Près de ", "Bei ") + (a.zone === "Position GPS" && a.lat != null ? nearZ(a.lat, a.lon)[0] : a.zone) + " · " + ago(a.maj); }
+function veTitle(a) { return a.auteur === uid ? (a.genre === "signal" ? veT("Votre signalement", "Ihre Meldung") : veT("Votre alerte est active", "Ihr Alarm ist aktiv")) : a.genre === "signal" ? veT("Bateau signalé", "Boot gemeldet") : /pagaie|^Autre$/.test(a.probleme || "") ? veT("Besoin d'aide", "Hilfe gebraucht") : veT("Bateau en panne", "Boot mit Panne"); }
+function veHome() {
+  var b = document.querySelector(".sosbar2"); if (!b) return; $("alertPill").hidden = true;
+  var t = b.querySelector("b"), r = activeAlerts().sort(function (x, y) { return (y.genre !== "signal" || y.urgent ? 1 : 0) - (x.genre !== "signal" || x.urgent ? 1 : 0) || ts(y.maj) - ts(x.maj); }), a = r[0];
+  b.classList.toggle("ve-on", !!a); t.textContent = "";
+  t.appendChild(el("span", "ve-k", !a ? veT("Entraide du lac", "Hilfe auf dem See") : r.length > 1 ? r.length + veT(" alertes en cours", " aktive Alarme") : veTitle(a)));
+  t.appendChild(el("small", 0, a ? veWhere(a) : veOk() ? veT("Aucune alerte en cours", "Kein aktiver Alarm") : navigator.onLine === false || performance.now() > 12000 ? veT("Alertes pas à jour, vérifiez la connexion", "Alarme nicht aktuell, Verbindung prüfen") : veT("Lecture des alertes…", "Alarme werden geladen…")));
+}
+var veOrd = false;
+function veLayout() {
+  if (veOrd) return; veOrd = true;
+  var S = $("v-panne"), box = S.querySelector(".sosbox"), map = $("pnMap").parentElement, warn = S.querySelector(".card.warn"), h2 = $("pnList").previousElementSibling;
+  box.querySelector(".t").textContent = veT("Entraide du lac", "Hilfe auf dem See");
+  $("pnSos").innerHTML = veT("Je suis<br>en panne", "Ich habe<br>eine Panne"); $("sgBtn").innerHTML = veT("Je signale<br>un bateau", "Ich melde<br>ein Boot");
+  var u = el("div", "ve-u"), x = el("span"); x.appendChild(el("b", 0, veT("Quelqu'un est en danger ?", "Ist jemand in Gefahr?"))); x.appendChild(document.createTextNode(veT("Appelez d'abord les secours.", "Rufen Sie zuerst die Rettung."))); u.appendChild(x);
+  [["117", veT("Appeler le 117, police suisse", "117 anrufen, Schweizer Polizei")], ["112", veT("Appeler le 112, urgences Europe", "112 anrufen, Notruf Europa")]].forEach(function (n) { var l = el("a", 0, n[0]); l.href = "tel:" + n[0]; l.setAttribute("aria-label", n[1]); u.appendChild(l); });
+  box.insertAdjacentElement("afterend", u);
+  u.insertAdjacentElement("afterend", $("pnForm")); $("pnForm").insertAdjacentElement("afterend", $("sgForm")); $("sgForm").insertAdjacentElement("afterend", $("pnMsg"));
+  $("pnMsg").insertAdjacentElement("afterend", map); map.classList.add("ve-map"); map.querySelector("b").id = "veSt"; map.querySelector(".mu").id = "veHint";
+  h2.hidden = true; map.insertAdjacentElement("afterend", $("pnList")); $("pnList").insertAdjacentElement("afterend", warn); warn.insertAdjacentElement("afterend", $("locBox"));
+  /* la carte montre les ports à choisir seulement pendant qu'on remplit une alerte */
+  ["pnSos", "sgBtn"].forEach(function (id) { $(id).addEventListener("click", function () { veMap(); vePage(); }); });
+}
+function vePage() {
+  veLayout(); var n = activeAlerts().length, f = !$("pnForm").hidden;
+  $("veSt").textContent = n ? n + (n > 1 ? veT(" alertes en cours", " aktive Alarme") : veT(" alerte en cours", " aktiver Alarm")) : veOk() ? veT("Aucune alerte en cours", "Kein aktiver Alarm") : veT("Alertes pas à jour", "Alarme nicht aktuell");
+  $("veHint").textContent = f ? veT("Touchez le port le plus proche de vous.", "Tippen Sie auf den nächsten Hafen.") : n ? veT("Touchez un point rouge pour voir l'alerte.", "Tippen Sie auf einen roten Punkt, um den Alarm zu sehen.") : veOk() ? veT("Les pannes et les bateaux signalés par les membres s'affichent ici.", "Hier erscheinen Pannen und Boote, die Mitglieder melden.") : veT("Vérifiez votre connexion. En cas de danger, appelez le 117.", "Prüfen Sie Ihre Verbindung. Bei Gefahr die 117 anrufen.");
+  $("pnRoute").hidden = !f;
+  var W = $("pnWho"); if (me() && W.firstChild) W.firstChild.nodeValue = veT("Votre alerte partira au nom de ", "Ihr Alarm geht im Namen von ");
+  var c = $("al-exemple"); if (c) { c.insertBefore(el("div", "ve-ex", veT("Exemple pour l'essai", "Beispiel zum Testen")), c.firstChild); Array.prototype.forEach.call(c.querySelectorAll("button"), function (b) { b.onclick = function () { toast(veT("Ceci est un exemple : rien n'est envoyé.", "Das ist ein Beispiel: es wird nichts gesendet.")); }; }); }
+}
+function veMap() {
+  veLayout(); var s = $("pnMap"); s.textContent = ""; s.setAttribute("viewBox", "0 10 680 400");
+  function mk(t, a, st, p) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (st) e.setAttribute("style", st); (p || s).appendChild(e); return e; }
+  mk("path", { "class": "lakefill", d: "M" + SHORE.map(function (p) { return X(p[1]).toFixed(1) + "," + Y(p[0]).toFixed(1); }).join(" L") + "Z" });
+  if (!$("pnForm").hidden) {
+    var sel = +$("pnZone").value;
+    Z.forEach(function (z, i) { var on = i === sel && !gp; mk("circle", { cx: X(z[2]), cy: Y(z[1]), r: on ? 10 : 6 }, "fill:" + (on ? "var(--tx)" : "var(--mu)") + ";stroke:var(--card);stroke-width:2"); mk("circle", { cx: X(z[2]), cy: Y(z[1]), r: 17 }, "fill:transparent;cursor:pointer").onclick = function () { gp = null; $("pnGps").textContent = "Utiliser ma position GPS"; $("pnZone").value = i; ls("nc-zone", i); renderPanne(); }; });
+    var z = Z[sel] || Z[0], zx = X(z[2]);
+    if (!gp) mk("text", { x: zx, y: Y(z[1]) - 18, "text-anchor": zx > 520 ? "end" : zx < 120 ? "start" : "middle", "font-size": 24 }, "fill:var(--tx);font-weight:700").textContent = z[0];
+    var r = $("pnRoute"); r.href = "https://www.google.com/maps/dir/?api=1&destination=" + z[1] + "," + z[2]; r.textContent = "Itinéraire jusqu’à " + z[0];
+  }
+  if (gp) mk("circle", { cx: X(gp.lon), cy: Y(gp.lat), r: 10 }, "fill:#2d7ff9;stroke:#fff;stroke-width:3");
+  activeAlerts().forEach(function (a) {
+    if (a.lat == null) return; var g = mk("g", { role: "button", tabindex: 0, "aria-label": veTitle(a) + ", " + veWhere(a) }, "cursor:pointer"), sg = a.genre === "signal" && !a.urgent, c = sg ? "#E08A00" : "#C8341A";
+    mk("circle", { cx: X(a.lon), cy: Y(a.lat), r: 30 }, "fill:" + c + ";fill-opacity:.2", g); mk("circle", { cx: X(a.lon), cy: Y(a.lat), r: 14 }, "fill:" + c + ";stroke:#fff;stroke-width:4", g);
+    g.onclick = function () { var t = $("al-" + a.id); if (t) t.scrollIntoView({ behavior: "smooth", block: "center" }); }; g.onkeydown = function (e) { if (e.key === "Enter") g.onclick(); };
+  });
+}
+if (VEILLE) ["online", "offline"].forEach(function (e) { window.addEventListener(e, function () { if (e === "online") load("alertes"); veHome(); if (cur() === "panne") vePage(); }); });
+
 /* ================= PANNE ================= */
 var gp = null, pbv = "", PB = ["Panne moteur", "Batterie / électricité", "Panne de carburant", "Échouement", "Hélice / safran", "Vent ou courant trop fort", "Matériel cassé (pagaie, aileron, mât…)", "Autre"];
 Z.map(function (z, i) { return [z, i]; }).sort(function (a, b) { return alpha(a[0][0], b[0][0]); }).forEach(function (x) { var o = el("option", 0, "Zone : " + x[0][0]); o.value = x[1]; $("pnZone").appendChild(o); });
@@ -1537,7 +1605,7 @@ $("pnGo").onclick = function () {
       toast("Alerte envoyée. Restez à bord, gilets mis."); load("alertes"); window.scrollTo({ top: 0, behavior: "smooth" });
     }).then(function () { $("pnGo").disabled = false; });
 };
-function activeAlerts() { var lim = Date.now() - 6 * 36e5; return A.filter(function (a) { return a.etat === "ouverte" && ts(a.maj) > lim; }); }
+function activeAlerts() { var lim = Date.now() - 6 * 36e5; var r = A.filter(function (a) { return a.etat === "ouverte" && ts(a.maj) > lim; }); return VEILLE && VEX ? r.concat([VEX]) : r; }
 function renderPanne() {
   locLoad();
   var p = me(), W = $("pnWho"); W.textContent = "";
@@ -1546,7 +1614,7 @@ function renderPanne() {
   var L = $("pnList"); L.textContent = ""; var pos = pnPos();
   {
     var r = activeAlerts().map(function (a) { return { a: a, d: km(pos.lat, pos.lon, a.lat, a.lon) }; }).sort(function (x, y) { return (x.a.auteur === uid ? 0 : 1) - (y.a.auteur === uid ? 0 : 1) || x.d - y.d; });
-    if (!r.length) L.appendChild(el("p", "mu vide", "Aucune alerte active. Bonne navigation !"));
+    if (!r.length && !VEILLE) L.appendChild(el("p", "mu vide", "Aucune alerte active. Bonne navigation !"));
     r.forEach(function (o) {
       var a = o.a, m = a.auteur === uid, sg = a.genre === "signal", c = el("div", "card" + (m ? " mine" : "") + (sg ? " sgc" + (a.urgent ? " urg" : "") : ""));
       c.id = "al-" + a.id; if (ALGO && String(a.id) === ALGO.id) { c.classList.add("al-go"); if (Date.now() - ALGO.t < 10000) { var cc = c; setTimeout(function () { try { cc.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {} }, 120); } }
@@ -1586,9 +1654,10 @@ function renderPanne() {
       L.appendChild(c);
     });
   }
-  drawPanneMap(); renderSc();
+  drawPanneMap(); renderSc(); if (VEILLE) vePage();
 }
 function drawPanneMap() {
+  if (VEILLE) { veMap(); return; }
   var s = $("pnMap"), mk = baseMap(s, false), sel = +$("pnZone").value;
   activeAlerts().forEach(function (a) { mk("circle", { cx: X(a.lon), cy: Y(a.lat), r: 11 }, "fill:var(--red);fill-opacity:.85"); });
   Z.forEach(function (z, i) { var x = X(z[2]), y = Y(z[1]), on = i === sel && !gp; mk("circle", { cx: x, cy: y, r: on ? 9 : 5 }, "fill:" + (on ? "var(--tx)" : "var(--mu)") + ";stroke:var(--bg);stroke-width:2"); var h = mk("circle", { cx: x, cy: y, r: 15 }, "fill:transparent;cursor:pointer"); h.onclick = function () { gp = null; $("pnZone").value = i; ls("nc-zone", i); renderPanne(); }; });
