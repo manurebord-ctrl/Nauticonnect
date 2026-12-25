@@ -2300,6 +2300,8 @@
     "112 Europe": "112 Europa",
     "Radio VHF : canal 16": "UKW-Funk: Kanal 16",
     "Confidentialité": "Datenschutz",
+    "Les ports du Léman": "Die Häfen am Léman", "Les vents du Léman": "Die Winde am Léman", "En panne : que faire ?": "Panne: was tun?",
+    "Brise légère du nord-est par beau temps, sur le Petit-Lac et le Grand-Lac. Agréable pour naviguer.": "Leichte Nordostbrise bei schönem Wetter, auf dem Petit-Lac und dem Grand-Lac. Angenehm zum Segeln.",
     "← Accueil": "← Start",
     "Créer un compte": "Konto erstellen",
     "Mot de passe oublié ?": "Passwort vergessen?",

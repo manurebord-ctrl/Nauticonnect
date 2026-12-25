@@ -132,7 +132,7 @@ nav .dot{position:absolute;top:-4px;right:18%;margin:0}
 .install img{width:44px;height:44px;border-radius:10px}.install div{flex:1;font-size:14px}.install b{display:block}
 .urgbox{margin-top:26px;font-size:13px;color:var(--mu)}
 .urg{display:flex;gap:8px;margin:6px 0}.urg a{flex:1;text-align:center;padding:10px 4px;border-radius:12px;border:1px solid var(--red);color:var(--red);font-weight:700;font-size:14px;white-space:nowrap}
-.foot{margin-top:18px;font-size:12px;color:var(--mu);text-align:center}.foot a{text-decoration:underline}
+.foot{margin-top:18px;font-size:12px;color:var(--mu);text-align:center}.foot a{text-decoration:underline}.foot-g{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;font-size:14px}.foot-g a{padding:8px 0}
 
 /* ---- compte ---- */
 .auth{max-width:440px;margin:0 auto}

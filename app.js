@@ -3063,7 +3063,7 @@ var WINDS = [
   { n: "Vent", d: "SO", dirs: ["SO", "O", "S"], t: "Le « vent » du sud-ouest arrive souvent avec le mauvais temps et la pluie. Il souffle fort sur le Grand-Lac, avec des vagues longues.", w: "Souvent annonciateur de pluie" },
   { n: "Joran", d: "NO", dirs: ["NO", "N", "O"], t: "Descend du Jura vers le lac, souvent brutalement, en fin de journée ou derrière un orage. Il peut passer du calme au coup de vent en quelques minutes.", w: "Soudain et dangereux" },
   { n: "Vaudaire", d: "SE", dirs: ["SE", "S", "E"], t: "Foehn qui sort de la vallée du Rhône et balaie le Haut-Lac (Villeneuve, Montreux, Le Bouveret). Chaud et très rafaleux.", w: "Rafales violentes" },
-  { n: "Séchard", d: "E", dirs: ["E", "NE"], t: "Petit vent d'est de beau temps, plutôt sur le Haut-Lac. Agréable pour naviguer.", w: "" },
+  { n: "Séchard", d: "NE", dirs: ["NE", "E"], t: "Brise légère du nord-est par beau temps, sur le Petit-Lac et le Grand-Lac. Agréable pour naviguer.", w: "" },
   { n: "Brises thermiques", d: "variable", dirs: [], t: "Par beau temps calme, des brises locales se lèvent l'après-midi (du lac vers la terre) et le soir (de la terre vers le lac). Elles restent faibles.", w: "" }];
 WINDS.forEach(function (w, i) { var c = el("div", "card wind"); c.id = "w" + i; c.appendChild(el("span", "dir", w.d)); c.appendChild(el("b", 0, w.n)); c.appendChild(el("div", "mu", w.t)); if (w.w) c.appendChild(el("span", "wwarn", w.w)); $("mWinds").appendChild(c); });
 ["N", "NE", "E", "SE", "S", "SO", "O", "NO"].forEach(function (d) {
