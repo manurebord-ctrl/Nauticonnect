@@ -129,6 +129,7 @@ function toggleBlock(id) {
 var VAT = 0; /* heure de la dernière lecture réussie des alertes */
 function store(t, rows) {
   rows = rows || [];
+  if (t === "salon" || t === "messages") rows.forEach(function (m) { if (m.audio) m.txt = DE_ ? "Sprachnachricht" : "Message vocal"; });
   if (t === "blocages") { BL = rows.map(function (r) { return r.bloque; }); return; }
   if (t === "profils") { var o = {}; rows.forEach(function (r) { o[r.id] = r; }); P = o; }
   else if (t === "alertes") { sosCheck(rows); A = rows; VAT = Date.now(); } else if (t === "ouverts") O = rows; else if (t === "messages") M = rows.slice().reverse(); else if (t === "salon") SL = rows.slice().reverse(); else if (t === "likes") LK = rows;
@@ -640,10 +641,11 @@ $("pLogout").onclick = function () { (mySub ? sb.from("push_abos").delete().eq("
 function nceShow() { var n = $("ncEntry"); if (!n) return; n.classList.remove("out"); n.hidden = false; document.documentElement.classList.add("splashing"); window.scrollTo(0, 0); try { nceLive(); } catch (e) {} }
 var delStep = 0;
 /* efface tous les fichiers d'un dossier privé (états des lieux), page par page */
-function prvPurge(dir) {
-  return sb.storage.from("prives").list(dir, { limit: 1000 }).then(function (r) {
+function prvPurge(dir, bac) {
+  bac = bac || "prives";
+  return sb.storage.from(bac).list(dir, { limit: 1000 }).then(function (r) {
     var f = (r.data || []).filter(function (x) { return x.id; }).map(function (x) { return dir + "/" + x.name; });
-    return f.length ? sb.storage.from("prives").remove(f).then(function () { return f.length === 1000 ? prvPurge(dir) : null; }) : null;
+    return f.length ? sb.storage.from(bac).remove(f).then(function () { return f.length === 1000 ? prvPurge(dir, bac) : null; }) : null;
   }).catch(function () {});
 }
 /* efface les photos et la signature des états des lieux d'une location */
@@ -662,6 +664,7 @@ $("pDelete").onclick = function () {
     return files.length ? sb.storage.from("photos").remove(files) : null;
   }).then(function () { return LOUEUR && LRUID === uid ? prvPurge("edl/" + uid) : null; })
     .then(function () { return prvPurge(uid + "/edl"); })
+    .then(function () { return prvPurge(uid, "vocaux"); })
     .then(function () { return sb.rpc("supprimer_mon_compte"); }).then(function (r) {
     if (r && r.error) throw r.error;
     return sb.auth.signOut();
@@ -2118,13 +2121,15 @@ function drawBubbles(box, list, group) {
     if (m.reponse) { var q = list.filter(function (x) { return x.id === m.reponse; })[0]; b.appendChild(quoteBlock(q, box)); }
     if (group && m.photo) b.appendChild(photoBlock(m));
     else if (!group && m.photo) b.appendChild(pvPhotoBlock(m));
-    if (m.txt) b.appendChild(mentionText(m));
+    if (m.audio) b.appendChild(vocBlock(m));
+    else if (m.txt) b.appendChild(mentionText(m));
     var rr = reactRow(m, group); if (rr) b.appendChild(rr);
     if (group && m.cites && m.cites.indexOf(uid) >= 0 && !mine) b.classList.add("cited");
     var meta = el("small", "wa-meta", hhmm(m.t)); if (mine && !group) meta.appendChild(el("span", "wa-tick" + (m.lu ? " lu" : ""), " ✓✓")); b.appendChild(meta);
     bindBubble(b, row, m, group, mine);
     row.appendChild(b); box.appendChild(row); lastDe = m.de; lastT = ts(m.t);
   });
+  vocUrls(list);
   if (group) { var dmb = demainBlock(); if (dmb) box.appendChild(dmb); } /* toujours en bas du salon */
   box.dataset.n = String(list.length);
 }
@@ -2187,7 +2192,7 @@ function bubbleMenu(b, m, group, mine) {
   var M = el("div", "wa-menu"), add = function (t, f, cls) { var x = el("button", cls || 0, t); x.type = "button"; x.onclick = function (e) { e.stopPropagation(); M.remove(); f(); }; M.appendChild(x); };
   add("Répondre", function () { setReply(group ? "salon" : "prive", m); });
   /* copier le texte d'un message (déc. 2026) : la sélection du texte est bloquée par l'appui long */
-  if (m.txt) add("Copier", function () { var t = String(m.txt); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast("Message copié"); }, function () { var a = el("textarea"); a.value = t; a.style.position = "fixed"; a.style.opacity = "0"; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} a.remove(); if (ok) toast("Message copié"); else prompt("Copiez le message :", t); }); });
+  if (m.txt && !m.audio) add("Copier", function () { var t = String(m.txt); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast("Message copié"); }, function () { var a = el("textarea"); a.value = t; a.style.position = "fixed"; a.style.opacity = "0"; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} a.remove(); if (ok) toast("Message copié"); else prompt("Copiez le message :", t); }); });
   var mr = myReact(m, group), eb = el("div", "wa-emo"); EMO.forEach(function (e) { var x = el("button", e === mr ? "on" : 0, e); x.type = "button"; x.setAttribute("aria-label", "Réagir " + e); x.onclick = function (ev) { ev.stopPropagation(); M.remove(); react(m, group, e); }; eb.appendChild(x); }); M.appendChild(eb);
   if (canSel(m, group)) add("Sélectionner", function () { selStart(m, group); });
   if (!group && mine) add("Supprimer", function () { delMsgs([m.id], false); }, "red");
@@ -2277,6 +2282,112 @@ function photoBlock(m) {
     last = n; };
   return w;
 }
+/* ================= MESSAGES VOCAUX (25 déc. 2026) =================
+   Salon et privé, 1 minute au maximum. Fichiers dans l'espace protégé « vocaux » (liens temporaires), effacés après 7 jours par le serveur.
+   La base garde le texte « Message vocal » : les notifications et les anciennes versions de l'appli affichent ainsi quelque chose de juste. */
+var VOCMAX = 60, VOCURL = {}, VOC = { p: "", a: null, d: 0, w: false }, VR = null;
+var VOC_PLAY = "M7 4.5v15l12.5-7.5z", VOC_PAUSE = "M6.5 5h4v14h-4zM13.5 5h4v14h-4z";
+function vocMs(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
+/* liens temporaires demandés d'avance, tous ensemble : la lecture démarre ainsi au premier toucher (obligatoire sur iPhone) */
+function vocUrls(list) {
+  if (!sb || !real()) return;
+  var L = list.filter(function (m) { var c = m.audio && VOCURL[m.audio]; return m.audio && !(c && c.t > Date.now()); }).map(function (m) { return m.audio; }).slice(-60);
+  if (!L.length) return;
+  L.forEach(function (p) { VOCURL[p] = { u: "", t: Date.now() + 20000 }; });
+  sb.storage.from("vocaux").createSignedUrls(L, 3600).then(function (r) { (r.data || []).forEach(function (x) { if (x.path) VOCURL[x.path] = { u: x.signedUrl || "", t: Date.now() + (x.signedUrl ? 50 : 1) * 60000 }; }); }, function () {});
+}
+function vocBlock(m) {
+  var w = el("div", "vo"), b = el("button", "vo-p"), r = el("div", "vo-m"), t = el("div", "vo-t"); b.type = "button";
+  w.setAttribute("data-voc", m.audio); w.setAttribute("data-d", m.duree || 0);
+  svgEl("path", { d: VOC_PLAY }, svgEl("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, b));
+  t.appendChild(el("i")); r.appendChild(t); r.appendChild(el("small", 0, "")); w.appendChild(b); w.appendChild(r);
+  b.onclick = function (e) { e.stopPropagation(); vocPlay(m); };
+  t.onclick = function (e) { if (VOC.p !== m.audio || !VOC.a) return; e.stopPropagation(); var q = t.getBoundingClientRect(); try { VOC.a.currentTime = Math.max(0, Math.min(.98, (e.clientX - q.left) / q.width)) * (m.duree || 1); } catch (x) {} vocUi(); };
+  vocDraw(w); return w;
+}
+function vocDraw(w) {
+  var on = w.getAttribute("data-voc") === VOC.p, d = +w.getAttribute("data-d") || 0, c = on && VOC.a ? Math.min(VOC.a.currentTime || 0, d) : 0, jo = on && VOC.a && (VOC.w || !VOC.a.paused);
+  w.querySelector("path").setAttribute("d", jo ? VOC_PAUSE : VOC_PLAY); w.querySelector(".vo-p").setAttribute("aria-label", jo ? (DE_ ? "Pause" : "Mettre en pause") : (DE_ ? "Sprachnachricht anhören" : "Écouter le message vocal"));
+  w.querySelector("i").style.width = (d ? c / d * 100 : 0).toFixed(1) + "%"; w.querySelector("small").textContent = c > 0 ? vocMs(c) + " / " + vocMs(d) : vocMs(d);
+}
+function vocUi() { Array.prototype.forEach.call(document.querySelectorAll("[data-voc]"), vocDraw); }
+function vocStop() { var a = VOC.a; VOC.p = ""; VOC.w = false; if (a) { try { a.pause(); } catch (e) {} } vocUi(); }
+function vocErr() { if (!VOC.p) return; delete VOCURL[VOC.p]; vocStop(); toast(DE_ ? "Wiedergabe nicht möglich. Versuchen Sie es noch einmal." : "Lecture impossible. Réessayez."); }
+function vocPlay(m) {
+  if (VR) return;
+  if (!VOC.a) {
+    VOC.a = new Audio(); VOC.a.preload = "auto";
+    ["timeupdate", "pause", "playing"].forEach(function (ev) { VOC.a.addEventListener(ev, function () { if (ev === "playing") VOC.w = false; vocUi(); }); });
+    VOC.a.addEventListener("ended", vocStop); VOC.a.addEventListener("error", vocErr);
+  }
+  if (VOC.p === m.audio && VOC.a.src) { if (VOC.a.paused) { var q = VOC.a.play(); if (q && q.catch) q.catch(function (e) { if (e && e.name !== "AbortError") vocErr(); }); } else VOC.a.pause(); return; }
+  try { bulStop(); } catch (e) {}
+  VOC.p = ""; try { VOC.a.pause(); } catch (e) {}
+  VOC.p = m.audio; VOC.w = true; vocUi();
+  function go(u) { if (VOC.p !== m.audio) return; VOC.a.src = u; var p = VOC.a.play(); if (p && p.catch) p.catch(function (e) { if (VOC.p === m.audio && e && e.name !== "AbortError") vocErr(); }); }
+  var c = VOCURL[m.audio]; if (c && c.u && c.t > Date.now()) { go(c.u); return; }
+  sb.storage.from("vocaux").createSignedUrl(m.audio, 3600).then(function (r) { var u = r.data && r.data.signedUrl; if (!u) { if (VOC.p === m.audio) vocErr(); return; } VOCURL[m.audio] = { u: u, t: Date.now() + 50 * 60000 }; go(u); }, function () { if (VOC.p === m.audio) vocErr(); });
+}
+/* ---- enregistrement ---- */
+function vocMime() {
+  if (!window.MediaRecorder || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return null;
+  var L = ["audio/mp4;codecs=mp4a.40.2", "audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"];
+  for (var i = 0; i < L.length; i++) try { if (MediaRecorder.isTypeSupported(L[i])) return L[i]; } catch (e) {}
+  return null;
+}
+function vocIci(v) { return cur() === "ponton" && (v.g ? waTab === "salon" : waTab === "prive" && openWith === v.to); }
+function vocMic(v) { if (v.st) { v.st.getTracks().forEach(function (t) { t.stop(); }); v.st = null; } }
+function vocFin() { var v = VR; if (!v) return; VR = null; clearInterval(v.iv); v.non = true; try { if (v.r && v.r.state !== "inactive") v.r.stop(); } catch (e) {} vocMic(v); if (v.ui) v.ui.remove(); v.bar.classList.remove("rec"); }
+function vocHalt() { var v = VR; if (!v || !v.r || v.r.state === "inactive") return; v.d = Math.max(1, Math.min(VOCMAX, Math.round((Date.now() - v.t0) / 1000))); clearInterval(v.iv); try { v.r.stop(); } catch (e) { vocFin(); } }
+function vocRec(g) {
+  if (VR || !me() || !sb) return; var mt = vocMime(), to = g ? null : openWith; if (!mt || (!g && !to)) return;
+  vocStop(); try { bulStop(); } catch (e) {}
+  var bar = $(g ? "slBar" : "pvBar"), v = VR = { g: g, to: to, bar: bar, mt: mt, c: [], non: false };
+  bar.classList.add("rec"); var ui = v.ui = el("div", "vo-rec"), x = el("button", "wa-cam vo-x", "✕"), s = el("div", "vo-r"), go = el("button", "wa-send"); x.type = go.type = "button";
+  x.setAttribute("aria-label", DE_ ? "Aufnahme verwerfen" : "Annuler l'enregistrement"); go.setAttribute("aria-label", DE_ ? "Sprachnachricht senden" : "Envoyer le message vocal"); go.disabled = true;
+  svgEl("path", { d: "M4 12l16-8-6 16-2.5-6.5z" }, svgEl("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, go));
+  s.appendChild(el("i")); var n = el("b", 0, "0:00"), l = el("span", 0, DE_ ? "Mikrofon…" : "Micro…"); s.appendChild(n); s.appendChild(l); ui.appendChild(x); ui.appendChild(s); ui.appendChild(go); bar.appendChild(ui);
+  x.onclick = vocFin;
+  go.onclick = function () { if (v.go) return; v.go = true; go.disabled = true; l.textContent = DE_ ? "Wird gesendet…" : "Envoi…"; if (v.b) vocSend(v, go, l); else vocHalt(); };
+  navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (st) {
+    if (VR !== v) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
+    v.st = st; var r = v.r = new MediaRecorder(st, { mimeType: mt, audioBitsPerSecond: 32000 });
+    r.ondataavailable = function (e) { if (e.data && e.data.size) v.c.push(e.data); };
+    r.onstop = function () { vocMic(v); if (v.non || VR !== v) return; clearInterval(v.iv); if (!v.d) v.d = Math.max(1, Math.min(VOCMAX, Math.round((Date.now() - v.t0) / 1000)));
+      v.b = new Blob(v.c, { type: mt.split(";")[0] }); s.classList.add("fin"); n.textContent = vocMs(v.d);
+      if (!v.b.size) { vocFin(); toast(DE_ ? "Nichts aufgenommen. Versuchen Sie es noch einmal." : "Rien n'a été enregistré. Réessayez."); return; }
+      if (v.go) vocSend(v, go, l); else l.textContent = DE_ ? "Bereit zum Senden" : "Prêt à envoyer"; };
+    r.start(1000); v.t0 = Date.now(); go.disabled = false; l.textContent = DE_ ? "höchstens 1 Min." : "1 min maximum";
+    v.iv = setInterval(function () { if (!vocIci(v)) { vocFin(); return; } var d = (Date.now() - v.t0) / 1000; n.textContent = vocMs(d); if (d >= VOCMAX) vocHalt(); }, 250);
+  }).catch(function (e) {
+    if (VR !== v) return; vocFin(); var k = e && e.name;
+    toast(k === "NotAllowedError" || k === "SecurityError" ? (DE_ ? "Mikrofon blockiert. Erlauben Sie es in den Einstellungen des Telefons für Nauticonnect." : "Micro bloqué. Autorisez-le pour Nauticonnect dans les réglages du téléphone.") : (DE_ ? "Mikrofon nicht verfügbar." : "Micro indisponible sur cet appareil."));
+  });
+}
+function vocSend(v, go, l) {
+  var ty = v.b.type, ext = ty === "audio/mp4" ? "m4a" : ty === "audio/ogg" ? "ogg" : "webm", path = uid + "/" + (v.g ? "salon-" : "pv-") + Date.now() + "." + ext, up = false, re = v.g ? replyTo.salon : replyTo.prive;
+  sb.storage.from("vocaux").upload(path, v.b, { contentType: ty }).then(function (r) {
+    if (r.error) throw r.error; up = true; var o = { txt: "Message vocal", audio: path, duree: v.d, reponse: re && re.de !== undefined ? re.id : null };
+    if (v.g) { o.cites = re && re.de !== uid ? [re.de] : []; o.tous = false; } else o.a = v.to;
+    return sb.from(v.g ? "salon" : "messages").insert(o);
+  }).then(function (r) {
+    if (r.error) throw r.error; if (VR === v) vocFin(); setReply(v.g ? "salon" : "prive", null, true); vue("vocal");
+    if (!v.g) markThread(v.to); load(v.g ? "salon" : "messages").then(function () { if (vocIci(v)) { if (!v.g) renderPonton(); slBottom(true); } });
+  }).catch(function (e) {
+    if (up) sb.storage.from("vocaux").remove([path]).then(function () {}, function () {});
+    if (VR === v) { v.go = false; go.disabled = false; l.textContent = DE_ ? "Nicht gesendet" : "Non envoyé, réessayez"; }
+    toast(/rapide/.test((e && e.message) || "") ? "Doucement, un message toutes les 3 secondes." : "Message non envoyé.");
+  });
+}
+(function () {
+  if (!vocMime()) return; /* téléphone trop ancien : la barre reste comme avant */
+  document.documentElement.classList.add("voc");
+  [["slMic", true], ["pvMic", false]].forEach(function (x) { var b = $(x[0]); b.hidden = false; b.onclick = function () { vocRec(x[1]); }; });
+  /* appel, écran éteint ou autre appli : l'enregistrement s'arrête, rien ne continue en cachette ; on peut encore l'envoyer */
+  document.addEventListener("visibilitychange", function () { if (document.hidden) { vocHalt(); if (VR && !VR.r) vocFin(); } });
+  window.addEventListener("hashchange", function () { if (VR && !vocIci(VR)) vocFin(); if (cur() !== "ponton") vocStop(); });
+  document.addEventListener("click", function () { setTimeout(function () { if (VR && !vocIci(VR)) vocFin(); }, 0); });
+})();
 function viewPhoto(src) {
   var o = el("div", "wa-view"), im = el("img"), x = el("button", "wa-vx", "✕"); x.type = "button"; x.setAttribute("aria-label", "Fermer la photo");
   im.src = src; o.appendChild(im); o.appendChild(x); document.body.appendChild(o);
@@ -3211,12 +3322,115 @@ function wxAlertsCalc() {
   try { var ba = baroAlert(); if (ba) A.push(ba); } catch (e) {}
   return A.sort(function (a, b) { return b.lv - a.lv; });
 }
+/* ================= INSTRUMENTS (25 déc. 2026) =================
+   Haut de la page Météo : le ciel, le vent, le baromètre, le niveau, l'air et l'eau au port d'attache, puis les 3 prochains jours.
+   Aucune donnée nouvelle à part le ciel (Open-Meteo, modèle MétéoSuisse) : le reste vient des balises, du baromètre et du lac. */
+var CIEL = null, cielBusy = false, insOpen = "";
+function L2(fr, de) { return DE_ ? de : fr; }
+function cielPort() { var pn = (me() && me().port) || "Le Bouveret", f = function (n) { return Z.filter(function (q) { return q[0] === n; })[0]; }; return f(pn) || f("Le Bouveret"); }
+function cielTxt(c, jour) {
+  var k = c === 0 ? "clair" : c <= 2 ? "eclair" : c === 3 ? "couvert" : c <= 48 ? "brouillard" : c <= 57 ? "bruine" : c <= 67 || (c >= 80 && c <= 82) ? "pluie" : c <= 77 || c === 85 || c === 86 ? "neige" : "orage";
+  var T = { clair: jour ? ["Soleil", "Sonnig"] : ["Ciel clair", "Klar"], eclair: jour ? ["Soleil et nuages", "Sonne und Wolken"] : ["Quelques nuages", "Leicht bewölkt"], couvert: ["Couvert", "Bedeckt"], brouillard: ["Brouillard", "Nebel"], bruine: ["Bruine", "Nieselregen"], pluie: ["Pluie", "Regen"], neige: ["Neige", "Schnee"], orage: ["Orages", "Gewitter"] };
+  return { k: k, t: T[k][DE_ ? 1 : 0] };
+}
+function cielIco(k, jour) {
+  var s = svgEl("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, document.createDocumentFragment()), p = function (c, d) { svgEl("path", { "class": c, d: d }, s); }, N = "M7 17.5a3.8 3.8 0 0 1-.3-7.6 5.3 5.3 0 0 1 10.3 1.2 3.2 3.2 0 0 1 .2 6.4z", H = "M7 13.5a3.6 3.6 0 0 1-.3-7.2 5.2 5.2 0 0 1 10.2 1.1 3 3 0 0 1 .2 6.1z";
+  if (k === "clair") p("so", jour ? "M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" : "M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z");
+  else if (k === "eclair") { p("so", jour ? "M13.2 6.2a3.6 3.6 0 0 1 6.3 3.4M16.4 1.8v1.6M22.2 7.6h-1.6M20.5 3.5l-1.2 1.2M12.3 3.5l1.2 1.2" : "M13.4 5.6a4 4 0 0 0 6.4 4.2 4.6 4.6 0 0 0-4-6.6"); svgEl("path", { "class": "nu", d: N, transform: "translate(-1.5 2.5)" }, s); }
+  else if (k === "couvert") p("nu", N);
+  else if (k === "brouillard") { p("nu", H); p("nu", "M4 17h16M7 20.5h10"); }
+  else { p("nu", H); p(k === "orage" ? "so" : "pl", k === "orage" ? "M12.5 14.5l-2.5 4h4l-2.5 4" : k === "neige" ? "M8 17.5v.01M12 17.5v.01M16 17.5v.01M10 21v.01M14 21v.01" : k === "bruine" ? "M8.5 17l-.5 1.5M12.5 17l-.5 1.5M16.5 17l-.5 1.5" : "M8.5 16.5L7 20.5M12.5 16.5L11 20.5M16.5 16.5L15 20.5"); }
+  return s;
+}
+function cielLoad() {
+  var z = cielPort(); if (!$("insCiel") || cielBusy || !z) return;
+  if (!CIEL || CIEL.err) { try { var c = JSON.parse(ls("nc-ciel") || "null"); if (c && c.pn === z[0] && Date.now() - c.at < 60 * 6e4) CIEL = c; } catch (e) {} }
+  if (CIEL && !CIEL.err && CIEL.pn === z[0] && Date.now() - CIEL.at < 15 * 6e4) { insRender(); return; }
+  cielBusy = true;
+  fetch("https://api.open-meteo.com/v1/forecast?latitude=" + z[1] + "&longitude=" + z[2] + "&current=temperature_2m,apparent_temperature,weather_code,is_day&hourly=temperature_2m,weather_code,is_day,precipitation&forecast_hours=16&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max&forecast_days=4&wind_speed_unit=kn&timezone=Europe%2FZurich")
+    .then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { if (!j.current || !j.hourly || !j.daily) throw 0; CIEL = { at: Date.now(), pn: z[0], j: j }; ls("nc-ciel", JSON.stringify(CIEL)); })
+    .catch(function () { if (!CIEL || CIEL.pn !== z[0]) CIEL = { err: 1, at: 0 }; }).then(function () { cielBusy = false; insRender(); });
+}
+function insCiel() { var z = cielPort(); return CIEL && !CIEL.err && z && CIEL.pn === z[0] && Date.now() - CIEL.at < 3 * 36e5 ? CIEL.j : null; }
+function insBal() { /* balise la plus proche du port d'attache */
+  var z = cielPort(), best = -1, bd = 1e9; if (!z || !WX || !WX.st) return -1;
+  BAL.forEach(function (b, i) { var d = Math.pow(b.la - z[1], 2) + Math.pow((b.lo - z[2]) * .69, 2); if (d < bd && WX.st[i] && WX.st[i].now && WX.st[i].now.s != null) { bd = d; best = i; } }); return best;
+}
+var INS_D = { fr: ["du nord", "du nord-est", "de l'est", "du sud-est", "du sud", "du sud-ouest", "de l'ouest", "du nord-ouest"], de: ["aus Nord", "aus Nordost", "aus Ost", "aus Südost", "aus Süd", "aus Südwest", "aus West", "aus Nordwest"] };
+function insDir(d) { return INS_D[DE_ ? "de" : "fr"][Math.round(((d % 360) + 360) % 360 / 45) % 8]; }
+function insBf(k) { var B = [1, 4, 7, 11, 17, 22, 28, 34, 41, 48, 56, 64], i = 0; while (i < 12 && k >= B[i]) i++; return i; }
+function insTxt(g, s, at) { var t = svgEl("text", at, g); t.textContent = s; return t; }
+function insMm(v) { return (v < 10 ? Math.round(v * 10) / 10 : Math.round(v)).toString().replace(".", ",") + " mm"; }
+function insHead(D, t) { D.textContent = ""; D.appendChild(el("h2", "ins-h", t)); }
+function insRender() {
+  var S = $("insSub"); if (!S) return; var z = cielPort(), pn = z ? z[0].replace(/ \((F|CH)\)$/, "") : "", at = WX && WX.st ? WX.at : 0, mn = at ? Math.round((Date.now() - at) / 6e4) : -1;
+  S.textContent = pn + (mn < 0 ? "" : " · " + (mn < 1 ? L2("à l'instant", "gerade eben") : mn < 60 ? L2("il y a " + mn + " min", "vor " + mn + " Min.") : L2("il y a " + Math.round(mn / 60) + " h", "vor " + Math.round(mn / 60) + " Std.")));
+  [insDrawCiel, insDrawVent, insDrawG, insDrawJours, insDrawMap].forEach(function (f) { try { f(); } catch (e) { if (window.console) console.warn("instruments", e); } });
+  $("insSrc").textContent = L2("Prévision Nauticonnect : modèle MétéoSuisse via Open-Meteo, eau Alplakes (Eawag), niveau OFEV. Sur le lac, ce sont les feux d'avis de tempête qui font foi.", "Prognose Nauticonnect: Modell MeteoSchweiz via Open-Meteo, Wasser Alplakes (Eawag), Pegel BAFU. Auf dem See gelten die Sturmwarnleuchten.");
+}
+function insDrawCiel() {
+  var D = $("insCiel"), j = insCiel(); if (!j) { if (CIEL && !cielBusy) D.hidden = true; return; } D.hidden = false; D.textContent = "";
+  var c = j.current, x = cielTxt(c.weather_code, c.is_day), n = el("div", "ciel-n"), t = el("div"); n.appendChild(cielIco(x.k, c.is_day)); t.appendChild(el("b", 0, Math.round(c.temperature_2m) + "°")); t.appendChild(el("span", 0, x.t)); n.appendChild(t); D.appendChild(n);
+  var h = el("div", "ciel-h"), q = j.hourly, k0 = 0, i; while (k0 < q.time.length - 1 && new Date(q.time[k0 + 1]).getTime() <= Date.now()) k0++;
+  for (var n5 = 1; n5 <= 5; n5++) { i = k0 + n5 * 3; if (i >= q.time.length) break; var pr = (q.precipitation || []).slice(i - 2, i + 1).reduce(function (a, b) { return a + (b || 0); }, 0), y = cielTxt(pr >= .1 ? Math.max.apply(null, q.weather_code.slice(i - 2, i + 1)) : q.weather_code[i], q.is_day[i]), e = el("div"); e.setAttribute("aria-label", y.t); e.appendChild(el("small", 0, +q.time[i].slice(11, 13) + (DE_ ? " Uhr" : " h"))); e.appendChild(cielIco(y.k, q.is_day[i])); e.appendChild(el("b", 0, Math.round(q.temperature_2m[i]) + "°")); e.appendChild(el("i", 0, pr >= .1 ? insMm(pr) : "")); h.appendChild(e); }
+  D.appendChild(h);
+}
+function insDrawVent() {
+  var D = $("insVent"), b = insBal(); if (b < 0) { D.hidden = !!(WX && WX.err); return; } D.hidden = false;
+  var v = WX.st[b].now, s = Math.round(v.s || 0), g = Math.round(Math.max(v.g || 0, v.s || 0));
+  insHead(D, L2("Vent · ", "Wind · ") + BAL[b].n);
+  var R = el("div", "ins-v"), V = svgEl("svg", { viewBox: "0 0 150 150", role: "img", "aria-label": L2("Vent ", "Wind ") + (s ? insDir(v.d) + ", " : "") + s + L2(" nœuds", " Knoten") }, R);
+  svgEl("circle", { cx: 75, cy: 75, r: 72, "class": "ro" }, V); svgEl("circle", { cx: 75, cy: 75, r: 50, "class": "rp" }, V);
+  [["N", 75, 20], [DE_ ? "O" : "E", 134, 80], ["S", 75, 141], [DE_ ? "W" : "O", 16, 80]].forEach(function (p) { insTxt(V, p[0], { x: p[1], y: p[2], "text-anchor": "middle" }); });
+  if (s && v.d != null) { var a = svgEl("g", { transform: "rotate(" + Math.round((v.d + 180) % 360) + " 75 75)" }, V), f = svgEl("path", { d: "M75 28 L91 82 L75 73 L59 82Z" }, a); f.style.fill = insCol(s); svgEl("path", { d: "M75 73V120", "class": "rq" }, a); }
+  var t = el("div", "ins-vt"), l = el("div", "ins-big"); l.appendChild(el("b", 0, String(s))); l.appendChild(el("span", 0, L2(s > 1 ? "nœuds" : "nœud", "Knoten"))); t.appendChild(l);
+  if (s && v.d != null) t.appendChild(el("span", "ins-d", L2("Vent ", "Wind ") + insDir(v.d)));
+  t.appendChild(el("span", g >= 15 ? "ins-r" : "mu", L2("Rafales ", "Böen ") + g + L2(" nœuds · ", " Knoten · ") + Math.round(g * 1.852) + " km/h"));
+  t.appendChild(el("span", "mu", Math.round((v.s || 0) * 1.852) + L2(" km/h · force ", " km/h · Stärke ") + insBf(s) + " Beaufort")); R.appendChild(t); D.appendChild(R);
+  var H = WX.st[b].H.filter(function (q) { return new Date(q.t).getTime() > Date.now() - 36e5 && q.s != null; }).slice(0, 12); if (H.length < 6) return;
+  D.appendChild(el("b", "ins-12", L2("Les 12 prochaines heures", "Die nächsten 12 Stunden")));
+  var mx = Math.max(20, Math.max.apply(null, H.map(function (q) { return Math.max(q.g || 0, q.s); }))), G = svgEl("svg", { viewBox: "0 0 330 92", role: "img", "class": "ins-b", "aria-label": L2("Vent maximal prévu : ", "Höchster Wind: ") + Math.round(Math.max.apply(null, H.map(function (q) { return q.s; }))) + L2(" nœuds", " Knoten") }, D), w = 330 / H.length;
+  H.forEach(function (q, i) { var x = i * w + 5, hh = Math.max(2, q.s / mx * 60), gy = 72 - Math.max(q.g || 0, q.s) / mx * 60; var r = svgEl("rect", { x: x.toFixed(1), y: (72 - hh).toFixed(1), width: (w - 10).toFixed(1), height: hh.toFixed(1), rx: 3 }, G); r.style.fill = insCol(q.s); svgEl("line", { x1: x.toFixed(1), x2: (x + w - 10).toFixed(1), y1: gy.toFixed(1), y2: gy.toFixed(1) }, G); if (i % 3 === 0) insTxt(G, new Date(q.t).getHours() + " h", { x: (x + (w - 10) / 2).toFixed(1), y: 88, "text-anchor": i ? "middle" : "middle" }); });
+  D.appendChild(el("span", "mu", L2("Barre : vent moyen · trait : rafales · orange dès 15 nœuds", "Balken: mittlerer Wind · Strich: Böen · orange ab 15 Knoten")));
+}
+function insCol(k) { return k < 15 ? "var(--ac)" : k < 22 ? "var(--or)" : "var(--red)"; }
+function insTile(k, t, v, u, s, cl) {
+  var c = el(k ? "button" : "div", "card ins-c"); if (k) { c.type = "button"; c.setAttribute("aria-expanded", insOpen === k ? "true" : "false"); c.onclick = function () { insOpen = insOpen === k ? "" : k; insDrawG(); if (insOpen) setTimeout(function () { try { $(k === "baro" ? "insBaro" : "insEau").scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {} }, 40); }; }
+  c.appendChild(el("span", "ins-h", t)); var b = el("span", "ins-n"); b.appendChild(el("b", 0, v)); if (u) b.appendChild(el("i", 0, u)); c.appendChild(b); c.appendChild(el("small", cl || 0, s)); if (k) c.appendChild(el("em", 0, insOpen === k ? L2("Fermer", "Schliessen") : L2("Détails ›", "Details ›"))); return c;
+}
+function insDrawG() {
+  var G = $("insG"), b = baroCalc(), j = insCiel(), z = cielPort(), F = document.createDocumentFragment();
+  if (b) { var tr = baroTrend(b.d3); F.appendChild(insTile("baro", L2("Baromètre", "Barometer"), String(Math.round(b.now)), "hPa", tr[1], tr[0] === "red" || tr[0] === "or" || b.al ? "ins-r" : 0)); }
+  if (LAC && LAC.niveau) { var n = LAC.niveau, d = Math.round((n.m - n.moy) * 100); F.appendChild(insTile("", L2("Niveau du lac", "Seepegel"), n.m.toFixed(2).replace(".", ","), "m", d === 0 ? L2("Dans la moyenne", "Im Durchschnitt") : (d > 0 ? "+" : "−") + Math.abs(d) + L2(" cm sur la moyenne", " cm zum Mittel"))); }
+  if (j) F.appendChild(insTile("", L2("Air", "Luft"), String(Math.round(j.current.temperature_2m)), "°C", j.current.apparent_temperature != null ? L2("Ressenti ", "Gefühlt ") + Math.round(j.current.apparent_temperature) + "°" : ""));
+  var T = LAC && LAC.temp || [], w = null; if (T.length && z) { var zn = z[2] > 6.75 ? "Haut-Lac" : z[2] < 6.36 ? "Petit-Lac" : "Grand-Lac", p1 = z[0].split(" ")[0]; w = T.filter(function (t) { return t.n && t.n.indexOf(p1) >= 0; })[0] || T.filter(function (t) { return t.n && t.n.indexOf(zn) >= 0; })[0] || T[0]; }
+  if (w) F.appendChild(insTile("eau", L2("Eau", "Wasser"), String(w.t).replace(".", ","), "°C", String(w.n).split(" – ")[0]));
+  G.textContent = ""; G.appendChild(F); G.hidden = !G.children.length;
+  $("insBaro").hidden = !(b && (insOpen === "baro" || b.al)); $("insEau").hidden = !(w && insOpen === "eau"); /* pression qui chute : le détail reste ouvert */
+}
+function insDrawJours() {
+  var D = $("insJours"), j = insCiel(); D.hidden = !j; if (!j) return; insHead(D, L2("Les 3 prochains jours", "Die nächsten 3 Tage"));
+  var g = el("div", "ins-j"), q = j.daily, J = DE_ ? ["So.", "Mo.", "Di.", "Mi.", "Do.", "Fr.", "Sa."] : ["Dim.", "Lun.", "Mar.", "Mer.", "Jeu.", "Ven.", "Sam."], td = new Date(); td = td.getFullYear() + "-" + ("0" + (td.getMonth() + 1)).slice(-2) + "-" + ("0" + td.getDate()).slice(-2);
+  q.time.forEach(function (d, i) { if (d <= td || g.children.length > 2) return; var y = cielTxt(q.weather_code[i], 1), e = el("div"), w = q.wind_speed_10m_max ? Math.round(q.wind_speed_10m_max[i]) : null, p = q.precipitation_sum[i];
+    e.appendChild(el("b", 0, J[new Date(d + "T12:00").getDay()])); e.appendChild(cielIco(y.k, 1)); e.appendChild(el("span", 0, y.t)); e.appendChild(el("b", 0, Math.round(q.temperature_2m_min[i]) + "° / " + Math.round(q.temperature_2m_max[i]) + "°")); if (w != null) e.appendChild(el("small", w >= 15 ? "ins-r" : 0, L2("vent ", "Wind ") + w + L2(" nd", " kn"))); if (p >= .1) e.appendChild(el("i", 0, insMm(p))); g.appendChild(e); });
+  D.appendChild(g);
+}
+function insDrawMap() {
+  var D = $("insMap"); if (!WX || !WX.st) { D.hidden = true; return; } D.hidden = false; D.textContent = ""; D.onclick = function () { lkOpen(); }; D.appendChild(el("span", "ins-h", L2("Vent sur le Léman", "Wind auf dem Léman")));
+  var V = svgEl("svg", { viewBox: "20 0 390 250", "aria-hidden": "true" }, D), M = {}, P3 = SHORE.map(function (p) { return [X2(p[1]), Y2(p[0])]; }), x0 = Math.min.apply(null, P3.map(function (p) { return p[0]; })) - 10, y0 = Math.min.apply(null, P3.map(function (p) { return p[1]; })) - 8, A = [];
+  V.setAttribute("viewBox", [x0, y0, Math.max.apply(null, P3.map(function (p) { return p[0]; })) + 10 - x0, Math.max.apply(null, P3.map(function (p) { return p[1]; })) + 8 - y0].map(Math.round).join(" "));
+  svgEl("path", { d: "M" + P3.map(function (p) { return p[0].toFixed(0) + "," + p[1].toFixed(0); }).join(" L") + "Z", "class": "la" }, V);
+  BAL.forEach(function (b, i) { var v = WX.st[i] && WX.st[i].now; if (!v || v.s == null) return; var k = lkZoneOf(b.la, b.lo); if (!M[k] || v.s > M[k]) M[k] = v.s; });
+  [["petit", -4], ["grand", 0], ["haut", 0]].forEach(function (y) { var k = y[0], q = LKZ[k]; if (M[k] == null) return; var X = +X2(q.c[1]).toFixed(0), Y = +Y2(q.c[0]).toFixed(0), n = Math.round(M[k]), g = svgEl("g", { transform: "translate(" + X + "," + Y + ")" }, V), c = svgEl("circle", { r: 21 }, g); c.style.fill = insCol(n); insTxt(g, String(n), { y: 7, "text-anchor": "middle", "class": "k" }); A.push(q.n + " " + n); });
+  D.setAttribute("aria-label", L2("Vent sur le Léman, en nœuds : ", "Wind auf dem Léman, in Knoten: ") + A.join(", ") + L2(". Ouvrir la carte", ". Karte öffnen"));
+  D.appendChild(el("small", "mu", A.join(" · ") + L2(" nœuds · Carte ›", " Knoten · Karte ›")));
+}
 function arrow(g, d, k, sz) { /* flèche dans le sens où va le vent */
   var a = svgEl("g", { transform: "rotate(" + ((d + 180) % 360) + ")" }, g);
   svgEl("path", { d: "M0,-" + sz + " L" + (sz * .55) + "," + (sz * .5) + " L0," + (sz * .2) + " L-" + (sz * .55) + "," + (sz * .5) + "Z", style: "fill:" + knCol(k) + ";stroke:var(--card);stroke-width:1" }, a);
 }
 var WX_OFF = "Prévision Nauticonnect. Sur le lac, ce sont les feux d'avis de tempête qui font foi.";
-function wxRender() { try { bulShow(); } catch (e) {} try { condRender(); } catch (e) {} try { baroRender(); } catch (e) {}
+function wxRender() { try { bulShow(); } catch (e) {} try { condRender(); } catch (e) {} try { baroRender(); } catch (e) {} try { insRender(); } catch (e) {}
   var AL = $("wxAlerts"), hb = $("homeWind");
   if (!WX || WX.err || !WX.st) {
     if (AL) { AL.textContent = ""; AL.appendChild(WX && WX.err ? el("p", "mu", "Données de vent indisponibles (pas de connexion ?). Consultez MétéoSuisse dans « Sites météo ».") : skel(3, "Chargement des données de vent")); }
@@ -3231,7 +3445,7 @@ function wxRender() { try { bulShow(); } catch (e) {} try { condRender(); } catc
   try { var lk = $("lkFs"); if (lk && !lk.hidden) { if (LKI < 0) lkSet(); lkDraw(); } } catch (e) {} /* carte générale ouverte avant l'arrivée des balises */
   if (!AL) return;
   AL.textContent = "";
-  if (!A.filter(function (a) { return a.k !== "pression"; }).length) { var c0 = el("div", "card wxal ok"); c0.appendChild(el("b", 0, "Pas de vent fort prévu")); c0.appendChild(el("div", "mu", "Aucun vent fort prévu sur le lac dans les 12 prochaines heures.")); c0.appendChild(el("div", "wx-off", WX_OFF)); AL.appendChild(c0); }
+  if (!A.filter(function (a) { return a.k !== "pression"; }).length) { var c0 = el("div", "ins-ok"); c0.appendChild(el("i")); c0.appendChild(el("b", 0, "Pas de vent fort prévu")); c0.appendChild(el("span", 0, L2("12 prochaines heures", "nächste 12 Stunden"))); AL.appendChild(c0); }
   A.forEach(function (a, j) { if (a.k === "pression") return; var c = el("div", "card wxal" + (a.lv === 2 ? " red" : "")); c.appendChild(el("b", 0, a.t)); c.appendChild(el("div", "mu", a.d));
     var mb = el("button", "btn sm g lk-go", "Voir sur la carte"); mb.type = "button"; mb.onclick = function () { lkInline(A.map(lkFromCalc), j); }; c.appendChild(mb);
     c.appendChild(el("div", "wx-off", WX_OFF)); AL.appendChild(c); });
@@ -3267,7 +3481,7 @@ function wxRender() { try { bulShow(); } catch (e) {} try { condRender(); } catc
   var mn = Math.round((Date.now() - WX.at) / 6e4);
   $("wxSrc").textContent = "Valeurs du modèle météo (Open-Meteo, modèle MétéoSuisse), mises à jour il y a " + (mn < 1 ? "moins d'une minute" : mn + " min") + ". Les rafales locales peuvent être plus fortes : fiez-vous toujours aux feux d'avis de tempête.";
 }
-loadWind(); setInterval(function () { if (!document.hidden) loadWind(); }, 15 * 6e4);
+loadWind(); setInterval(function () { if (!document.hidden) { loadWind(); if (cur() === "meteo") cielLoad(); } }, 15 * 6e4);
 /* ===== carte du lac en plein écran (20 déc. 2026) =====
    Toucher une alerte (bandeau rouge, « Alertes météo en cours », notification, alerte de Météo) ou la petite carte de l'accueil
    ouvre le Léman en grand : la partie du lac concernée (Petit-Lac, Grand-Lac, Haut-Lac) est colorée et nommée,
@@ -4490,7 +4704,7 @@ function loadLac() {
   fetch(CFG.url + "/functions/v1/lac").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { LAC = j; renderLac(); }).catch(function () { LAC = { err: 1 }; renderLac(); });
 }
 function renderLac() {
-  try { condRender(); } catch (e) {}
+  try { condRender(); } catch (e) {} try { insRender(); } catch (e) {}
   var B = $("lacBox"); if (!B) return; B.textContent = "";
   if (!LAC) { B.appendChild(skel(3)); return; }
   if (LAC.err || (!LAC.temp.length && !LAC.niveau)) { B.appendChild(el("p", "mu", "Données du lac indisponibles pour le moment.")); return; }
@@ -4709,7 +4923,7 @@ function renderAll() {
   renderHome(); renderFeed(); renderHomeSorties(); renderVd(); try { renderCamHome(); } catch (e) {}
   var v = cur();
   if (v === "panne") renderPanne(); else if (v === "ponton") renderPonton();
-  else if (v === "avis") renderAvis(); else if (v === "ports") renderPorts(); else if (v === "meteo") { moDraw(); try { mzAuto(); } catch (e) {} renderMeteoFeed(); renderPhotoMod(); loadWind(); wxRender(); loadLac(); renderLac(); fcLoad(); renderVpMeteo(); wxAlVu(); }
+  else if (v === "avis") renderAvis(); else if (v === "ports") renderPorts(); else if (v === "meteo") { moDraw(); try { mzAuto(); } catch (e) {} renderMeteoFeed(); renderPhotoMod(); loadWind(); wxRender(); cielLoad(); loadLac(); renderLac(); fcLoad(); renderVpMeteo(); wxAlVu(); }
   else if (v === "profil") { notifUI(); renderMyBadges(); }
   else if (v === "admin") { admGrid(); $("stBox").hidden = !isAdmin; $("chBox").hidden = !isAdmin; $("bkBox").hidden = !isAdmin; $("modBox").hidden = !isAdmin; $("mbBox").hidden = !isAdmin; $("exoBox").hidden = !isAdmin; if (isAdmin) exoLoad(); drawPfQueue(); renderEvAdmin(); pdLoad(); }
   else if (v === "sorties") renderSorties(); else if (v === "carnet") renderCarnet(); else if (v === "aide") renderAide();
@@ -6887,7 +7101,9 @@ $("selDel").onclick = function () {
 function delMsgs(ids, group, list) {
   if (!ids.length) return;
   list = list || (group ? SL : M).filter(function (m) { return ids.indexOf(m.id) >= 0; });
-  sb.from(group ? "salon" : "messages").delete().in("id", ids).then(function (r) {
+  var voc = list.filter(function (m) { return m.audio; }).map(function (m) { return m.audio; });
+  if (voc.indexOf(VOC.p) >= 0) vocStop();
+  (voc.length ? sb.storage.from("vocaux").remove(voc).catch(function () {}) : Promise.resolve()).then(function () { return sb.from(group ? "salon" : "messages").delete().in("id", ids); }).then(function (r) {
     if (r.error) { toast("Suppression impossible."); return; }
     if (group) { var ph = list.filter(function (m) { return m.photo; }).map(function (m) { return m.photo; }); if (ph.length) sb.storage.from("photos").remove(ph); SL = SL.filter(function (m) { return ids.indexOf(m.id) < 0; }); }
     else M = M.filter(function (m) { return ids.indexOf(m.id) < 0; });
@@ -7423,7 +7639,7 @@ var AIDE = [
 ]],
 ["Sur l'eau", [
  ["Paddle, kayak, kite : l'appli est aussi pour vous", "paddle kayak canoe kite wing planche voile legere deriveur aviron sport", ["Nauticonnect n'est pas réservée aux bateaux : paddle, kayak, kite, wing, aviron, dériveur… tout le monde est bienvenu.", "Dans Mon profil, choisissez votre activité dans « Type ». Le nom du bateau est facultatif.", "Météo, balises vent, webcams, alertes vent, chat, amis et position partagée fonctionnent pareil pour vous.", "Dans Météo, chaque balise affiche un verdict paddle : idéal, prudence ou déconseillé, selon le vent et les rafales.", "Alertes vent sur mesure (Mon profil) : choisissez 8 nœuds pour être prévenu avant que le vent se lève.", "Le SOS aussi : emporté par le vent, matériel cassé ou fatigué loin du bord ? Touchez le bouton rouge, les membres proches sont alertés. En cas de danger, appelez d'abord le 117."], "profil"],
- ["Météo et balises vent", "meteo vent balises rafales feux tempete", ["Ouvrez Météo (en bas de l'écran).", "« Le lac en ce moment » est en haut ; le carré « Balises vent » montre le vent en direct sur la carte, et pour les 12 prochaines heures.", "Les couleurs : vert calme, bleu modéré, orange fort, rouge très fort.", "Fiez-vous toujours aux feux d'avis de tempête sur les rives."], "meteo"],
+ ["Météo et balises vent", "meteo vent balises rafales feux tempete", ["Ouvrez Météo (en bas de l'écran).", "En haut : le ciel, le vent, le baromètre, l'air et l'eau à votre port d'attache ; le carré « Balises vent » montre le vent en direct sur la carte, et pour les 12 prochaines heures.", "Les couleurs : vert calme, bleu modéré, orange fort, rouge très fort.", "Fiez-vous toujours aux feux d'avis de tempête sur les rives."], "meteo"],
  ["Alerte vaudaire et coups de vent", "vaudaire foehn coup de vent alerte notification", ["Dans Météo, carré « Mes alertes », touchez « Recevoir l'alerte vaudaire » et acceptez les notifications.", "Vous êtes prévenu quand le foehn se lève sur le Haut-Lac, ou en cas de coup de vent sur le Léman, même appli fermée."], "meteo"],
  ["Alertes vent sur mesure et bulletin du matin", "alertes vent seuil bulletin matin ports", ["Dans Météo, carré « Mes alertes », touchez « Régler mes alertes » (ou Profil › Alertes vent sur mesure).", "Choisissez jusqu'à 4 ports et votre seuil (par exemple 15 nœuds).", "Cochez « Bulletin du matin » et l'heure si vous voulez le vent prévu chaque matin.", "Touchez « Enregistrer » : un message confirme le réglage."], "meteo"],
  ["Prévisions de mes ports (3 jours)", "previsions 3 jours ports favoris", ["Dans Météo, touchez le carré « Mes ports ».", "Vous voyez votre port d'attache et vos ports favoris (étoile dans Ports), toutes les 3 heures.", "Flèche = direction où va le vent ; couleur : gris calme, vert agréable, orange sportif, rouge à éviter."], "meteo"],
@@ -7438,7 +7654,7 @@ var AIDE = [
 ["Entre membres", [
  ["Espace loueur : suivre ses bateaux loués", "loueur location suivi locataire position qr code", ["Réservé aux loueurs de bateaux, activé sur demande : écrivez à info@nauticonnect.ch.", "Mon profil › Espace loueur : créez une location (bateau, départ, retour prévu) et montrez le QR code au locataire.", "Le locataire le scanne et accepte le partage de sa position. Il peut l'arrêter à tout moment.", "Vous voyez vos bateaux sur la carte, avec la dernière position, l'heure et la batterie. Vous êtes prévenu en cas de SOS, de retard ou si plus aucune position n'arrive.", "La position vient du téléphone du locataire quand l'appli est ouverte : ce n'est pas une balise antivol. Tout est effacé 48 h après la location."], "loueur"],
  ["Suivi de location (locataire)", "location suivi code qr loueur partage position", ["Scannez le QR code du loueur, ou ouvrez le menu › Suivi de location et tapez le code.", "Acceptez le partage : votre position est envoyée au loueur pendant la location, tant que l'appli est ouverte.", "En cas de problème, touchez SOS : le loueur et les membres proches sont prévenus.", "Vous pouvez arrêter le partage à tout moment."], "suivi"],
- ["Le salon (chat de tous les membres)", "chat salon ponton message photo mention", ["Ouvrez Chat, onglet « Salon ».", "Écrivez en bas ; ajoutez une photo avec l'appareil photo.", "Tapez @ et un prénom pour citer quelqu'un : il reçoit une notification.", "Les bandeaux en bas du salon montrent qui est sur l'eau, les places à bord et les sorties partagées."], "ponton"],
+ ["Le salon (chat de tous les membres)", "chat salon ponton message photo mention vocal micro voix", ["Ouvrez Chat, onglet « Salon ».", "Écrivez en bas ; ajoutez une photo avec l'appareil photo.", "Pour un message vocal, touchez le micro, parlez (1 minute au maximum), puis envoyez. Il s'efface après 7 jours.", "Tapez @ et un prénom pour citer quelqu'un : il reçoit une notification.", "Les bandeaux en bas du salon montrent qui est sur l'eau, les places à bord et les sorties partagées."], "ponton"],
  ["Réagir, répondre, supprimer, signaler", "reaction smiley repondre supprimer signaler appui long", ["Faites un appui long sur un message.", "Touchez un smiley pour réagir (un seul par personne, retouchez pour l'enlever).", "« Répondre » cite le message ; « Sélectionner » permet d'en effacer plusieurs.", "« Signaler » prévient la modération ; « Bloquer ce membre » cache ses messages."], "ponton"],
  ["Messages privés", "prive message ecrire nouveau message", ["Chat › onglet « Privé » › « Nouveau message ».", "Cherchez un prénom, un bateau ou un port, puis touchez le membre.", "Dans une discussion, le bouton ⋮ en haut à droite permet d'ajouter en ami, d'effacer la discussion ou de bloquer."], "ponton"],
  ["Effacer une discussion de ma liste", "effacer supprimer balayer glisser discussion liste", ["Dans Chat, faites glisser une discussion vers la gauche (ou gardez le doigt appuyé dessus).", "Touchez « Effacer » : elle disparaît de votre liste seulement, l'autre personne la garde.", "Si cette personne vous réécrit, la discussion revient."], "ponton"],

@@ -2068,3 +2068,35 @@ html.simple .simple-more{display:flex;flex-direction:column;gap:2px;width:calc(1
 .veille #v-panne .card.sgc.urg{display:block}
 .veille #pnMsg:empty{display:none}
 .veille .scurg .urg a{min-width:0;font-size:13px;padding:10px 2px}
+
+/* messages vocaux (25 déc. 2026) */
+.wa-mic[hidden]{display:none}.wa-mic svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;width:25px;height:25px}
+.voc .wa-bar input:not(:placeholder-shown)~.wa-mic{display:none}
+.voc .wa-bar input:placeholder-shown~.wa-send:not(.wa-mic){display:none}
+.wa-bar.rec>*:not(.vo-rec){display:none}
+.vo-rec{display:flex;gap:8px;align-items:center;flex:1;min-width:0}.vo-x{border:0;font:700 19px var(--fb)}.vo-rec .wa-send:disabled{opacity:.5}
+.vo-r{flex:1;min-width:0;display:flex;align-items:center;gap:9px;height:46px;box-sizing:border-box;padding:0 12px;border-radius:6px;border:1.5px solid #0E2A3B;background:#fff;color:#0E2A3B;font:14px var(--fb)}
+.vo-r i{flex:none;width:11px;height:11px;border-radius:50%;background:#c8372d;animation:voR 1.2s ease-in-out infinite}.vo-r.fin i{animation:none;background:#1F6F78}.vo-r b{font-size:17px;font-variant-numeric:tabular-nums}.vo-r span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes voR{50%{opacity:.25}}
+.vo{display:flex;align-items:center;gap:10px;width:225px;max-width:100%;padding:5px 0 1px}
+.vo-p{flex:none;width:46px;height:46px;border:0;padding:0;border-radius:6px;background:#1F6F78;color:#fff;display:flex;align-items:center;justify-content:center}.vo-p svg{width:24px;height:24px;fill:currentColor;stroke:none}
+.wa-row.out .vo-p{background:#F2C230;color:#0E2A3B}
+.vo-m{flex:1;min-width:0}.vo-t{padding:9px 0;margin:-6px 0 -5px;cursor:pointer;position:relative}.vo-t:before{content:"";display:block;height:6px;border-radius:3px;background:currentColor;opacity:.22}.vo-t i{position:absolute;left:0;top:9px;height:6px;border-radius:3px;background:#1F6F78}.wa-row.out .vo-t i{background:#F2C230}
+.vo-m small{display:block;margin-top:6px;font-size:13px;font-variant-numeric:tabular-nums}
+@media (prefers-color-scheme:dark){.vo-r{background:#1f2c34;color:#e9edef;border-color:#53717f}.wa-row.in .vo-t i{background:#53bdeb}}
+@media (prefers-reduced-motion:reduce){.vo-r i{animation:none}}
+
+/* Instruments, haut de Météo (25 déc. 2026) */
+.ciel svg{fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.ciel .so{stroke:var(--or)}.ciel .nu{stroke:var(--mu)}.ciel .pl{stroke:var(--ac)}
+#insSub{margin-bottom:10px}.ins{margin-bottom:10px;padding:12px 14px}.ins-h{display:block;margin:0 0 8px;font:700 14px var(--fb);color:var(--mu);letter-spacing:0}
+.ins-ok{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:#1f7a45;color:#fff;border-radius:14px;padding:10px 14px;margin-bottom:10px;font-size:14px}.ins-ok i{width:12px;height:12px;border-radius:50%;background:#c9f2d8;flex:none}
+.ciel-n{display:flex;align-items:center;gap:14px}.ciel-n svg{width:58px;height:58px;flex:none}.ciel-n>div{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.ciel-n b{font:800 40px/1 var(--fd);letter-spacing:-1px}.ciel-n span{font-size:18px;font-weight:600}
+.ciel-h{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--bd)}.ciel-h svg{width:28px;height:28px;display:block;margin:2px auto}.ciel-h small,.ciel-h i{display:block;font-size:13px;font-style:normal;color:var(--mu)}.ciel-h i{color:var(--ac)}.ciel-h b{font-size:16px}
+.ins-v{display:flex;align-items:center;gap:16px}.ins-v svg{width:118px;height:118px;flex:none}.ins-v .ro{fill:var(--bg);stroke:var(--bd);stroke-width:2}.ins-v .rp{fill:none;stroke:var(--bd);stroke-dasharray:2 6}.ins-v .rq{stroke:var(--mu);stroke-width:3;stroke-linecap:round;fill:none}.ins-v text{font:700 14px var(--fb);fill:var(--mu)}
+.ins-vt{display:flex;flex-direction:column;gap:2px;min-width:0}.ins-big{display:flex;align-items:baseline;gap:6px}.ins-big b{font:800 46px/1 var(--fd)}.ins-big span{color:var(--mu)}.ins-d{font-weight:600}.ins-vt .mu,.ins-r{font-size:14px}.ins-r{color:#a85a00;font-weight:700}
+.ins-12{display:block;font-size:14px;margin:10px 0 2px;padding-top:9px;border-top:1px solid var(--bd)}.ins-b{display:block;width:100%}.ins-b line{stroke:var(--tx);stroke-width:2}.ins-b text{font:12px var(--fb);fill:var(--mu)}
+.ins-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.ins-c{margin:0;padding:11px 13px;text-align:left;position:relative;font:inherit;color:inherit;min-width:0}.ins-c .ins-h{margin-bottom:2px}.ins-n{display:block}.ins-n b{font:800 28px/1.15 var(--fd)}.ins-n i{font-style:normal;color:var(--mu);font-size:14px;margin-left:4px}.ins-c small{display:block;font-size:13px;color:var(--mu)}.ins-c small.ins-r{color:#a85a00}.ins-c em{display:block;font-style:normal;font-size:13px;font-weight:700;color:var(--ac);margin-top:3px}
+.ins-j{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ins-j>div{background:var(--bg);border-radius:12px;padding:9px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:14px;min-width:0}.ins-j svg{width:32px;height:32px}.ins-j span{font-size:13px;line-height:1.2}.ins-j small,.ins-j i{font-size:13px;color:var(--mu);font-style:normal}.ins-j i{color:var(--ac)}.ins-j small.ins-r{color:#a85a00}
+.ins-map{display:block;width:100%;text-align:left;font:inherit;color:inherit}.ins-map svg{display:block;width:100%;max-height:210px}.ins-map .la{fill:#cfe7f5;stroke:#6FAED8;stroke-width:2}.ins-map .k{fill:#fff;font:800 21px var(--fb)}.ins-map small{display:block;margin-top:4px;text-align:center}
+.ins-t{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.ins-t .tile{min-height:84px;padding:9px 3px;align-items:center;justify-content:center;gap:5px;text-align:center;border-radius:14px}.ins-t .tile .ti{width:38px;height:38px;margin:0}.ins-t .tile .ti svg{width:22px;height:22px}.ins-t .tile .tt{font:600 12.5px/1.15 var(--fb);letter-spacing:0;hyphens:auto}
+@media (prefers-color-scheme:dark){.ins-r,.ins-c small.ins-r,.ins-j small.ins-r{color:var(--or)}.ins-map .la{fill:#12384f;stroke:#4aa8dc}.ins-map .k{fill:#0e1a22}}
