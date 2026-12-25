@@ -1435,7 +1435,7 @@ function wxPane(k, push) {
   if (k) [60, 400].forEach(function (d) { setTimeout(function () { try { if (k === "balises") wxRender(); window.dispatchEvent(new Event("resize")); } catch (e) {} }, d); });
   if (!k && was) { var t = document.querySelector('#v-meteo [data-wo="' + was + '"]'); if (t) setTimeout(function () { try { t.scrollIntoView({ block: "center" }); } catch (e) {} }, 30); }
 }
-Array.prototype.forEach.call(document.querySelectorAll("#v-meteo [data-wo]"), function (b) { b.onclick = function () { wxPane(b.getAttribute("data-wo"), true); }; });
+Array.prototype.forEach.call(document.querySelectorAll("#v-meteo [data-wo]"), function (b) { b.onclick = function () { LKRET = ""; lkBack(false); wxPane(b.getAttribute("data-wo"), true); }; });
 Array.prototype.forEach.call(document.querySelectorAll("#v-meteo .wxp-x"), function (b) { b.onclick = function () { if (history.state && history.state.wxp) history.back(); else wxPane(null); }; });
 window.addEventListener("popstate", function (e) { if (WXP && !(e.state && e.state.wxp)) wxPane(null); });
 window.addEventListener("hashchange", function () { if (WXP && cur() !== "meteo") wxPane(null); });
@@ -3619,8 +3619,38 @@ function lkClose() {
   if (!c.classList.contains("full")) { c.hidden = true; return; } /* croix de la carte en petit : on la range */
   if (history.state && history.state.nc === "lkfs") { LKBK = 1; lkUnfull(); history.back(); } else lkUnfull();
 }
-window.addEventListener("popstate", function () { LKBK = 0; if (!(history.state && history.state.nc === "lkfs")) lkUnfull(); });
-window.addEventListener("hashchange", function () { if (LKGO) { LKGO = 0; return; } var c = $("lkFs"); if (!c) return; if (c.classList.contains("full")) lkUnfull(); if (cur() !== "meteo") c.hidden = true; });
+/* toucher une balise sur la carte : page « Balises vent », sur cette balise ; le retour ramène à la même carte (26 déc. 2026) */
+var LKRET = "", LKRM = "";
+function lkBack(on) { var b = document.querySelector('#v-meteo .wxp[data-wp="balises"] .wxp-x'); if (!b) return; b.parentNode.classList.toggle("lkb", !!on); b.textContent = on ? (DE_ ? "← Karte" : "← Carte") : (DE_ ? "← Wetter" : "← Météo"); }
+function lkGoBal(id) {
+  var c = lkBox(), full = c.classList.contains("full"), st = { wxp: "balises", lk: 1 };
+  LKRET = full ? "fs" : "in"; LKRM = LKM; wxSel = id; wxH = 0;
+  if (full) { c.classList.remove("full"); c.removeAttribute("role"); document.documentElement.classList.remove("rn-noscroll"); c.hidden = true; }
+  var far = cur() !== "meteo";
+  if (far) { location.hash = "#meteo"; try { history.replaceState(st, "", location.href); } catch (e) {} }
+  else { try { history.pushState(st, "", location.href); } catch (e) {} }
+  setTimeout(function () {
+    if (cur() !== "meteo") return;
+    wxPane("balises"); lkBack(true);
+    setTimeout(function () { var r = $("bl-" + id); if (WXP === "balises" && r) r.scrollIntoView({ behavior: "smooth", block: "center" }); }, 480);
+  }, far ? 80 : 0);
+}
+function lkReturn() { /* retour depuis la balise : la carte telle qu'on l'avait laissée */
+  var c = lkBox(), m = LKRET; LKRET = ""; LKM = LKRM; lkBack(false);
+  if (m === "fs") {
+    if (c.parentNode !== document.body) document.body.appendChild(c);
+    c.classList.add("full"); c.setAttribute("role", "dialog"); document.documentElement.classList.add("rn-noscroll"); c.hidden = false; lkRefit();
+  } else if (m === "in") { c.hidden = false; lkRefit(); setTimeout(function () { try { c.scrollIntoView({ block: "start" }); } catch (e) {} }, 60); }
+}
+window.addEventListener("popstate", function () {
+  LKBK = 0; var st = history.state, fs = st && st.nc === "lkfs";
+  if (LKRET && !(st && st.wxp) && (LKRET === "in" ? cur() === "meteo" : fs)) { lkReturn(); return; }
+  if (!fs) lkUnfull();
+});
+window.addEventListener("hashchange", function () { if (LKGO) { LKGO = 0; return; } var c = $("lkFs"); if (!c) return;
+  if (c.classList.contains("full") && history.state && history.state.nc === "lkfs") return; /* carte rouverte par le bouton retour */
+  if (cur() !== "meteo") { LKRET = ""; lkBack(false); }
+  if (c.classList.contains("full")) lkUnfull(); if (cur() !== "meteo") c.hidden = true; });
 document.addEventListener("keydown", function (e) { if (e.key === "Escape") lkClose(); });
 function lkDraw() {
   var c = lkBox(), L = LKL || [], a = LKI >= 0 ? L[LKI] : null, de = DE_;
@@ -3655,7 +3685,7 @@ function lkDraw() {
     });
     if (WX && WX.st) BAL.forEach(function (b, i) { var v = wxAt(i, 0); if (!v || v.s == null || b.hide) return;
       var h = '<svg viewBox="-10 -10 20 20" width="18" height="18" aria-hidden="true"><g transform="rotate(' + Math.round((v.d + 180) % 360) + ')"><path d="M0,-9 L5,4.5 L0,1.8 L-5,4.5Z" style="fill:' + knCol(v.s) + '"/></g></svg><b>' + Math.round(v.s) + (v.g >= v.s + 5 ? "/" + Math.round(v.g) : "") + "</b>";
-      rmPin(m, LF, b.la, b.lo, "rm-wind", h, 34, null, b.n); });
+      rmPin(m, LF, b.la, b.lo, "rm-wind", h, 34, function () { lkGoBal(b.id); }, b.n); });
     pts.forEach(function (p) { LF.circleMarker([p[0], p[1]], { radius: 22, color: p[3] ? "#d62f2f" : "#e08a00", weight: 3, fill: false, interactive: false }).addTo(m); bb.push([p[0], p[1]]);
       if (p[2]) LF.marker([p[0], p[1]], { icon: LF.divIcon({ className: "lk-pn", html: "<span>" + p[2].replace(/</g, "") + "</span>", iconSize: [120, 20], iconAnchor: [60, -22] }), interactive: false, keyboard: false }).addTo(m); });
     return bb.length ? LF.latLngBounds(bb).pad(0.15) : null;

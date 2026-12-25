@@ -1465,6 +1465,9 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 .wxtiles{margin-bottom:8px}button.tile{font:inherit;color:inherit;width:100%;cursor:pointer;-webkit-appearance:none;appearance:none}
 .wxtiles .tile .ts{display:block;font-size:12px;color:var(--mu);line-height:1.25;margin-top:-4px}
 .wxp-hd{margin:0 0 6px}.wxp-x{background:none;border:0;padding:6px 0;font:inherit;font-weight:700;color:var(--ac);cursor:pointer}
+/* venu de la carte du lac : « ← Carte » reste visible en haut quand on est descendu sur la balise */
+.wxp-hd.lkb{position:sticky;top:calc(env(safe-area-inset-top) + 10px);z-index:60;padding-left:56px;pointer-events:none}
+.wxp-hd.lkb .wxp-x{pointer-events:auto;background:var(--card);border:1.5px solid var(--ac);border-radius:12px;padding:10px 16px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .wxp-t{font-family:var(--fd);font-size:24px;font-weight:800;letter-spacing:-.4px;margin:4px 0 12px}
 .wxp .wxref-in,.wxp>h3{padding:0}.wxp h3{font-size:16px;margin:16px 0 8px}
 #v-meteo.wxon>.hd .back{display:none}#v-meteo.wxon .wxp-hd{margin-top:-52px;margin-left:52px;height:40px;display:flex;align-items:center}
