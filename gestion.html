@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="gestion.webmanifest">
-<link rel="icon" href="gestion-192.png">
-<link rel="apple-touch-icon" href="gestion-192.png">
+<link rel="icon" href="gestion-192.png?v=2">
+<link rel="apple-touch-icon" href="gestion-192.png?v=2">
 <style>
 :root{--bg:#eef5f9;--card:#fff;--tx:#12212b;--mu:#5d7280;--bd:#d6e2ea;--ac:#0b6fa4;--nv:#0a2740;--gold:#f6d58e;--ok:#1f8a4c;--red:#d62f2f;--or:#e08a00;--sky:#e3f1fa;--skyx:#0b6fa4;--lakeT:#dff3ef;--lakeX:#0f7b6c;--sunT:#fdebdc;--sunX:#b4521c;--deepT:#e6e9f4;--deepX:#34407a;--fd:"Bricolage Grotesque",system-ui,sans-serif;--fb:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box}
@@ -74,7 +74,7 @@ a{color:var(--ac)}
 </style>
 </head>
 <body>
-<header><div class="t"><button id="back" type="button" hidden>← Accueil</button><img id="logo" src="gestion-192.png" alt=""><b id="htitle">Nauti Gestion</b><span class="who" id="who"></span></div></header>
+<header><div class="t"><button id="back" type="button" hidden>← Accueil</button><img id="logo" src="gestion-192.png?v=2" alt=""><b id="htitle">Nauti Gestion</b><span class="who" id="who"></span></div></header>
 <main id="main"><p class="center mu">Chargement…</p></main>
 <script src="config.js?v=40"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.78.0"></script>
@@ -169,7 +169,7 @@ function gpSync(n) {
   gpReg().then(function (r) {
     r.getNotifications({ tag: "gestion" }).then(function (ns) {
       if (!resume) ns.forEach(function (x) { x.close(); });
-      else if (!ns.length || ns[0].body !== resume) r.showNotification("À traiter dans Nauti Gestion", { body: resume, icon: "gestion-192.png", badge: "badge-96.png?v=2", tag: "gestion", silent: true, renotify: false });
+      else if (!ns.length || ns[0].body !== resume) r.showNotification("À traiter dans Nauti Gestion", { body: resume, icon: "gestion-192.png?v=2", badge: "badge-96.png?v=2", tag: "gestion", silent: true, renotify: false });
     });
     return r.pushManager.getSubscription().then(function (s) { return s || r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: gpU8(CFG.vapid) }); });
   }).then(function (s) {

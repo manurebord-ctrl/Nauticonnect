@@ -5,7 +5,7 @@ self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) {}
   e.waitUntil(self.registration.showNotification(d.title || "À traiter dans Nauti Gestion", {
-    body: d.body || "", icon: "gestion-192.png", badge: "badge-96.png?v=2", tag: "gestion", silent: true, renotify: false, data: {} }));
+    body: d.body || "", icon: "gestion-192.png?v=2", badge: "badge-96.png?v=2", tag: "gestion", silent: true, renotify: false, data: {} }));
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();
