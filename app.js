@@ -3492,6 +3492,8 @@ function allRestos() {
   var pa = on.map(function (x) { var p = placeOf(x.lieu), j = (x.id % 7) - 3, ok = x.la != null && x.lo != null; return { id: "p" + x.id, pa: x, n: x.nom, l: x.lieu, a: x.acces, d: x.descr, r: p ? p[3] : "", la: ok ? x.la : p ? p[1] + j * .0012 : null, lo: ok ? x.lo : p ? p[2] - j * .0018 : null }; });
   return pa.concat(escList().concat(RU.map(function (x) { var p = placeOf(x.lieu), j = (x.id % 7) - 3; var ok = x.la != null && x.lo != null; /* position exacte si l'admin l'a renseignée */ return { id: "u" + x.id, dbid: x.id, u: x.auteur, n: x.nom, l: x.lieu, a: x.acces, d: x.descr, r: p ? p[3] : "", la: ok ? x.la : p ? p[1] + j * .0015 : null, lo: ok ? x.lo : p ? p[2] + j * .002 : null }; })).filter(function (x) { return !taken[norm(x.n)]; }));
 }
+/* pastilles des restos : bleu marine avec une fourchette, doré pour les partenaires ; plus de rouge, qui veut dire « Complet » dans Ports (25 déc. 2026) */
+var RE_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v7M5 3v4a3 3 0 0 0 6 0V3M8 10v11M17 21V3c-2 1-3 4-3 7h3"/></svg>';
 function renderRestos() {
   Array.prototype.forEach.call($("reChips").children, function (b) { b.classList.toggle("on", b.dataset.k === reFilt); });
   var S = allRestos().filter(function (x) { return reFilt === "tous" || (reFilt === "offres" ? hasOffer(x) : reFilt === "bateau" ? (x.a === "ponton" || x.a === "port") : reFilt === "user" ? !!x.u : x.r === reFilt); });
@@ -3501,7 +3503,7 @@ function renderRestos() {
     svgEl("circle", { r: 18, style: "fill:transparent" }, n); svgEl("circle", { class: "pb", r: x.id === reCur ? 10 : 8 }, n);
     n.onclick = function () { reCur = x.id; renderRestos(); var c = $("r-" + x.id); if (c) c.scrollIntoView({ behavior: "smooth", block: "center" }); }; });
   realMap($("reMap"), function (m, LF) { S.forEach(function (x) { if (x.la == null) return; var on = x.id === reCur;
-    rmPin(m, LF, x.la, x.lo, "rm-resto" + (x.u ? " user" : "") + (x.pa ? " star" : "") + (on ? " on" : ""), "", on ? 22 : 16, function () { reCur = x.id; renderRestos(); var c = $("r-" + x.id); if (c) c.scrollIntoView({ behavior: "smooth", block: "center" }); }, x.n); }); });
+    rmPin(m, LF, x.la, x.lo, "rm-resto" + (x.u ? " user" : "") + (x.pa ? " star" : "") + (on ? " on" : ""), RE_ICO, on ? 30 : 23, function () { reCur = x.id; renderRestos(); var c = $("r-" + x.id); if (c) c.scrollIntoView({ behavior: "smooth", block: "center" }); }, x.n); }); });
   var L = $("reList"); L.textContent = "";
   if (!S.length) L.appendChild(el("p", "mu vide", reFilt === "offres" ? "Pas encore d'offre membres. Les restos partenaires arrivent bientôt !" : reFilt === "user" ? "Aucune adresse ajoutée pour l'instant. Sois le premier !" : "Aucune adresse."));
   S.forEach(function (x) {
