@@ -1752,7 +1752,7 @@
     "Message non envoyé.": "Nachricht nicht gesendet.",
     "Alertes": "Warnungen", "Photos": "Fotos", "Comprendre": "Windkunde",
     "Enregistrer un message vocal": "Sprachnachricht aufnehmen",
-    "Pour un message vocal, touchez le micro, parlez (1 minute au maximum), puis envoyez. Il s'efface après 7 jours.": "Für eine Sprachnachricht: Mikrofon antippen, sprechen (höchstens 1 Minute), dann senden. Sie wird nach 7 Tagen gelöscht.",
+    "Pour un message vocal, gardez le doigt sur le micro, parlez (1 minute au maximum), puis lâchez : il part. Glissez à gauche pour annuler, vers le haut pour parler les mains libres. Il s'efface après 7 jours.": "Für eine Sprachnachricht: Mikrofon gedrückt halten, sprechen (höchstens 1 Minute), loslassen: Sie wird gesendet. Nach links schieben zum Abbrechen, nach oben für freihändiges Sprechen. Sie wird nach 7 Tagen gelöscht.",
     "Doucement, un message toutes les 3 secondes.": "Langsam, eine Nachricht alle 3 Sekunden.",
     "Photo": "Foto",
     "Message supprimé": "Nachricht gelöscht",

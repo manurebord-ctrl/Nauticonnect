@@ -2296,19 +2296,24 @@ function vocUrls(list) {
   L.forEach(function (p) { VOCURL[p] = { u: "", t: Date.now() + 20000 }; });
   sb.storage.from("vocaux").createSignedUrls(L, 3600).then(function (r) { (r.data || []).forEach(function (x) { if (x.path) VOCURL[x.path] = { u: x.signedUrl || "", t: Date.now() + (x.signedUrl ? 50 : 1) * 60000 }; }); }, function () {});
 }
+function vocBars(t, o) { for (var i = 0; i < 40; i++) { var b = el("i"); b.style.height = (o ? 4 + Math.round((+o.charAt(Math.floor(i * o.length / 40)) || 0) * 2.3) : 4) + "px"; t.appendChild(b); } }
+function vocRate() { var r = +ls("nc-voc-v"); return r === 1.5 || r === 2 ? r : 1; }
 function vocBlock(m) {
-  var w = el("div", "vo"), b = el("button", "vo-p"), r = el("div", "vo-m"), t = el("div", "vo-t"); b.type = "button";
+  var w = el("div", "vo"), b = el("button", "vo-p"), r = el("div", "vo-m"), t = el("div", "vo-t"), f = el("div", "vo-f"), v = el("button", "vo-v"); b.type = v.type = "button";
   w.setAttribute("data-voc", m.audio); w.setAttribute("data-d", m.duree || 0);
   svgEl("path", { d: VOC_PLAY }, svgEl("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, b));
-  t.appendChild(el("i")); r.appendChild(t); r.appendChild(el("small", 0, "")); w.appendChild(b); w.appendChild(r);
+  vocBars(t, m.onde); f.appendChild(el("small", 0, "")); f.appendChild(v); r.appendChild(t); r.appendChild(f); w.appendChild(b); w.appendChild(r);
   b.onclick = function (e) { e.stopPropagation(); vocPlay(m); };
+  v.onclick = function (e) { e.stopPropagation(); var q = vocRate(); ls("nc-voc-v", String(q === 1 ? 1.5 : q === 1.5 ? 2 : 1)); if (VOC.a) VOC.a.defaultPlaybackRate = VOC.a.playbackRate = vocRate(); vocUi(); };
   t.onclick = function (e) { if (VOC.p !== m.audio || !VOC.a) return; e.stopPropagation(); var q = t.getBoundingClientRect(); try { VOC.a.currentTime = Math.max(0, Math.min(.98, (e.clientX - q.left) / q.width)) * (m.duree || 1); } catch (x) {} vocUi(); };
   vocDraw(w); return w;
 }
 function vocDraw(w) {
-  var on = w.getAttribute("data-voc") === VOC.p, d = +w.getAttribute("data-d") || 0, c = on && VOC.a ? Math.min(VOC.a.currentTime || 0, d) : 0, jo = on && VOC.a && (VOC.w || !VOC.a.paused);
+  var on = w.getAttribute("data-voc") === VOC.p, d = +w.getAttribute("data-d") || 0, c = on && VOC.a ? Math.min(VOC.a.currentTime || 0, d) : 0, jo = on && VOC.a && (VOC.w || !VOC.a.paused), v = w.querySelector(".vo-v"), n = d ? c / d * 40 : 0;
   w.querySelector("path").setAttribute("d", jo ? VOC_PAUSE : VOC_PLAY); w.querySelector(".vo-p").setAttribute("aria-label", jo ? (DE_ ? "Pause" : "Mettre en pause") : (DE_ ? "Sprachnachricht anhören" : "Écouter le message vocal"));
-  w.querySelector("i").style.width = (d ? c / d * 100 : 0).toFixed(1) + "%"; w.querySelector("small").textContent = c > 0 ? vocMs(c) + " / " + vocMs(d) : vocMs(d);
+  Array.prototype.forEach.call(w.querySelectorAll(".vo-t i"), function (b, i) { b.className = i < n ? "on" : ""; });
+  w.querySelector("small").textContent = c > 0 ? vocMs(c) + " / " + vocMs(d) : vocMs(d);
+  v.hidden = !on; v.textContent = String(vocRate()).replace(".", ",") + "x"; v.setAttribute("aria-label", (DE_ ? "Tempo " : "Vitesse ") + v.textContent);
 }
 function vocUi() { Array.prototype.forEach.call(document.querySelectorAll("[data-voc]"), vocDraw); }
 function vocStop() { var a = VOC.a; VOC.p = ""; VOC.w = false; if (a) { try { a.pause(); } catch (e) {} } vocUi(); }
@@ -2324,7 +2329,7 @@ function vocPlay(m) {
   try { bulStop(); } catch (e) {}
   VOC.p = ""; try { VOC.a.pause(); } catch (e) {}
   VOC.p = m.audio; VOC.w = true; vocUi();
-  function go(u) { if (VOC.p !== m.audio) return; VOC.a.src = u; var p = VOC.a.play(); if (p && p.catch) p.catch(function (e) { if (VOC.p === m.audio && e && e.name !== "AbortError") vocErr(); }); }
+  function go(u) { if (VOC.p !== m.audio) return; VOC.a.src = u; VOC.a.defaultPlaybackRate = VOC.a.playbackRate = vocRate(); var p = VOC.a.play(); if (p && p.catch) p.catch(function (e) { if (VOC.p === m.audio && e && e.name !== "AbortError") vocErr(); }); }
   var c = VOCURL[m.audio]; if (c && c.u && c.t > Date.now()) { go(c.u); return; }
   sb.storage.from("vocaux").createSignedUrl(m.audio, 3600).then(function (r) { var u = r.data && r.data.signedUrl; if (!u) { if (VOC.p === m.audio) vocErr(); return; } VOCURL[m.audio] = { u: u, t: Date.now() + 50 * 60000 }; go(u); }, function () { if (VOC.p === m.audio) vocErr(); });
 }
@@ -2336,38 +2341,66 @@ function vocMime() {
   return null;
 }
 function vocIci(v) { return cur() === "ponton" && (v.g ? waTab === "salon" : waTab === "prive" && openWith === v.to); }
-function vocMic(v) { if (v.st) { v.st.getTracks().forEach(function (t) { t.stop(); }); v.st = null; } }
-function vocFin() { var v = VR; if (!v) return; VR = null; clearInterval(v.iv); v.non = true; try { if (v.r && v.r.state !== "inactive") v.r.stop(); } catch (e) {} vocMic(v); if (v.ui) v.ui.remove(); v.bar.classList.remove("rec"); }
+function vocMic(v) { if (v.src) { try { v.src.disconnect(); } catch (e) {} v.src = null; } v.an = null; if (v.st) { v.st.getTracks().forEach(function (t) { t.stop(); }); v.st = null; } }
+function vocFin() { var v = VR; if (!v) return; VR = null; clearInterval(v.iv); v.non = true; try { if (v.r && v.r.state !== "inactive") v.r.stop(); } catch (e) {} vocMic(v); if (v.ui) v.ui.remove(); v.bar.classList.remove("rec", "hold"); }
 function vocHalt() { var v = VR; if (!v || !v.r || v.r.state === "inactive") return; v.d = Math.max(1, Math.min(VOCMAX, Math.round((Date.now() - v.t0) / 1000))); clearInterval(v.iv); try { v.r.stop(); } catch (e) { vocFin(); } }
-function vocRec(g) {
-  if (VR || !me() || !sb) return; var mt = vocMime(), to = g ? null : openWith; if (!mt || (!g && !to)) return;
+/* forme d'onde : 40 barres de 0 à 9, mesurées pendant l'enregistrement */
+function vocOnde(v) {
+  var L = v.lv, m = Math.max.apply(null, L.concat([.02])), o = "", n = Math.min(40, L.length); if (!n) return null;
+  for (var i = 0; i < n; i++) o += Math.round(Math.sqrt(Math.max.apply(null, L.slice(Math.floor(i * L.length / n), Math.max(Math.floor(i * L.length / n) + 1, Math.floor((i + 1) * L.length / n)))) / m) * 9); return o;
+}
+/* mains libres : croix à gauche, envoi à droite (toucher simple, glissé vers le haut, ou doigt levé trop tôt) */
+function vocLibre(v) { if (VR !== v || !v.hold) return; v.hold = false; v.bar.classList.remove("hold"); v.ui.style.removeProperty("--dx"); vocLbl(v); }
+function vocLbl(v) { v.l.textContent = v.b ? (DE_ ? "Bereit zum Senden" : "Prêt à envoyer") : !v.t0 ? (DE_ ? "Mikrofon…" : "Micro…") : v.hold ? (DE_ ? "‹ Zum Abbrechen schieben" : "‹ Glissez pour annuler") : ""; v.s.classList.toggle("li", !!v.t0 && !v.hold && !v.b); }
+function vocRec(g, hold) {
+  if (VR || !me() || !sb) return null; var mt = vocMime(), to = g ? null : openWith; if (!mt || (!g && !to)) return null;
   vocStop(); try { bulStop(); } catch (e) {}
-  var bar = $(g ? "slBar" : "pvBar"), v = VR = { g: g, to: to, bar: bar, mt: mt, c: [], non: false };
-  bar.classList.add("rec"); var ui = v.ui = el("div", "vo-rec"), x = el("button", "wa-cam vo-x", "✕"), s = el("div", "vo-r"), go = el("button", "wa-send"); x.type = go.type = "button";
+  var bar = $(g ? "slBar" : "pvBar"), v = VR = { g: g, to: to, bar: bar, mt: mt, c: [], lv: [], non: false, hold: !!hold };
+  bar.classList.add("rec"); if (hold) bar.classList.add("hold");
+  var ui = v.ui = el("div", "vo-rec"), x = el("button", "wa-cam vo-x", "✕"), s = v.s = el("div", "vo-r"), go = el("button", "wa-send"), lk = el("div", "vo-lk"); x.type = go.type = "button";
   x.setAttribute("aria-label", DE_ ? "Aufnahme verwerfen" : "Annuler l'enregistrement"); go.setAttribute("aria-label", DE_ ? "Sprachnachricht senden" : "Envoyer le message vocal"); go.disabled = true;
   svgEl("path", { d: "M4 12l16-8-6 16-2.5-6.5z" }, svgEl("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, go));
-  s.appendChild(el("i")); var n = el("b", 0, "0:00"), l = el("span", 0, DE_ ? "Mikrofon…" : "Micro…"); s.appendChild(n); s.appendChild(l); ui.appendChild(x); ui.appendChild(s); ui.appendChild(go); bar.appendChild(ui);
+  svgEl("path", { d: "M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3M12 2" }, svgEl("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, lk)); lk.appendChild(el("span", 0, DE_ ? "Hoch: freihändig" : "En haut : mains libres"));
+  s.appendChild(el("i")); var n = el("b", 0, "0:00"), l = v.l = el("span", 0, ""), wv = el("div", "vo-lv"); for (var k = 0; k < 24; k++) wv.appendChild(el("u")); s.appendChild(n); s.appendChild(wv); s.appendChild(l); ui.appendChild(x); ui.appendChild(s); ui.appendChild(go); ui.appendChild(lk); bar.appendChild(ui); vocLbl(v);
   x.onclick = vocFin;
-  go.onclick = function () { if (v.go) return; v.go = true; go.disabled = true; l.textContent = DE_ ? "Wird gesendet…" : "Envoi…"; if (v.b) vocSend(v, go, l); else vocHalt(); };
+  v.envoi = function () { if (v.go) return; v.go = true; vocLibre(v); go.disabled = true; s.classList.remove("li"); l.textContent = DE_ ? "Wird gesendet…" : "Envoi…"; if (v.b) vocSend(v, go, l); else vocHalt(); }; go.onclick = function () { if (!v.lt || Date.now() - v.lt > 400) v.envoi(); };
   navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (st) {
     if (VR !== v) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
     v.st = st; var r = v.r = new MediaRecorder(st, { mimeType: mt, audioBitsPerSecond: 32000 });
+    try { hornUnlock(); if (hornCtx) { v.an = hornCtx.createAnalyser(); v.an.fftSize = 1024; v.src = hornCtx.createMediaStreamSource(st); v.src.connect(v.an); v.bf = new Uint8Array(1024); } } catch (e) { v.an = null; }
     r.ondataavailable = function (e) { if (e.data && e.data.size) v.c.push(e.data); };
     r.onstop = function () { vocMic(v); if (v.non || VR !== v) return; clearInterval(v.iv); if (!v.d) v.d = Math.max(1, Math.min(VOCMAX, Math.round((Date.now() - v.t0) / 1000)));
-      v.b = new Blob(v.c, { type: mt.split(";")[0] }); s.classList.add("fin"); n.textContent = vocMs(v.d);
+      v.b = new Blob(v.c, { type: mt.split(";")[0] }); v.o = vocOnde(v); s.classList.add("fin"); n.textContent = vocMs(v.d); vocLibre(v);
       if (!v.b.size) { vocFin(); toast(DE_ ? "Nichts aufgenommen. Versuchen Sie es noch einmal." : "Rien n'a été enregistré. Réessayez."); return; }
-      if (v.go) vocSend(v, go, l); else l.textContent = DE_ ? "Bereit zum Senden" : "Prêt à envoyer"; };
-    r.start(1000); v.t0 = Date.now(); go.disabled = false; l.textContent = DE_ ? "höchstens 1 Min." : "1 min maximum";
-    v.iv = setInterval(function () { if (!vocIci(v)) { vocFin(); return; } var d = (Date.now() - v.t0) / 1000; n.textContent = vocMs(d); if (d >= VOCMAX) vocHalt(); }, 250);
+      if (v.go) vocSend(v, go, l); else vocLbl(v); };
+    r.start(1000); v.t0 = Date.now(); go.disabled = false; vocLbl(v); if (v.hold && navigator.vibrate) try { navigator.vibrate(15); } catch (e) {}
+    v.iv = setInterval(function () {
+      if (!vocIci(v)) { vocFin(); return; } var d = (Date.now() - v.t0) / 1000; n.textContent = vocMs(d);
+      if (v.an) { v.an.getByteTimeDomainData(v.bf); var q = 0; for (var i = 0; i < v.bf.length; i++) { var y = (v.bf[i] - 128) / 128; q += y * y; } v.lv.push(Math.sqrt(q / v.bf.length)); var L = v.lv.slice(-24), U = wv.children; for (i = 0; i < 24; i++) U[i].style.height = Math.max(3, Math.min(22, Math.sqrt(L[L.length - 24 + i] || 0) * 45)) + "px"; }
+      if (d >= VOCMAX) vocHalt();
+    }, 100);
   }).catch(function (e) {
     if (VR !== v) return; vocFin(); var k = e && e.name;
     toast(k === "NotAllowedError" || k === "SecurityError" ? (DE_ ? "Mikrofon blockiert. Erlauben Sie es in den Einstellungen des Telefons für Nauticonnect." : "Micro bloqué. Autorisez-le pour Nauticonnect dans les réglages du téléphone.") : (DE_ ? "Mikrofon nicht verfügbar." : "Micro indisponible sur cet appareil."));
   });
+  return v;
+}
+/* gestes façon messagerie : doigt appuyé = on parle, lâché = envoyé, à gauche = annulé, vers le haut = mains libres.
+   Doigt levé avant 0,8 s d'enregistrement (toucher simple, demande du micro) : on passe en mains libres, rien ne part tout seul. */
+function vocGeste(b, g) {
+  var v = null, x0 = 0, y0 = 0, id = null;
+  b.addEventListener("pointerdown", function (e) { if (e.button || VR) return; e.preventDefault(); v = vocRec(g, true); if (!v) return; x0 = e.clientX; y0 = e.clientY; id = e.pointerId; try { b.setPointerCapture(id); } catch (x) {} });
+  b.addEventListener("pointermove", function (e) { if (!v || e.pointerId !== id || VR !== v || !v.hold) return; var dx = Math.min(0, e.clientX - x0), dy = e.clientY - y0; if (dx < -100) { vocFin(); v = null; toast(DE_ ? "Sprachnachricht verworfen" : "Message vocal annulé"); return; } if (dy < -65 && dy < dx) { vocLibre(v); return; } v.ui.style.setProperty("--dx", Math.round(dx) + "px"); });
+  b.addEventListener("pointerup", function (e) { var q = v; if (e.pointerId !== id) return; v = null; if (q) q.lt = Date.now(); if (!q || VR !== q || !q.hold) return; if (q.t0 && Date.now() - q.t0 >= 800) q.envoi(); else vocLibre(q); });
+  b.addEventListener("pointercancel", function () { var q = v; v = null; if (q) vocLibre(q); });
+  b.addEventListener("touchend", function (e) { if (e.cancelable) e.preventDefault(); }); /* le doigt levé ne doit pas toucher le bouton d'envoi apparu à la même place */
+  b.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  b.addEventListener("click", function (e) { if (!e.detail && !VR) vocRec(g, false); }); /* clavier et lecteur d'écran */
 }
 function vocSend(v, go, l) {
   var ty = v.b.type, ext = ty === "audio/mp4" ? "m4a" : ty === "audio/ogg" ? "ogg" : "webm", path = uid + "/" + (v.g ? "salon-" : "pv-") + Date.now() + "." + ext, up = false, re = v.g ? replyTo.salon : replyTo.prive;
   sb.storage.from("vocaux").upload(path, v.b, { contentType: ty }).then(function (r) {
-    if (r.error) throw r.error; up = true; var o = { txt: "Message vocal", audio: path, duree: v.d, reponse: re && re.de !== undefined ? re.id : null };
+    if (r.error) throw r.error; up = true; var o = { txt: "Message vocal", audio: path, duree: v.d, onde: v.o || null, reponse: re && re.de !== undefined ? re.id : null };
     if (v.g) { o.cites = re && re.de !== uid ? [re.de] : []; o.tous = false; } else o.a = v.to;
     return sb.from(v.g ? "salon" : "messages").insert(o);
   }).then(function (r) {
@@ -2382,7 +2415,7 @@ function vocSend(v, go, l) {
 (function () {
   if (!vocMime()) return; /* téléphone trop ancien : la barre reste comme avant */
   document.documentElement.classList.add("voc");
-  [["slMic", true], ["pvMic", false]].forEach(function (x) { var b = $(x[0]); b.hidden = false; b.onclick = function () { vocRec(x[1]); }; });
+  [["slMic", true], ["pvMic", false]].forEach(function (x) { var b = $(x[0]); b.hidden = false; vocGeste(b, x[1]); });
   /* appel, écran éteint ou autre appli : l'enregistrement s'arrête, rien ne continue en cachette ; on peut encore l'envoyer */
   document.addEventListener("visibilitychange", function () { if (document.hidden) { vocHalt(); if (VR && !VR.r) vocFin(); } });
   window.addEventListener("hashchange", function () { if (VR && !vocIci(VR)) vocFin(); if (cur() !== "ponton") vocStop(); });
@@ -7654,7 +7687,7 @@ var AIDE = [
 ["Entre membres", [
  ["Espace loueur : suivre ses bateaux loués", "loueur location suivi locataire position qr code", ["Réservé aux loueurs de bateaux, activé sur demande : écrivez à info@nauticonnect.ch.", "Mon profil › Espace loueur : créez une location (bateau, départ, retour prévu) et montrez le QR code au locataire.", "Le locataire le scanne et accepte le partage de sa position. Il peut l'arrêter à tout moment.", "Vous voyez vos bateaux sur la carte, avec la dernière position, l'heure et la batterie. Vous êtes prévenu en cas de SOS, de retard ou si plus aucune position n'arrive.", "La position vient du téléphone du locataire quand l'appli est ouverte : ce n'est pas une balise antivol. Tout est effacé 48 h après la location."], "loueur"],
  ["Suivi de location (locataire)", "location suivi code qr loueur partage position", ["Scannez le QR code du loueur, ou ouvrez le menu › Suivi de location et tapez le code.", "Acceptez le partage : votre position est envoyée au loueur pendant la location, tant que l'appli est ouverte.", "En cas de problème, touchez SOS : le loueur et les membres proches sont prévenus.", "Vous pouvez arrêter le partage à tout moment."], "suivi"],
- ["Le salon (chat de tous les membres)", "chat salon ponton message photo mention vocal micro voix", ["Ouvrez Chat, onglet « Salon ».", "Écrivez en bas ; ajoutez une photo avec l'appareil photo.", "Pour un message vocal, touchez le micro, parlez (1 minute au maximum), puis envoyez. Il s'efface après 7 jours.", "Tapez @ et un prénom pour citer quelqu'un : il reçoit une notification.", "Les bandeaux en bas du salon montrent qui est sur l'eau, les places à bord et les sorties partagées."], "ponton"],
+ ["Le salon (chat de tous les membres)", "chat salon ponton message photo mention vocal micro voix", ["Ouvrez Chat, onglet « Salon ».", "Écrivez en bas ; ajoutez une photo avec l'appareil photo.", "Pour un message vocal, gardez le doigt sur le micro, parlez (1 minute au maximum), puis lâchez : il part. Glissez à gauche pour annuler, vers le haut pour parler les mains libres. Il s'efface après 7 jours.", "Tapez @ et un prénom pour citer quelqu'un : il reçoit une notification.", "Les bandeaux en bas du salon montrent qui est sur l'eau, les places à bord et les sorties partagées."], "ponton"],
  ["Réagir, répondre, supprimer, signaler", "reaction smiley repondre supprimer signaler appui long", ["Faites un appui long sur un message.", "Touchez un smiley pour réagir (un seul par personne, retouchez pour l'enlever).", "« Répondre » cite le message ; « Sélectionner » permet d'en effacer plusieurs.", "« Signaler » prévient la modération ; « Bloquer ce membre » cache ses messages."], "ponton"],
  ["Messages privés", "prive message ecrire nouveau message", ["Chat › onglet « Privé » › « Nouveau message ».", "Cherchez un prénom, un bateau ou un port, puis touchez le membre.", "Dans une discussion, le bouton ⋮ en haut à droite permet d'ajouter en ami, d'effacer la discussion ou de bloquer."], "ponton"],
  ["Effacer une discussion de ma liste", "effacer supprimer balayer glisser discussion liste", ["Dans Chat, faites glisser une discussion vers la gauche (ou gardez le doigt appuyé dessus).", "Touchez « Effacer » : elle disparaît de votre liste seulement, l'autre personne la garde.", "Si cette personne vous réécrit, la discussion revient."], "ponton"],

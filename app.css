@@ -2081,9 +2081,14 @@ html.simple .simple-more{display:flex;flex-direction:column;gap:2px;width:calc(1
 .vo{display:flex;align-items:center;gap:10px;width:225px;max-width:100%;padding:5px 0 1px}
 .vo-p{flex:none;width:46px;height:46px;border:0;padding:0;border-radius:6px;background:#1F6F78;color:#fff;display:flex;align-items:center;justify-content:center}.vo-p svg{width:24px;height:24px;fill:currentColor;stroke:none}
 .wa-row.out .vo-p{background:#F2C230;color:#0E2A3B}
-.vo-m{flex:1;min-width:0}.vo-t{padding:9px 0;margin:-6px 0 -5px;cursor:pointer;position:relative}.vo-t:before{content:"";display:block;height:6px;border-radius:3px;background:currentColor;opacity:.22}.vo-t i{position:absolute;left:0;top:9px;height:6px;border-radius:3px;background:#1F6F78}.wa-row.out .vo-t i{background:#F2C230}
-.vo-m small{display:block;margin-top:6px;font-size:13px;font-variant-numeric:tabular-nums}
-@media (prefers-color-scheme:dark){.vo-r{background:#1f2c34;color:#e9edef;border-color:#53717f}.wa-row.in .vo-t i{background:#53bdeb}}
+.vo-m{flex:1;min-width:0}.vo-t{display:flex;align-items:center;justify-content:space-between;height:28px;cursor:pointer}.vo-t i{width:2.5px;border-radius:2px;background:currentColor;opacity:.32}.vo-t i.on{opacity:1;background:#1F6F78}.wa-row.out .vo-t i.on{background:#F2C230}
+.vo-f{display:flex;align-items:center;justify-content:space-between;min-height:26px}.vo-f small{font-size:13px;font-variant-numeric:tabular-nums}.vo-v{position:relative;border:1.5px solid currentColor;background:none;color:inherit;border-radius:12px;font:700 13px/1 var(--fb);padding:4px 9px}.vo-v:after{content:"";position:absolute;inset:-10px}.vo-v[hidden]{display:none}
+.wa-mic{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.vo-rec{position:relative}.vo-lk{display:none}.vo-lv{display:none;flex:1;min-width:0;align-items:center;justify-content:flex-end;gap:2px;height:24px;overflow:hidden}.vo-lv u{flex:none;width:3px;height:3px;border-radius:2px;background:currentColor;opacity:.7}.vo-r.li .vo-lv{display:flex}
+.wa-bar.rec.hold>.wa-mic{display:flex;order:2;transform:scale(1.25);background:#c8372d;transition:transform .12s;z-index:2}
+.hold .vo-x,.hold .vo-rec .wa-send{display:none}.hold .vo-r span{transform:translateX(var(--dx,0));margin:0 auto}
+.hold .vo-lk{display:flex;align-items:center;gap:7px;position:absolute;right:-54px;bottom:62px;background:#0E2A3B;color:#fff;border-radius:6px;padding:9px 12px;font:600 14px var(--fb);white-space:nowrap}.vo-lk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
+@media (prefers-color-scheme:dark){.vo-r{background:#1f2c34;color:#e9edef;border-color:#53717f}.wa-row.in .vo-t i.on{background:#53bdeb}}
 @media (prefers-reduced-motion:reduce){.vo-r i{animation:none}}
 
 /* Instruments, haut de Météo (25 déc. 2026) */
