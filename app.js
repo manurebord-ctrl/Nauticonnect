@@ -3821,6 +3821,14 @@ function renderRestos() {
     if (!x.pa && x.id !== reCur) {
       var q = el("button", "rligne"), qt = el("span"), dk = reKm(x); q.type = "button"; q.id = "r-" + x.id; qt.appendChild(el("b", 0, x.n)); qt.appendChild(el("small", 0, x.l + (dk < 999 ? " · " + (dk < 10 ? dk.toFixed(1).replace(".", ",") : Math.round(dk)) + " km" : "") + (x.a === "ponton" ? " · ponton" : x.a === "port" ? " · au port" : ""))); q.appendChild(qt); q.appendChild(el("i", 0, "+")); q.onclick = function () { reCur = x.id; renderRestos(); }; L.appendChild(q); return;
     }
+    /* partenaire fermé : fiche courte dorée, la suite s'ouvre au toucher (26 déc. 2026) */
+    if (x.pa && paActive(x.pa) && x.id !== reCur) {
+      var pq = el("button", "rligne rpart"), ps = el("span"); pq.type = "button"; pq.id = "r-" + x.id; pq.setAttribute("aria-expanded", "false");
+      if (x.pa.photo) { var pi = el("img"); pi.alt = ""; pi.loading = "lazy"; pi.src = photoUrl(x.pa.photo); pq.appendChild(pi); }
+      ps.appendChild(el("b", 0, x.n)); ps.appendChild(el("small", 0, x.l + (x.a === "ponton" ? " · ponton" : x.a === "port" ? " · au port" : " · en voiture")));
+      if (x.pa.offre) ps.appendChild(el("em", 0, x.pa.offre));
+      pq.appendChild(ps); pq.appendChild(el("i", 0, "+")); pq.onclick = function () { reCur = x.id; renderRestos(); }; paSeen(x.pa); L.appendChild(pq); return;
+    }
     var c = el("div", "card rcard" + (x.pa ? " partner" : "") + (x.id === reCur ? " on" : "")); c.id = "r-" + x.id;
     if (x.pa && x.pa.photo) { var hp = el("img", "rc-hero"); hp.alt = x.n; hp.loading = "lazy"; hp.src = photoUrl(x.pa.photo); hp.onclick = function (e) { e.stopPropagation(); window.open(hp.src, "_blank"); }; c.appendChild(hp); }
     if (x.pa) c.appendChild(el("div", "pbadge", paActive(x.pa) ? "Partenaire Nauticonnect" : "Partenariat expiré (visible par l'admin seulement)"));
@@ -3833,7 +3841,7 @@ function renderRestos() {
       of.appendChild(ob); c.appendChild(of);
     } else if (x.pa && x.pa.offre) c.appendChild(el("div", "poffre", x.pa.offre));
     if (x.d) c.appendChild(el("div", 0, x.d));
-    if (!(x.pa && x.pa.photo)) c.appendChild(thumb("resto-" + x.id, x.n, "Escale : " + x.n + " (plats, terrasse, ponton…)"));
+    if (!x.pa) c.appendChild(thumb("resto-" + x.id, x.n, "Escale : " + x.n + " (plats, terrasse, ponton…)"));
     var A2 = el("div", "acts"), go = el("a", "p", "Y aller"); go.href = mapsSearch(x.n + " " + x.l); go.target = "_blank"; go.rel = "noopener"; A2.appendChild(go);
     if (x.pa) { paSeen(x.pa); go.addEventListener("click", function () { paHit(x.pa, "route"); }); }
     if (x.la != null) { var gb = el("button", 0, "Boussole"); gb.onclick = function () { if (x.pa) paHit(x.pa, "route"); bsGuide(x.n, x.la, x.lo); }; A2.appendChild(gb); }

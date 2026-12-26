@@ -3382,6 +3382,7 @@
     /* 26 déc. 2026 : pages courtes */
     [/^Côte vaudoise · (\d+)$/, "Waadtländer Ufer · $1"], [/^Rive française · (\d+)$/, "Französisches Ufer · $1"],
     [/^Les plus proches : (.+)$/, "In der Nähe: $1"],
+    [/^(.+) · en voiture$/, "$1 · mit dem Auto"], [/^([^·]+) · ponton$/, "$1 · Steg"], [/^([^·]+) · au port$/, "$1 · im Hafen"],
     [/^(.+ km) · ponton$/, "$1 · Steg"], [/^(.+ km) · au port$/, "$1 · im Hafen"],
     /* baromètre (9 déc. 2026) */
     [/^\s*(Chute brutale de la pression|Pression en baisse rapide) (?:en ce moment|vers (\d+)h00)\s*$/, function (m, a, h) { return (a.indexOf("Chute") === 0 ? "Starker Druckabfall" : "Luftdruck fällt schnell") + (h ? " gegen " + h + " Uhr" : " im Moment"); }],

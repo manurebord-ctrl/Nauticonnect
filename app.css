@@ -2135,3 +2135,9 @@ a.install{color:inherit;text-decoration:none}.install img.gp{width:128px;height:
 #psBox{margin:0 0 14px;padding:10px 14px}#psBox>img:first-child{width:38px;height:38px}
 select.manq{border-color:#C8341A;box-shadow:0 0 0 3px rgba(200,52,26,.22)}#pnForm #pnGps,#sgForm #sgGps{margin:0 0 8px}
 #pnForm,#sgForm{scroll-margin-top:66px}
+
+/* partenaire en fiche courte (26 déc. 2026) */
+.rligne.rpart{border:2px solid #e0a82b;background:linear-gradient(180deg,rgba(224,168,43,.14),rgba(224,168,43,.05)),var(--card)}
+.rligne.rpart img{width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none}
+.rligne.rpart em{display:inline-block;margin-top:6px;font-style:normal;font-size:13px;font-weight:700;color:#6b4b00;background:#f5d07a;border-radius:8px;padding:3px 8px}
+.rcard.partner.on{border-color:#e0a82b;box-shadow:none}
