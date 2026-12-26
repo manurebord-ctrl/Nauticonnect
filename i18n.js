@@ -13,6 +13,9 @@
 
   /* textes exacts */
   var D = {
+    /* 26 déc. 2026 : annonce de la sortie */
+    "Sortie officielle": "Offizieller Start", "Nauticonnect est sur le Play Store": "Nauticonnect ist im Play Store", "Ouvrir le Ponton": "Zum Ponton",
+    "L'appli est maintenant ouverte à tous, en Suisse et en France. Parlez-en autour de vous, au port et sur l'eau.": "Die App ist jetzt für alle offen, in der Schweiz und in Frankreich. Erzählen Sie davon, im Hafen und auf dem Wasser.",
     /* 26 déc. 2026 : écran d'entrée en panneau */
     "Bienvenue à bord": "Willkommen an Bord", "Regarder d'abord": "Zuerst umschauen",
     "Le chat du lac, l'alerte vaudaire et toutes les webcams, avec un compte gratuit.": "Der Chat vom See, die Vaudaire-Warnung und alle Webcams, mit einem Gratis-Konto.",
