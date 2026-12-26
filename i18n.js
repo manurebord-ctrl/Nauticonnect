@@ -13,6 +13,9 @@
 
   /* textes exacts */
   var D = {
+    /* 26 déc. 2026 : pages courtes */
+    "Mon port et mes favoris": "Mein Hafen und meine Favoriten", "Mes favoris": "Meine Favoriten", "Tous les ports": "Alle Häfen",
+    "Voir une autre escale": "Eine weitere Adresse zeigen", "Voir moins": "Weniger zeigen", "Un resto que vous aimez au bord du lac": "Ein Restaurant am See, das Sie mögen",
     /* 24 déc. 2026 : entraide du lac */
     "Entraide du lac": "Hilfe auf dem See", "Lecture des alertes…": "Alarme werden geladen…",
     /* ajouts 20 déc. 2026 : carte du lac depuis les alertes */
@@ -3362,6 +3365,10 @@
   var W = [["Voilier", "Segelboot"], ["Bateau à moteur", "Motorboot"], ["Jet / semi-rigide", "Jet / Festrumpf"], ["Planche / paddle", "Brett / Paddle"], ["Voile légère (dériveur, catamaran)", "Jollen & Katamarane"], ["Kayak / canoë", "Kajak / Kanu"], ["Kite / wing / planche à voile", "Kite / Wing / Windsurf"], ["Aviron", "Rudern"],
     ["janv.", "Jan."], ["févr.", "Feb."], ["mars", "März"], ["avr.", "Apr."], ["mai", "Mai"], ["juin", "Juni"], ["juil.", "Juli"], ["août", "Aug."], ["sept.", "Sept."], ["oct.", "Okt."], ["nov.", "Nov."], ["déc.", "Dez."]];
   var R = [
+    /* 26 déc. 2026 : pages courtes */
+    [/^Côte vaudoise · (\d+)$/, "Waadtländer Ufer · $1"], [/^Rive française · (\d+)$/, "Französisches Ufer · $1"],
+    [/^Les plus proches : (.+)$/, "In der Nähe: $1"],
+    [/^(.+ km) · ponton$/, "$1 · Steg"], [/^(.+ km) · au port$/, "$1 · im Hafen"],
     /* baromètre (9 déc. 2026) */
     [/^\s*(Chute brutale de la pression|Pression en baisse rapide) (?:en ce moment|vers (\d+)h00)\s*$/, function (m, a, h) { return (a.indexOf("Chute") === 0 ? "Starker Druckabfall" : "Luftdruck fällt schnell") + (h ? " gegen " + h + " Uhr" : " im Moment"); }],
     [/^OK · tous mes amis \((\d+)\)$/, "OK · alle meine Freunde ($1)"], [/^OK · (\d+) amis?$/, function (m, n) { return "OK · " + n + (n === "1" ? " Freund" : " Freunde"); }], [/^OK · personne pour l'instant$/, "OK · noch niemand"],
@@ -3380,7 +3387,7 @@
   F.sort(function (a, b) { return b[0].length - a[0].length; });
 
   function norm(s) { return s.replace(/[  ]/g, " ").replace(/’/g, "'").replace(/\s+/g, " ").trim(); }
-  var DN = {}; Object.keys(D).forEach(function (k) { DN[norm(k)] = D[k]; });
+  var DN = {}; Object.keys(D).forEach(function (k) { DN[norm(k)] = D[k]; }); for (var nv = 2; nv < 80; nv++) DN["Voir les " + nv + " autres escales"] = nv + " weitere Adressen zeigen";
   var SKIP = ".wa-tx,.wa-pv,.wa-nm,.wa-q,.wa-im b,.wa-sg,.sg b,.badge,.pfq b,.av,.wa-av,textarea,script,style,[data-nt]";
 
   function tr(s) {

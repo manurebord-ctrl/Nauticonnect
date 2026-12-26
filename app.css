@@ -2108,3 +2108,10 @@ html.simple .simple-more{display:flex;flex-direction:column;gap:2px;width:calc(1
 .ins-map{display:block;width:100%;text-align:left;font:inherit;color:inherit}.ins-map svg{display:block;width:100%;max-height:210px}.ins-map .la{fill:#cfe7f5;stroke:#6FAED8;stroke-width:2}.ins-map .k{fill:#fff;font:800 21px var(--fb)}.ins-map small{display:block;margin-top:4px;text-align:center}
 .ins-t{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.ins-t .tile{min-height:84px;padding:9px 3px;align-items:center;justify-content:center;gap:5px;text-align:center;border-radius:14px}.ins-t .tile .ti{width:38px;height:38px;margin:0}.ins-t .tile .ti svg{width:22px;height:22px}.ins-t .tile .tt{font:600 12.5px/1.15 var(--fb);letter-spacing:0;hyphens:auto}
 @media (prefers-color-scheme:dark){.ins-r,.ins-c small.ins-r,.ins-j small.ins-r{color:var(--or)}.ins-map .la{fill:#12384f;stroke:#4aa8dc}.ins-map .k{fill:#0e1a22}}
+/* ---- pages plus courtes (déc. 2026) ---- */
+.une-non{display:none!important}
+#camPause .campz-t{display:none}#camPause{padding:10px 40px 10px 14px}#camPause b{font-size:15px}
+.pzone,.rligne{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);color:inherit;border:1.5px solid var(--bd);border-radius:14px;padding:11px 14px;margin-bottom:6px;font:inherit}
+.pzone span,.rligne span{flex:1;min-width:0}.pzone b,.rligne b{display:block;font-size:16px}.pzone small,.rligne small{display:block;font-size:13px;color:var(--mu)}.pzone small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pzone i,.rligne i{font-style:normal;font-size:22px;color:var(--ac);line-height:1}.pzone.on{border-color:var(--ac)}
+#reList>.btn.g{margin:10px 0 14px}
+#v-ports>.ph1,#v-restos>.ph1{margin-bottom:12px}

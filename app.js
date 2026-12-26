@@ -802,7 +802,7 @@ function renderHome() {
   Array.prototype.forEach.call(document.querySelectorAll("a.tile"), function (a) { a.classList.toggle("locked", !!NEEDS_AUTH[a.getAttribute("href").slice(1)] && !real()); }); var ph = document.querySelector(".p-how"); if (ph) ph.hidden = !!me();
   var op = openNow();
   var nm = Object.keys(P).length; $("stMembers").textContent = !sb ? "–" : nm; $("stMembers").classList.toggle("sk-in", !!sb && !nm); $("stMembers").nextElementSibling.textContent = nm === 1 ? "membre" : "membres"; $("stOpen").textContent = sb ? op.length : "–"; if ($("stOpenW")) $("stOpenW").hidden = !!sb && !op.length; if ($("stCnt")) $("stCnt").hidden = !sb || nm < 50; if ($("phcFoot")) $("phcFoot").hidden = !sb || nm < 50; /* déc. 2026 : nombre de membres affiché à partir de 50 */ /* « 0 sur l'eau » masqué : plus accueillant en hiver */
-  renderFav(); renderSbWarn(); renderJoinBar(nm); renderSondage(); if ($("phcInv")) $("phcInv").hidden = !real(); renderNudge(); renderQuiz();
+  renderFav(); renderSbWarn(); renderJoinBar(nm); renderSondage(); if ($("phcInv")) $("phcInv").hidden = !real(); renderNudge(); renderQuiz(); homeUne();
   var HS = $("heroStat"); HS.hidden = !sb || !nm; HS.textContent = ""; HS.appendChild(el("b", 0, String(nm))); HS.appendChild(document.createTextNode(" plaisancier" + (nm > 1 ? "s" : "") + " inscrit" + (nm > 1 ? "s" : "")));
   if (op.length) { HS.appendChild(el("i")); HS.appendChild(el("b", 0, String(op.length))); HS.appendChild(document.createTextNode(" sur l\u2019eau")); }
   var N = $("pNow"); N.textContent = "";
@@ -899,6 +899,12 @@ function ngList() {
   var w = typeof nwShow === "function" ? nwShow() : null;
   if (w) { var it = { id: "nw", nw: true, ann: !!w.jaune && String(w.id).indexOf("tip-") !== 0, k: w.k || "Nouveau", t: w.t, s: (w.s || "") + (w.b ? (w.s ? " · " : "") + w.b : ""), b: w.bt || "Découvrir", go: w.go || "aide", tab: w.tab }; if (String(w.id).indexOf("tip-") === 0) L.push(it); else return [it]; }
   return L;
+}
+/* une seule carte à la fois sur l'accueil : nouveauté, alerte vaudaire (un jour sur deux tant qu'elle n'est pas activée), question du jour ou astuce (déc. 2026) */
+function homeUne() {
+  var L = ["vdHome", "qzHome", "nudge"].map($).filter(function (e) { if (e) e.classList.remove("une-non"); return e && !e.hidden; }); if (L.length < 2) return;
+  var d = Math.floor(Date.now() / 864e5), O = L.filter(function (e) { return e.id !== "vdHome"; }), k = NGCUR && NGCUR.nw && !$("nudge").hidden ? $("nudge") : O.length < L.length && d % 2 === 0 ? $("vdHome") : O[Math.floor(d / 2) % O.length];
+  L.forEach(function (e) { if (e !== k) e.classList.add("une-non"); });
 }
 function renderNudge() {
   var C = $("nudge"); if (!C) return;
@@ -3005,12 +3011,12 @@ function poNear() {
   navigator.geolocation.getCurrentPosition(function (x) { poGpsBusy = false; poGps = [x.coords.latitude, x.coords.longitude]; renderPorts(); },
     function () { poGpsBusy = false; poZone = "Tous"; ls("nc-pzone", "Tous"); renderPorts(); toast("Activez la localisation pour voir les ports les plus proches."); }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
 }
-var PZ = ["Tous", "Près de moi", "Favoris", "Carburant", "Mise à l'eau", "Petit-Lac", "Côte vaudoise", "Haut-Lac", "Rive française"], poZone = ls("nc-pzone") || "Tous", poQ = "", favs = {};
+var PZ = ["Tous", "Près de moi", "Favoris", "Carburant", "Mise à l'eau", "Haut-Lac", "Côte vaudoise", "Rive française", "Petit-Lac"], PZZ = PZ.slice(5), poZo = null, poZone = ls("nc-pzone") || "Tous", poQ = "", favs = {};
 try { JSON.parse(ls("nc-favs") || "[]").forEach(function (f) { favs[f] = 1; }); } catch (e) {}
 var PZL = { "Côte vaudoise": "Côte vaudoise", "Rive française": "Rive française" }, poOpen = null;
 $("poChips").className = "pogrid";
-PZ.forEach(function (z) { var b = el("button", 0, PZL[z] || z); b.dataset.z = z; b.onclick = function () { poZone = z; ls("nc-pzone", z); if (z === "Près de moi") poNear(); else renderPorts(); }; $("poChips").appendChild(b); });
-if (poZone === "Près de moi") poZone = "Tous";
+PZ.slice(1, 5).forEach(function (z) { var b = el("button", 0, PZL[z] || z); b.dataset.z = z; b.onclick = function () { if (poZone === z) z = "Tous"; else z = b.dataset.z; poZone = z; ls("nc-pzone", z); if (z === "Près de moi") poNear(); else renderPorts(); }; $("poChips").appendChild(b); });
+if (poZone === "Près de moi" || PZZ.indexOf(poZone) >= 0) poZone = "Tous";
 $("poQ").oninput = function () { poQ = pnorm(this.value); renderPorts(); };
 var LBL = { libre: "Places libres", peu: "Peu de places", complet: "Complet" };
 /* téléphone de la capitainerie (sources officielles : canton, commune ou office du tourisme, vérifiées déc. 2026) ; [numéro, qui répond, horaires] */
@@ -3133,8 +3139,16 @@ function renderPorts() {
   try { poMapDraw(res); } catch (e) {}
   if (words.length) L.appendChild(el("div", "mu", res.length ? res.length + " port" + (res.length > 1 ? "s" : "") + " trouvé" + (res.length > 1 ? "s" : "") : ""));
   if (near) L.appendChild(el("div", "mu", "Les 8 ports les plus proches de vous"));
+  /* liste courte : mon port et mes favoris en haut, puis les zones à ouvrir (déc. 2026) */
+  if (!flat) {
+    var mp = me() && me().port ? pnorm(me().port.replace(/\s*\(.*$/, "")) : "", mine0 = res.filter(function (p) { return favs[p.id] || (mp && pnorm(p.n) === mp); });
+    if (poOpen && !mine0.some(function (p) { return p.id === poOpen; })) PORTS.forEach(function (p) { if (p.id === poOpen) poZo = p.z; });
+    if (mine0.length) L.appendChild(el("h3", "sub", mp ? "Mon port et mes favoris" : "Mes favoris"));
+    var all0 = res; res = mine0.map(function (p) { return p; });
+    PZZ.forEach(function (z) { var q = all0.filter(function (p) { return p.z === z; }); res.push({ zone: z, n: q.length, noms: q.map(function (p) { return p.n.replace(/ – .*$/, ""); }).filter(function (n, i, A) { return A.indexOf(n) === i; }) }); if (poZo === z) res = res.concat(q.filter(function (p) { return mine0.indexOf(p) < 0; })); });
+  }
   res.forEach(function (p) {
-    if (!flat && p.z !== last) { L.appendChild(el("h3", "sub", p.z)); last = p.z; }
+    if (p.zone) { shown++; if (p.zone === PZZ[0]) L.appendChild(el("h3", "sub", "Tous les ports")); var zb = el("button", "pzone" + (poZo === p.zone ? " on" : "")), zt = el("span"); zb.type = "button"; zb.setAttribute("aria-expanded", poZo === p.zone); zt.appendChild(el("b", 0, p.zone + " · " + p.n)); zt.appendChild(el("small", 0, p.noms.join(", "))); zb.appendChild(zt); zb.appendChild(el("i", 0, poZo === p.zone ? "−" : "+")); zb.onclick = function () { poZo = poZo === p.zone ? null : p.zone; poOpen = null; renderPorts(); }; L.appendChild(zb); return; }
     shown++; var s = portStatus(p.id), open = poOpen === p.id, c = el("div", "port pl" + (open ? " open" : ""));
     var top = el("div", "ptop"), d = el("div", "sdot" + (s ? " " + s.s : "")), nm = el("div", "nm"); nm.appendChild(el("b", 0, p.n));
     var sub = [p.r]; if (poGps && (near || words.length || poZone === "Près de moi") && PGPS[p.id]) sub.push(dist(p).toFixed(1).replace(".", ",") + " km");
@@ -3772,10 +3786,14 @@ function allRestos() {
 }
 /* pastilles des restos : bleu marine avec une fourchette, doré pour les partenaires ; plus de rouge, qui veut dire « Complet » dans Ports (25 déc. 2026) */
 var RE_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v7M5 3v4a3 3 0 0 0 6 0V3M8 10v11M17 21V3c-2 1-3 4-3 7h3"/></svg>';
+/* liste courte (déc. 2026) : les 5 escales les plus proches de mon port, en lignes à toucher ; les partenaires restent toujours visibles en grand */
+var reAll = false;
+function rePort() { var pn = (me() && me().port) || "Le Bouveret", f = function (n) { return Z.filter(function (q) { return q[0] === n; })[0]; }; return f(pn) || f("Le Bouveret"); }
+function reKm(x) { var z = rePort(); return z && x.la != null ? km(z[1], z[2], x.la, x.lo) : 999; }
 function renderRestos() {
   Array.prototype.forEach.call($("reChips").children, function (b) { b.classList.toggle("on", b.dataset.k === reFilt); });
   var S = allRestos().filter(function (x) { return reFilt === "tous" || (reFilt === "offres" ? hasOffer(x) : reFilt === "bateau" ? (x.a === "ponton" || x.a === "port") : reFilt === "user" ? !!x.u : x.r === reFilt); });
-  S.sort(function (a, b) { return (b.pa && paActive(b.pa) ? 1 : 0) - (a.pa && paActive(a.pa) ? 1 : 0) || alpha(a.n, b.n); }); /* partenaires d'abord, puis A → Z */
+  S.sort(function (a, b) { return (b.pa && paActive(b.pa) ? 1 : 0) - (a.pa && paActive(a.pa) ? 1 : 0) || reKm(a) - reKm(b) || alpha(a.n, b.n); }); /* partenaires d'abord, puis du plus proche au plus loin de mon port */
   var g = detailedLake($("reMap"));
   S.forEach(function (x) { if (x.la == null) return; var n = svgEl("g", { class: "pin" + (x.u ? " user" : "") + (x.pa ? " star" : "") + (x.id === reCur ? " on" : ""), transform: "translate(" + X2(x.lo).toFixed(1) + "," + Y2(x.la).toFixed(1) + ")" }, g);
     svgEl("circle", { r: 18, style: "fill:transparent" }, n); svgEl("circle", { class: "pb", r: x.id === reCur ? 10 : 8 }, n);
@@ -3784,7 +3802,13 @@ function renderRestos() {
     rmPin(m, LF, x.la, x.lo, "rm-resto" + (x.u ? " user" : "") + (x.pa ? " star" : "") + (on ? " on" : ""), RE_ICO, on ? 30 : 23, function () { reCur = x.id; renderRestos(); var c = $("r-" + x.id); if (c) c.scrollIntoView({ behavior: "smooth", block: "center" }); }, x.n); }); });
   var L = $("reList"); L.textContent = "";
   if (!S.length) L.appendChild(el("p", "mu vide", reFilt === "offres" ? "Pas encore d'offre membres. Les restos partenaires arrivent bientôt !" : reFilt === "user" ? "Aucune adresse ajoutée pour l'instant. Sois le premier !" : "Aucune adresse."));
+  var near = 0, reste = 0;
+  if (S.length) L.appendChild(el("h3", "sub", "Les plus proches : " + rePort()[0].replace(/ \(F\)$/, "")));
   S.forEach(function (x) {
+    if (!x.pa && x.id !== reCur && !reAll && near >= 5) { reste++; return; } if (!x.pa) near++;
+    if (!x.pa && x.id !== reCur) {
+      var q = el("button", "rligne"), qt = el("span"), dk = reKm(x); q.type = "button"; q.id = "r-" + x.id; qt.appendChild(el("b", 0, x.n)); qt.appendChild(el("small", 0, x.l + (dk < 999 ? " · " + (dk < 10 ? dk.toFixed(1).replace(".", ",") : Math.round(dk)) + " km" : "") + (x.a === "ponton" ? " · ponton" : x.a === "port" ? " · au port" : ""))); q.appendChild(qt); q.appendChild(el("i", 0, "+")); q.onclick = function () { reCur = x.id; renderRestos(); }; L.appendChild(q); return;
+    }
     var c = el("div", "card rcard" + (x.pa ? " partner" : "") + (x.id === reCur ? " on" : "")); c.id = "r-" + x.id;
     if (x.pa && x.pa.photo) { var hp = el("img", "rc-hero"); hp.alt = x.n; hp.loading = "lazy"; hp.src = photoUrl(x.pa.photo); hp.onclick = function (e) { e.stopPropagation(); window.open(hp.src, "_blank"); }; c.appendChild(hp); }
     if (x.pa) c.appendChild(el("div", "pbadge", paActive(x.pa) ? "Partenaire Nauticonnect" : "Partenariat expiré (visible par l'admin seulement)"));
@@ -3808,8 +3832,9 @@ function renderRestos() {
     if ((x.u && (x.u === uid || isAdmin)) || (x.pa && isAdmin)) { var mv = el("button", 0, "Déplacer sur la carte"); mv.onclick = function () { reMove(x); }; A2.appendChild(mv); }
     if (x.u && (x.u === uid || isAdmin)) { var rm = el("button", 0, "Retirer"); rm.onclick = function () { sb.from("restos").delete().eq("id", x.dbid).then(function () { load("restos"); }); }; A2.appendChild(rm); }
     if (x.pa && isAdmin) c.appendChild(el("div", "mu", "Partenaire jusqu'au " + x.pa.jusqu.split("-").reverse().join(".")));
-    c.appendChild(A2); c.onclick = function (e) { if (e.target.closest("a,button,.ph-thumb")) return; reCur = x.id; renderRestos(); }; L.appendChild(c);
+    c.appendChild(A2); c.onclick = function (e) { if (e.target.closest("a,button,.ph-thumb")) return; reCur = reCur === x.id ? null : x.id; renderRestos(); }; L.appendChild(c);
   });
+  if (reste || reAll) { var pl = el("button", "btn g", reAll ? "Voir moins" : reste > 1 ? "Voir les " + reste + " autres escales" : "Voir une autre escale"); pl.type = "button"; pl.onclick = function () { reAll = !reAll; renderRestos(); }; L.appendChild(pl); }
   $("paAdmin").hidden = !isAdmin;
 }
 /* déplacer le point d'un resto (membre qui l'a ajouté, ou admin) */
@@ -4941,7 +4966,7 @@ function camPauseHome(on) {
   if (!P && A) {
     var de = DE_; P = el("a", "card campz"); P.id = "camPause"; P.href = "#meteo";
     P.appendChild(el("b", 0, de ? "Webcam Le Bouveret pausiert" : "Webcam du Bouveret en pause"));
-    P.appendChild(el("span", 0, camPauseTxt(de)));
+    P.appendChild(el("span", "campz-t", camPauseTxt(de)));
     P.appendChild(el("span", "campz-go", de ? "Teilen Sie inzwischen ein Foto vom See ›" : "En attendant, partagez une photo du lac ›"));
     var x = el("button", "campz-x", "✕"); x.type = "button"; x.setAttribute("aria-label", de ? "Schliessen" : "Fermer");
     x.onclick = function (e) { e.preventDefault(); e.stopPropagation(); try { localStorage.setItem("nc-campz-vu", "1"); } catch (er) {} P.hidden = true; };
