@@ -1372,7 +1372,7 @@ $("nwSave").onclick = function () {
 $("nwOff").onclick = function () { if (!isAdmin || !confirm("Retirer la carte « Nouveau » pour tout le monde ?")) return; nwPut("", "Carte retirée"); };
 /* installation */
 var deferredInstall = null;
-window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferredInstall = e; $("installBox").hidden = false; });
+window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferredInstall = e; $("installBox").hidden = /Android/i.test(navigator.userAgent); }); /* Android : encart Google Play à la place (psBox) */
 $("installBtn").onclick = function () { if (!deferredInstall) return; deferredInstall.prompt(); deferredInstall.userChoice.then(function () { deferredInstall = null; $("installBox").hidden = true; }); };
 window.addEventListener("appinstalled", function () { $("installBox").hidden = true; toast("Nauticonnect est installé !"); });
 /* mise à jour automatique : dès qu'une nouvelle version est en ligne, l'appli se recharge toute seule (plus besoin de la fermer) */
@@ -4583,6 +4583,9 @@ function pushSave(s, prefs) {
 /* appli Play Store (TWA) : Android ouvre la page avec un referrer android-app://, on s'en souvient */
 try { if (/^android-app:\/\//.test(document.referrer)) ls("nc-twa", "1"); } catch (e) {}
 function isTwa() { return ls("nc-twa") === "1"; }
+/* Android dans le navigateur : proposer l'appli Google Play, jamais à ceux qui l'ont déjà (26 déc. 2026) */
+$("psBox").hidden = !/Android/i.test(navigator.userAgent) || sbTwa();
+$("psBox").onclick = function () { vue("google-play"); };
 function isSamsung() { return /SamsungBrowser/.test(navigator.userAgent); }
 function notifHelp() {
   /* déc. 2026 : marche à suivre étape par étape selon le cas (appli Play Store, Chrome, Samsung Internet) */
