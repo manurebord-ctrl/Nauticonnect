@@ -1527,11 +1527,11 @@ function veMap() {
   function mk(t, a, st, p) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (st) e.setAttribute("style", st); (p || s).appendChild(e); return e; }
   mk("path", { "class": "lakefill", d: "M" + SHORE.map(function (p) { return X(p[1]).toFixed(1) + "," + Y(p[0]).toFixed(1); }).join(" L") + "Z" });
   if (!$("pnForm").hidden) {
-    var sel = +$("pnZone").value;
-    Z.forEach(function (z, i) { var on = i === sel && !gp; mk("circle", { cx: X(z[2]), cy: Y(z[1]), r: on ? 10 : 6 }, "fill:" + (on ? "var(--tx)" : "var(--mu)") + ";stroke:var(--card);stroke-width:2"); mk("circle", { cx: X(z[2]), cy: Y(z[1]), r: 17 }, "fill:transparent;cursor:pointer").onclick = function () { gp = null; $("pnGps").textContent = "Utiliser ma position GPS"; $("pnZone").value = i; ls("nc-zone", i); renderPanne(); }; });
-    var z = Z[sel] || Z[0], zx = X(z[2]);
-    if (!gp) mk("text", { x: zx, y: Y(z[1]) - 18, "text-anchor": zx > 520 ? "end" : zx < 120 ? "start" : "middle", "font-size": 24 }, "fill:var(--tx);font-weight:700").textContent = z[0];
-    var r = $("pnRoute"); r.href = "https://www.google.com/maps/dir/?api=1&destination=" + z[1] + "," + z[2]; r.textContent = "Itinéraire jusqu’à " + z[0];
+    var sel = $("pnZone").value === "" ? -1 : +$("pnZone").value;
+    Z.forEach(function (z, i) { var on = i === sel && !gp; mk("circle", { cx: X(z[2]), cy: Y(z[1]), r: on ? 10 : 6 }, "fill:" + (on ? "var(--tx)" : "var(--mu)") + ";stroke:var(--card);stroke-width:2"); mk("circle", { cx: X(z[2]), cy: Y(z[1]), r: 17 }, "fill:transparent;cursor:pointer").onclick = function () { gp = null; $("pnGps").textContent = "Utiliser ma position GPS"; $("pnZone").value = i; pnChoix(i); }; });
+    var z = Z[sel] || Z[PNDEF], zx = X(z[2]);
+    if (!gp && sel >= 0) mk("text", { x: zx, y: Y(z[1]) - 18, "text-anchor": zx > 520 ? "end" : zx < 120 ? "start" : "middle", "font-size": 24 }, "fill:var(--tx);font-weight:700").textContent = z[0];
+    var r = $("pnRoute"); r.href = "https://www.google.com/maps/dir/?api=1&destination=" + z[1] + "," + z[2]; r.textContent = "Itinéraire jusqu’à " + z[0]; r.hidden = sel < 0;
   }
   if (gp) mk("circle", { cx: X(gp.lon), cy: Y(gp.lat), r: 10 }, "fill:#2d7ff9;stroke:#fff;stroke-width:3");
   activeAlerts().forEach(function (a) {
@@ -1545,36 +1545,42 @@ function veMap() {
 /* ================= PANNE ================= */
 var gp = null, pbv = "", PB = ["Panne moteur", "Batterie / électricité", "Panne de carburant", "Échouement", "Hélice / safran", "Vent ou courant trop fort", "Matériel cassé (pagaie, aileron, mât…)", "Autre"];
 Z.map(function (z, i) { return [z, i]; }).sort(function (a, b) { return alpha(a[0][0], b[0][0]); }).forEach(function (x) { var o = el("option", 0, "Zone : " + x[0][0]); o.value = x[1]; $("pnZone").appendChild(o); });
-(function () { var p = ls("nc-zone"); if (p === "") Z.forEach(function (z, i) { if (z[0] === "Le Bouveret") p = i; }); $("pnZone").value = p; })(); /* sans GPS ni choix : Le Bouveret, plus la première de la liste (Anières) */
+/* lieu de l'alerte : jamais deviné. À l'ouverture du formulaire rien n'est choisi ; l'envoi attend le GPS ou un port (26 déc. 2026).
+   PNDEF ne sert qu'à l'affichage (distances, sauvetages proches) : dernière zone choisie, sinon Le Bouveret */
+var PNDEF = (function () { var p = ls("nc-zone"); if (p === "" || !Z[+p]) Z.forEach(function (z, i) { if (z[0] === "Le Bouveret") p = i; }); return +p; })();
+(function () { var o = el("option", 0, "Ou choisir le port le plus proche"); o.value = ""; $("pnZone").insertBefore(o, $("pnZone").firstChild); $("pnZone").value = ""; })();
+function lieuManque(sel, gpsBtn, t) { if (/Recherche/.test($(gpsBtn).textContent)) t = "Position GPS en cours de recherche, un instant."; else { $(sel).classList.add("manq"); $(gpsBtn).scrollIntoView({ behavior: "smooth", block: "center" }); } pnMsg(t); toast(t); }
 PB.forEach(function (t) { var b = el("button", 0, t); b.onclick = function () { pbv = t; Array.prototype.forEach.call($("pnPbs").children, function (x) { x.className = ""; }); b.className = "on"; }; $("pnPbs").appendChild(b); });
-function pnPos() { if (gp) return gp; var z = Z[+$("pnZone").value] || Z[0]; return { nom: z[0], lat: z[1], lon: z[2] }; }
+function pnPos() { if (gp) return gp; var v = $("pnZone").value, z = Z[v === "" ? PNDEF : +v] || Z[PNDEF]; return { nom: z[0], lat: z[1], lon: z[2] }; }
 function pnMsg(t) { $("pnMsg").textContent = t || ""; }
-$("pnZone").onchange = function () { gp = null; ls("nc-zone", this.value); renderPanne(); };
+$("pnZone").onchange = function () { gp = null; $("pnGps").textContent = "Utiliser ma position GPS"; pnChoix(this.value); };
+function pnChoix(i) { $("pnZone").classList.remove("manq"); pnMsg(); if (i !== "") { PNDEF = +i; ls("nc-zone", i); } renderPanne(); }
 $("pnGps").onclick = function () {
   pnMsg(); if (!navigator.geolocation) { pnMsg("GPS indisponible : choisissez une zone."); return; }
   $("pnGps").textContent = "Recherche de la position…";
-  navigator.geolocation.getCurrentPosition(function (p) { gp = { nom: "Position GPS", lat: p.coords.latitude, lon: p.coords.longitude }; $("pnGps").textContent = "Position GPS utilisée"; renderPanne(); },
+  navigator.geolocation.getCurrentPosition(function (p) { gp = { nom: "Position GPS", lat: p.coords.latitude, lon: p.coords.longitude }; $("pnGps").textContent = "Position GPS utilisée"; $("pnZone").value = ""; $("pnZone").classList.remove("manq"); renderPanne(); },
     function () { $("pnGps").textContent = "Utiliser ma position GPS"; pnMsg("Position GPS refusée ou indisponible : choisissez une zone ou touchez la carte."); }, { timeout: 10000, enableHighAccuracy: true });
 };
-$("pnSos").onclick = function () { pnMsg(); $("sgForm").hidden = true; var f = $("pnForm"); f.hidden = !f.hidden; if (!f.hidden) f.scrollIntoView({ behavior: "smooth" }); };
+$("pnSos").onclick = function () { pnMsg(); $("sgForm").hidden = true; var f = $("pnForm"); f.hidden = !f.hidden; if (!f.hidden) { gp = null; $("pnZone").value = ""; $("pnZone").classList.remove("manq"); $("pnGps").textContent = "Utiliser ma position GPS"; f.scrollIntoView({ behavior: "smooth" }); } };
 /* signaler un bateau vu en difficulté (pas le sien) */
 var SGP = [["Il coule / plein d'eau", true], ["À la dérive", true], ["Mal amarré / amarre cassée", false], ["Abîmé (bâche, choc…)", false], ["Autre", false]], sgv = null, sgGp = null;
 SGP.forEach(function (o) { var b = el("button", 0, o[0]); b.type = "button"; b.onclick = function () { sgv = o; Array.prototype.forEach.call($("sgPbs").children, function (x) { x.className = ""; }); b.className = "on"; }; $("sgPbs").appendChild(b); });
-$("sgZone").innerHTML = $("pnZone").innerHTML; $("sgZone").value = $("pnZone").value;
+$("sgZone").innerHTML = $("pnZone").innerHTML; $("sgZone").value = "";
 function nearZ(la, lo) { var best = Z[0], d = 1e9; Z.forEach(function (z) { var k = km(la, lo, z[1], z[2]); if (k < d) { d = k; best = z; } }); return best; }
-function sgPos() { if (sgGp) return sgGp; var z = Z[+$("sgZone").value] || Z[0]; return { nom: z[0], lat: z[1], lon: z[2] }; }
-$("sgZone").onchange = function () { sgGp = null; $("sgGps").textContent = "Utiliser ma position GPS"; };
+function sgPos() { if (sgGp) return sgGp; var v = $("sgZone").value, z = Z[v === "" ? PNDEF : +v] || Z[PNDEF]; return { nom: z[0], lat: z[1], lon: z[2] }; }
+$("sgZone").onchange = function () { sgGp = null; this.classList.remove("manq"); pnMsg(); $("sgGps").textContent = "Utiliser ma position GPS"; };
 $("sgGps").onclick = function () {
   pnMsg(); if (!navigator.geolocation) { pnMsg("GPS indisponible : choisissez le port."); return; }
   $("sgGps").textContent = "Recherche de la position…";
-  navigator.geolocation.getCurrentPosition(function (p) { var z = nearZ(p.coords.latitude, p.coords.longitude); sgGp = { nom: z[0], lat: p.coords.latitude, lon: p.coords.longitude }; $("sgGps").textContent = "Position GPS utilisée (près de " + z[0] + ")"; },
+  navigator.geolocation.getCurrentPosition(function (p) { var z = nearZ(p.coords.latitude, p.coords.longitude); sgGp = { nom: z[0], lat: p.coords.latitude, lon: p.coords.longitude }; $("sgGps").textContent = "Position GPS utilisée (près de " + z[0] + ")"; $("sgZone").value = ""; $("sgZone").classList.remove("manq"); },
     function () { $("sgGps").textContent = "Utiliser ma position GPS"; pnMsg("Position GPS refusée ou indisponible : choisissez le port."); }, { timeout: 10000, enableHighAccuracy: true });
 };
 $("sgPh").onchange = function () { var f = this.files && this.files[0]; $("sgPhL").firstChild.textContent = f ? "Photo ajoutée ✓ " : "Ajouter une photo"; };
-$("sgBtn").onclick = function () { pnMsg(); $("pnForm").hidden = true; var f = $("sgForm"); f.hidden = !f.hidden; if (!f.hidden) f.scrollIntoView({ behavior: "smooth" }); };
+$("sgBtn").onclick = function () { pnMsg(); $("pnForm").hidden = true; var f = $("sgForm"); f.hidden = !f.hidden; if (!f.hidden) { sgGp = null; $("sgZone").value = ""; $("sgZone").classList.remove("manq"); $("sgGps").textContent = "Utiliser ma position GPS"; f.scrollIntoView({ behavior: "smooth" }); } };
 $("sgGo").onclick = function () {
   pnMsg();
   if (!sgv) { pnMsg("Étape 1 : choisissez ce que vous voyez."); return; }
+  if (!sgGp && $("sgZone").value === "") { lieuManque("sgZone", "sgGps", "Étape 2 : indiquez où est le bateau, avec le GPS ou un port."); return; }
   if (!guestOk(function () { $("sgGo").onclick(); }, $("pnMsg"))) return;
   var p = me(), pos = sgPos(), file = $("sgPh").files && $("sgPh").files[0], go = $("sgGo"); go.disabled = true; go.textContent = "Envoi…";
   var up = Promise.resolve("");
@@ -1600,6 +1606,7 @@ function capMail(a) {
 }
 $("pnGo").onclick = function () {
   pnMsg();
+  if (!gp && $("pnZone").value === "") { lieuManque("pnZone", "pnGps", "Étape 1 : indiquez où vous êtes, avec le GPS ou un port."); return; }
   if (!pbv) { pnMsg("Étape 2 : choisissez le problème."); return; }
   var tel = $("pnTel").value.trim(); if (tel && !/^[+0-9 ().\/-]{7,20}$/.test(tel)) { pnMsg("Numéro de téléphone invalide."); return; }
   if (!guestOk(function () { $("pnGo").onclick(); }, $("pnMsg"))) return;

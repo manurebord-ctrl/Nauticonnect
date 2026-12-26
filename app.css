@@ -2133,3 +2133,5 @@ html.simple .simple-more{display:flex;flex-direction:column;gap:2px;width:calc(1
 @media (prefers-reduced-motion:reduce){.nce-in{animation:none}}
 a.install{color:inherit;text-decoration:none}.install img.gp{width:128px;height:auto;border-radius:0;flex:none}@media (max-width:359px){#psBox>img:first-child{display:none}}
 #psBox{margin:0 0 14px;padding:10px 14px}#psBox>img:first-child{width:38px;height:38px}
+select.manq{border-color:#C8341A;box-shadow:0 0 0 3px rgba(200,52,26,.22)}#pnForm #pnGps,#sgForm #sgGps{margin:0 0 8px}
+#pnForm,#sgForm{scroll-margin-top:66px}

@@ -13,6 +13,11 @@
 
   /* textes exacts */
   var D = {
+    /* 26 déc. 2026 : lieu obligatoire dans une alerte */
+    "Ou choisir le port le plus proche": "Oder den nächsten Hafen wählen", "2. Où est le bateau ?": "2. Wo ist das Boot?", "Port le plus proche": "Nächster Hafen",
+    "Position GPS en cours de recherche, un instant.": "GPS-Position wird gesucht, einen Moment.",
+    "Étape 1 : indiquez où vous êtes, avec le GPS ou un port.": "Schritt 1: Geben Sie an, wo Sie sind, per GPS oder Hafen.",
+    "Étape 2 : indiquez où est le bateau, avec le GPS ou un port.": "Schritt 2: Geben Sie an, wo das Boot ist, per GPS oder Hafen.",
     /* 26 déc. 2026 : annonce de la sortie */
     "L'appli est sur Google Play": "Die App ist bei Google Play", "Gratuite, avec les notifications.": "Gratis, mit Mitteilungen.",
     "Sortie officielle": "Offizieller Start", "Nauticonnect est sur le Play Store": "Nauticonnect ist im Play Store", "Ouvrir le Ponton": "Zum Ponton",
