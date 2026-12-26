@@ -73,7 +73,8 @@ function zoomable(a, id) { var u = photoOf(id); if (u) { a.style.cursor = "zoom-
 function badge(id, fb) { var b = el("span", "badge"); b.appendChild(zoomable(putPhoto(el("span", "av", initial(id)), id), id)); b.appendChild(document.createTextNode(nameOf(id, fb))); return b; }
 
 var Q = {
-  profils: function () { return sb.from("profils").select("id,pseudo,bateau,type,autres,port,immat,photo,photo_ok,cree,raccourcis").limit(5000); },
+  /* visiteurs sans compte : pseudo et photo seulement ; immatriculation, port et bateau réservés aux membres (26 déc. 2026) */
+  profils: function () { return !uid || guest ? sb.rpc("profils_publics") : sb.from("profils").select("id,pseudo,bateau,type,autres,port,immat,photo,photo_ok,cree,raccourcis").limit(5000); },
   alertes: function () { return sb.from("alertes").select("*").gte("maj", iso(12 * 36e5)).then(function (r) {
     /* le téléphone d'un SOS est rangé à part (sos_tel), lisible seulement par les membres inscrits */
     var ids = (r && !r.error && r.data || []).filter(function (a) { return a.etat === "ouverte"; }).map(function (a) { return a.id; });
