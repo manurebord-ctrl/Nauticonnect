@@ -2112,6 +2112,8 @@
     "Aucune adresse ajoutée pour l'instant. Soyez le premier !": "Noch keine Adresse hinzugefügt. Seien Sie der Erste!",
     "Aucune adresse.": "Keine Adresse.",
     "Partenaire Nauticonnect": "Nauticonnect-Partner",
+    "Nos partenaires": "Unsere Partner",
+    "Notre partenaire": "Unser Partner",
     "Partenariat expiré (visible par l'admin seulement)": "Partnerschaft abgelaufen (nur für Admin sichtbar)",
     "Suisse": "Schweiz",
     "France": "Frankreich",

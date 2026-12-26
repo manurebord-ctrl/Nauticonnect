@@ -863,9 +863,9 @@ try { NGI = (+sessionStorage.getItem("nc-ngi") || 0); if (!sessionStorage.getIte
 function ngPort() { var pn = (me() && me().port) || "Le Bouveret"; return Z.filter(function (q) { return q[0] === pn; })[0] || Z.filter(function (q) { return q[0] === "Le Bouveret"; })[0]; }
 function ngList() {
   var L = [], d = new Date(), h = d.getHours(), wd = d.getDay(), td = today();
-  /* une petite faim : resto partenaire en priorité, sinon le resto avec accès bateau le plus proche du port */
+  /* une petite faim : resto partenaire à moins de 20 km de mon port en priorité (26 déc. 2026), sinon le resto avec accès bateau le plus proche du port */
   if ((h >= 11 && h < 14) || (h >= 18 && h < 21)) {
-    var pa = PA.filter(paActive), r = null, z = ngPort();
+    var z = ngPort(), r = null, pa = PA.filter(function (x) { return paActive(x) && z && x.la != null && x.lo != null && km(z[1], z[2], x.la, x.lo) <= 20; });
     if (pa.length) { var x = pa[(NGI || 0) % pa.length]; r = { n: x.nom, l: x.lieu, o: x.offre }; }
     else if (z) { var best = null, bd = 1e9; escList().forEach(function (x) { if (!x.a || x.saison) return; var dd = Math.pow(x.la - z[1], 2) + Math.pow((x.lo - z[2]) * .69, 2); if (dd < bd) { bd = dd; best = x; } }); if (best) r = { n: best.n, l: best.l, o: best.d }; }
     if (r) L.push({ id: "faim", k: "Une petite faim ?", t: r.n, s: r.l + (r.o ? " · " + r.o : ""), b: "Voir les escales", go: "restos" });
@@ -3812,8 +3812,11 @@ function renderRestos() {
   var L = $("reList"); L.textContent = "";
   if (!S.length) L.appendChild(el("p", "mu vide", reFilt === "offres" ? "Pas encore d'offre membres. Les restos partenaires arrivent bientôt !" : reFilt === "user" ? "Aucune adresse ajoutée pour l'instant. Sois le premier !" : "Aucune adresse."));
   var near = 0, reste = 0;
-  if (S.length) L.appendChild(el("h3", "sub", "Les plus proches : " + rePort()[0].replace(/ \(F\)$/, "")));
-  S.forEach(function (x) {
+  /* partenaires sous leur propre titre, à part des plus proches (26 déc. 2026) */
+  var on = S.filter(function (x) { return x.pa && paActive(x.pa); }).length;
+  S.forEach(function (x, i) {
+    if (on && i === 0) L.appendChild(el("h3", "sub", on > 1 ? "Nos partenaires" : "Notre partenaire"));
+    if (i === on) L.appendChild(el("h3", "sub", "Les plus proches : " + rePort()[0].replace(/ \(F\)$/, "")));
     if (!x.pa && x.id !== reCur && !reAll && near >= 5) { reste++; return; } if (!x.pa) near++;
     if (!x.pa && x.id !== reCur) {
       var q = el("button", "rligne"), qt = el("span"), dk = reKm(x); q.type = "button"; q.id = "r-" + x.id; qt.appendChild(el("b", 0, x.n)); qt.appendChild(el("small", 0, x.l + (dk < 999 ? " · " + (dk < 10 ? dk.toFixed(1).replace(".", ",") : Math.round(dk)) + " km" : "") + (x.a === "ponton" ? " · ponton" : x.a === "port" ? " · au port" : ""))); q.appendChild(qt); q.appendChild(el("i", 0, "+")); q.onclick = function () { reCur = x.id; renderRestos(); }; L.appendChild(q); return;
