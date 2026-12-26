@@ -345,7 +345,9 @@ $("amSentH").onclick = foldKey("se"); $("amSentH").onkeydown = foldKey("se"); $(
 /* écran d'entrée (photo + se connecter / créer un compte / découvrir) */
 setTimeout(function () { try { nceLive(); if ($("ncEntry") && !$("ncEntry").hidden) vue("entree"); } catch (e) {} }, 400);
 function nceClose() { var n = $("ncEntry"); if (n && !n.hidden) { n.classList.add("out"); setTimeout(function () { n.hidden = true; n.classList.remove("out"); }, 300); } if ($("ncIntro").hidden) document.documentElement.classList.remove("splashing"); }
-$("nceSkip").onclick = function () { vue("entree:sans-compte"); nceClose(); };
+var NCESK = false; /* « Regarder d'abord » : l'accueil ne redemande pas tout de suite un compte (26 déc. 2026) */
+$("nceSkip").onclick = function () { vue("entree:sans-compte"); NCESK = true; if ($("joinBar")) $("joinBar").hidden = true; nceClose(); };
+$("ncEntry").onclick = function (e) { if (e.target === this) $("nceSkip").onclick(); }; /* toucher l'appli derrière = regarder d'abord */
 /* retour dans l'appli (sans la fermer) : pas d'écran d'intro, on reprend directement là où on était.
    Exception (déc. 2026) : 1re ouverture du jour d'un membre connecté, après plus d'une heure d'absence
    (ex. appli laissée en arrière-plan la nuit) → le phare revient 2,5 s avec « Bonjour <prénom> ».
@@ -697,7 +699,7 @@ function openNow() { var l = Date.now() - 2 * 36e5; return O.filter(function (x)
 function renderJoinBar(nm) {
   var J = $("joinBar"); if (!J) return;
   var later = +ls("nc-join-later") || 0;
-  J.hidden = !sb || real() || Date.now() - later < 3 * 864e5;
+  J.hidden = !sb || real() || NCESK || Date.now() - later < 3 * 864e5;
   if (J.hidden) return;
   $("joinTxt").textContent = nm >= 10 ? "Rejoignez les " + nm + " plaisanciers du Léman" : "Rejoignez les plaisanciers du Léman";
 }

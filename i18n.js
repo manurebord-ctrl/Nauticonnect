@@ -13,6 +13,9 @@
 
   /* textes exacts */
   var D = {
+    /* 26 déc. 2026 : écran d'entrée en panneau */
+    "Bienvenue à bord": "Willkommen an Bord", "Regarder d'abord": "Zuerst umschauen",
+    "Le chat du lac, l'alerte vaudaire et toutes les webcams, avec un compte gratuit.": "Der Chat vom See, die Vaudaire-Warnung und alle Webcams, mit einem Gratis-Konto.",
     /* 26 déc. 2026 : pages courtes */
     "Mon port et mes favoris": "Mein Hafen und meine Favoriten", "Mes favoris": "Meine Favoriten", "Tous les ports": "Alle Häfen",
     "Voir une autre escale": "Eine weitere Adresse zeigen", "Voir moins": "Weniger zeigen", "Un resto que vous aimez au bord du lac": "Ein Restaurant am See, das Sie mögen",

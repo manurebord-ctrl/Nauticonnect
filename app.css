@@ -2115,3 +2115,19 @@ html.simple .simple-more{display:flex;flex-direction:column;gap:2px;width:calc(1
 .pzone span,.rligne span{flex:1;min-width:0}.pzone b,.rligne b{display:block;font-size:16px}.pzone small,.rligne small{display:block;font-size:13px;color:var(--mu)}.pzone small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pzone i,.rligne i{font-style:normal;font-size:22px;color:var(--ac);line-height:1}.pzone.on{border-color:var(--ac)}
 #reList>.btn.g{margin:10px 0 14px}
 #v-ports>.ph1,#v-restos>.ph1{margin-bottom:12px}
+/* ---- écran d'entrée en panneau : l'appli se voit derrière (26 déc. 2026) ---- */
+.nce{background:linear-gradient(180deg,rgba(14,42,59,.12) 0%,rgba(14,42,59,.3) 45%,rgba(14,42,59,.72) 100%)}
+.nce-ph,.nce #nceWhy{display:none!important}
+.nce-in{position:absolute;left:0;right:0;bottom:0;height:auto;max-height:92%;display:grid;grid-template-columns:72px 1fr;column-gap:14px;align-items:center;text-align:left;background:#0E2A3B;border-radius:26px 26px 0 0;box-shadow:0 -10px 34px rgba(0,0,0,.35);padding:22px 20px calc(12px + env(safe-area-inset-bottom,0px));animation:nceUp .35s ease both}
+@keyframes nceUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.nce-logo.nce-marin{width:72px;height:72px;box-shadow:none}
+.nce h1{font-size:23px;margin:0 46px 4px 0;text-shadow:none}.nce p{font-size:15px;line-height:1.35;text-shadow:none}
+.nce-lang{top:14px;right:14px;min-height:36px;padding:6px 12px}
+.nce-live,.nce-b{grid-column:1/-1}.nce-live{max-width:none;margin-top:14px}
+.nce-b{max-width:none;margin-top:0;padding-top:16px;gap:9px}
+.nce-g,.nce-2,.nce-voir{padding:14px;border-radius:30px}
+.nce-2{background:#F2C230;color:#0E2A3B;border-color:#F2C230}
+.nce-voir{background:none;border:1.5px solid rgba(255,255,255,.75);color:#fff;font:700 17px var(--fb);cursor:pointer;min-height:48px}
+.nce-in2{text-align:center}
+@media (min-width:700px){.nce-in{left:50%;right:auto;width:460px;margin-left:-230px;bottom:24px;border-radius:26px}}
+@media (prefers-reduced-motion:reduce){.nce-in{animation:none}}
