@@ -1545,7 +1545,7 @@ function veMap() {
 /* ================= PANNE ================= */
 var gp = null, pbv = "", PB = ["Panne moteur", "Batterie / électricité", "Panne de carburant", "Échouement", "Hélice / safran", "Vent ou courant trop fort", "Matériel cassé (pagaie, aileron, mât…)", "Autre"];
 Z.map(function (z, i) { return [z, i]; }).sort(function (a, b) { return alpha(a[0][0], b[0][0]); }).forEach(function (x) { var o = el("option", 0, "Zone : " + x[0][0]); o.value = x[1]; $("pnZone").appendChild(o); });
-(function () { var p = ls("nc-zone"); if (p !== "") $("pnZone").value = p; })();
+(function () { var p = ls("nc-zone"); if (p === "") Z.forEach(function (z, i) { if (z[0] === "Le Bouveret") p = i; }); $("pnZone").value = p; })(); /* sans GPS ni choix : Le Bouveret, plus la première de la liste (Anières) */
 PB.forEach(function (t) { var b = el("button", 0, t); b.onclick = function () { pbv = t; Array.prototype.forEach.call($("pnPbs").children, function (x) { x.className = ""; }); b.className = "on"; }; $("pnPbs").appendChild(b); });
 function pnPos() { if (gp) return gp; var z = Z[+$("pnZone").value] || Z[0]; return { nom: z[0], lat: z[1], lon: z[2] }; }
 function pnMsg(t) { $("pnMsg").textContent = t || ""; }
