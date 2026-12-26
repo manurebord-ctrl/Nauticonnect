@@ -10,7 +10,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 let SEC: { priv: string; pub: string; hook: string } | null = null;
 async function secrets() {
-  if (!SEC) { const { data, error } = await sb.rpc("push_secrets"); if (error) throw error; SEC = data; webpush.setVapidDetails("mailto:manu.rebord@gmail.com", SEC!.pub, SEC!.priv); }
+  if (!SEC) { const { data, error } = await sb.rpc("push_secrets"); if (error) throw error; SEC = data; webpush.setVapidDetails("mailto:info@nauticonnect.ch", SEC!.pub, SEC!.priv); }
   return SEC!;
 }
 type Abo = { endpoint: string; p256dh: string; auth: string; lang?: string; uid?: string };

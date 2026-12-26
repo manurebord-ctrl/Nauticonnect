@@ -66,7 +66,9 @@ function NOBOAT(t) { return t === "Sans bateau (équipier, passager)" || t === "
 function subOf(p) { p = p || {}; return p.bateau || (NOBOAT(p.type) ? (p.type === "Je loue des bateaux" ? "Loue des bateaux" : "Sans bateau") : "") || (SPORTS.indexOf(p.type) >= 0 ? p.type.split(" (")[0] : "") || p.port || ""; }
 function nameOf(id, fb) { var p = P[id]; return p ? p.pseudo + (p.bateau ? " · " + p.bateau : "") : (fb || "Plaisancier"); }
 function initial(id) { var p = P[id]; return ((p && p.pseudo) || "?").charAt(0).toUpperCase(); }
-function photoOf(id) { var p = P[id]; return p && p.photo ? photoUrl(p.photo) : ""; }
+/* compte Nauticonnect : l'ancien logo est remplacé par le nouveau marin (26 déc. 2026) ; une nouvelle photo choisie dans le profil reprend la main */
+var NC_VIEUX = "161b3ddc-71b7-441a-a0e1-0eee349468aa/profil-1797109525562.jpg";
+function photoOf(id) { var p = P[id]; return p && p.photo ? (p.photo === NC_VIEUX ? "icon-512.png?v=3" : photoUrl(p.photo)) : ""; }
 function putPhoto(a, id) { if (id) a.dataset.u = id; var u = photoOf(id); if (u) { a.textContent = ""; a.style.backgroundImage = "url(\"" + u + "\")"; a.classList.add("ph"); } return a; }
 /* toucher une photo de profil l'agrandit (chat, amis, listes) */
 function zoomable(a, id) { var u = photoOf(id); if (u) { a.style.cursor = "zoom-in"; a.setAttribute("role", "button"); a.setAttribute("aria-label", "Agrandir la photo"); a.onclick = function (e) { e.preventDefault(); e.stopPropagation(); viewPhoto(u); }; } return a; }

@@ -2,7 +2,6 @@ name: Supabase - marin en haut des e-mails
 
 # 9 déc. 2026 : ajoute le marin en haut de tous les e-mails envoyés par Nauticonnect
 # (code d'activation, mot de passe oublié, changement d'e-mail…), sans toucher au reste du texte.
-# À la fin, un e-mail « mot de passe oublié » de test est envoyé à manu.rebord@gmail.com pour voir le résultat.
 on:
   workflow_dispatch:
 
@@ -50,11 +49,3 @@ jobs:
             -H "Authorization: Bearer $TOK" -H "Content-Type: application/json" --data @body.json)
           echo "Reponse Supabase : HTTP $code"
           if [ "$code" != "200" ]; then cat rep.json; echo "::error::Supabase a refuse (HTTP $code)."; exit 1; fi
-      - name: Envoyer un e-mail de test a Manu
-        run: |
-          sleep 5
-          code=$(curl -s -o test.json -w "%{http_code}" -X POST "https://xinfglmherdiwcwqxoaz.supabase.co/auth/v1/recover" \
-            -H "apikey: sb_publishable_xLngHmcFRmeCmujWqe0W9w_P6vw3V5B" -H "Content-Type: application/json" \
-            --data '{"email":"manu.rebord@gmail.com"}')
-          echo "E-mail de test : HTTP $code"; cat test.json; echo
-          echo "Regarde ta boite manu.rebord@gmail.com (et les spams). Le code recu ne sert a rien, ignore-le."
