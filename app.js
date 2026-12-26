@@ -631,7 +631,7 @@ $("pSave").onclick = function () {
   var d = { id: uid, pseudo: ps, bateau: bt, type: PACT[0] || "", autres: PACT.slice(1), port: $("pPort").value, immat: $("pImm").value.trim().toUpperCase(), maj: nowIso() };
   $("pSave").disabled = true;
   sb.from("profils").upsert(d).then(function (r) {
-    if (r.error) { m.textContent = "Enregistrement impossible : " + r.error.message; return; }
+    if (r.error) { m.textContent = /réservé à l'appli/.test(r.error.message) ? "Ce nom est réservé à l'appli. Choisissez un autre prénom ou pseudo." : "Enregistrement impossible : " + r.error.message; return; }
     if (first) noteOrigine();
     P[uid] = Object.assign({}, P[uid], d); m.className = "okm"; m.textContent = first ? "Bienvenue à bord, " + ps + " !" : "Fiche mise à jour.";
     renderAll();
@@ -2513,7 +2513,7 @@ function drawJoin() {
   f.onsubmit = function (e) {
     e.preventDefault(); var ps = i.value.trim().slice(0, 24); if (ps.length < 2) { m.textContent = "Au moins 2 lettres."; return; }
     b.disabled = true; var d = { id: uid, pseudo: ps, maj: nowIso() };
-    sb.from("profils").upsert(d).then(function (r) { b.disabled = false; if (r.error) { m.textContent = "Enregistrement impossible, réessayez."; return; } noteOrigine(); P[uid] = Object.assign({}, P[uid], d); toast("Bienvenue à bord, " + ps + " !"); renderAll(); slBottom(true); });
+    sb.from("profils").upsert(d).then(function (r) { b.disabled = false; if (r.error) { m.textContent = /réservé à l'appli/.test(r.error.message) ? "Ce nom est réservé à l'appli. Choisissez un autre prénom ou pseudo." : "Enregistrement impossible, réessayez."; return; } noteOrigine(); P[uid] = Object.assign({}, P[uid], d); toast("Bienvenue à bord, " + ps + " !"); renderAll(); slBottom(true); });
   };
 }
 /* repère d'effacement : jamais avant le dernier message (l'horloge du téléphone peut retarder sur celle du serveur) */

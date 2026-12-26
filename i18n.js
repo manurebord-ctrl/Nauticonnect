@@ -2112,6 +2112,7 @@
     "Aucune adresse ajoutée pour l'instant. Soyez le premier !": "Noch keine Adresse hinzugefügt. Seien Sie der Erste!",
     "Aucune adresse.": "Keine Adresse.",
     "Partenaire Nauticonnect": "Nauticonnect-Partner",
+    "Ce nom est réservé à l'appli. Choisissez un autre prénom ou pseudo.": "Dieser Name ist für die App reserviert. Wählen Sie einen anderen Vornamen oder Spitznamen.",
     "Nos partenaires": "Unsere Partner",
     "Notre partenaire": "Unser Partner",
     "Partenariat expiré (visible par l'admin seulement)": "Partnerschaft abgelaufen (nur für Admin sichtbar)",
