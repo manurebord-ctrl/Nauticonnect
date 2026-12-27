@@ -376,7 +376,7 @@ window.addEventListener("hashchange", enterApp);
 window.addEventListener("hashchange", route);
 
 /* ---------------- géographie commune ---------------- */
-var Z = [["Hermance",46.301,6.243],["Corsier-Port",46.268,6.226],["Genève – Port-Noir / Eaux-Vives",46.222,6.168],["Genève – Pâquis",46.213,6.155],["Genthod",46.257,6.158],["Versoix",46.280,6.165],["Coppet",46.316,6.191],["Nyon",46.381,6.240],["Gland",46.415,6.267],["Yvoire (F)",46.371,6.329],["Rolle",46.454,6.337],["Sciez (F)",46.386,6.371],["Saint-Prex",46.483,6.455],["Thonon (F)",46.409,6.489],["Morges",46.506,6.495],["Préverenges",46.512,6.528],["Saint-Sulpice – Les Pierrettes",46.512,6.560],["Lausanne – Vidy",46.515,6.590],["Évian (F)",46.401,6.589],["Lausanne – Ouchy",46.508,6.627],["Pully",46.507,6.660],["Lutry",46.503,6.687],["Cully",46.488,6.729],["Saint-Saphorin",46.471,6.795],["Saint-Gingolph",46.399,6.806],["Corseaux – La Pichette",46.468,6.808],["Vevey",46.459,6.840],["Le Bouveret",46.392,6.857],["La Tour-de-Peilz",46.453,6.859],["Clarens / Montreux",46.432,6.911],["Territet",46.433,6.925],["Villeneuve",46.399,6.926],["Bellevue – Vengeron",46.249,6.152],["Anières",46.281,6.229],["Collonge-Bellerive",46.252,6.199],["Mies",46.300,6.174],["Céligny",46.351,6.214],["Prangins – Promenthoux",46.394,6.262],["Buchillon",46.460,6.402],["Paudex",46.504,6.671],["Noville – Vieux-Rhône",46.393,6.893],["Chens (F)",46.324,6.258],["Messery (F)",46.354,6.292],["Nernier (F)",46.364,6.304],["Excenevex (F)",46.350,6.358],["Margencel – Séchex (F)",46.367,6.427],["Thonon – Ripaille (F)",46.399,6.496],["Publier – Amphion (F)",46.399,6.534],["Lugrin (F)",46.405,6.655],["Meillerie (F)",46.408,6.723]];
+var Z = [["Hermance",46.301,6.243],["Corsier-Port",46.268,6.226],["Genève – Port-Noir / Eaux-Vives",46.222,6.168],["Genève – Pâquis",46.213,6.155],["Genthod",46.257,6.158],["Versoix",46.280,6.165],["Coppet",46.316,6.191],["Nyon",46.381,6.240],["Gland",46.415,6.267],["Yvoire (F)",46.371,6.329],["Rolle",46.454,6.337],["Sciez (F)",46.386,6.371],["Saint-Prex",46.483,6.455],["Thonon (F)",46.409,6.489],["Morges",46.506,6.495],["Préverenges",46.512,6.528],["Saint-Sulpice – Les Pierrettes",46.512,6.560],["Lausanne – Vidy",46.515,6.590],["Évian (F)",46.401,6.589],["Lausanne – Ouchy",46.508,6.627],["Pully",46.507,6.660],["Lutry",46.503,6.687],["Cully",46.488,6.729],["Saint-Saphorin",46.471,6.795],["Saint-Gingolph",46.399,6.806],["Corseaux – La Pichette",46.468,6.808],["Vevey",46.459,6.840],["Le Bouveret",46.392,6.857],["La Tour-de-Peilz",46.453,6.859],["Clarens / Montreux",46.432,6.911],["Territet",46.433,6.925],["Villeneuve",46.399,6.926],["Bellevue – Vengeron",46.249,6.152],["Anières",46.281,6.229],["Collonge-Bellerive",46.252,6.199],["Mies",46.300,6.174],["Céligny",46.351,6.214],["Prangins – Promenthoux",46.394,6.262],["Buchillon",46.460,6.402],["Paudex",46.504,6.671],["Noville – Vieux-Rhône",46.389,6.878],["Chens (F)",46.324,6.258],["Messery (F)",46.354,6.292],["Nernier (F)",46.364,6.304],["Excenevex (F)",46.350,6.358],["Margencel – Séchex (F)",46.367,6.427],["Thonon – Ripaille (F)",46.399,6.496],["Publier – Amphion (F)",46.399,6.534],["Lugrin (F)",46.405,6.655],["Meillerie (F)",46.408,6.723]];
 function alpha(a, b) { return String(a || "").localeCompare(String(b || ""), "fr", { sensitivity: "base" }); }
 Z.sort(function (a, b) { return a[2] - b[2]; });
 function ZA() { return Z.slice().sort(function (a, b) { return alpha(a[0], b[0]); }); } /* ports par ordre alphabétique pour les listes */
@@ -2894,7 +2894,7 @@ function thumb(k, title, label) {
 /* ================= PORTS ================= */
 var PORTS = [["gen","Genève – Port Noir","Genève","Petit-Lac"],["her","Hermance","Genève","Petit-Lac"],["ver","Versoix – Port Choiseul","Genève","Petit-Lac"],["cop","Coppet","Vaud","Petit-Lac"],["nyo","Nyon","Vaud","Petit-Lac"],
 ["rol","Rolle","Vaud","Côte vaudoise"],["spx","Saint-Prex","Vaud","Côte vaudoise"],["mor","Morges","Vaud","Côte vaudoise"],["ssu","Saint-Sulpice – Les Pierrettes","Vaud","Côte vaudoise"],["vid","Lausanne – Vidy","Vaud","Côte vaudoise"],["ouc","Lausanne – Ouchy","Vaud","Côte vaudoise"],["pul","Pully","Vaud","Côte vaudoise"],["lut","Lutry","Vaud","Côte vaudoise"],["cul","Cully","Vaud","Côte vaudoise"],
-["pic","Corseaux – La Pichette","Vaud","Haut-Lac"],["vev","Vevey","Vaud","Haut-Lac"],["ltp","La Tour-de-Peilz","Vaud","Haut-Lac"],["cla","Montreux – Clarens","Vaud","Haut-Lac"],["vil","Villeneuve","Vaud","Haut-Lac"],["nov","Noville – Chantier naval du Vieux-Rhône","Vaud","Haut-Lac"],["bou","Le Bouveret","Valais","Haut-Lac"],["sgi","Saint-Gingolph","Valais","Haut-Lac"],
+["pic","Corseaux – La Pichette","Vaud","Haut-Lac"],["vev","Vevey","Vaud","Haut-Lac"],["ltp","La Tour-de-Peilz","Vaud","Haut-Lac"],["cla","Montreux – Clarens","Vaud","Haut-Lac"],["vil","Villeneuve","Vaud","Haut-Lac"],["vrh","Noville – Port du Vieux-Rhône","Vaud","Haut-Lac"],["nov","Noville – Chantier naval du Vieux-Rhône","Vaud","Haut-Lac"],["bou","Le Bouveret","Valais","Haut-Lac"],["sgi","Saint-Gingolph","Valais","Haut-Lac"],
 ["evi","Évian-les-Bains","Haute-Savoie","Rive française"],["tho","Thonon – Port de Rives","Haute-Savoie","Rive française"],["rip","Thonon – Port Ripaille","Haute-Savoie","Rive française"],["yvo","Yvoire","Haute-Savoie","Rive française"],
 ["gpa","Genève – Pâquis","Genève","Petit-Lac"],["ven","Bellevue – Port du Vengeron","Genève","Petit-Lac"],["gth","Genthod","Genève","Petit-Lac"],["mie","Mies","Vaud","Petit-Lac"],["cel","Céligny","Genève","Petit-Lac"],["pra","Prangins – Promenthoux","Vaud","Petit-Lac"],["ani","Anières","Genève","Petit-Lac"],["cbe","Collonge-Bellerive","Genève","Petit-Lac"],["gla","Gland – La Dullive","Vaud","Côte vaudoise"],["aub","Buchillon – Port de l'Aubonne","Vaud","Côte vaudoise"],["pre","Préverenges","Vaud","Côte vaudoise"],["pau","Paudex","Vaud","Côte vaudoise"],["chn","Chens – Port de Tougues","Haute-Savoie","Rive française"],["mes","Messery","Haute-Savoie","Rive française"],["ner","Nernier","Haute-Savoie","Rive française"],["exc","Excenevex","Haute-Savoie","Rive française"],["sci","Sciez – Port de Sciez","Haute-Savoie","Rive française"],["cou","Sciez – Château de Coudrée","Haute-Savoie","Rive française"],["sec","Margencel – Port de Séchex","Haute-Savoie","Rive française"],["amp","Publier – Amphion","Haute-Savoie","Rive française"],["lug","Lugrin – Tourronde","Haute-Savoie","Rive française"],["mei","Meillerie","Haute-Savoie","Rive française"]].map(function (a) { return { id: a[0], n: a[1], r: a[2], z: a[3] }; });
 /* prix du carburant signalés par les membres (table carbu) */
@@ -2957,21 +2957,24 @@ var LAUNCH = {
   sci: { g: "Grutage par le chantier naval de Sciez", r: "Rampe avec badge de mise à l'eau (capitainerie)" },
   amp: { r: "2 rampes de mise à l'eau" },
   bou: { g: "Grue au port", r: "Rampe de mise à l'eau" },
+  vrh: { g: "Grue 20 t au chantier naval du Vieux-Rhône", r: "Rampe de mise à l'eau" },
   nov: { r: "Petite rampe de mise à l'eau" }
 };
 /* pompes à eaux noires (toilettes du bateau) : ok = site officiel du port, de la commune ou du canton ; sinon annoncée par plusieurs guides (vérifié déc. 2026, idée d'un membre) */
 var POMPE = {
   nyo: { ok: 1, t: "à l'entrée nord de la digue centrale" },
-  pra: { ok: 1, t: "au port des Abériaux, côté intérieur de la digue d'entrée (eaux noires et fond de cale)" },
+  pra: { ok: 1, t: "en libre-service au port des Abériaux, côté intérieur de la digue d'entrée (eaux noires et fond de cale)" },
   ver: { ok: 1, t: "à Port Choiseul, usage offert par le canton (eaux usées et fond de cale)" },
   vid: { ok: 1, t: "gratuite, à côté de la grue" },
   ouc: { ok: 1, t: "gratuite, à côté de la grue" },
   mor: { t: "à l'entrée du port du Petit-Bois, arrêtée de fin novembre à mi-mars" },
   evi: { ok: 1, t: "à côté de la station de carburant, arrêtée de fin octobre à fin mars, embout à prévoir (eaux noires et grises)" },
+  rol: { ok: 1, m: 1, t: "en libre-service, avec un ponton dédié" },
+  tho: { ok: 1, m: 1, t: "à voir avec le garde-port" }, sci: { ok: 1, m: 1, t: "à voir avec le garde-port" }, yvo: { ok: 1, m: 1, t: "à voir avec le garde-port" }, /* m = signalé par un membre dans le Salon, 27 déc. 2026 */
   bou: { ok: 1, t: "au port" }, ltp: { t: "au port" }, cla: { t: "au port du Basset" }, pic: { t: "au port est" }, gen: { t: "côté Eaux-Vives" }
 };
 function ppHas(port) { var m = mwLast(port, "pompe"); return m ? m.dispo : !!POMPE[port]; }
-function ppTxt(port) { var q = POMPE[port]; return q ? "oui, " + q.t + (q.ok ? "" : " · à confirmer") : ""; }
+function ppTxt(port) { var q = POMPE[port]; return q ? "oui, " + q.t + (q.m ? " · signalé par un membre" : q.ok ? "" : " · à confirmer") : ""; }
 var mwForm = null;
 function mwLast(port, ty) { for (var i = 0; i < MW.length; i++) if (MW[i].port === port && MW[i].type === ty) return MW[i]; return null; }
 function mwHas(port) { var L = LAUNCH[port] || {}, g = mwLast(port, "grue"), r = mwLast(port, "rampe"); return !!((g ? g.dispo : L.g) || (r ? r.dispo : L.r)); }
@@ -3019,11 +3022,11 @@ var FUEL = { gen: "Essence et diesel (La Nautique, à côté de Port-Noir)", ver
 var PALIAS = { gen: "port-noir eaux-vives cologny geneve", her: "hermance", ver: "choiseul versoix", cop: "coppet", nyo: "nyon", rol: "rolle",
   spx: "saint-prex", mor: "baie de l'eglise morges", ssu: "pierrettes saint-sulpice", vid: "vidy lausanne", ouc: "ouchy lausanne", pul: "pully", lut: "lutry",
   cul: "moratel cully lavaux", pic: "corseaux pichette est ouest chardonne vevey lavaux", vev: "vevey lavaux", ltp: "tour-de-peilz", cla: "clarens montreux", vil: "villeneuve",
-  nov: "noville vieux-rhone chantier naval", bou: "port-valais bouveret valais", sgi: "saint-gingolph", evi: "evian", tho: "thonon rives", rip: "port ripaille thonon marina dranse", yvo: "yvoire",
+  vrh: "noville vieux-rhone grangettes port public", nov: "noville vieux-rhone chantier naval", bou: "port-valais bouveret valais", sgi: "saint-gingolph", evi: "evian", tho: "thonon rives", rip: "port ripaille thonon marina dranse", yvo: "yvoire",
   gpa: "paquis bains geneve", ven: "vengeron pregny chambesy bellevue", gth: "genthod", mie: "mies tannay", cel: "celigny", pra: "promenthoux promenthouse prangins", ani: "anieres", cbe: "bellerive collonge vesenaz", gla: "dullive gland", aub: "aubonne buchillon allaman", pre: "preverenges", pau: "paudex", chn: "tougues chens", mes: "messery", ner: "nernier", exc: "excenevex", sci: "sciez", cou: "coudree sciez", sec: "sechex margencel anthy", amp: "amphion publier", lug: "tourronde lugrin", mei: "meillerie" };
 var PGPS = { gen: [46.211, 6.163], her: [46.301, 6.243], ver: [46.283, 6.167], cop: [46.316, 6.193], nyo: [46.381, 6.241], rol: [46.459, 6.339], spx: [46.479, 6.457],
   mor: [46.507, 6.497], ssu: [46.512, 6.560], vid: [46.517, 6.596], ouc: [46.506, 6.627], pul: [46.508, 6.661], lut: [46.503, 6.686], cul: [46.488, 6.731],
-  pic: [46.468, 6.808], vev: [46.459, 6.842], ltp: [46.452, 6.858], cla: [46.429, 6.910], vil: [46.398, 6.925], nov: [46.393, 6.893], bou: [46.389, 6.857], sgi: [46.398, 6.806],
+  pic: [46.468, 6.808], vev: [46.459, 6.842], ltp: [46.452, 6.858], cla: [46.429, 6.910], vil: [46.398, 6.925], vrh: [46.389, 6.878], nov: [46.393, 6.893], bou: [46.389, 6.857], sgi: [46.398, 6.806],
   evi: [46.402, 6.590], tho: [46.377, 6.484], rip: [46.399, 6.496], yvo: [46.371, 6.327],
   gpa: [46.212, 6.152], ven: [46.249, 6.152], gth: [46.262, 6.159], mie: [46.300, 6.174], cel: [46.351, 6.214], pra: [46.394, 6.262], ani: [46.281, 6.229], cbe: [46.252, 6.199], gla: [46.411, 6.283], aub: [46.460, 6.402], pre: [46.511, 6.529], pau: [46.504, 6.671], chn: [46.324, 6.258], mes: [46.354, 6.292], ner: [46.364, 6.304], exc: [46.350, 6.358], sci: [46.342, 6.385], cou: [46.358, 6.383], sec: [46.367, 6.427], amp: [46.399, 6.534], lug: [46.405, 6.655], mei: [46.408, 6.723] };
 function pnorm(t) { return norm(t).replace(/['’-]/g, " ").replace(/\bst\b/g, "saint").replace(/\s+/g, " ").trim(); }
@@ -3052,7 +3055,7 @@ var PTEL = { gen: GEC, her: GEC, ver: GEC, gpa: GEC, ven: GEC, gth: GEC, cel: GE
   evi: ["+33 4 56 30 11 33", "Capitainerie du port des Mouettes"], tho: ["+33 4 50 71 24 00", "Capitainerie du port de Rives"],
   rip: ["+33 4 50 71 60 62", "Bureau d'accueil de Port Ripaille"], yvo: ["+33 4 50 72 83 28", "Capitainerie"],
   ner: ["+33 4 50 72 82 26", "Capitainerie"], sci: ["+33 4 50 72 60 33", "Capitainerie"],
-  pic: ["+41 79 378 52 16", "Garde-port"],
+  pic: ["+41 79 378 52 16", "Garde-port"], vrh: ["+41 79 289 76 54", "Garde-port, commune de Noville"],
   bou: ["+41 79 397 67 71", "Garde-port du Bouveret", "mai à sept. : 9 h 30 – 11 h et 16 h 30 – 18 h 30"] };
 /* ---- fiche port : grande photo, itinéraire, avis des membres (table avis_ports) ---- */
 var APO = [], apoForm = null, apoAll = null, APOC = [["accueil", "Accueil au port"], ["proprete", "Propreté"], ["amarrage", "Facilité pour amarrer"]];
