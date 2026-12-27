@@ -58,6 +58,8 @@ var SORTIES_ON = false; /* Places à bord : mis en pause (nov. 2026), remettre �
 var PREMIUM_ON = false;
 function isPremium() { return !PREMIUM_ON || !!(typeof P !== "undefined" && uid && P[uid] && P[uid].premium); } /* réactivé en « Place à bord » (nov. 2026) */
 var vueLast = {}, NWCUR = null, LOUEUR = null, LRL = [], LRP = {}, lrTimer = null, SVCODE = "", svWatch = null, svTick = null, svWake = null, svInfo = "", LRS = {}, LRMAP = null, SVMAP = null, SVA = null, SVPOS = null, SVZONE = false, SO = [], SI = [], CK = [], SLK = [], MW = [], LK = [], SL = [], LO = [], EV = [], FS = [], PA = [], P = {}, A = [], O = [], M = [], AV = [], VO = [], PL = [], RU = [], EP = [], AN = [], PH = [], SC = [], REG = {};
+/* port d'attache ; sur un autre lac, le port principal de ce lac */
+function portMoi() { return LAC_BOITE.def || (me() && me().port) || "Le Bouveret"; }
 function me() { return real() && P[uid] ? P[uid] : null; }
 /* sous-titre d'un membre : son bateau, sinon « Sans bateau » / « Je loue des bateaux », sinon son port */
 var SPORTS = ["Voile légère (dériveur, catamaran)", "Planche / paddle", "Kayak / canoë", "Kite / wing / planche à voile", "Aviron"];
@@ -89,7 +91,7 @@ var Q = {
       return r;
     }, function () { return r; });
   }); },
-  ouverts: function () { return sb.from("ouverts").select("*").gte("maj", iso(2 * 36e5)); },
+  ouverts: function () { return sb.from("ouverts").select("*").eq("lac", LAC_ID).gte("maj", iso(2 * 36e5)); },
   likes: function () { return sb.from("salon_likes").select("salon_id,uid,emoji").limit(5000); },
   salon: function () { return sb.from("salon").select("*").order("t", { ascending: false }).limit(200); },
   messages: function () { return uid ? sb.from("messages").select("*").order("t", { ascending: false }).limit(3000) : null; }, /* tout l'historique (avant : 7 jours seulement, les vieilles discussions disparaissaient) */
@@ -102,22 +104,23 @@ var Q = {
   misealeau: function () { return sb.from("misealeau").select("*").order("t", { ascending: false }).limit(1000); },
   carbu: function () { return sb.from("carbu").select("*").gte("t", iso(90 * 864e5)).order("t", { ascending: false }).limit(1000); },
   restos: function () { return sb.from("restos").select("*").order("t", { ascending: false }).limit(300); },
-  escales: function () { return sb.from("escales").select("*").order("nom"); },
+  escales: function () { return sb.from("escales").select("*").eq("lac", LAC_ID).order("nom"); },
   webcams: function () { return sb.from("webcams").select("*").order("ordre"); }, /* déc. 2026 : escales officielles gérées dans Nauti Gestion */
-  epaves: function () { return sb.from("epaves").select("*").limit(500); },
+  epaves: function () { return sb.from("epaves").select("*").eq("lac", LAC_ID).limit(500); },
   meteo_obs: function () { return sb.from("meteo_obs").select("*").gte("t", iso(3 * 36e5)).order("t", { ascending: false }).limit(150); },
   locations: function () { sb.rpc("loueur_notes").then(function (r) { LONOTE = {}; (r.data || []).forEach(function (x) { LONOTE[x.uid] = x; }); if (cur() === "location") renderLoc(); }); sb.rpc("lo_pros_info").then(function (r) { LOPRO = {}; (r.data || []).forEach(function (x) { LOPRO[x.uid] = x; }); if (cur() === "location") renderLoc(); }); resaMine(); return sb.from("locations").select("*").order("maj", { ascending: false }).limit(300); },
   annonces: function () { return sb.from("annonces").select("*").gte("maj", iso(90 * 864e5)).order("maj", { ascending: false }).limit(300); },
   photos: function () { return sb.from("photos").select("*").order("t", { ascending: false }).limit(400); },
   reglages: function () { return sb.from("reglages").select("*"); },
   sauvetages: function () { return sb.from("sauvetages").select("*"); },
-  evenements: function () { return sb.from("evenements").select("*").order("debut").limit(300); },
+  evenements: function () { return sb.from("evenements").select("*").eq("lac", LAC_ID).order("debut").limit(300); },
   amities: function () { return real() ? sb.from("amities").select("*") : null; },
   partenaires: function () { return sb.from("partenaires").select("*").order("t"); },
   sorties: function () { return SORTIES_ON ? sb.from("sorties").select("*").order("jour").limit(300) : null; },
   sortie_inscrits: function () { return SORTIES_ON ? sb.from("sortie_inscrits").select("*").limit(5000) : null; },
   blocages: function () { return real() ? sb.from("blocages").select("bloque") : null; }
 };
+var ESK = LAC_ID === "leman" ? "nc-escales" : "nc-escales-" + LAC_ID;
 /* membres bloqués : on ne voit plus leurs messages, ils ne peuvent plus nous écrire */
 var BL = [];
 function isBl(id) { return BL.indexOf(id) >= 0; }
@@ -141,7 +144,7 @@ function store(t, rows) {
   else if (t === "avis") AV = rows; else if (t === "votes") VO = rows; else if (t === "places") PL = rows; else if (t === "avis_ports") APO = rows; else if (t === "carbu") CB = rows; else if (t === "misealeau") MW = rows; else if (t === "carnet") CK = rows; else if (t === "sortie_likes") SLK = rows;
   else if (t === "meteo_obs") { MO = rows; if (cur() === "loueur" && typeof lrWxDraw === "function") lrWxDraw(); }
   else if (t === "webcams") { camsSet(rows); try { localStorage.setItem("nc-webcams", JSON.stringify(rows)); } catch (e) {} }
-  else if (t === "escales") { ES = rows; try { localStorage.setItem("nc-escales", JSON.stringify(rows)); } catch (e) {} }
+  else if (t === "escales") { ES = rows; try { localStorage.setItem(ESK, JSON.stringify(rows)); } catch (e) {} }
   else if (t === "restos") RU = rows; else if (t === "epaves") EP = rows; else if (t === "annonces") AN = rows; else if (t === "locations") { LO = rows; if (LOUEUR && typeof lrFleetDraw === "function") lrFleetDraw(); }
   else if (t === "partenaires") PA = rows;
   else if (t === "sorties") SO = rows; else if (t === "sortie_inscrits") SI = rows;
@@ -566,7 +569,7 @@ function onSession(s, ev) {
   if (ev === "PASSWORD_RECOVERY") { NC_RECOV = false; location.hash = "compte"; setAuthMode("reset"); }
   if (uid !== was) {
     isAdmin = false; realAdmin = false; presLeave(); typLeave(); ACTIFS = 0; ACTIFT = 0; if (s) setTimeout(function () { if (real()) { presJoin(); typJoin(); actifsLoad(); } }, 1500);
-    LOUEUR = null; if (uid) lrLoad(); if (uid) sb.from("admins").select("uid").eq("uid", uid).then(function (r) { realAdmin = !!(r.data && r.data.length); if (realAdmin) ls("nc-adm", "1"); applyView(); if (realAdmin) load("photos"); renderAll(); });
+    LOUEUR = null; if (uid) lrLoad(); if (uid) sb.from("admins").select("uid").eq("uid", uid).then(function (r) { realAdmin = !!(r.data && r.data.length); if (realAdmin) ls("nc-adm", "1"); else if (!r.error && LAC_ID !== "leman" && !lacOuvert(LAC_ID)) { lacAller("leman"); return; } applyView(); if (realAdmin) load("photos"); renderAll(); });
     subscribeAll(); loadAll().then(function () { pushRefresh();
       if (real() && cur() === "compte" && authMode !== "reset") {
         var ret = ""; try { ret = sessionStorage.getItem("nc-ret") || ""; sessionStorage.removeItem("nc-ret"); sessionStorage.removeItem("nc-why"); } catch (e) {}
@@ -777,7 +780,7 @@ function condRender() {
   if (!WX && navigator.onLine !== false) { A.hidden = false; A.classList.add("cond-sk"); $("condW").textContent = ""; $("condW").style.background = ""; $("condT").textContent = ""; $("condS").textContent = ""; return; }
   A.classList.remove("cond-sk");
   if (!WX || WX.err || !WX.st || typeof BAL === "undefined" || !BAL || !BAL.forEach) { A.hidden = !!(WX && (WX.err || !WX.st)); return; }
-  var pn = (me() && me().port) || "Le Bouveret", z = Z.filter(function (q) { return q[0] === pn; })[0] || Z.filter(function (q) { return q[0] === "Le Bouveret"; })[0]; if (!z) { A.hidden = true; return; }
+  var pn = portMoi(), z = Z.filter(function (q) { return q[0] === pn; })[0] || Z.filter(function (q) { return q[0] === "Le Bouveret"; })[0]; if (!z) { A.hidden = true; return; }
   var best = -1, bd = 1e9; BAL.forEach(function (b, i) { var d = Math.pow(b.la - z[1], 2) + Math.pow((b.lo - z[2]) * .69, 2); if (d < bd && WX.st[i] && WX.st[i].now) { bd = d; best = i; } });
   if (best < 0) { A.hidden = true; return; }
   var v = WX.st[best].now, s = Math.round(v.s || 0), g = Math.round(Math.max(v.g || 0, v.s || 0));
@@ -865,7 +868,7 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-sal]"), function (
 /* ===== accueil : messages « coup de pouce » qui changent selon le moment (déc. 2026) ===== */
 var NGI = null, NGCUR = null;
 try { NGI = (+sessionStorage.getItem("nc-ngi") || 0); if (!sessionStorage.getItem("nc-ngi-set")) { NGI = (+ls("nc-ngi") || 0) + 1; ls("nc-ngi", String(NGI)); sessionStorage.setItem("nc-ngi", String(NGI)); sessionStorage.setItem("nc-ngi-set", "1"); } } catch (e) { NGI = 0; }
-function ngPort() { var pn = (me() && me().port) || "Le Bouveret"; return Z.filter(function (q) { return q[0] === pn; })[0] || Z.filter(function (q) { return q[0] === "Le Bouveret"; })[0]; }
+function ngPort() { var pn = portMoi(); return Z.filter(function (q) { return q[0] === pn; })[0] || Z.filter(function (q) { return q[0] === "Le Bouveret"; })[0]; }
 function ngList() {
   var L = [], d = new Date(), h = d.getHours(), wd = d.getDay(), td = today();
   /* une petite faim : resto partenaire à moins de 20 km de mon port en priorité (26 déc. 2026), sinon le resto avec accès bateau le plus proche du port */
@@ -1752,7 +1755,7 @@ function pushPub(p) {
   else if (l === "terre") { if (ch || Date.now() - t0 > 3 * 6e4) shareOff(true, false, "Vous n'êtes plus au bord du lac : vous n'apparaissez plus sur la carte."); else rnDemande(true); return; }
   else if (!ch) { if (l === "bord") { rnDemande(false); return; } ls("nc-open-l", ls("nc-open-t") + "|ici"); }
   if (rnDem) return;
-  sb.from("ouverts").upsert({ id: uid, msg: $("rnMsgTxt").value.trim().slice(0, 60), lat: Math.round(p.lat * 400) / 400, lon: Math.round(p.lon * 400) / 400 /* arrondi ~250 m */, lieu: l, maj: new Date(t0).toISOString() }).then(function (r) { if (r.error) rErr("Partage refusé."); else load("ouverts"); });
+  sb.from("ouverts").upsert({ id: uid, msg: $("rnMsgTxt").value.trim().slice(0, 60), lat: Math.round(p.lat * 400) / 400, lon: Math.round(p.lon * 400) / 400 /* arrondi ~250 m */, lieu: l, lac: LAC_ID, maj: new Date(t0).toISOString() }).then(function (r) { if (r.error) rErr("Partage refusé."); else load("ouverts"); });
 }
 var FAR_MSG = "Vous êtes trop loin du lac : le partage de position fonctionne seulement sur le Léman et ses rives.";
 /* durée du partage avec les amis : 2 h, 4 h ou sans limite (-1) */
@@ -3026,7 +3029,7 @@ function poNear() {
   navigator.geolocation.getCurrentPosition(function (x) { poGpsBusy = false; poGps = [x.coords.latitude, x.coords.longitude]; renderPorts(); },
     function () { poGpsBusy = false; poZone = "Tous"; ls("nc-pzone", "Tous"); renderPorts(); toast("Activez la localisation pour voir les ports les plus proches."); }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
 }
-var PZ = ["Tous", "Près de moi", "Favoris", "Carburant", "Mise à l'eau", "Eaux noires", "Haut-Lac", "Côte vaudoise", "Rive française", "Petit-Lac"], PZZ = PZ.slice(6), poZo = null, poZone = ls("nc-pzone") || "Tous", poQ = "", favs = {};
+var PZ = ["Tous", "Près de moi", "Favoris", "Carburant", "Mise à l'eau", "Eaux noires"].concat(LAC_BOITE.PZZ || ["Haut-Lac", "Côte vaudoise", "Rive française", "Petit-Lac"]), PZZ = PZ.slice(6), poZo = null, poZone = ls("nc-pzone") || "Tous", poQ = "", favs = {};
 try { JSON.parse(ls("nc-favs") || "[]").forEach(function (f) { favs[f] = 1; }); } catch (e) {}
 var PZL = { "Côte vaudoise": "Côte vaudoise", "Rive française": "Rive française", "Eaux noires": "Pompe eaux noires" }, poOpen = null;
 $("poChips").className = "pogrid";
@@ -3211,7 +3214,7 @@ function renderPorts() {
 }
 
 /* ================= MÉTÉO ================= */
-var MZ = ["Genève – Petit-Lac", "Nyon – Coppet", "Rolle – Morges", "Lausanne – Lutry", "Lavaux – Vevey", "Montreux – Villeneuve", "Le Bouveret – Saint-Gingolph", "Évian – Thonon", "Yvoire – Sciez", "Large du Grand-Lac"];
+var MZ = LAC_BOITE.MZ || ["Genève – Petit-Lac", "Nyon – Coppet", "Rolle – Morges", "Lausanne – Lutry", "Lavaux – Vevey", "Montreux – Villeneuve", "Le Bouveret – Saint-Gingolph", "Évian – Thonon", "Yvoire – Sciez", "Large du Grand-Lac"];
 /* centre de chaque zone, pour la choisir d'après la position (déc. 2026) */
 var MZC = LAC_BOITE.MZC;
 /* liste rangée d'est en ouest : Haut-Lac (Valais) en premier */
@@ -3235,7 +3238,7 @@ function renderMeteoFeed() {
     c.onclick = function () { gallery(zn, p.k, "Zone : " + zn); }; F.appendChild(c);
   });
 }
-var WINDS = [
+var WINDS = LAC_BOITE.WINDS || [
   { n: "Bise", d: "NE", dirs: ["N", "NE", "E"], t: "Vent froid et sec du nord-est, souvent par beau temps. Il souffle sur tout le lac, fort surtout vers Genève, et lève des vagues courtes et creuses. Il peut durer plusieurs jours.", w: "Fort et durable" },
   { n: "Vent", d: "SO", dirs: ["SO", "O", "S"], t: "Le « vent » du sud-ouest arrive souvent avec le mauvais temps et la pluie. Il souffle fort sur le Grand-Lac, avec des vagues longues.", w: "Souvent annonciateur de pluie" },
   { n: "Joran", d: "NO", dirs: ["NO", "N", "O"], t: "Descend du Jura vers le lac, souvent brutalement, en fin de journée ou derrière un orage. Il peut passer du calme au coup de vent en quelques minutes.", w: "Soudain et dangereux" },
@@ -3293,7 +3296,7 @@ function loadBaro() {
   if (baroBusy || (BARO && !BARO.err && Date.now() - BARO.at < 10 * 6e4)) return;
   if (!BARO) { try { var c = JSON.parse(ls("nc-baro") || "null"); if (c && c.p && Date.now() - c.at < 60 * 6e4) BARO = c; } catch (e) {} }
   baroBusy = true;
-  fetch("https://api.open-meteo.com/v1/forecast?latitude=46.445&longitude=6.6&hourly=pressure_msl&past_hours=24&forecast_hours=13&timezone=Europe%2FZurich")
+  fetch("https://api.open-meteo.com/v1/forecast?latitude=" + (LAC_BOITE.ctr || [46.445, 6.6]).join("&longitude=") + "&hourly=pressure_msl&past_hours=24&forecast_hours=13&timezone=Europe%2FZurich")
     .then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
       var h = j.hourly || {}; if (!h.time || !h.pressure_msl || h.time.length < 8) throw 0;
       BARO = { at: Date.now(), t: h.time, p: h.pressure_msl }; ls("nc-baro", JSON.stringify(BARO));
@@ -3377,7 +3380,7 @@ function wxAlertsCalc() {
    Aucune donnée nouvelle à part le ciel (Open-Meteo, modèle MétéoSuisse) : le reste vient des balises, du baromètre et du lac. */
 var CIEL = null, cielBusy = false, insOpen = "";
 function L2(fr, de) { return DE_ ? de : fr; }
-function cielPort() { var pn = (me() && me().port) || "Le Bouveret", f = function (n) { return Z.filter(function (q) { return q[0] === n; })[0]; }; return f(pn) || f("Le Bouveret"); }
+function cielPort() { var pn = portMoi(), f = function (n) { return Z.filter(function (q) { return q[0] === n; })[0]; }; return f(pn) || f("Le Bouveret"); }
 function cielTxt(c, jour) {
   var k = c === 0 ? "clair" : c <= 2 ? "eclair" : c === 3 ? "couvert" : c <= 48 ? "brouillard" : c <= 57 ? "bruine" : c <= 67 || (c >= 80 && c <= 82) ? "pluie" : c <= 77 || c === 85 || c === 86 ? "neige" : "orage";
   var T = { clair: jour ? ["Soleil", "Sonnig"] : ["Ciel clair", "Klar"], eclair: jour ? ["Soleil et nuages", "Sonne und Wolken"] : ["Quelques nuages", "Leicht bewölkt"], couvert: ["Couvert", "Bedeckt"], brouillard: ["Brouillard", "Nebel"], bruine: ["Bruine", "Nieselregen"], pluie: ["Pluie", "Regen"], neige: ["Neige", "Schnee"], orage: ["Orages", "Gewitter"] };
@@ -3543,7 +3546,7 @@ loadWind(); setInterval(function () { if (!document.hidden) { loadWind(); if (cu
 /* les trois parties du lac, découpées sur le contour du plan : Petit-Lac jusqu'à la ligne Promenthoux – Yvoire,
    Haut-Lac à l'est de la ligne Vevey – Saint-Gingolph */
 var LKN = [46.471, 6.800], LKS = [46.397, 6.770];
-var LKZ = {
+var LKZ = LAC_BOITE.LKZ || {
   petit: { n: "Petit-Lac", c: [46.300, 6.205], s: [46.345, 6.120], p: SHORE.slice(0, 6).concat(SHORE.slice(28)) },
   grand: { n: "Grand-Lac", c: [46.440, 6.540], s: [46.415, 6.390], p: SHORE.slice(5, 15).concat([LKN, LKS]).concat(SHORE.slice(22, 29)) },
   haut: { n: "Haut-Lac", c: [46.425, 6.865], s: [46.343, 6.860], p: [LKN].concat(SHORE.slice(15, 22)).concat([LKS]) }
@@ -3748,7 +3751,7 @@ function wcFromHash() {
 /* ================= ESCALES ================= */
 var RESTOS = LAC_BOITE.RESTOS;
 /* les escales officielles viennent de la base (Nauti Gestion) ; RESTOS ne sert plus que de secours tant que la base n'a pas répondu */
-var ES = (function () { try { return JSON.parse(localStorage.getItem("nc-escales") || "null"); } catch (e) { return null; } })();
+var ES = (function () { try { return JSON.parse(localStorage.getItem(ESK) || "null"); } catch (e) { return null; } })();
 function escList() {
   if (!ES || !ES.length) return RESTOS;
   return ES.filter(function (x) { return x.statut !== "ferme"; }).map(function (x) { return { id: x.code, n: x.nom, l: x.lieu, r: x.region, a: x.acces, la: x.la, lo: x.lo, d: (x.statut === "saison" ? "Fermé pour la saison. " : "") + x.descr, saison: x.statut === "saison" }; });
@@ -3770,7 +3773,7 @@ function allRestos() {
 var RE_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v7M5 3v4a3 3 0 0 0 6 0V3M8 10v11M17 21V3c-2 1-3 4-3 7h3"/></svg>';
 /* liste courte (déc. 2026) : les 5 escales les plus proches de mon port, en lignes à toucher ; les partenaires restent toujours visibles en grand */
 var reAll = false;
-function rePort() { var pn = (me() && me().port) || "Le Bouveret", f = function (n) { return Z.filter(function (q) { return q[0] === n; })[0]; }; return f(pn) || f("Le Bouveret"); }
+function rePort() { var pn = portMoi(), f = function (n) { return Z.filter(function (q) { return q[0] === n; })[0]; }; return f(pn) || f("Le Bouveret"); }
 function reKm(x) { var z = rePort(); return z && x.la != null ? km(z[1], z[2], x.la, x.lo) : 999; }
 function renderRestos() {
   Array.prototype.forEach.call($("reChips").children, function (b) { b.classList.toggle("on", b.dataset.k === reFilt); });
@@ -4132,7 +4135,7 @@ $("epCx").onclick = function () { $("epForm").hidden = true; epPend = null; rend
 $("epSv").onclick = function () {
   var m = $("epMsg"); m.textContent = ""; var n = $("epN").value.trim(); if (!n) { m.textContent = "Nom requis."; return; } if (!epPend) { m.textContent = "Touchez la carte pour placer l’épave."; return; }
   var o = { nom: n, annee: $("epA").value.trim(), pm: parseInt($("epP").value, 10) || 0, note: $("epT").value.trim(), lat: epPend.lat, lon: epPend.lon, approx: $("epAp").checked, maj: nowIso() };
-  (epEd ? sb.from("epaves").update(o).eq("id", epEd) : sb.from("epaves").insert(o)).then(function (r) { if (r.error) m.textContent = "Enregistrement refusé."; else { $("epForm").hidden = true; epPend = null; epEd = null; load("epaves"); } });
+  (epEd ? sb.from("epaves").update(o).eq("id", epEd) : sb.from("epaves").insert(Object.assign({ lac: LAC_ID }, o))).then(function (r) { if (r.error) m.textContent = "Enregistrement refusé."; else { $("epForm").hidden = true; epPend = null; epEd = null; load("epaves"); } });
 };
 
 /* ================= VITESSE ================= */
@@ -5009,9 +5012,32 @@ function renderCamHome() {
   im.src = src;
   if (!camTimer) camTimer = setInterval(function () { if (!document.hidden && cur() === "accueil") try { renderCamHome(); } catch (e) {} }, 18e4);
 }
+/* ---------------- choix du lac (27 déc. 2026) ----------------
+   Une seule appli : on choisit le lac en haut de l'accueil, la page se recharge avec les données de ce lac.
+   Tant que le réglage « lacs » ne nomme pas un lac, seul l'admin voit le bouton (contrôlé aussi par la base). */
+var LACL = [["leman", "Léman"], ["neuchatel", "Neuchâtel"]];
+function lacOuvert(k) { return k === "leman" || !!(REG && String(REG.lacs || "").split(",").indexOf(k) >= 0); }
+function lacAller(k) {
+  if (k === LAC_ID) return; shareOff(true, true, "");
+  ["nc-wx", "nc-baro", "nc-ciel", "nc-fc", "nc-mzone", "nc-mzone-t", "nc-zone", "nc-pzone", "nc-man"].forEach(function (x) { try { localStorage.removeItem(x); } catch (e) {} });
+  ls("nc-lac", k); setTimeout(function () { location.reload(); }, 250);
+}
+function lacBtn() {
+  var L = LACL.filter(function (x) { return realAdmin || lacOuvert(x[0]); }), b = $("lacBt"), H = document.querySelector("#hero .hero-top"); if (!H) return;
+  if (L.length < 2 && LAC_ID === "leman") { if (b) b.remove(); H.classList.remove("aveclac"); return; }
+  if (b) return;
+  b = el("button", "lacbt" + (LAC_ID === "leman" ? "" : " on")); b.id = "lacBt"; b.type = "button"; b.setAttribute("aria-label", L2("Changer de lac", "See wechseln"));
+  b.appendChild(el("span", 0, LAC_BOITE.court || LAC_BOITE.nom)); b.appendChild(el("i", 0, "▾"));
+  b.onclick = function () {
+    var m = modal(L2("Quel lac ?", "Welcher See?"), null, true);
+    LACL.filter(function (x) { return realAdmin || lacOuvert(x[0]); }).forEach(function (x) { var c = el("button", "btn" + (x[0] === LAC_ID ? "" : " g"), x[1]); c.type = "button"; c.style.marginTop = "10px"; c.onclick = function () { lacAller(x[0]); if (x[0] === LAC_ID) m.close(); }; m.bx.appendChild(c); });
+    m.bx.appendChild(el("p", "mu", L2("Météo, balises, ports, escales et événements suivent le lac choisi.", "Wetter, Windstationen, Häfen, Zwischenstopps und Anlässe folgen dem gewählten See.")));
+  };
+  H.insertBefore(b, $("meChip")); H.classList.add("aveclac");
+}
 function renderAll() {
   var al = $("admLink"); if (al) al.hidden = !realAdmin; admPoll(); admDots(); if (typeof clSync === "function") clSync(); if (typeof cptSync === "function") cptSync();
-  renderHome(); renderFeed(); renderHomeSorties(); renderVd(); try { renderCamHome(); } catch (e) {}
+  lacBtn(); renderHome(); renderFeed(); renderHomeSorties(); renderVd(); try { renderCamHome(); } catch (e) {}
   var v = cur();
   if (v === "panne") renderPanne(); else if (v === "ponton") renderPonton();
   else if (v === "avis") renderAvis(); else if (v === "ports") renderPorts(); else if (v === "meteo") { moDraw(); try { mzAuto(); } catch (e) {} renderMeteoFeed(); renderPhotoMod(); loadWind(); wxRender(); cielLoad(); loadLac(); renderLac(); fcLoad(); renderVpMeteo(); wxAlVu(); }
@@ -5123,9 +5149,9 @@ if ($("evPhIn")) $("evPhIn").onchange = function () { var f = this.files && this
 if ($("evPhRm")) $("evPhRm").onclick = function () { evPh = null; $("evPhV").hidden = true; $("evPhRm").hidden = true; $("evPhIn").value = ""; };
 $("evSv").onclick = function () {
   evMsg(); if (!memberOk($("evMsg"), "Pour publier un événement, créez votre compte gratuit.")) return;
-  var d = { titre: $("evTi").value.trim(), lieu: $("evLi").value.trim(), zone: $("evZo").value, debut: $("evD1").value, fin: $("evD2").value || $("evD1").value, heure: $("evHe").value.trim(), descr: $("evDs").value.trim(), site: $("evSi").value.trim(), contact: $("evCt").value.trim() };
+  var d = { titre: $("evTi").value.trim(), lieu: $("evLi").value.trim(), zone: $("evZo").value, debut: $("evD1").value, fin: $("evD2").value || $("evD1").value, heure: $("evHe").value.trim(), descr: $("evDs").value.trim(), site: $("evSi").value.trim(), contact: $("evCt").value.trim(), lac: LAC_ID };
   if (d.titre.length < 3 || d.lieu.length < 2) { evMsg("Indiquez le nom de l'événement et le lieu."); return; }
-  if (!d.zone) { evMsg("Choisissez la région."); return; }
+  if (!d.zone && LAC_ID === "leman") { evMsg("Choisissez la région."); return; }
   if (!d.debut) { evMsg("Choisissez la date."); return; }
   if (d.debut < today()) { evMsg("La date est déjà passée."); return; }
   if (d.fin < d.debut) { evMsg("La date de fin est avant la date de début."); return; }
@@ -5478,7 +5504,7 @@ function leafMap(id, keep) {
   var box = $(id); if (!box) return null;
   if (keep && keep._container === box) { keep.invalidateSize(); keep.eachLayer(function (ly) { if (!ly._url) keep.removeLayer(ly); }); return keep; }
   if (keep) { try { keep.remove(); } catch (e) {} }
-  var m = L.map(box, { zoomControl: true, attributionControl: true }).setView([46.43, 6.55], 10);
+  var m = L.map(box, { zoomControl: true, attributionControl: true }).setView((LAC_BOITE.ctr || [46.43, 6.55]), 10);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap" }).addTo(m);
   return m;
 }
@@ -5519,7 +5545,7 @@ function posPicker(parent, getLieu, init) {
   st.center = function () { if (!st.m || st.la != null) return; var p = placeOf(getLieu ? getLieu() : ""); if (p) st.m.setView([p[1], p[2]], 15); };
   leafLoad(function () {
     var LF = window.L; if (!LF || !LF.map || !box.isConnected) return;
-    var m = st.m = LF.map(box, { zoomControl: true, attributionControl: true }).setView(st.la != null ? [st.la, st.lo] : [46.43, 6.55], st.la != null ? 17 : 10);
+    var m = st.m = LF.map(box, { zoomControl: true, attributionControl: true }).setView(st.la != null ? [st.la, st.lo] : (LAC_BOITE.ctr || [46.43, 6.55]), st.la != null ? 17 : 10);
     LF.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(m);
     m.setMinZoom(9); m.setMaxBounds(LEMAN_MAX); m.options.maxBoundsViscosity = 1;
     if (st.la != null) put(); else st.center();

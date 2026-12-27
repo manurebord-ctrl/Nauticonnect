@@ -2164,3 +2164,10 @@ select.manq{border-color:#C8341A;box-shadow:0 0 0 3px rgba(200,52,26,.22)}#pnFor
 .bu-pl{flex:none;width:36px;height:36px;border-radius:50%;background:#F2C230;display:flex;align-items:center;justify-content:center}.bu-pl svg{width:20px;height:20px;fill:#0E2A3B;stroke:none}
 .bu-pr{position:absolute;left:0;bottom:0;height:3px;width:0;background:#F2C230;transition:width .3s linear}
 .wxal .al-b{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:8px}.wxal .al-b .btn{margin:0}
+
+/* choix du lac (27 déc. 2026) */
+.lacbt{display:inline-flex;align-items:center;gap:5px;flex:none;border:1px solid rgba(255,255,255,.45);background:rgba(10,36,56,.45);color:#fff;border-radius:20px;padding:8px 11px;font-family:inherit;font-weight:700;font-size:13px;line-height:1;cursor:pointer}
+.hero-top.aveclac .brand-m{display:none}.hero-top.aveclac .me:not(.new) span:last-child:not(.av){display:none}.hero-top.aveclac .me:not(.new){padding:4px}.hero-top.aveclac .me.new{font-size:13px;padding:8px 10px;white-space:nowrap}.hero-top.aveclac .brand{font-size:18px}
+.lacbt i{font-style:normal;font-size:11px}.lacbt.on{background:#f5c542;border-color:#f5c542;color:#0e2a3b}
+.lac117{display:block;background:#c8341a;color:#fff;border-radius:18px;padding:20px;text-align:center;text-decoration:none;margin:12px 0}
+.lac117 b{display:block;font-size:64px;line-height:1;margin-bottom:6px}.lac117 span{display:block;font-size:16px;font-weight:700}

@@ -132,4 +132,5 @@ LACS.leman = {
   /* limites de la carte */
   LEMAN_MAX: [[46.05, 5.85], [46.68, 7.2]]
 };
-var LAC_BOITE = LACS.leman;
+/* lac affiché : le Léman, sauf si un autre lac est choisi et chargé */
+var LAC_ID = window.NC_LAC && LACS[window.NC_LAC] ? window.NC_LAC : "leman", LAC_BOITE = LACS[LAC_ID];
