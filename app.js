@@ -789,7 +789,7 @@ function condRender() {
   var v = WX.st[best].now, s = Math.round(v.s || 0), g = Math.round(Math.max(v.g || 0, v.s || 0));
   var q = s < 5 ? "lac calme" : s < 10 ? "petite brise" : s < 16 ? "bonne brise" : s < 22 ? "vent fort, prudence" : "tempête, restez au port";
   var al = typeof wxAlertsCalc === "function" ? (wxAlertsCalc() || []) : []; if (al.length && al[0] && al[0].t) q = al[0].t;
-  var w = null; if (LAC && LAC.temp && LAC.temp.length) { var zone = z[2] > 6.75 ? "Haut-Lac" : z[2] < 6.36 ? "Petit-Lac" : "Grand-Lac"; w = LAC.temp.filter(function (t) { return t.n && t.n.indexOf(pn.split(" ")[0]) >= 0; })[0] || LAC.temp.filter(function (t) { return t.n && t.n.indexOf(zone) >= 0; })[0] || LAC.temp[0]; }
+  var w = LAC_ID !== "leman" ? eauLac(z) : null; if (LAC_ID === "leman" && LAC && LAC.temp && LAC.temp.length) { var zone = z[2] > 6.75 ? "Haut-Lac" : z[2] < 6.36 ? "Petit-Lac" : "Grand-Lac"; w = LAC.temp.filter(function (t) { return t.n && t.n.indexOf(pn.split(" ")[0]) >= 0; })[0] || LAC.temp.filter(function (t) { return t.n && t.n.indexOf(zone) >= 0; })[0] || LAC.temp[0]; }
   CONDNOW = { pn: pn.replace(/ \(F\)$/, ""), s: s, al: al.length > 0, d: v.d, g: g, q: q, w: w ? w.t : null }; $("condW").textContent = s; $("condW").style.background = knCol(s);
   $("condT").textContent = pn.replace(/ \(F\)$/, "") + " · " + s + (s > 1 ? " nœuds" : " nœud") + (v.d != null ? " " + dirTxt(v.d) : "") + (g >= s + 4 ? " · rafales " + g : "");
   /* température de l'eau en grosse pastille à droite (8 déc. 2026) ; sans donnée, la pastille est cachée */
@@ -901,7 +901,7 @@ function ngList() {
   /* saison d'hiver : baignade, liste d'attente au port, prix de l'hivernage */
   var mo = d.getMonth();
   if ((mo >= 10 || mo <= 3) && h >= 6 && h < 12) {
-    var lt = LAC && LAC.temp && LAC.temp.length ? (function () { var z = ngPort(), pn = z ? z[0] : ""; return LAC.temp.filter(function (t) { return t.n && pn && t.n.indexOf(pn.split(" ")[0]) >= 0; })[0] || LAC.temp[0]; })() : null;
+    var lt = LAC && LAC.temp && LAC.temp.length ? (function () { var z = ngPort(), pn = z ? z[0] : ""; if (LAC_ID !== "leman") return eauLac(z); return LAC.temp.filter(function (t) { return t.n && pn && t.n.indexOf(pn.split(" ")[0]) >= 0; })[0] || LAC.temp[0]; })() : null;
     L.push({ id: "baignade", k: "Nageurs d'hiver", t: lt ? "Eau à " + String(lt.t).replace(".", ",") + " °C · " + lt.n : "La saison de la baignade d'hiver", s: "Qui se baigne demain matin ? Donnez-vous rendez-vous sur le Ponton. Jamais seul dans l'eau froide.", b: "Proposer sur le Ponton", go: "ponton", tab: "salon" });
   }
   if (mo === 11) L.push({ id: "amarrage-vs", k: "Liste d'attente au port", t: "Valais : confirmez votre inscription", s: "En fin d'année, le port vous demande si vous restez sur la liste d'attente. Répondez à temps pour garder votre rang.", b: "Port du Bouveret", go: "https://www.port-valais.ch" });
@@ -3479,7 +3479,7 @@ function insDrawG() {
   if (b) { var tr = baroTrend(b.d3), bm = baroMots(b), bt = F.appendChild(insTile("baro", L2("Baromètre", "Barometer"), bm[0], bm[1], bm[2], tr[0] === "red" || tr[0] === "or" || b.al ? "ins-r" : 0)); bt.classList.add("insb"); }
   if (LAC && LAC.niveau) { var n = LAC.niveau, d = Math.round((n.m - n.moy) * 100); F.appendChild(insTile("", L2("Niveau du lac", "Seepegel"), n.m.toFixed(2).replace(".", ","), "m", (d === 0 ? L2("Dans la moyenne", "Im Durchschnitt") : (d > 0 ? "+" : "−") + Math.abs(d) + L2(" cm sur la moyenne", " cm zum Mittel")) + (Date.now() - ts(n.at) > 3 * 36e5 ? " · " + ago(n.at) : ""))); }
   if (j) F.appendChild(insTile("", L2("Air", "Luft"), String(Math.round(j.current.temperature_2m)), "°C", j.current.apparent_temperature != null ? L2("Ressenti ", "Gefühlt ") + Math.round(j.current.apparent_temperature) + "°" : ""));
-  var T = LAC && LAC.temp || [], w = null; if (T.length && z) { var zn = z[2] > 6.75 ? "Haut-Lac" : z[2] < 6.36 ? "Petit-Lac" : "Grand-Lac", p1 = z[0].split(" ")[0]; w = T.filter(function (t) { return t.n && t.n.indexOf(p1) >= 0; })[0] || T.filter(function (t) { return t.n && t.n.indexOf(zn) >= 0; })[0] || T[0]; }
+  var T = LAC && LAC.temp || [], w = LAC_ID !== "leman" ? eauLac(z) : null; if (LAC_ID === "leman" && T.length && z) { var zn = z[2] > 6.75 ? "Haut-Lac" : z[2] < 6.36 ? "Petit-Lac" : "Grand-Lac", p1 = z[0].split(" ")[0]; w = T.filter(function (t) { return t.n && t.n.indexOf(p1) >= 0; })[0] || T.filter(function (t) { return t.n && t.n.indexOf(zn) >= 0; })[0] || T[0]; }
   if (w) F.appendChild(insTile("eau", L2("Eau", "Wasser"), String(w.t).replace(".", ","), "°C", String(w.n).split(" – ")[0]));
   G.textContent = ""; G.appendChild(F); G.hidden = !G.children.length;
   $("insBaro").hidden = !(b && (insOpen === "baro" || b.al)); $("insEau").hidden = !(w && insOpen === "eau"); /* pression qui chute : le détail reste ouvert */
@@ -4822,7 +4822,16 @@ var LAC = null, lacAt = 0;
 function lacNiv() { try { var n = JSON.parse(ls("nc-niv") || "null"); return n && n.m && Date.now() - ts(n.at) < 3 * 864e5 ? n : null; } catch (e) { return null; } }
 function loadLac() {
   if (Date.now() - lacAt < 20 * 6e4) return; lacAt = Date.now();
+  if (LAC_ID !== "leman") { /* autre lac : température seulement, le niveau affiché est celui du Léman */
+    fetch(CFG.url + "/functions/v1/lac?lac=" + LAC_ID).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { LAC = { temp: j.lac === LAC_ID && j.temp || [], niveau: null }; renderLac(); }).catch(function () { lacAt = 0; LAC = { temp: [], niveau: null }; renderLac(); });
+    return;
+  }
   fetch(CFG.url + "/functions/v1/lac").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { LAC = j; if (j.niveau) ls("nc-niv", JSON.stringify(j.niveau)); else j.niveau = lacNiv(); renderLac(); }).catch(function () { LAC = { err: 1, niveau: lacNiv() }; renderLac(); });
+}
+/* Trois-Lacs : l'eau du lac où se trouve ce port (balise la plus proche : n- Neuchâtel, b- Bienne, m- Morat) ; rien si elle manque, jamais celle d'un autre lac */
+function eauLac(z) {
+  if (!z || !LAC || !LAC.temp) return null; var m = "", bd = 1e9; BAL.forEach(function (b) { var d = Math.pow(b.la - z[1], 2) + Math.pow((b.lo - z[2]) * .69, 2); if (d < bd) { bd = d; m = b.id.charAt(0); } });
+  var n = { n: "Neuchâtel", b: "Bienne", m: "Morat" }[m]; return LAC.temp.filter(function (t) { return t.n === n; })[0] || null;
 }
 function renderLac() {
   try { condRender(); } catch (e) {} try { insRender(); } catch (e) {}
@@ -4840,7 +4849,7 @@ function renderLac() {
     c.appendChild(el("div", "mu", (d === 0 ? "Pile dans la moyenne" : Math.abs(d) + " cm " + (d > 0 ? "au-dessus" : "au-dessous") + " de la moyenne") + " · mesuré à Saint-Prex " + ago(n.at)));
     B.appendChild(c);
   }
-  B.appendChild(el("p", "note", "Eau en surface : modèle Alplakes (Eawag), mis à jour toutes les 3 h. Niveau : mesure de l'OFEV."));
+  B.appendChild(el("p", "note", "Eau en surface : modèle Alplakes (Eawag), mis à jour toutes les 3 h." + (LAC_ID === "leman" ? " Niveau : mesure de l'OFEV." : "")));
 }
 
 /* ================= RENDU GLOBAL & DÉMARRAGE ================= */
@@ -8036,7 +8045,7 @@ function bulClips() {
   (f.l || []).forEach(function (x, i) {
     var m = String(x).match(/(\d+)–(\d+) nd (NE|NO|SE|SO|N|E|S|O), rafales (\d+)/); if (!m || i > 2) return; ok++;
     L.push("z" + i); if (+m[2] <= 3) L.push("vf"); else L.push("v" + D.indexOf(m[3]), "k" + lim(+m[2], 0, 45)); L.push("r" + lim(+m[4], 0, 70));
-    var o = String(x).match(/eau (\d+(?:,\d+)?)/); if (o) eau.push(+o[1].replace(",", "."));
+    var o = String(x).match(/eau (\d+(?:,\d+)?)/); if (o && T3) L.push("o" + lim(Math.round(+o[1].replace(",", ".")), 3, 27)); /* trois lacs différents : l'eau de chacun */ else if (o) eau.push(+o[1].replace(",", "."));
   });
   if (ok < 3) return null; /* prévision incomplète : mieux vaut pas de bulletin */
   if (eau.length) L.push("o" + lim(Math.round(eau.reduce(function (a, z) { return a + z; }, 0) / eau.length), 3, 27));

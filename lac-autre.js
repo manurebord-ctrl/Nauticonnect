@@ -80,7 +80,7 @@
   /* textes écrits pour le Léman */
   function tx(t) {
     return String(t).replace(/, surtout vers Genève/g, "").replace(/ sur le Grand-Lac/g, " sur le lac").replace(/Sur le Léman, /g, "Sur le lac, ").replace(/34 sections/g, "sections")
-      .replace(/Météo Léman/g, "Météo " + NOM).replace(/, eau Alplakes \(Eawag\), niveau OFEV/g, "").replace(/Les trois parties du lac : Petit-Lac, Grand-Lac et Haut-Lac\.?/g, "").replace(/loueurs du Léman/g, "loueurs des Trois-Lacs").replace(/Webcams du Léman/g, "Webcams des Trois-Lacs").replace(/Épaves du Léman/g, "Épaves des Trois-Lacs").replace(/autour du Léman/g, "autour des trois lacs").replace(/plaisanciers du Léman/g, "plaisanciers des Trois-Lacs").replace(/Vent sur le Léman/g, "Vent sur les trois lacs").replace(/Le Léman/g, "Trois-Lacs").replace(/Tout le Léman|Ganzer Léman/g, "Tout le lac").replace(/(du|sur le|au|le|auf dem|Der) Léman/g, function (m, a) { return a + (/dem|Der/.test(a) ? " See" : " lac"); });
+      .replace(/Météo Léman/g, "Météo " + NOM).replace(/, niveau OFEV|, Pegel BAFU/g, "").replace(/Les trois parties du lac : Petit-Lac, Grand-Lac et Haut-Lac\.?/g, "").replace(/loueurs du Léman/g, "loueurs des Trois-Lacs").replace(/Webcams du Léman/g, "Webcams des Trois-Lacs").replace(/Épaves du Léman/g, "Épaves des Trois-Lacs").replace(/autour du Léman/g, "autour des trois lacs").replace(/plaisanciers du Léman/g, "plaisanciers des Trois-Lacs").replace(/Vent sur le Léman/g, "Vent sur les trois lacs").replace(/Le Léman/g, "Trois-Lacs").replace(/Tout le Léman|Ganzer Léman/g, "Tout le lac").replace(/(du|sur le|au|le|auf dem|Der) Léman/g, function (m, a) { return a + (/dem|Der/.test(a) ? " See" : " lac"); });
   }
   var ba0 = baroAlert; baroAlert = function () { var a = ba0(); if (a) a.d = tx(a.d); return a; };
   var wa0 = wxAlertsCalc; wxAlertsCalc = function () { return wa0().map(function (a) { a.t = tx(a.t); a.d = tx(a.d); return a; }); };
@@ -99,7 +99,6 @@
   var tm = 0; new MutationObserver(function () { if (!tm) tm = setTimeout(function () { tm = 0; relire(); }, 30); }).observe(document.body, { childList: true, subtree: true, characterData: true });
 
   /* rien n'est inventé : ce qui n'existe que pour le Léman reste vide ou caché ici */
-  LAC = { temp: [], niveau: null }; loadLac = function () { LAC = { temp: [], niveau: null }; };
   /* alertes du serveur pour cette région (fonction « meteo_lacs ») + mes alertes par port situées ici */
   WXAL = []; wxAlLoad = function () {
     if (!sb) return; var d = new Date(Date.now() - 12 * 36e5).toISOString();

@@ -2282,6 +2282,7 @@
     "Chargement…": "Wird geladen…",
     "Données du lac indisponibles pour le moment.": "Seedaten zurzeit nicht verfügbar.",
     "Pile dans la moyenne": "Genau im Durchschnitt",
+    "Eau en surface : modèle Alplakes (Eawag), mis à jour toutes les 3 h.": "Oberflächenwasser: Modell Alplakes (Eawag), alle 3 Std. aktualisiert.",
     "Eau en surface : modèle Alplakes (Eawag), mis à jour toutes les 3 h. Niveau : mesure de l'OFEV.": "Oberflächenwasser: Modell Alplakes (Eawag), alle 3 Std. aktualisiert. Pegel: Messung des BAFU.",
     "En attente de paiement / validation": "Warten auf Zahlung / Freigabe",
     "Publié": "Veröffentlicht",
