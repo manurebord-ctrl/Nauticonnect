@@ -194,7 +194,7 @@
     c.appendChild(el("p", 0, L2("Fiez-vous toujours aux bouées, aux panneaux et aux règles sur place. Il manque encore :", "Massgebend sind immer die Bojen, die Tafeln und die Regeln vor Ort. Es fehlen noch:")));
     var u = el("ul"); u.style.paddingLeft = "18px";
     [["les zones interdites bernoises, autour de l'île Saint-Pierre", "die Berner Sperrzonen rund um die St. Petersinsel"], ["la hauteur des ponts sur la Broye et la Thielle", "die Höhe der Brücken über Broye und Zihl"], ["la grue et la rampe de plusieurs ports", "Kran und Rampe mehrerer Häfen"],
-      ["les webcams, la température de l'eau et le niveau des lacs", "die Webcams, die Wassertemperatur und der Seespiegel"], ["l'alerte SOS de l'appli : ici, appelez le 117", "der SOS-Alarm der App: hier die 117 anrufen"]].forEach(function (y) { u.appendChild(el("li", 0, L2(y[0], y[1]))); }); c.appendChild(u);
+      ["les webcams et le niveau des lacs", "die Webcams und der Seespiegel"], ["l'alerte SOS de l'appli : ici, appelez le 117", "der SOS-Alarm der App: hier die 117 anrufen"]].forEach(function (y) { u.appendChild(el("li", 0, L2(y[0], y[1]))); }); c.appendChild(u);
     c.appendChild(el("p", "mu", L2("Une erreur ? Écrivez-le dans le salon des Trois-Lacs.", "Ein Fehler? Schreiben Sie es im Salon der Drei Seen.")));
     a.parentNode.insertBefore(c, a.nextSibling);
   })();
