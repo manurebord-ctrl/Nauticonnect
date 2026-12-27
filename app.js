@@ -265,7 +265,7 @@ var WHYV = {
   noeuds: "Le guide des nœuds marins est réservé aux membres. Créez votre compte gratuit pour y accéder.",
   prix: "Les prix du lac (hivernage, chantiers, places) sont partagés entre membres. Créez votre compte gratuit pour les voir et comparer."
 };
-function cur() { var h = location.hash.slice(1); if (h.indexOf("suivi=") === 0) { SVCODE = decodeURIComponent(h.slice(6)).toUpperCase(); return "suivi"; } if (h.indexOf("club=") === 0) return "clubs"; return VIEWS.indexOf(h) < 0 ? "accueil" : h; }
+function cur() { var h = location.hash.slice(1); if (h.indexOf("suivi=") === 0) { SVCODE = decodeURIComponent(h.slice(6)).toUpperCase(); return "suivi"; } if (h.indexOf("club=") === 0) return "clubs"; if (/^(ma-vitrine|vitrine=|rabais=)/.test(h)) { if (!real()) ls("nc-vt-ret", Date.now() + "|" + h.slice(0, 40)); return "location"; } return VIEWS.indexOf(h) < 0 ? "accueil" : h; }
 var authReady = false;
 function authDone() { if (authReady) return; authReady = true; try { route(); } catch (e) { showErr(e); } }
 function goAuth(ret, why) { try { sessionStorage.setItem("nc-ret", ret || cur()); sessionStorage.setItem("nc-why", why || ""); } catch (e) {} location.hash = "compte"; }
@@ -315,7 +315,7 @@ function route() {
   if (h !== "compte" && prevView === "compte") { try { sessionStorage.removeItem("nc-why"); } catch (e) {} }
   /* au démarrage, la connexion enregistrée n'est pas encore relue : on attend avant de décider (sinon l'écran de connexion clignote, 18 déc. 2026) */
   if (NEEDS_AUTH[h] && !real() && sb && !authReady) { VIEWS.forEach(function (v) { var e = $("v-" + v); if (e) e.hidden = true; }); return; }
-  if (NEEDS_AUTH[h] && !real() && sb) { goAuth(h, WHYV[h]); return; }
+  if (NEEDS_AUTH[h] && !real() && sb) { goAuth(h, rh.indexOf("rabais=") === 0 ? "Créez votre compte gratuit pour obtenir le geste du loueur." : rh === "ma-vitrine" ? "Créez votre compte gratuit pour préparer votre vitrine de loueur." : WHYV[h]); return; }
   if (h === "admin" && !realAdmin && sb) { if (uid) { location.hash = "profil"; return; } }
   if (h === "ponton" && !chSt() && typeof waTab !== "undefined" && waTab !== "salon" && !openWith) chPushTab(waTab);
   VIEWS.forEach(function (v) { var e = $("v-" + v); if (e) e.hidden = v !== h; });
@@ -4324,6 +4324,7 @@ function loMatch(x) {
 }
 var LOATT = false, LOATTK = false;
 function renderLoc() {
+  if (typeof vtRender === "function" && vtRender()) return; /* nouvelle vitrine des loueurs (loueurs.js) */
   if (!LOATTK && sb && real()) { LOATTK = true; sb.from("lo_attente").select("uid").eq("uid", uid).maybeSingle().then(function (r) { if (r.data) { LOATT = true; if (cur() === "location") renderLoc(); } }); }
   var q = norm($("loQ").value), L = $("loList"), M2 = $("loMod"); L.textContent = ""; M2.textContent = ""; loChips();
   var loAny = LO.some(function (x) { return x.actif && !x.signale && LOPRO[x.auteur]; }); /* pas de recherche ni de filtres tant qu'aucun bateau n'est publié */
