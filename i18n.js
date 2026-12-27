@@ -2457,6 +2457,7 @@
     "Envoyer": "Senden",
     "Ports & places visiteurs": "Häfen & Gästeplätze",
     "Quelques places de passage. Bateaux à moteur à essence ou diesel interdits dans ce port, selon le règlement communal.": "Einige Plätze für Durchreisende. Boote mit Benzin- oder Dieselmotor sind in diesem Hafen laut Gemeindereglement verboten.",
+    "Bateaux à moteur à essence ou diesel interdits dans ce port, selon le règlement communal. Bateaux de 7 m sur 2,50 m au maximum.": "Boote mit Benzin- oder Dieselmotor sind in diesem Hafen laut Gemeindereglement verboten. Boote bis höchstens 7 m Länge und 2,50 m Breite.",
     "6 places visiteurs. Petit port de 38 places.": "6 Gästeplätze. Kleiner Hafen mit 38 Plätzen.",
     "Port complet selon la commune. Appelez le garde-port avant de venir.": "Hafen laut Gemeinde voll belegt. Rufen Sie den Hafenmeister an, bevor Sie kommen.",
     "Les plaisanciers signalent en direct s'il reste des places visiteurs.": "Bootsfahrer melden live, ob es noch Gästeplätze hat.",
