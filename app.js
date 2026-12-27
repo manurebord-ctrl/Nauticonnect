@@ -7901,13 +7901,13 @@ function demainBlock() {
 
 /* « Écouter la météo » (22 déc. 2026) : bulletin vocal du jour, réservé aux membres.
    Le texte vient de reglages.demain_lac (fonction serveur « demain », 6 h et 19 h). Les phrases sont enregistrées d'avance
-   (dossier voix/, a_ = Ariane, f_ = Fabrice, un jour sur deux) et mises bout à bout : rien à fabriquer chaque jour. */
+   (dossier voix/, m_ = le marin : bonjour, mot sur le temps et fin ; a_ = Ariane : chiffres et alertes) et mises bout à bout : rien à fabriquer chaque jour. */
 function bulClips() {
   var v = null; try { v = JSON.parse(REG.demain_lac || "null"); } catch (e) {} if (!v || !v.d || !v.fr) return null;
   function ymd(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   var now = new Date(), q = v.d === ymd(now) ? "j" : v.d === ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)) ? "d" : ""; if (!q) return null;
   function lim(n, a, b) { return Math.max(a, Math.min(b, n)); }
-  var f = v.fr, L = [q + new Date(v.d + "T12:00:00").getDay()], r = String(f.r || "").toLowerCase(), c = String(f.c || "").toLowerCase();
+  var f = v.fr, L = ["m_" + q + new Date(v.d + "T12:00:00").getDay()], r = String(f.r || "").toLowerCase(), c = String(f.c || "").toLowerCase();
   /* vents du lac (vaudaire, bise, joran, sud-ouest, coup de vent) : nommés tout de suite après le bonjour */
   var al = {}, W = [["vaudaire", "a_vaudaire"], ["bise", "a_bise"], ["joran", "a_joran"], ["vent", "a_vent"], ["fort", "a_fort"]];
   /* 1) alertes des 12 prochaines heures, avec l'heure et les rafales */
@@ -7941,9 +7941,15 @@ function bulClips() {
   if (ok < 3) return null; /* prévision incomplète : mieux vaut pas de bulletin */
   if (eau.length) L.push("o" + lim(Math.round(eau.reduce(function (a, z) { return a + z; }, 0) / eau.length), 3, 27));
   var X = String(f.x || ""), cx = /^Brouillard/.test(X) ? "c_brouillard" : /^Vent fort/.test(X) ? "c_vent" : /^Froid/.test(X) ? "c_froid" : /^Belle/.test(X) ? "c_beau" : "";
-  if (cx && !(cx === "c_beau" && al.length)) L.push(cx);
-  L.push("fin"); var vx = Math.round(new Date(v.d + "T12:00:00Z").getTime() / 864e5) % 2 ? "f" : "a";
-  return L.map(function (n) { return "voix/" + vx + "_" + n + ".mp3?v=3"; });
+  /* le mot du marin : un seul, le plus important ; il remplace la phrase d'Ariane quand il dit la même chose */
+  var calme = r0 === "lac plat toute la journée" && !al.length && !cx.replace("c_beau", "") && P.every(function (x) { return !x || x.g < 15; });
+  var A = function (k) { return al.indexOf(k) >= 0; };
+  var mot = A("vaudaire") ? "vaudaire" : S && S[0] === "orages" ? "orages" : A("fort") ? "fort" : A("joran") ? "joran" : A("vent") ? "vent" : A("bise") ? "bise" : cx === "c_vent" ? "fort" : cx === "c_brouillard" ? "brouillard" : cx === "c_froid" ? "froid" : calme ? "calme" : "";
+  var memes = { fort: "c_vent", vent: "c_vent", brouillard: "c_brouillard", froid: "c_froid", calme: "c_beau" };
+  if (cx && !(cx === "c_beau" && al.length) && memes[mot] !== cx) L.push(cx);
+  if (mot) L.push("m_" + mot);
+  L.push("m_fin");
+  return L.map(function (n) { return "voix/" + (n.slice(0, 2) === "m_" ? "" : "a_") + n + ".mp3?v=4"; });
 }
 var bulA = null, bulN = 0;
 function bulUi(on) { var b = $("bulBtn"); if (!b) return; b.classList.toggle("on", on); b.querySelector("b").textContent = on ? "Arrêter" : "Écouter la météo"; b.querySelector("path").setAttribute("d", on ? "M7 6h4v12H7zM13 6h4v12h-4z" : "M8 5v14l11-7z"); }
