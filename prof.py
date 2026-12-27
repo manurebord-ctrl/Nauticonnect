@@ -23,9 +23,11 @@ for it in items:
         for x in N:
             with z.open(x) as h:
                 t = io.TextIOWrapper(h, "ascii", errors="ignore"); H = {}
-                for _ in range(6):
-                    k, v = t.readline().split()[:2]; H[k.lower()] = float(v)
-                g = np.array(t.read().split(), dtype=np.float32)
+                L = t.read().split("\n"); s = 0
+                try:
+                    while L[s].split() and L[s].split()[0][0].isalpha(): k, v = L[s].split()[:2]; H[k.lower()] = float(v); s += 1
+                    g = np.array(" ".join(L[s:]).split(), dtype=np.float32); assert len(g) == int(H["ncols"] * H["nrows"])
+                except Exception as err: print("IGNORÉ", x, z.getinfo(x).file_size, repr(err), [l[:120] for l in L[:4]]); continue
             nc, nr, cs = int(H["ncols"]), int(H["nrows"]), H["cellsize"]; g = g.reshape(nr, nc)[::-1]
             if vus < 2: print(H); vus += 1
             nd = H.get("nodata_value", -9999); g[(g == nd) | (g < 0) | (g > 2000)] = np.nan
