@@ -108,7 +108,7 @@ var Q = {
   webcams: function () { return sb.from("webcams").select("*").order("ordre"); }, /* déc. 2026 : escales officielles gérées dans Nauti Gestion */
   epaves: function () { return sb.from("epaves").select("*").eq("lac", LAC_ID).limit(500); },
   meteo_obs: function () { return sb.from("meteo_obs").select("*").gte("t", iso(3 * 36e5)).order("t", { ascending: false }).limit(150); },
-  locations: function () { sb.rpc("loueur_notes").then(function (r) { LONOTE = {}; (r.data || []).forEach(function (x) { LONOTE[x.uid] = x; }); if (cur() === "location") renderLoc(); }); sb.rpc("lo_pros_info").then(function (r) { LOPRO = {}; (r.data || []).forEach(function (x) { LOPRO[x.uid] = x; }); if (cur() === "location") renderLoc(); }); resaMine(); return sb.from("locations").select("*").order("maj", { ascending: false }).limit(300); },
+  locations: function () { sb.rpc("loueur_notes").then(function (r) { LONOTE = {}; (r.data || []).forEach(function (x) { LONOTE[x.uid] = x; }); if (cur() === "location") renderLoc(); }); sb.rpc("lo_pros_info").then(function (r) { LOPRO = {}; (r.data || []).forEach(function (x) { LOPRO[x.uid] = x; }); if (cur() === "location") renderLoc(); }); resaMine(); return sb.from("locations").select("*").eq("lac", LAC_ID).order("maj", { ascending: false }).limit(300); },
   annonces: function () { return sb.from("annonces").select("*").gte("maj", iso(90 * 864e5)).order("maj", { ascending: false }).limit(300); },
   photos: function () { return sb.from("photos").select("*").order("t", { ascending: false }).limit(400); },
   reglages: function () { return sb.from("reglages").select("*"); },
@@ -4449,7 +4449,7 @@ $("loNx").onclick = function () {
   }
   if (loStep === 2) { loGo(3); return; }
   var btn = $("loNx"); btn.disabled = true; loMsg();
-  var q = loEd ? sb.from("locations").update(d).eq("id", loEd).select().single() : sb.from("locations").insert(d).select().single();
+  var q = loEd ? sb.from("locations").update(d).eq("id", loEd).select().single() : sb.from("locations").insert(Object.assign({ lac: LAC_ID }, d)).select().single();
   q.then(function (r) {
     if (r.error || !r.data) { btn.disabled = false; loMsg("Publication impossible. Réessayez."); return; }
     var id = r.data.id, files = loFiles.slice(), n = 0, wasEd = !!loEd;

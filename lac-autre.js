@@ -18,17 +18,39 @@
 
   Object.keys(B.FUEL || {}).forEach(function (k) { FUEL[k] = "station signalée ici, à confirmer auprès du port"; });
 
+  Object.keys(B.LAUNCH || {}).forEach(function (k) { LAUNCH[k] = B.LAUNCH[k]; });
+
+  /* zones interdites à la navigation, servies par la réserve (WMS) : posées sous les repères des vraies cartes */
+  var ZC = [], ziOn = function () { return ls("nc-zi") !== "0"; };
+  function ziPose(m, LF) {
+    if (!B.ZI || !LF.tileLayer.wms) return;
+    if (!m._ncZi) { m._ncZi = LF.tileLayer.wms(B.ZI.u, { layers: B.ZI.l, format: "image/png", transparent: true, version: "1.3.0", opacity: .65, maxZoom: 18, attribution: B.ZI.a }); m._ncZi.on("tileerror", function () { ziMsg("Zones interdites indisponibles pour le moment : fiez-vous aux bouées et aux panneaux."); }); m._ncZi.on("load", function () { ziMsg(""); }); ZC.push(m); }
+    if (ziOn()) { if (!m.hasLayer(m._ncZi)) m._ncZi.addTo(m); } else if (m.hasLayer(m._ncZi)) m.removeLayer(m._ncZi);
+  }
+  var rm0 = realMap; realMap = function (svg, draw, click) { return rm0(svg, function (m, LF) { m.setMinZoom(8); if (svg.id !== "wcMap") { try { ziPose(m, LF); } catch (e) {} } return draw(m, LF); }, click); };
+  function ziMsg(t) { var e = $("ziMsg"); if (e) { e.textContent = t; e.hidden = !t; } }
+  (function () {
+    var lg = document.querySelector("#v-ports .leg"); if (!B.ZI || !lg) return;
+    var c = el("details", "card"), s = el("summary"); c.id = "ziCard"; s.appendChild(el("b", 0, B.ZI.t)); c.appendChild(s);
+    var lb = el("label", "sw"), i = el("input"); i.type = "checkbox"; i.checked = ziOn(); lb.appendChild(i); lb.appendChild(el("span", 0, "Afficher les zones sur les cartes")); c.appendChild(lb);
+    i.onchange = function () { ls("nc-zi", i.checked ? "1" : "0"); ZC.forEach(function (m) { try { ziPose(m, window.L); } catch (e) {} }); };
+    var im = el("img"); im.alt = "Légende des zones"; im.loading = "lazy"; im.style.cssText = "display:block;max-width:100%;background:#fff;border-radius:8px;padding:6px;margin:10px 0"; im.onerror = function () { im.remove(); };
+    im.src = B.ZI.u + "&SERVICE=WMS&VERSION=1.3.0&REQUEST=GetLegendGraphic&LAYER=zones_lacustres,balisage_lacustre&FORMAT=image/png"; c.appendChild(im);
+    c.appendChild(el("div", "mu", B.ZI.n)); var er = el("div", "err"); er.id = "ziMsg"; er.hidden = true;
+    lg.parentNode.insertBefore(er, lg.nextSibling); lg.parentNode.insertBefore(c, lg.nextSibling);
+  })();
+
   /* textes écrits pour le Léman */
   function tx(t) {
     return String(t).replace(/, surtout vers Genève/g, "").replace(/ sur le Grand-Lac/g, " sur le lac").replace(/Sur le Léman, /g, "Sur le lac, ").replace(/34 sections/g, "sections")
-      .replace(/Météo Léman/g, "Météo " + NOM).replace(/, eau Alplakes \(Eawag\), niveau OFEV/g, "").replace(/Les trois parties du lac : Petit-Lac, Grand-Lac et Haut-Lac\.?/g, "").replace(/Webcams du Léman/g, "Webcams des Trois-Lacs").replace(/Épaves du Léman/g, "Épaves des Trois-Lacs").replace(/autour du Léman/g, "autour des trois lacs").replace(/plaisanciers du Léman/g, "plaisanciers des Trois-Lacs").replace(/Vent sur le Léman/g, "Vent sur les trois lacs").replace(/Le Léman/g, "Trois-Lacs").replace(/Tout le Léman|Ganzer Léman/g, "Tout le lac").replace(/(du|sur le|au|le|auf dem|Der) Léman/g, function (m, a) { return a + (/dem|Der/.test(a) ? " See" : " lac"); });
+      .replace(/Météo Léman/g, "Météo " + NOM).replace(/, eau Alplakes \(Eawag\), niveau OFEV/g, "").replace(/Les trois parties du lac : Petit-Lac, Grand-Lac et Haut-Lac\.?/g, "").replace(/loueurs du Léman/g, "loueurs des Trois-Lacs").replace(/Webcams du Léman/g, "Webcams des Trois-Lacs").replace(/Épaves du Léman/g, "Épaves des Trois-Lacs").replace(/autour du Léman/g, "autour des trois lacs").replace(/plaisanciers du Léman/g, "plaisanciers des Trois-Lacs").replace(/Vent sur le Léman/g, "Vent sur les trois lacs").replace(/Le Léman/g, "Trois-Lacs").replace(/Tout le Léman|Ganzer Léman/g, "Tout le lac").replace(/(du|sur le|au|le|auf dem|Der) Léman/g, function (m, a) { return a + (/dem|Der/.test(a) ? " See" : " lac"); });
   }
   var ba0 = baroAlert; baroAlert = function () { var a = ba0(); if (a) a.d = tx(a.d); return a; };
   var wa0 = wxAlertsCalc; wxAlertsCalc = function () { return wa0().map(function (a) { a.t = tx(a.t); a.d = tx(a.d); return a; }); };
   renderCoord = function () {
     var e = $("heroCoord"); if (e) e.textContent = NOM + " · " + new Date().toLocaleDateString(DE_ ? "de-CH" : "fr-CH", { weekday: "long", day: "numeric", month: "long" });
   };
-  var ZONES = "#v-meteo,#v-ports,#v-restos,#v-evenements,#v-epaves,#v-webcams,#condHome,#homeWind,#lkFs,#heroStat,#waSub,.hero-s,.hero-t", encours = false;
+  var ZONES = "#v-location,#v-meteo,#v-ports,#v-restos,#v-evenements,#v-epaves,#v-webcams,#condHome,#homeWind,#lkFs,#heroStat,#waSub,.hero-s,.hero-t", encours = false;
   function relire() {
     if (encours) return; encours = true;
     Array.prototype.forEach.call(document.querySelectorAll(ZONES), function (r) {
@@ -50,8 +72,9 @@
   wcFromHash = function () {};
   renderMeteoFeed = function () { var F = $("mFeed"); if (F) F.textContent = ""; };
   renderVpMeteo = function () { var v = $("vpMeteo"); if (v) v.hidden = true; };
+  var st = el("style"); st.textContent = ".lo-prev{display:none!important}"; document.head.appendChild(st); /* la liste d'attente des loueurs est celle du Léman */
   function cache(sel) { Array.prototype.forEach.call(document.querySelectorAll(sel), function (e) { e.style.setProperty("display", "none", "important"); }); }
-  cache('a.tile[href="#webcams"],a.tile[href="#location"],[data-wo="eau"],[data-wo="photos"],[data-wo="alertes"],#vdMeteo,.vdcard,#reChips,#vidList');
+  cache('a.tile[href="#webcams"],[data-wo="eau"],[data-wo="photos"],[data-wo="alertes"],#vdMeteo,.vdcard,#reChips,#vidList');
   /* formulaires liés au Léman : ajout de resto, région de l'événement */
   var rn = $("reN"); if (rn) { var f = rn.closest("details") || rn.closest(".card"); if (f) f.style.display = "none"; }
   $("evZo").style.display = "none"; var lz = document.querySelector('label[for="evZo"]'); if (lz) lz.style.display = "none";
