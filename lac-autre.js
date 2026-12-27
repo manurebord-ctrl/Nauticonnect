@@ -131,7 +131,6 @@
     renderVd = function () { c.classList.toggle("on", !!(mySub && myAbo && real() && mes().indexOf(LAC_ID) >= 0)); };
     renderVd();
   })();
-  bulShow = function () { var b = $("bulBtn"); if (b) b.hidden = true; };
   renderCamHome = function () { ["camHome", "camPause"].forEach(function (i) { if ($(i)) $(i).hidden = true; }); };
   ["webcams", "restos", "partenaires", "meteo_obs"].forEach(function (k) { Q[k] = function () { return null; }; });
   CAMS = []; RU = []; PA = []; MO = [];
