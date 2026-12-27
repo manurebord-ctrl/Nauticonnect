@@ -3900,7 +3900,7 @@ function renderSondage() {
   var W = $("sdHome"); if (!W) return;
   /* croix : cachée 2 jours, puis le sondage revient une dernière fois (« xx » = fermé pour de bon) */
   var on = REG.sondage === "1", sv = ls("nc-sd"), shut = sv === "v" || sv === "xx" || (sv.indexOf("x1:") === 0 && Date.now() - (+sv.slice(3) || 0) < 2 * 864e5), done = sv === "1" || sv === "v";
-  if (!isAdmin && (!on || shut)) { W.hidden = true; return; }
+  if (!on || (!isAdmin && shut)) { W.hidden = true; return; } /* sondage terminé : plus rien, même pour l'admin (27 déc. 2026). Réponses gardées dans la table « sondage » ; réglage « sondage » à 1 pour le relancer */
   if (isAdmin && shut) { /* admin : carte fermée, il garde juste une petite ligne vers les résultats */
     if (W.dataset.built === "mini" + on) { W.hidden = false; return; }
     W.dataset.built = "mini" + on; W.textContent = ""; W.hidden = false; W.className = "sd-mini";
