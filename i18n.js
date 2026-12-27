@@ -2471,6 +2471,8 @@
     "Description et source": "Beschreibung und Quelle",
     "Position approximative": "Ungefähre Position",
     /* clubs nautiques */
+    "Vous écrivez en tant que Nauticonnect": "Sie schreiben als Nauticonnect",
+    "Ajouter mon autre compte": "Mein anderes Konto hinzufügen",
     "Clubs nautiques": "Wassersportclubs",
     "Régates, sorties et vie des clubs": "Regatten, Ausfahrten und Clubleben",
     "Régates, sorties et vie des clubs.": "Regatten, Ausfahrten und Clubleben.",

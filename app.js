@@ -184,6 +184,7 @@ function presSub() {
   else if (ACTIFS >= 2) parts.push(ACTIFS + " actifs aujourd'hui");
   if (nm) parts.push(nm + " membre" + (nm > 1 ? "s" : ""));
   if (eau) parts.push(eau + " sur l'eau");
+  if (cptNC()) { S.textContent = ""; S.appendChild(el("b", "cpt-nc", "Vous écrivez en tant que Nauticonnect")); return; }
   S.appendChild(document.createTextNode(parts.length ? parts.join(" · ") : "Le chat des plaisanciers du Léman"));
 }
 /* point vert sur la photo des membres en ligne (messages privés, amis) */
@@ -641,7 +642,7 @@ $("pSave").onclick = function () {
     else { toast("Fiche mise à jour"); $("accFiche").open = false; setTimeout(pfIdDraw, 0); }
   }).then(function () { $("pSave").disabled = false; });
 };
-$("pLogout").onclick = function () { (mySub ? sb.from("push_abos").delete().eq("endpoint", mySub.endpoint).then(function () { mySub = null; myAbo = null; }) : Promise.resolve()).catch(function () {}).then(function () { return sb.auth.signOut(); }).then(function () { location.hash = ""; nceShow(); toast("Déconnecté. À bientôt sur l'eau !"); }); };
+$("pLogout").onclick = function () { (mySub ? sb.from("push_abos").delete().eq("endpoint", mySub.endpoint).then(function () { mySub = null; myAbo = null; }) : Promise.resolve()).catch(function () {}).then(function () { cptOubli(uid); return sb.auth.signOut(); }).then(function () { location.hash = ""; nceShow(); toast("Déconnecté. À bientôt sur l'eau !"); }); };
 /* après la déconnexion : retour sur l'écran d'entrée (Google, e-mail, créer un compte, découvrir) (déc. 2026) */
 function nceShow() { var n = $("ncEntry"); if (!n) return; n.classList.remove("out"); n.hidden = false; document.documentElement.classList.add("splashing"); window.scrollTo(0, 0); try { nceLive(); } catch (e) {} }
 var delStep = 0;
@@ -5055,7 +5056,7 @@ function renderCamHome() {
   if (!camTimer) camTimer = setInterval(function () { if (!document.hidden && cur() === "accueil") try { renderCamHome(); } catch (e) {} }, 18e4);
 }
 function renderAll() {
-  var al = $("admLink"); if (al) al.hidden = !realAdmin; admPoll(); admDots(); if (typeof clSync === "function") clSync();
+  var al = $("admLink"); if (al) al.hidden = !realAdmin; admPoll(); admDots(); if (typeof clSync === "function") clSync(); if (typeof cptSync === "function") cptSync();
   renderHome(); renderFeed(); renderHomeSorties(); renderVd(); try { renderCamHome(); } catch (e) {}
   var v = cur();
   if (v === "panne") renderPanne(); else if (v === "ponton") renderPonton();
@@ -5075,7 +5076,7 @@ if (!configured || !sb) {
 }
 /* la connexion passe AVANT l'affichage : une erreur d'affichage ne doit jamais empêcher de se connecter */
 if (sb) {
-  sb.auth.onAuthStateChange(function (ev, s) { if (ev === "INITIAL_SESSION") return; if (ev === "TOKEN_REFRESHED") { session = s; return; } try { onSession(s, ev); } catch (e) { showErr(e); } });
+  sb.auth.onAuthStateChange(function (ev, s) { if (ev === "INITIAL_SESSION") return; if (ev === "TOKEN_REFRESHED") { session = s; cptSync(); return; } try { onSession(s, ev); } catch (e) { showErr(e); } });
   setTimeout(authDone, 8000); /* réseau très lent : on n'attend pas plus de 8 s */
   sb.auth.getSession().then(function (r) { var rec = NC_RECOV && r.data.session; NC_RECOV = false; try { onSession(r.data.session, rec ? "PASSWORD_RECOVERY" : "INITIAL"); } catch (e) { showErr(e); } authDone(); if (rec) setTimeout(function () { location.hash = "compte"; setAuthMode("reset"); var m = $("auMsg"); if (m) { m.className = "okm"; m.textContent = "Choisissez votre nouveau mot de passe, puis validez."; } }, 400); if (!r.data.session) { subscribeAll(); loadAll(); } });
 }
@@ -8177,3 +8178,41 @@ function clResp(c, m, on) { sb.rpc("club_responsable", { c: c.id, membre: m, act
 (function () { var b = el("a", "pzone", null), t = el("span"); b.id = "poClubs"; b.hidden = true; b.href = "#clubs"; t.appendChild(el("b", 0, "Clubs nautiques")); t.appendChild(el("small", 0, "Régates, sorties et vie des clubs")); b.appendChild(t); b.appendChild(el("i", 0, "›")); $("poChips").parentNode.insertBefore(b, $("poChips").nextSibling); })();
 window.addEventListener("hashchange", function () { if (cur() !== "clubs") { clVu = null; return; } clRender(); window.scrollTo(0, 0); clSync(); });
 clSync();
+
+/* ---------------- passer d'un compte à l'autre (27 déc. 2026) ----------------
+   Réservé à l'admin et au compte officiel « Nauticonnect » (nom réservé), sur un appareil où l'admin s'est déjà connecté.
+   Les deux connexions restent sur le téléphone, comme la connexion normale. L'abonnement aux notifications n'est pas touché. */
+function cptNC() { return real() && !!P[uid] && P[uid].pseudo === "Nauticonnect"; }
+function cptLire() { try { return JSON.parse(ls("nc-cpt") || "{}") || {}; } catch (e) { return {}; } }
+function cptEcrire(o) { ls("nc-cpt", JSON.stringify(o)); }
+function cptOubli(id) { var o = cptLire(); if (id && o[id]) { delete o[id]; cptEcrire(o); } }
+function cptGarde(s) {
+  if (!s || !s.user || !s.refresh_token || s.user.id !== uid || !P[uid]) return;
+  var o = cptLire(); if (o[uid] && o[uid].r === s.refresh_token && o[uid].n === P[uid].pseudo) return;
+  o[uid] = { n: P[uid].pseudo, a: s.access_token, r: s.refresh_token }; cptEcrire(o);
+}
+function cptSync() {
+  var W = $("cptBox"); if (!W) return;
+  var ok = !!uid && !guest && !!P[uid] && !!ls("nc-adm") && (realAdmin || cptNC());
+  document.documentElement.classList.toggle("est-nc", cptNC()); W.hidden = !ok || preview(); if (!ok) return;
+  cptGarde(session);
+  var o = cptLire(), au = Object.keys(o).filter(function (k) { return k !== uid; })[0], k = uid + "|" + (au ? au + o[au].n : ""); if (W.dataset.k === k) return;
+  W.dataset.k = k; W.textContent = "";
+  var b = el("button", "btn"); b.type = "button"; b.textContent = au ? "Passer à " + o[au].n : "Ajouter mon autre compte";
+  b.onclick = function () { b.disabled = true; if (au) cptPasser(au, b); else ncGoogle(b); }; W.appendChild(b);
+  if (!au) W.appendChild(el("div", "mu", "Une seule fois : choisissez l'autre adresse Google. Ensuite, un toucher suffira."));
+}
+function cptPasser(id, b) {
+  var c = cptLire()[id], moi = null; if (!c) { b.disabled = false; return; }
+  sb.auth.getSession().then(function (r) { moi = r.data && r.data.session; cptGarde(moi); return sb.auth.setSession({ access_token: c.a, refresh_token: c.r }); }).then(function (r) {
+    if (r.error || !r.data || !r.data.session) throw r.error || new Error("session");
+    var o = cptLire(); o[id] = { n: c.n, a: r.data.session.access_token, r: r.data.session.refresh_token }; cptEcrire(o);
+    ls("nc-open", ""); ls("nc-watab", "salon"); try { history.replaceState(null, "", location.pathname); } catch (e) {} location.reload();
+  }).catch(function (e) {
+    b.disabled = false;
+    if (e && (e.status === 400 || e.status === 401 || e.status === 403)) { cptOubli(id); toast("La connexion à " + c.n + " a expiré. Ajoutez-le de nouveau.", 5000); } else toast("Changement impossible. Vérifiez votre connexion.");
+    if (moi) sb.auth.setSession({ access_token: moi.access_token, refresh_token: moi.refresh_token }).then(cptSync, function () {});
+  });
+}
+(function () { var w = el("div", "cpt-box"); w.id = "cptBox"; w.hidden = true; var f = document.querySelector("#v-profil .pfid"); f.parentNode.insertBefore(w, f.nextSibling); })();
+cptSync();

@@ -2154,3 +2154,7 @@ select.manq{border-color:#C8341A;box-shadow:0 0 0 3px rgba(200,52,26,.22)}#pnFor
 .cl-h{font:700 16px var(--fd);margin:0 0 6px}.cl-d{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--bd)}.cl-h+.cl-d{border-top:0}.cl-d .cl-t>b{font-size:15px}
 .cl-j{flex:none;width:48px;text-align:center;background:var(--sky);color:var(--skyx);border-radius:10px;padding:6px 0;font:800 18px/1 var(--fd)}.cl-j small{display:block;font:700 11px var(--fb);margin-top:3px}
 .cl-a{white-space:pre-line;overflow-wrap:anywhere;margin-top:4px}
+/* deux comptes (27 déc. 2026) */
+.cpt-box{margin:0 0 12px}.cpt-box .mu{margin-top:6px}
+.wa-ti span .cpt-nc{display:inline-block;font:700 12.5px var(--fb);color:#0E2A3B;background:#F2C230;border-radius:6px;padding:2px 7px}.est-nc #waSub{opacity:1}
+.est-nc .wa-bar input{border-color:#F2C230;border-width:2px}
