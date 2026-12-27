@@ -5085,7 +5085,7 @@ function lacBtn() {
   b.onclick = function () {
     var m = modal(L2("Où naviguez-vous ?", "Wo sind Sie unterwegs?"), null, true);
     LACL.filter(function (x) { return realAdmin || lacOuvert(x[0]); }).forEach(function (x) { var c = el("button", "btn" + (x[0] === LAC_ID ? "" : " g"), x[1]); c.type = "button"; c.style.marginTop = "10px"; c.onclick = function () { lacAller(x[0]); if (x[0] === LAC_ID) m.close(); }; m.bx.appendChild(c); });
-    if (LACT.length) m.bx.appendChild(el("p", "note", L2("Version test : elle n'est visible que par vous et quelques testeurs. Merci de la garder pour vous et de ne pas en parler dans le salon.", "Testversion: Nur Sie und einige Tester sehen sie. Bitte behalten Sie sie für sich und erwähnen Sie sie nicht im Salon.")));
+    if (LACT.length && !(REG && REG.lacs)) m.bx.appendChild(el("p", "note", L2("Version test : elle n'est visible que par vous et quelques testeurs. Merci de la garder pour vous et de ne pas en parler dans le salon.", "Testversion: Nur Sie und einige Tester sehen sie. Bitte behalten Sie sie für sich und erwähnen Sie sie nicht im Salon.")));
     m.bx.appendChild(el("p", "mu", L2("Météo, balises, ports, escales, événements, salon et photos suivent le lac choisi.", "Wetter, Windstationen, Häfen, Zwischenstopps, Anlässe, Salon und Fotos folgen dem gewählten See.")));
     m.bx.appendChild(el("p", 0, L2("Vous y amenez votre bateau ? Nettoyez la coque et videz l'eau avant (moule quagga). Certains cantons exigent aussi une déclaration.", "Sie bringen Ihr Boot mit? Vorher Rumpf reinigen und Wasser ablassen (Quaggamuschel). Einige Kantone verlangen zudem eine Meldung.")));
   };
@@ -7957,7 +7957,7 @@ function renderAide() {
 /* « Demain sur le lac » : carte météo automatique sous le message épinglé du salon (déc. 2026).
    Écrite deux fois par jour par la fonction serveur « demain » (Open-Meteo), sans validation humaine. */
 function demainBlock() {
-  var v = null; try { v = JSON.parse(REG.demain_lac || "null"); } catch (e) {} if (!v || !v.d) return null;
+  var v = null; try { v = JSON.parse(REG[LAC_ID === "leman" ? "demain_lac" : "demain_" + LAC_ID] || "null"); } catch (e) {} if (!v || !v.d) return null;
   var de = window.NC_LANG === "de", t = v[de ? "de" : "fr"] || v.fr; if (!t) return null;
   function ymd(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   var now = new Date(), auj = ymd(now), dem = ymd(new Date(now.getTime() + 864e5)), quand = v.d === auj ? 0 : v.d === dem ? 1 : -1;
