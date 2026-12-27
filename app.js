@@ -2968,7 +2968,7 @@ var POMPE = {
   ouc: { ok: 1, t: "gratuite, à côté de la grue" },
   mor: { t: "à l'entrée du port du Petit-Bois, arrêtée de fin novembre à mi-mars" },
   evi: { ok: 1, t: "à côté de la station de carburant, arrêtée de fin octobre à fin mars, embout à prévoir (eaux noires et grises)" },
-  bou: { t: "au port" }, ltp: { t: "au port" }, cla: { t: "au port du Basset" }, pic: { t: "au port est" }, gen: { t: "côté Eaux-Vives" }
+  bou: { ok: 1, t: "au port" }, ltp: { t: "au port" }, cla: { t: "au port du Basset" }, pic: { t: "au port est" }, gen: { t: "côté Eaux-Vives" }
 };
 function ppHas(port) { var m = mwLast(port, "pompe"); return m ? m.dispo : !!POMPE[port]; }
 function ppTxt(port) { var q = POMPE[port]; return q ? "oui, " + q.t + (q.ok ? "" : " · à confirmer") : ""; }
