@@ -23,7 +23,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;600;700&family=IBM+Plex+Mono:wght@500&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=274">
+<link rel="stylesheet" href="app.css?v=275">
 <script>/* ciel de l'écran d'accueil selon l'heure réelle et la saison (déc. 2026) */ window.ncSky = function () {   var d = new Date(), m = d.getMonth(), h = d.getHours() + d.getMinutes() / 60;   var LEV = [8.1, 7.6, 6.9, 6.9, 6.1, 5.7, 5.9, 6.5, 7.2, 7.9, 7.4, 8.1], COU = [17.1, 17.8, 18.5, 20.2, 20.9, 21.5, 21.4, 20.8, 19.8, 18.8, 17.0, 16.8];   var f = h < LEV[m] - 1 || h >= COU[m] + 0.75 ? "nuit" : h < LEV[m] + 1.5 ? "aube" : h < COU[m] - 1 ? "jour" : "accueil";   return "fond-" + f + ".svg?v=2"; }; </script>
 </head>
 <body>
@@ -376,7 +376,7 @@
 <div hidden><input type="checkbox" id="rnOpen"><input type="checkbox" id="rnFr"><input id="rnCode" type="hidden"></div>
 </div>
 <div class="err rn-err" id="rnErr"></div><div id="rnDet"></div>
-<h2 class="rn-h" id="rnOpenH">Sur l'eau en ce moment</h2><div id="rnOpenList"></div>
+<h2 class="rn-h" id="rnOpenH">Au lac en ce moment</h2><div id="rnOpenList"></div>
 <div class="card rn-mapc"><div class="lgd rn-lgd"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3v11H4.5z" fill="#2d7ff9"/><path d="M12.5 6l5 8h-5z" fill="#7fb3ff"/><path d="M2.5 16h19l-3 4.5h-13z" fill="#2d7ff9"/></svg>Moi</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22V2.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M7 3.5h12l-3.2 4.2L19 12H7z" fill="var(--or)"/></svg>Membre sur l'eau</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22V2.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M7 3.5h12l-3.2 4.2L19 12H7z" fill="var(--ok)"/></svg>Amis</span></div>
 <svg id="rnMap" class="map" viewBox="0 0 680 410"></svg>
 <div class="mu" id="rnTapHint">Sans GPS, touchez la carte pour indiquer où vous êtes.</div></div>
@@ -872,10 +872,10 @@
 <a data-v="profil" href="#profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>Profil</a>
 </nav>
 
-<script src="i18n.js?v=159"></script>
+<script src="i18n.js?v=160"></script>
 <script src="config.js?v=40"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.78.0"></script>
 <script>if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.78.0/dist/umd/supabase.js"><\/script>')</script>
-<script src="app.js?v=406"></script>
+<script src="app.js?v=407"></script>
 </body>
 </html>

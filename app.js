@@ -1754,6 +1754,41 @@ var SHARE_MS = 2 * 36e5; /* pavillon, partage amis et position placée à la mai
 try { var mm = JSON.parse(ls("nc-man") || "null"); if (mm && typeof mm.lat === "number" && mm.t && Date.now() - mm.t < SHARE_MS) rman = mm; else ls("nc-man", ""); } catch (e) {}
 /* le partage ne marche que sur le Léman et ses rives (contrôlé aussi par le serveur) */
 function nearLeman(p) { return p && p.lat >= 46.17 && p.lat <= 46.57 && p.lon >= 6.09 && p.lon <= 6.98; }
+/* contour du Léman (swisstopo, généralisé) : [lat, lon] en 1/10000 de degré depuis 46 / 6. Sert à distinguer « sur l'eau », « au bord » et « à terre » (27 déc. 2026) */
+var LAC_C = [5180,5914,5120,6011,5123,6078,5047,6281,5061,6282,5065,6324,5045,6426,5052,6651,5039,6678,5034,6759,4957,7021,4854,7219,4889,7383,4861,7503,4792,7604,4734,7779,4731,7864,4709,7987,4684,8082,4690,8131,4668,8317,4601,8355,4562,8518,4465,8596,4476,8662,4451,8770,4411,8803,4388,8917,4395,9005,4379,9042,4297,9092,4283,9123,4288,9175,4209,9232,4084,9298,3983,9235,3957,9194,3962,9000,3941,8950,3957,8878,3953,8769,3929,8667,3953,8601,3943,8588,3858,8579,3885,8483,3865,8290,3941,8052,3934,7910,4044,7525,4053,7361,4087,7178,4078,6775,4053,6677,4068,6362,4038,6185,4028,5884,3952,5447,4047,5140,3982,4917,3942,4850,3906,4821,3822,4822,3757,4767,3606,4329,3597,4126,3510,4042,3499,4001,3403,3899,3472,3627,3588,3521,3675,3492,3700,3437,3696,3304,3717,3264,3686,3160,3663,3035,3638,3018,3590,2914,3498,2768,3454,2770,3365,2695,3250,2571,3200,2582,3071,2496,3046,2414,2980,2422,2902,2361,2854,2281,2718,2164,2658,2093,2638,1987,2575,1942,2378,1929,2121,1720,2045,1537,2049,1430,2113,1539,2212,1538,2258,1498,2280,1503,2457,1531,2509,1531,2551,1578,2628,1646,2627,1667,2703,1696,2759,1715,2825,1679,2887,1710,2943,1705,3044,1822,3102,1877,3169,1958,3253,2008,3357,2040,3385,2071,3480,2087,3631,2215,3664,2269,3832,2471,3863,2485,3927,2590,3904,2742,3953,2780,3977,2824,4056,2818,4141,2904,4224,2912,4245,2971,4321,3097,4434,3202,4492,3319,4604,3453,4609,3517,4644,3795,4637,3854,4601,3918,4593,4050,4673,4184,4705,4361,4737,4487,4786,4550,4780,4613,4859,4634,4907,4711,4909,4796,5013,4873,5048,4969,5145,5062,5158,5112,5148,5132,5145,5224,5074,5396,5074,5584,5117,5648,5135,5736,5175,5802,5171,5866];
+function lacM(p) { /* 0 = sur le lac, sinon distance à la rive en mètres */
+  var n = LAC_C.length / 2, x = (p.lon - 6) * 1e4 * 7.67, y = (p.lat - 46) * 1e4 * 11.12, dans = false, best = 1e9;
+  for (var i = 0, j = n - 1; i < n; j = i++) {
+    var ax = LAC_C[2 * j + 1] * 7.67, ay = LAC_C[2 * j] * 11.12, bx = LAC_C[2 * i + 1] * 7.67, by = LAC_C[2 * i] * 11.12;
+    if ((ay > y) !== (by > y) && x < (bx - ax) * (y - ay) / (by - ay) + ax) dans = !dans;
+    var dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(x - ax - t * dx, y - ay - t * dy); if (d < best) best = d;
+  }
+  return dans ? 0 : best;
+}
+/* « eau », « bord » (jusqu'à 300 m de la rive, ou près d'un port : terrasse, plage, spot) ou « terre » */
+function lieuDe(p) { var m = lacM(p); if (!m) return "eau"; if (m <= 300) return "bord"; for (var k in PGPS) if (km(p.lat, p.lon, PGPS[k][0], PGPS[k][1]) <= 0.4) return "bord"; return "terre"; }
+var LIEU_T = { eau: "Sur l'eau", bord: "Au bord de l'eau", port: "Au port" };
+function lieuTx(x) { return LIEU_T[x && x.lieu] || LIEU_T.eau; }
+function monPort() { var p = me() && me().port, n = p ? pnorm(p.replace(/\s*\(.*$/, "")) : "", r = n && PORTS.filter(function (x) { return pnorm(x.n.replace(/\s*\(.*$/, "")) === n && PGPS[x.id]; })[0]; return r ? { n: r.n, lat: PGPS[r.id][0], lon: PGPS[r.id][1] } : null; }
+var rnDem = false; /* question en cours : rien n'est envoyé tant que le membre n'a pas répondu */
+function rnDemande(terre) {
+  if (rnDem) return; rnDem = true; var fait = false, md = modal(terre ? "Vous semblez être à terre" : "Vous êtes au bord de l'eau", function () { rep(""); }), bx = md.bx, po = monPort(); /* fermer sans choisir = annuler */
+  bx.appendChild(el("p", 0, terre ? "Votre position n'est pas envoyée : les membres pourraient voir où vous habitez." : "Les membres verront ce lieu à 250 m près, pendant 2 h. Si c'est chez vous, affichez plutôt votre port."));
+  function rep(v) { if (fait) return; fait = true; rnDem = false; if (v) { ls("nc-open-l", ls("nc-open-t") + "|" + v); push(); stat(); } else { shareOff(true, false, ""); rnGpsOff(); renderPonton(); } }
+  function bt(c, t, v) { var b = el("button", c, t); b.type = "button"; b.style.marginTop = "8px"; b.onclick = function () { rep(v); md.close(); }; bx.appendChild(b); }
+  if (!terre) bt("btn", "Me montrer ici", "ici"); if (po) bt(terre ? "btn" : "btn g", "Afficher mon port : " + po.n, "port"); bt("btn g", "Annuler", "");
+  if (terre && !po) bx.insertBefore(el("p", "mu", "Indiquez votre port d'attache dans votre profil pour pouvoir l'afficher ici."), bx.lastChild);
+}
+function rnChoix() { var a = ls("nc-open-l").split("|"); return a[0] && a[0] === ls("nc-open-t") ? a[1] : ""; }
+/* envoie le pavillon public ; l'heure envoyée est celle du départ : il disparaît 2 h après, même oublié ou appli fermée */
+function pushPub(p) {
+  var ch = rnChoix(), l = lieuDe(p), t0 = +ls("nc-open-t") || Date.now(), po = ch === "port" ? monPort() : null;
+  if (po) { p = po; l = "port"; }
+  else if (l === "terre") { if (ch || Date.now() - t0 > 3 * 6e4) shareOff(true, false, "Vous n'êtes plus au bord du lac : vous n'apparaissez plus sur la carte."); else rnDemande(true); return; }
+  else if (!ch) { if (l === "bord") { rnDemande(false); return; } ls("nc-open-l", ls("nc-open-t") + "|ici"); }
+  if (rnDem) return;
+  sb.from("ouverts").upsert({ id: uid, msg: $("rnMsgTxt").value.trim().slice(0, 60), lat: Math.round(p.lat * 400) / 400, lon: Math.round(p.lon * 400) / 400 /* arrondi ~250 m */, lieu: l, maj: new Date(t0).toISOString() }).then(function (r) { if (r.error) rErr("Partage refusé."); else load("ouverts"); });
+}
 var FAR_MSG = "Vous êtes trop loin du lac : le partage de position fonctionne seulement sur le Léman et ses rives.";
 /* durée du partage avec les amis : 2 h, 4 h ou sans limite (-1) */
 function frDur() { var v = +ls("nc-fr-dur"); if (!isPremium() && (v === -1 || v > SHARE_MS)) v = SHARE_MS; return v === -1 ? -1 : (v > 0 ? v : SHARE_MS); }
@@ -1807,7 +1842,7 @@ function rnUI() {
 }
 setInterval(function () { if (!document.hidden && cur() === "ponton" && ($("rnOpen").checked || $("rnFr").checked)) rnUI(); }, 30000);
 /* messages tout prêts pour la carte */
-var RN_MSG = ["Apéro ?", "Balade", "Baignade", "Je cherche un équipier", "Besoin d'un coup de main"];
+var RN_MSG = ["Apéro ?", "En terrasse", "Balade", "Baignade", "Au spot paddle", "Au spot kite", "Je cherche un équipier", "Besoin d'un coup de main"];
 function rnChips() {
   var C = $("rnChips"); if (!C) return; C.textContent = ""; var cur1 = $("rnMsgTxt").value.trim(), own = cur1 && RN_MSG.indexOf(cur1) < 0;
   RN_MSG.forEach(function (t) { var b = el("button", "rn-chip" + (cur1 === t ? " on" : ""), t); b.type = "button";
@@ -1845,7 +1880,7 @@ function push() {
   var p = rPos(); if (!p || !uid || !me()) return;
   shareExpire();
   if (!nearLeman(p)) { if ($("rnOpen").checked || $("rnFr").checked) shareOff(true, true, FAR_MSG); return; }
-  if ($("rnOpen").checked) sb.from("ouverts").upsert({ id: uid, msg: $("rnMsgTxt").value.trim().slice(0, 60), lat: Math.round(p.lat * 400) / 400, lon: Math.round(p.lon * 400) / 400 /* arrondi ~250 m */, maj: nowIso() }).then(function (r) { if (r.error) rErr("Partage refusé."); else load("ouverts"); });
+  if ($("rnOpen").checked) pushPub(p);
   var c = code(); if ($("rnFr").checked) sb.from("amis").upsert({ code: c, auteur: uid, lat: p.lat, lon: p.lon, maj: nowIso(), pour: frPour() }, { onConflict: "code,auteur" }).then(function () { loadFriends(); });
 }
 function loadFriends() { if (!real()) { FR = []; return; } sb.rpc("positions_amis").then(function (r) { FR = (r.data || []).filter(function (x) { return x.auteur !== uid; }); if (cur() === "ponton") renderPonton(); }); }
@@ -2052,8 +2087,9 @@ function drawRnMap() {
 function personCard(id, x) {
   var p = rPos(), c = el("div", "card"), pr = P[id] || {}; c.appendChild(badge(id));
   var info = [actTxt(pr), pr.port ? "port d'attache : " + pr.port : ""].filter(Boolean).join(" · "); if (info) c.appendChild(el("div", "mu", info));
+  if (x) c.appendChild(el("div", "rn-lieu " + (x.lieu || "eau"), lieuTx(x)));
   if (x && x.msg) c.appendChild(el("div", 0, "« " + x.msg + " »"));
-  if (x) c.appendChild(el("div", "mu", (p ? km(p.lat, p.lon, x.lat, x.lon).toFixed(1) + " km · " : "") + "position arrondie · " + ago(x.maj)));
+  if (x) c.appendChild(el("div", "mu", (p ? km(p.lat, p.lon, x.lat, x.lon).toFixed(1) + " km · " : "") + (x.lieu === "port" ? "à son port d'attache · " : "position arrondie · ") + ago(x.maj)));
   var b = el("button", "btn sm", "Écrire"); b.onclick = function () { openThread(id); }; c.appendChild(b); return c;
 }
 var PRESETS = ["Salut !", "Un apéro au port ?", "On se retrouve au port ?", "Besoin d'aide ?"];
@@ -4871,7 +4907,7 @@ function renderLac() {
 /* ================= FIL « SUR LE LAC » ================= */
 function feedItems() {
   var I = [], wk = Date.now() - 7 * 864e5, today = new Date().toISOString().slice(0, 10);
-  openNow().forEach(function (x) { I.push({ t: ts(x.maj), who: x.id, txt: ((P[x.id] && P[x.id].pseudo) || "Un plaisancier") + " est sur l'eau" + (x.msg ? " : « " + x.msg + " »" : ""), go: "ponton", k: "on" }); });
+  openNow().forEach(function (x) { I.push({ t: ts(x.maj), who: x.id, txt: ((P[x.id] && P[x.id].pseudo) || "Un plaisancier") + (x.lieu === "bord" ? " est au bord de l'eau" : x.lieu === "port" ? " est au port" : " est sur l'eau") + (x.msg ? " : « " + x.msg + " »" : ""), go: "ponton", k: "on" }); });
   PH.filter(function (x) { return pub(x) && ts(x.t) > wk; }).slice(0, 4).forEach(function (x) { I.push({ t: ts(x.t), who: x.auteur, txt: ((P[x.auteur] && P[x.auteur].pseudo) || "Un membre") + " a partagé une photo du lac" + (x.c ? " : " + x.c : ""), go: "meteo", img: photoUrl(x.chemin), k: "ph" }); });
   RU.filter(function (x) { return ts(x.t) > wk; }).forEach(function (x) { I.push({ t: ts(x.t), who: x.auteur, txt: "Nouvelle escale : " + x.nom + (x.lieu ? " (" + x.lieu + ")" : ""), go: "restos", k: "re" }); });
   EV.filter(function (e) { return e.statut === "publie" && e.fin >= today && e.debut <= new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10); }).forEach(function (e) { I.push({ t: Date.now() - 1, txt: e.titre + " · " + evDates(e) + " · " + e.lieu, go: "evenements", k: "ev" }); });
