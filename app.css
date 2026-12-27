@@ -2194,3 +2194,16 @@ select.manq{border-color:#C8341A;box-shadow:0 0 0 3px rgba(200,52,26,.22)}#pnFor
 
 /* ligne vers le salon de l'autre lac (27 déc. 2026) */
 .sl-autre{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;margin:0 0 8px;padding:8px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:inherit;font:inherit;font-size:14px;cursor:pointer}.sl-autre b{color:var(--ac)}.sl-autre.on{border-color:var(--ac)}
+/* choix du lac : le marin pose la question, une carte par lac avec sa silhouette */
+.lc-box .ph-hd{align-items:center;gap:12px;margin-bottom:18px}.lc-m{width:62px;height:62px;border-radius:50%;flex:none}
+.lc-q0{position:relative;flex:1;padding:12px 16px;border-radius:16px;background:var(--bg);font:700 18px/1.25 var(--fd)}.lc-q0::before{content:"";position:absolute;left:-7px;top:50%;width:14px;height:14px;margin-top:-7px;background:var(--bg);transform:rotate(45deg);border-radius:2px}
+.lc{position:relative;display:block;width:100%;margin:0 0 14px;padding:0;border:0;border-radius:22px;overflow:hidden;text-align:left;color:#fff;font:inherit;cursor:pointer;background:linear-gradient(135deg,#0a2740 0%,#124a74 62%,#2c6f93 100%);box-shadow:0 6px 18px rgba(5,20,35,.18);transition:transform .15s}
+.lc:active,.lc.va{transform:scale(.98)}.lc.on{box-shadow:0 0 0 3px var(--card),0 0 0 6px #f5bf3b}
+.lc-f{position:absolute;right:12px;top:12px;width:46%}.lc-f svg{display:block;width:100%;height:auto}.lc-f path{fill:rgba(143,208,240,.38);stroke:#b9e3f7;stroke-width:1;stroke-linejoin:round}
+.lc.on .lc-f path{fill:rgba(245,191,59,.32);stroke:#f8d27a}
+.lc-t{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:122px;width:54%;padding:16px 0 14px 18px;box-sizing:border-box}
+.lc-n{font:800 25px/1.1 var(--fd);white-space:nowrap}.lc-s{font-size:13.5px;line-height:1.35;opacity:.9}
+.lc-e{display:flex;gap:6px;margin-top:auto;padding-top:8px}.lc-e i{font-style:normal;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.2);white-space:nowrap}.lc-e .ici{background:#f5bf3b;color:#0a2740}
+.lc-w{display:block;padding:10px 18px;background:rgba(5,20,35,.38);font-size:14px;line-height:1.35}.lc-w b{margin-right:4px}
+.lc-q{display:flex;flex-direction:column;gap:2px;margin-top:4px;padding:12px 14px;border-radius:14px;background:var(--bg);font-size:13.5px;line-height:1.4;color:var(--mu)}.lc-q b{color:var(--tx);font-size:14px}
+@media (prefers-reduced-motion:reduce){.lc{transition:none}}
