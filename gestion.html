@@ -652,21 +652,21 @@ function renderStats() {
   });
 }
 var RBN = { videos: "Vidéos explicatives", histoires: "Histoires du marin", "histoire:hirondelle": "l'Hirondelle", "histoire:hirondelle:fin": "l'Hirondelle, jusqu'au bout", "histoire:vague563": "la vague de 563", "histoire:vague563:fin": "la vague de 563, jusqu'au bout", "histoire:canyons": "les canyons", "histoire:canyons:fin": "les canyons, jusqu'au bout", "histoire:chillon": "Chillon", "histoire:chillon:fin": "Chillon, jusqu'au bout", "histoire:casino": "Montreux", "histoire:casino:fin": "Montreux, jusqu'au bout", "video:feux-tempete": "feux de tempête", "video:vaudaire": "vaudaire", "video:bise": "bise", "video:joran": "joran", "video:vent": "Vent", "video:bornan": "bornan", "video:rebat": "rebat", "video:priorite": "priorité", "video:zone-300m": "bande des 300 m", "video:noeud-taquet": "nœud de taquet", "video:remorquage": "remorquage", "video:paddle": "paddle", accueil: "Accueil", compte: "Connexion / inscription", profil: "Mon profil", panne: "SOS / signalement", chat: "Chat (Ponton)", "ponton:salon": "salon", "ponton:prive": "messages privés", "ponton:amis": "amis", "ponton:eau": "sur l'eau", avis: "Boîte à idées", ports: "Ports", meteo: "Météo", webcams: "Webcams", restos: "Escales", epaves: "Épaves", vitesse: "Vitesse", noeuds: "Nœuds marins", boussole: "Boussole", carnet: "Mes sorties", aide: "Mode d'emploi", annonces: "À vendre", location: "Louer un bateau", evenements: "Événements", sorties: "Places à bord", prix: "Prix du lac", quiz: "Quiz du lac", regles: "Règles du lac", bulletin: "Bulletin météo vocal", entree: "Écran d'entrée", "entree:sans-compte": "continuer sans compte" };
-var MBS = null, LRS = {}, MBQ = "", MBF = "tous";
+var MBS = null, LRS = {}, VLM = {}, MBQ = "", MBF = "tous";
 function renderComptes() {
-  if (!MBS) { loading(); Promise.all([sb.rpc("admin_membres"), sb.from("loueurs").select("uid")]).then(function (r) { if (r[0].error) { screen(el("p", "err", "Liste indisponible : " + r[0].error.message)); return; } MBS = r[0].data || []; LRS = {}; (r[1].data || []).forEach(function (x) { LRS[x.uid] = 1; }); renderComptes(); }); return; }
-  var M = screen(); M.appendChild(el("p", "mu", "Tous les comptes : modifier un profil, retirer une photo, activer l'Espace loueur ou supprimer un compte."));
+  if (!MBS) { loading(); Promise.all([sb.rpc("admin_membres"), sb.from("loueurs").select("uid"), sb.from("vitrine_loueurs").select("uid")]).then(function (r) { if (r[0].error) { screen(el("p", "err", "Liste indisponible : " + r[0].error.message)); return; } MBS = r[0].data || []; LRS = {}; (r[1].data || []).forEach(function (x) { LRS[x.uid] = 1; }); VLM = {}; (r[2].data || []).forEach(function (x) { VLM[x.uid] = 1; }); renderComptes(); }); return; }
+  var M = screen(); M.appendChild(el("p", "mu", "Tous les comptes : modifier un profil, retirer une photo, marquer un loueur ou supprimer un compte."));
   var s = el("input"); s.type = "search"; s.placeholder = "Rechercher : pseudo, bateau, e-mail, port"; s.value = MBQ; M.appendChild(s);
   var ch = el("div", "chips"); [["tous", "Tous"], ["sans", "Sans profil"], ["photo", "Avec photo"], ["loueur", "Loueurs"]].forEach(function (f) { var b = el("button", f[0] === MBF ? "on" : "", f[1]); b.onclick = function () { MBF = f[0]; renderComptes(); }; ch.appendChild(b); }); M.appendChild(ch);
   var L = el("div"); M.appendChild(L);
   var ORI = { invitation: "lien d'invitation", qr: "QR code", partage: "lien partagé", "play-store": "Play Store", direct: "visite directe" };
   function draw() {
     L.textContent = ""; var q = norm(s.value);
-    var R = MBS.filter(function (m) { return (!q || norm([m.pseudo, m.bateau, m.email, m.port, m.immat].join(" ")).indexOf(q) > -1) && (MBF === "tous" || (MBF === "sans" && !m.pseudo) || (MBF === "photo" && m.photo) || (MBF === "loueur" && LRS[m.id])); });
+    var R = MBS.filter(function (m) { return (!q || norm([m.pseudo, m.bateau, m.email, m.port, m.immat].join(" ")).indexOf(q) > -1) && (MBF === "tous" || (MBF === "sans" && !m.pseudo) || (MBF === "photo" && m.photo) || (MBF === "loueur" && (LRS[m.id] || VLM[m.id]))); });
     L.appendChild(el("p", "mu", R.length + " compte" + (R.length > 1 ? "s" : "")));
     R.forEach(function (m) {
       var c = el("div", "card it"), im = el("img", "thumb av"); if (m.photo) { im.src = purl(m.photo); im.alt = ""; im.loading = "lazy"; c.appendChild(im); } else { var a = el("span", "thumb av ini", (m.pseudo || "?").charAt(0).toUpperCase()); c.appendChild(a); }
-      var t = el("div", "tx"); t.appendChild(el("b", 0, (m.pseudo || "(sans profil)") + (m.admin ? " · admin" : "") + (LRS[m.id] ? " · loueur" : "")));
+      var t = el("div", "tx"); t.appendChild(el("b", 0, (m.pseudo || "(sans profil)") + (m.admin ? " · admin" : "") + (LRS[m.id] || VLM[m.id] ? " · loueur" : "")));
       t.appendChild(el("span", "mu", [m.bateau, m.port].filter(Boolean).join(" · ") || m.email || "")); t.appendChild(el("span", "mu", " · vu le " + (m.vu ? fdate(m.vu) : "jamais"))); c.appendChild(t);
       c.onclick = function () { editCompte(m, ORI); }; L.appendChild(c);
     });
@@ -694,7 +694,8 @@ function editCompte(m, ORI) {
       if (sans && old) sb.storage.from("photos").remove([old]); toast("Membre mis à jour."); S.close(); MBS = null; renderComptes();
     });
   }));
-  if (m.pseudo) A.appendChild(btn(LRS[m.id] ? "Retirer l'Espace loueur" : "Activer l'Espace loueur", "g", function () { sb.rpc("admin_loueur", { u: m.id, actif: !LRS[m.id], nom: m.pseudo }).then(function (r) { if (r.error) { toast("Action impossible."); return; } toast(LRS[m.id] ? "Espace loueur retiré" : "Espace loueur activé pour " + m.pseudo); S.close(); MBS = null; renderComptes(); }); }));
+  if (m.pseudo) A.appendChild(btn(VLM[m.id] ? "Ce n'est plus un loueur" : "C'est un loueur", "g", function () { var on = !VLM[m.id]; (on ? sb.from("vitrine_loueurs").insert({ uid: m.id }) : sb.from("vitrine_loueurs").delete().eq("uid", m.id)).then(function (r) { if (r.error) { toast("Action impossible."); return; } toast(on ? m.pseudo + " peut remplir sa vitrine depuis son profil" : "Bouton retiré du profil de " + m.pseudo); S.close(); MBS = null; renderComptes(); }); }));
+  if (m.pseudo && LRS[m.id]) A.appendChild(btn("Retirer l'ancien Espace loueur", "g", function () { sb.rpc("admin_loueur", { u: m.id, actif: !LRS[m.id], nom: m.pseudo }).then(function (r) { if (r.error) { toast("Action impossible."); return; } toast(LRS[m.id] ? "Espace loueur retiré" : "Espace loueur activé pour " + m.pseudo); S.close(); MBS = null; renderComptes(); }); }));
   if (!m.pseudo && m.email) A.appendChild(btn("Envoyer un e-mail", "g", function () {
     var body = "Salut !\n\nMerci de t'être inscrit sur Nauticonnect, l'appli des plaisanciers du Léman.\n\nIl ne te manque qu'une étape : ouvre l'appli, va dans Chat et choisis ton prénom (ou un pseudo). Ça prend 10 secondes, et tu pourras ensuite discuter sur le Ponton, écrire en privé aux autres membres et recevoir les alertes (panne, vaudaire).\n\nLien de l'appli : https://nauticonnect.ch/\n\nÀ bientôt sur l'eau !\nManu – Nauticonnect";
     location.href = "mailto:" + encodeURIComponent(m.email) + "?subject=" + encodeURIComponent("Ton inscription sur Nauticonnect ⛵") + "&body=" + encodeURIComponent(body); }));

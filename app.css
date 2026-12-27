@@ -1391,7 +1391,7 @@ nav a[data-v="ponton"].on svg{background:color-mix(in srgb,var(--ac) 15%,transpa
 .btn.pfbig::before{content:"";flex:none;width:38px;height:38px;border-radius:11px;background:#e3f0f8 center/20px no-repeat}
 .btn.pfbig::after{content:"›";margin-left:auto;font-size:26px;line-height:1;color:var(--mu);font-weight:400}
 #admLink::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b6fa4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E")}
-#lrLink::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b6fa4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v13M12 4l6 9h-6M3 17h18l-2 4H5z'/%3E%3C/svg%3E")}
+#lrLink::before,#vtLink::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b6fa4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v13M12 4l6 9h-6M3 17h18l-2 4H5z'/%3E%3C/svg%3E")}
 .lr-tabs button.on,.lr-rtabs button.on{background:var(--ac);border-color:var(--ac);color:#fff}
 .lr-fab{background:var(--ac)}
 #v-loueur{padding-bottom:110px}
@@ -2176,7 +2176,7 @@ select.manq{border-color:#C8341A;box-shadow:0 0 0 3px rgba(200,52,26,.22)}#pnFor
 .lac117 b{display:block;font-size:64px;line-height:1;margin-bottom:6px}.lac117 span{display:block;font-size:16px;font-weight:700}
 
 /* vitrine des loueurs (27 déc. 2026) */
-.vt-on #lrLink,.vt-on #lrJoinLink,.vt-on #lrPub,.vt-on #mnSv{display:none!important}
+.vt-on #lrLink,.vt-lo #lrLink,.vt-on #lrJoinLink,.vt-on #lrPub,.vt-on #mnSv{display:none!important}
 .vt-c{display:flex;padding:0;overflow:hidden;color:inherit;text-decoration:none}.vt-im{flex:none;width:36%;max-width:150px;min-height:128px;background:var(--sky) center/cover;display:grid;place-items:center}
 .vt-c .vt-t{padding:12px 14px}.vt-t{flex:1;min-width:0;overflow-wrap:anywhere}.vt-t>b{display:block;font:700 17px/1.25 var(--fd)}.vt-t>span{display:block}
 .vt-t>.vt-g{display:inline-block;background:#FFF3CC;color:#5A3F00;font-weight:700;font-size:14px;border-radius:9px;padding:4px 9px;margin-top:6px}

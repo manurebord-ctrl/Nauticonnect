@@ -111,7 +111,7 @@ function vtForm(M, v) {
     var e = d.nom.length < 2 ? "Indiquez le nom." : !d.ports.length ? "Choisissez au moins un port." : !d.tel && !d.mail ? "Indiquez un téléphone ou un e-mail." : d.tel && !/^[+0-9 ().\/-]{7,25}$/.test(d.tel) ? "Le numéro de téléphone ne semble pas juste." : d.mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.mail) ? "L'adresse e-mail ne semble pas juste." : !d.bateaux.length ? "Ajoutez au moins un bateau." : !D.ok ? "Cochez la dernière case pour continuer." : "";
     if (e) { er.textContent = e; return; } if (!me() && !requireProfile(null)) return; er.textContent = ""; ok.disabled = true;
     (v ? sb.from("vitrines").update(d).eq("id", v.id).select("id") : sb.from("vitrines").insert(Object.assign({ lac: LAC_ID }, d)).select("id")).then(function (r) {
-      if (r.error || !(r.data || []).length) throw r.error || 1; vtD = null; VT = null; toast(v ? "Fiche enregistrée" : "Fiche envoyée. Merci !"); location.hash = "vitrine=" + r.data[0].id; vtLoad();
+      if (r.error || !(r.data || []).length) throw r.error || 1; vtD = null; VT = null; vtQui = null; toast(v ? "Fiche enregistrée" : "Fiche envoyée. Merci !"); location.hash = "vitrine=" + r.data[0].id; vtLoad();
     }).catch(function () { ok.disabled = false; er.textContent = "Envoi impossible. Vérifiez votre connexion et réessayez."; });
   };
   if (v) { var su = el("button", "linkb lo-del", "Supprimer ma vitrine"); su.type = "button"; su.onclick = function () { if (!confirm("Supprimer cette vitrine et ses chiffres ?")) return; sb.from("vitrines").delete().eq("id", v.id).then(function (r) { if (r.error) { toast("Suppression impossible."); return; } vtD = null; VT = null; toast("Vitrine supprimée"); location.hash = "location"; vtLoad(); }); }; M.appendChild(su); }
@@ -176,6 +176,14 @@ var vtPo0 = renderPorts; renderPorts = function () {
   c.insertBefore(W, g ? g.nextSibling : null);
 };
 /* l'ancien Espace loueur (suivi des locations) est caché dès que la vitrine est visible ; rien n'est effacé */
-var vtAl0 = renderAll; renderAll = function () { vtAl0(); document.documentElement.classList.toggle("vt-on", vtOn()); };
+/* bouton du profil : comptes marqués « loueur » dans Nauti Gestion, ou qui ont déjà une vitrine */
+var vtQui = null;
+function vtProfil() {
+  var b = $("vtLink"), u = real() ? uid : ""; if (!b || vtQui === u) return; vtQui = u; b.hidden = true; if (!u || !sb) return;
+  Promise.all([sb.from("vitrine_loueurs").select("uid").eq("uid", u), sb.from("vitrines").select("id").eq("uid", u).limit(1)]).then(function (r) {
+    if (vtQui !== u) return; if (r[0].error && r[1].error) { vtQui = null; return; } b.hidden = !((r[0].data || []).length || (r[1].data || []).length); document.documentElement.classList.toggle("vt-lo", !b.hidden); /* un seul bouton loueur dans le profil */
+  }, function () { vtQui = null; });
+}
+var vtAl0 = renderAll; renderAll = function () { vtAl0(); vtProfil(); document.documentElement.classList.toggle("vt-on", vtOn()); };
 window.addEventListener("hashchange", function () { if (cur() !== "location") { clearInterval(vtTick); vtVu = null; } else renderLoc(); });
 document.documentElement.classList.toggle("vt-on", vtOn()); if (cur() === "location") renderLoc();

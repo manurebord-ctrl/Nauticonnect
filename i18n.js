@@ -544,6 +544,7 @@
     "Vous louez des bateaux ?": "Vermieten Sie Boote?",
     "Créer ma vitrine": "Mein Profil erstellen",
     "Gérer ma vitrine": "Mein Profil verwalten",
+    "Ma vitrine de loueur": "Mein Vermieterprofil",
     "Ma vitrine": "Mein Vermieterprofil",
     "Montrez vos bateaux aux membres. Vous remplissez votre fiche vous-même, les clients vous appellent.": "Zeigen Sie Ihre Boote den Mitgliedern. Sie füllen Ihr Profil selbst aus, die Kunden rufen Sie an.",
     "Les premiers loueurs arrivent bientôt.": "Die ersten Vermieter kommen bald.",
