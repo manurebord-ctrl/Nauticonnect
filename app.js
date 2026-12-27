@@ -257,7 +257,7 @@ function skel(n, label) { var w = el("div", "sk-box"); w.setAttribute("aria-labe
 var VIEWS = ["accueil", "compte", "profil", "panne", "ponton", "avis", "ports", "meteo", "webcams", "restos", "epaves", "vitesse", "noeuds", "boussole", "carnet", "aide", "annonces", "location", "evenements", "admin", "loueur", "suivi", "quiz", "regles", "clubs"].concat(PRIX_ON ? ["prix"] : [], SORTIES_ON ? ["sorties"] : []);
 var NEEDS_AUTH = { loueur: 1, profil: 1, admin: 1, location: 1, annonces: 1, vitesse: 1, epaves: 1, noeuds: 1, prix: 1, webcams: 1 }; /* webcams réservées aux membres depuis le 17 déc. 2026 (webcam du Bouveret) */
 var WHYV = {
-  location: "La location de bateaux chez les loueurs du lac est réservée aux membres. Créez votre compte gratuit pour voir les bateaux et réserver.",
+  location: "La location de bateaux chez les loueurs du lac est réservée aux membres. Créez votre compte gratuit pour voir les bateaux et contacter les loueurs.",
   annonces: "Les petites annonces (vente, troc, dons) sont réservées aux membres. Créez votre compte gratuit pour les voir.",
   vitesse: "Le compteur de vitesse est réservé aux membres. Créez votre compte gratuit pour l'utiliser.",
   epaves: "La carte des épaves du Léman est réservée aux membres. Créez votre compte gratuit pour la découvrir.",
@@ -4343,7 +4343,7 @@ function renderLoc() {
   if (others) { L.appendChild(el("p", "mu", "Aucun bateau ne correspond à votre recherche.")); return; }
   var e = el("div", "card lo-empty"); e.appendChild(el("b", "lo-et", "Les loueurs du Léman arrivent bientôt"));
   var ol = el("ol", "lo-how");
-  ["Choisissez un bateau chez un loueur professionnel du lac.", "Réservez votre créneau directement dans l'appli : le loueur confirme en quelques minutes.", "Le jour J, le suivi de sécurité veille sur vous pendant toute la sortie."].forEach(function (t) { ol.appendChild(el("li", 0, t)); });
+  ["Choisissez un bateau chez un loueur du lac.", "Appelez-le ou écrivez-lui : vous réservez directement chez lui.", "Au comptoir, montrez votre appli et profitez de son geste pour les membres."].forEach(function (t) { ol.appendChild(el("li", 0, t)); });
   e.appendChild(ol);
   if (!loIsPro() && real()) {
     var pv = el("button", "btn lo-prev", LOATT ? "C'est noté : vous serez prévenu" : "Être prévenu quand ça ouvre"); pv.type = "button"; pv.disabled = !!LOATT;
@@ -4357,8 +4357,9 @@ function renderLoc() {
     };
     e.appendChild(pv);
   }
-  e.appendChild(el("div", "mu", loIsPro() ? "Rendez vos bateaux visibles depuis votre Espace loueur › Ma flotte pour apparaître ici." : "Vous êtes loueur ? Écrivez à info@nauticonnect.ch pour publier vos bateaux."));
+  if (loIsPro()) e.appendChild(el("div", "mu", "Rendez vos bateaux visibles depuis votre Espace loueur › Ma flotte pour apparaître ici."));
   L.appendChild(e);
+  if (!loIsPro()) { var vl = el("div", "card cl-new"), va = el("a", "btn g", "Créer ma vitrine"); vl.appendChild(el("b", 0, "Vous louez des bateaux ?")); vl.appendChild(el("div", "mu", "Préparez votre vitrine dès maintenant : vos bateaux, vos ports, vos prix. Les clients vous appelleront directement.")); va.href = "#ma-vitrine"; vl.appendChild(va); L.appendChild(vl); }
 }
 /* ----- réservations en ligne : côté client ----- */
 var RST = { demande: ["En attente de réponse", "wait"], acceptee: ["Confirmée", "ok"], refusee: ["Pas disponible", "no"], annulee: ["Annulée", "off"] };
