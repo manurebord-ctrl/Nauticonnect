@@ -3549,6 +3549,8 @@ function arrow(g, d, k, sz) { /* flèche dans le sens où va le vent */
   var a = svgEl("g", { transform: "rotate(" + ((d + 180) % 360) + ")" }, g);
   svgEl("path", { d: "M0,-" + sz + " L" + (sz * .55) + "," + (sz * .5) + " L0," + (sz * .2) + " L-" + (sz * .55) + "," + (sz * .5) + "Z", style: "fill:" + knCol(k) + ";stroke:var(--card);stroke-width:1" }, a);
 }
+/* la vidéo qui va avec l'alerte (bise, vaudaire, joran, vent, coup de vent), si elle est déjà sortie */
+function alVid(k) { var f = k === "fort" ? "feux-tempete" : k; return VIDS.filter(function (v) { return v.f === f && (!v.des || new Date() >= v.des); })[0]; }
 var WX_OFF = "Prévision Nauticonnect. Sur le lac, ce sont les feux d'avis de tempête qui font foi.";
 function wxRender() { try { bulShow(); } catch (e) {} try { condRender(); } catch (e) {} try { baroRender(); } catch (e) {} try { insRender(); } catch (e) {}
   var AL = $("wxAlerts"), hb = $("homeWind");
@@ -3567,8 +3569,9 @@ function wxRender() { try { bulShow(); } catch (e) {} try { condRender(); } catc
   AL.textContent = "";
   if (!A.filter(function (a) { return a.k !== "pression"; }).length) { var c0 = el("div", "ins-ok"); c0.appendChild(el("i")); c0.appendChild(el("b", 0, "Pas de vent fort prévu")); c0.appendChild(el("span", 0, L2("12 prochaines heures", "nächste 12 Stunden"))); AL.appendChild(c0); }
   A.forEach(function (a, j) { if (a.k === "pression") return; var c = el("div", "card wxal" + (a.lv === 2 ? " red" : "")); c.appendChild(el("b", 0, a.t)); c.appendChild(el("div", "mu", a.d));
-    var mb = el("button", "btn sm g lk-go", "Voir sur la carte"); mb.type = "button"; mb.onclick = function () { lkInline(A.map(lkFromCalc), j); }; c.appendChild(mb);
-    c.appendChild(el("div", "wx-off", WX_OFF)); AL.appendChild(c); });
+    var mb = el("button", "btn sm g lk-go", "Voir sur la carte"); mb.type = "button"; mb.onclick = function () { lkInline(A.map(lkFromCalc), j); }; var ab = el("div", "al-b"); ab.appendChild(mb);
+    var vi = alVid(a.k); if (vi) { var vb = el("button", "btn sm g", a.k === "fort" ? (DE_ ? "Video: Warnleuchten" : "Vidéo : les feux") : DE_ ? "Video: " + vi.tde : "Vidéo : " + vi.t.charAt(0).toLowerCase() + vi.t.slice(1)); vb.type = "button"; vb.onclick = function () { vue("video:" + vi.f); playVid("videos/" + vi.f + ".mp4?v=2", "videos/" + vi.f + ".jpg", DE_ ? vi.tde : vi.t); }; ab.appendChild(vb); }
+    c.appendChild(ab); c.appendChild(el("div", "wx-off", WX_OFF)); AL.appendChild(c); });
   /* échéances */
   var W = $("wxWhen"); W.textContent = "";
   [0, 3, 6, 9, 12].forEach(function (h) { var b = el("button", h === wxH ? "on" : "", h ? "+" + h + " h · " + hourTxt(wxAt(0, h).t) : "Maintenant"); b.onclick = function () { wxH = h; wxRender(); }; W.appendChild(b); });
@@ -8017,7 +8020,7 @@ function bulClips() {
   return L.map(function (n) { return "voix/" + (n.slice(0, 2) === "m_" ? "" : "a_") + n + ".mp3?v=4"; });
 }
 var bulA = null, bulN = 0;
-function bulUi(on) { var b = $("bulBtn"); if (!b) return; b.classList.toggle("on", on); b.querySelector("b").textContent = on ? "Arrêter" : "Écouter la météo"; b.querySelector("path").setAttribute("d", on ? "M7 6h4v12H7zM13 6h4v12h-4z" : "M8 5v14l11-7z"); }
+function bulUi(on) { var b = $("bulBtn"); if (!b) return; b.classList.toggle("on", on); b.querySelector("b").textContent = on ? "Le marin parle…" : "Écouter la météo"; b.querySelector("small").textContent = on ? "Touchez pour arrêter" : "Le marin vous raconte le lac"; $("bulPr").style.width = "0"; b.querySelector("path").setAttribute("d", on ? "M7 6h4v12H7zM13 6h4v12h-4z" : "M8 5v14l11-7z"); }
 function bulStop() { bulN++; if (bulA) { bulA.onended = bulA.onerror = null; try { bulA.pause(); } catch (e) {} } bulUi(false); }
 function bulShow() { var b = $("bulBtn"); if (b) b.hidden = DE_ || !bulClips(); }
 function bulPlay() {
@@ -8029,12 +8032,13 @@ function bulPlay() {
   /* le bonjour part tout de suite (geste du doigt), la suite se charge pendant ce temps en un seul morceau */
   var suite = Promise.all(L.slice(1).map(function (u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }); })).then(function (B) { return URL.createObjectURL(new Blob(B, { type: "audio/mpeg" })); });
   suite.catch(function () {});
+  var pt = 0; bulA.ontimeupdate = function () { if (me_ === bulN && isFinite(bulA.duration) && bulA.duration) $("bulPr").style.width = (pt ? 8 + 92 * bulA.currentTime / bulA.duration : 8 * bulA.currentTime / bulA.duration) + "%"; };
   bulA.onerror = rate; bulA.src = L[0];
   bulA.onended = function () {
     suite.then(function (u) {
       if (me_ !== bulN) { URL.revokeObjectURL(u); return; }
       bulA.onended = function () { URL.revokeObjectURL(u); if (me_ === bulN) bulStop(); };
-      bulA.src = u; var p = bulA.play(); if (p && p.catch) p.catch(rate);
+      pt = 1; bulA.src = u; var p = bulA.play(); if (p && p.catch) p.catch(rate);
     }, rate);
   };
   var p0 = bulA.play(); if (p0 && p0.catch) p0.catch(rate);

@@ -2482,6 +2482,7 @@
     "Me montrer ici": "Mich hier zeigen",
     "Indiquez votre port d'attache dans votre profil pour pouvoir l'afficher ici.": "Geben Sie Ihren Heimathafen im Profil an, um ihn hier anzuzeigen.",
     "Vous n'êtes plus au bord du lac : vous n'apparaissez plus sur la carte.": "Sie sind nicht mehr am See: Sie erscheinen nicht mehr auf der Karte.",
+    "Le marin vous raconte le lac": "Der Seemann erzählt vom See",
     /* clubs nautiques */
     "Vous écrivez en tant que Nauticonnect": "Sie schreiben als Nauticonnect",
     "Ajouter mon autre compte": "Mein anderes Konto hinzufügen",

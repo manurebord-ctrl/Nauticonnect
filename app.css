@@ -2051,8 +2051,6 @@ html.simple .simple-more{display:flex;flex-direction:column;gap:2px;width:calc(1
 .brand-m{width:34px;height:34px;border-radius:50%;flex:none;margin-right:-3px;box-shadow:0 1px 5px rgba(0,0,0,.35)}
 .hero-top .me{flex:0 1 auto;min-width:0}.hero-top .brand{flex:1 0 auto}
 @media (max-width:350px){.brand-m{display:none}}
-#bulBtn .vb-ic{position:relative;background:url(marin-face-300.png?v=2) center/cover no-repeat;border-radius:50%}
-#bulBtn .vb-ic svg{position:absolute;right:-5px;bottom:-4px;width:20px;height:20px;padding:3px;box-sizing:border-box;border-radius:50%;background:var(--ac);fill:#fff;box-shadow:0 0 0 2px var(--card)}
 .nci img.nci-badge{width:min(250px,64vw);height:auto;border-radius:50%;box-shadow:0 12px 40px rgba(0,0,0,.45)}
 /* Entraide du lac (24 déc. 2026) */
 .veille .sosbar.sosbar2{background:#0a2740;box-shadow:0 4px 12px rgba(10,39,64,.2);min-height:60px}
@@ -2160,3 +2158,9 @@ select.manq{border-color:#C8341A;box-shadow:0 0 0 3px rgba(200,52,26,.22)}#pnFor
 .est-nc .wa-bar input{border-color:#F2C230;border-width:2px}
 /* lieu du membre : sur l'eau, au bord, au port (27 déc. 2026) */
 .rn-lieu{display:inline-block;font-weight:700;font-size:13px;border-radius:8px;padding:3px 9px;margin:6px 0 2px;background:var(--sky);color:var(--skyx)}.rn-lieu.bord,.rn-lieu.port{background:var(--sunT);color:var(--sunX)}
+/* bulletin du marin : une ligne fine, l'alerte et la météo gardent la place (27 déc. 2026) */
+.bulb{position:relative;overflow:hidden;display:flex;align-items:center;gap:11px;width:100%;margin:0 0 12px;padding:8px 10px 8px 9px;border:0;border-radius:14px;background:#0E2A3B;color:#fff;text-align:left;font:inherit;cursor:pointer}.bulb[hidden]{display:none}
+.bulb img{width:42px;height:42px;border-radius:50%;flex:none;border:1.5px solid #F2C230;box-sizing:border-box}.bu-tx{flex:1;min-width:0}.bulb b{display:block;font:700 16px/1.2 var(--fd);color:#fff}.bulb small{display:block;font-size:13px;line-height:1.25;color:#c5d6e2;margin-top:1px}
+.bu-pl{flex:none;width:36px;height:36px;border-radius:50%;background:#F2C230;display:flex;align-items:center;justify-content:center}.bu-pl svg{width:20px;height:20px;fill:#0E2A3B;stroke:none}
+.bu-pr{position:absolute;left:0;bottom:0;height:3px;width:0;background:#F2C230;transition:width .3s linear}
+.wxal .al-b{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:8px}.wxal .al-b .btn{margin:0}
