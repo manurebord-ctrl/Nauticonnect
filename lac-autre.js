@@ -28,7 +28,42 @@
       m._ncZi = ziC(B.ZI.l, { className: "nc-zi", zIndex: 2 }); m._ncZb = ziC(B.ZI.b, { zIndex: 3 }); m._ncZi.on("tileerror", function () { ziMsg("Zones interdites indisponibles pour le moment : fiez-vous aux bouées et aux panneaux."); }); m._ncZi.on("load", function () { ziMsg(""); }); ZC.push(m); }
     [m._ncZi, m._ncZb].forEach(function (c) { if (ziOn()) { if (!m.hasLayer(c)) c.addTo(m); } else if (m.hasLayer(c)) m.removeLayer(c); });
   }
-  var rm0 = realMap; realMap = function (svg, draw, click) { return rm0(svg, function (m, LF) { m.setMinZoom(8); if (svg.id !== "wcMap") { try { ziPose(m, LF); } catch (e) {} } return draw(m, LF); }, click); };
+  var rm0 = realMap; realMap = function (svg, draw, click) { return rm0(svg, function (m, LF) { m.setMinZoom(8); if (svg.id !== "wcMap") { try { ziPose(m, LF); } catch (e) {} } if (svg.id === "poMap") { try { prPose(m, LF); } catch (e) {} } return draw(m, LF); }, click); };
+  /* profondeurs (27 déc. 2026) : tuiles grises codées, fabriquées d'avance avec swissBATHY3D, coloriées ici ; éteintes au départ */
+  var PC = [[1, 11, "139,84,58", "< 1 m"], [12, 21, "226,140,60", "1–2 m"], [22, 51, "250,222,120", "2–5 m"], [52, 61, "150,205,228", "5–10 m"]], prOn = function () { return ls("nc-prof") === "1"; };
+  function prA(z, x, y) { var a = B.PROF.i[z]; a = a && a[x]; return !!a && a.indexOf(y) >= 0; }
+  function prLit(z, x, y, ok) { /* codes de la tuile, ou null */
+    if (!prA(z, x, y)) { ok(null); return; } var im = new Image();
+    im.onload = function () { try { var c = document.createElement("canvas"); c.width = c.height = 256; var t = c.getContext("2d", { willReadFrequently: true }); t.drawImage(im, 0, 0); ok(t.getImageData(0, 0, 256, 256), t, c); } catch (e) { ok(null); } };
+    im.onerror = function () { ok(null); }; im.src = B.PROF.u + z + "/" + x + "/" + y + ".png";
+  }
+  function prCouche(LF) {
+    var G = LF.GridLayer.extend({ createTile: function (q, fini) {
+      var d = document.createElement("canvas"); d.width = d.height = 256;
+      prLit(q.z, q.x, q.y, function (I, t, c) { if (I) { var D = I.data; for (var i = 0; i < D.length; i += 4) { var v = D[i], k = null; for (var j = 0; j < PC.length; j++) if (v >= PC[j][0] && v <= PC[j][1]) k = PC[j]; if (k) { var r = k[4] || (k[4] = k[2].split(",").map(Number)); D[i] = r[0]; D[i + 1] = r[1]; D[i + 2] = r[2]; D[i + 3] = 255; } else D[i + 3] = 0; } d.getContext("2d").putImageData(I, 0, 0); } fini(null, d); });
+      return d; } });
+    return new G({ minNativeZoom: B.PROF.z0, maxNativeZoom: B.PROF.z1, maxZoom: 19, opacity: .8, zIndex: 1, className: "nc-prof", attribution: B.PROF.a });
+  }
+  function prTexte(v) { return !v ? "" : v === 1 ? "À sec aux basses eaux" : "Environ " + String(v < 52 ? (v - 2) / 10 : v < 62 ? 5 + (v - 52) / 2 : v - 52).replace(".", ",") + " m d'eau"; }
+  function prPose(m, LF) {
+    if (!B.PROF || m._ncPr) return; m._ncPr = prCouche(LF);
+    var bt = LF.control({ position: "topleft" }), lg = LF.control({ position: "bottomleft" }), b;
+    bt.onAdd = function () { b = el("button", "pr-bt", "Profondeurs"); b.type = "button"; LF.DomEvent.disableClickPropagation(b); b.onclick = function () { ls("nc-prof", prOn() ? "0" : "1"); maj(); if (prOn()) toast("Touchez l'eau pour lire la profondeur."); }; return b; };
+    lg.onAdd = function () { var d = el("div", "pr-lg"); PC.forEach(function (k) { var s = el("span"), i = el("i"); i.style.background = "rgb(" + k[2] + ")"; s.appendChild(i); s.appendChild(document.createTextNode(k[3])); d.appendChild(s); }); LF.DomEvent.disableClickPropagation(d); return d; };
+    function maj() {
+      var on = prOn(); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+      if (on) { m._ncPr.addTo(m); lg.addTo(m); var at = m.getContainer().querySelector(".leaflet-control-attribution"); lg.getContainer().style.marginBottom = ((at ? at.offsetHeight : 0) + 6) + "px"; } else { m.removeLayer(m._ncPr); lg.remove(); m.closePopup(); }
+    }
+    bt.addTo(m); maj();
+    m.on("click", function (e) {
+      if (!prOn()) return; var z = B.PROF.z1, p = m.project(e.latlng, z), x = Math.floor(p.x / 256), y = Math.floor(p.y / 256);
+      prLit(z, x, y, function (I) {
+        var t = I ? prTexte(I.data[(Math.floor(p.y - y * 256) * 256 + Math.floor(p.x - x * 256)) * 4]) : ""; if (!t) return;
+        var d = el("div"); d.appendChild(el("b", 0, t)); if (!/sec/.test(t)) d.appendChild(el("div", 0, "au niveau le plus bas du lac")); d.appendChild(el("div", "mu", "Aide sans garantie : le sable bouge."));
+        LF.popup({ maxWidth: 220 }).setLatLng(e.latlng).setContent(d).openOn(m);
+      });
+    });
+  }
   function ziMsg(t) { var e = $("ziMsg"); if (e) { e.textContent = t; e.hidden = !t; } }
   (function () {
     var lg = document.querySelector("#v-ports .leg"); if (!B.ZI || !lg) return;
@@ -39,6 +74,7 @@
     im.src = B.ZI.u + "&SERVICE=WMS&VERSION=1.3.0&REQUEST=GetLegendGraphic&LAYER=zones_lacustres,balisage_lacustre&FORMAT=image/png"; c.appendChild(im);
     c.appendChild(el("div", "mu", B.ZI.n)); var er = el("div", "err"); er.id = "ziMsg"; er.hidden = true;
     lg.parentNode.insertBefore(er, lg.nextSibling); lg.parentNode.insertBefore(c, lg.nextSibling);
+    if (B.PROF) { var pc = el("details", "card"), ps = el("summary"); pc.id = "prCard"; ps.appendChild(el("b", 0, "Profondeurs : à savoir")); pc.appendChild(ps); pc.appendChild(el("div", "mu", B.PROF.n)); lg.parentNode.insertBefore(pc, c); }
   })();
 
   /* textes écrits pour le Léman */
