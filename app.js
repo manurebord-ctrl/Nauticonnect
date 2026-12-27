@@ -3317,6 +3317,16 @@ function baroCalc() {
   return { i0: i0, now: P[i0], d3: d3, al: al };
 }
 function baroTrend(d) { return d <= -5 ? ["red", "Chute brutale"] : d <= -3 ? ["or", "Baisse rapide"] : d <= -1 ? ["mid", "En baisse"] : d < 1 ? ["ok", "Stable"] : d < 3 ? ["ok", "En hausse"] : ["ok", "Hausse rapide"]; }
+/* ce que le baromètre annonce, en mots simples (27 déc. 2026) : flèche, mot, phrase */
+function baroMots(b) {
+  var d = b.d3, p = b.now; if (b.al && d > -3) return ["↘", L2("Va chuter", "Fällt bald"), L2("Dégradation à venir", "Verschlechterung in Sicht")];
+  return d <= -5 ? ["↓", L2("Chute brutale", "Starker Abfall"), L2("Coup de vent ou orage possible", "Sturm oder Gewitter möglich")]
+    : d <= -3 ? ["↘", L2("Baisse vite", "Fällt schnell"), L2("Le temps se dégrade", "Das Wetter verschlechtert sich")]
+    : d <= -1 ? ["↘", L2("En baisse", "Fällt"), L2("Le temps peut changer", "Das Wetter kann umschlagen")]
+    : d >= 3 ? ["↗", L2("Monte vite", "Steigt schnell"), L2("Mieux, mais du vent possible", "Besser, aber Wind möglich")]
+    : d >= 1 ? ["↗", L2("En hausse", "Steigt"), L2("Plutôt signe d'amélioration", "Eher Besserung in Sicht")]
+    : ["→", L2("Stable", "Stabil"), p < 1005 ? L2("Pression basse, temps instable", "Tiefer Druck, unbeständig") : L2("Pas de changement en vue", "Keine Änderung in Sicht")];
+}
 function baroAlert() {
   var b = baroCalc(); if (!b || !b.al) return null;
   var lv = b.al.drop >= 5 ? 2 : 1, dr = String(Math.round(b.al.drop * 10) / 10).replace(".", ","), when = b.al.j - 3 <= b.i0 ? "en ce moment" : "vers " + hourTxt(BARO.t[b.al.j - 3]);
@@ -3329,9 +3339,10 @@ function baroRender() {
   var b = baroCalc();
   if (!b) { B.appendChild(el("p", "mu", "Baromètre indisponible pour le moment.")); return; }
   var tr = baroTrend(b.d3), c = el("div", "card baro" + (b.al ? (b.al.drop >= 5 ? " red" : " or") : ""));
+  var bm = baroMots(b), mo = el("div", "baro-mo"), mt = el("div"); mo.appendChild(el("span", "baro-fl " + tr[0], bm[0])); mt.appendChild(el("b", 0, bm[1])); mt.appendChild(el("span", 0, bm[2])); mo.appendChild(mt); c.appendChild(mo);
   var top = el("div", "baro-top"), v = el("div", "baro-v"); v.appendChild(el("b", 0, String(Math.round(b.now))));
   v.appendChild(el("span", 0, "hPa")); top.appendChild(v);
-  var r = el("div", "baro-r"); r.appendChild(el("span", "baro-tr " + tr[0], tr[1]));
+  var r = el("div", "baro-r");
   r.appendChild(el("span", "mu", "Sur 3 h : " + (b.d3 > 0 ? "+" : b.d3 < 0 ? "−" : "") + String(Math.abs(Math.round(b.d3 * 10) / 10)).replace(".", ",") + " hPa")); top.appendChild(r); c.appendChild(top);
   /* courbe : 24 h passées (trait plein) puis 12 h de prévision (pointillé) */
   var P = BARO.p, n = P.length, mn = 1e9, mx = -1e9; P.forEach(function (x) { if (x != null) { mn = Math.min(mn, x); mx = Math.max(mx, x); } });
@@ -3347,6 +3358,8 @@ function baroRender() {
   c.appendChild(s);
   var lg = el("div", "baro-lg"); lg.appendChild(el("span", 0, "Hier")); var lm = el("span", "baro-m", "Maintenant"); lm.style.left = (b.i0 / (n - 1) * 100).toFixed(1) + "%"; lg.appendChild(lm); lg.appendChild(el("span", 0, "+12 h")); c.appendChild(lg);
   if (b.al) { var a = baroAlert(); c.appendChild(el("b", "baro-at", a.t)); c.appendChild(el("div", "mu", a.d)); c.appendChild(el("div", "wx-off", "Prévision Nauticonnect. Une chute de 3 hPa en 3 h est un signal d'alerte, 5 hPa une chute brutale.")); }
+  var ai = el("div", "baro-ai"); [["↘", L2("Il baisse : le temps se gâte. Plus c'est rapide, plus il faut se méfier.", "Er fällt: Das Wetter wird schlechter. Je schneller, desto mehr Vorsicht.")], ["→", L2("Il est stable : pas de changement en vue.", "Er ist stabil: keine Änderung in Sicht.")], ["↗", L2("Il monte : le temps s'améliore.", "Er steigt: Das Wetter wird besser.")]].forEach(function (x) { var y = el("div"); y.appendChild(el("b", 0, x[0])); y.appendChild(el("span", 0, x[1])); ai.appendChild(y); });
+  ai.appendChild(el("p", "mu", L2("Attention : la bise et le joran peuvent souffler même s'il est stable. Regardez toujours le vent aussi.", "Achtung: Bise und Joran können auch bei stabilem Druck wehen. Schauen Sie immer auch auf den Wind."))); c.appendChild(ai);
   B.appendChild(c);
 }
 /* valeur d'une balise à l'échéance h (0 = maintenant, sinon +h heures) */
@@ -3378,7 +3391,7 @@ function wxAlertsCalc() {
 /* ================= INSTRUMENTS (25 déc. 2026) =================
    Haut de la page Météo : le ciel, le vent, le baromètre, le niveau, l'air et l'eau au port d'attache, puis les 3 prochains jours.
    Aucune donnée nouvelle à part le ciel (Open-Meteo, modèle MétéoSuisse) : le reste vient des balises, du baromètre et du lac. */
-var CIEL = null, cielBusy = false, insOpen = "";
+var CIEL = null, cielBusy = false, insOpen = "", insVentO = false;
 function L2(fr, de) { return DE_ ? de : fr; }
 function cielPort() { var pn = portMoi(), f = function (n) { return Z.filter(function (q) { return q[0] === n; })[0]; }; return f(pn) || f("Le Bouveret"); }
 function cielTxt(c, jour) {
@@ -3441,10 +3454,16 @@ function insDrawVent() {
   t.appendChild(el("span", g >= 15 ? "ins-r" : "mu", L2("Rafales ", "Böen ") + g + L2(" nœuds · ", " Knoten · ") + Math.round(g * 1.852) + " km/h"));
   t.appendChild(el("span", "mu", Math.round((v.s || 0) * 1.852) + L2(" km/h · force ", " km/h · Stärke ") + insBf(s) + " Beaufort")); R.appendChild(t); D.appendChild(R);
   var H = WX.st[b].H.filter(function (q) { return new Date(q.t).getTime() > Date.now() - 36e5 && q.s != null; }).slice(0, 12); if (H.length < 6) return;
-  D.appendChild(el("b", "ins-12", L2("Les 12 prochaines heures", "Die nächsten 12 Stunden")));
-  var mx = Math.max(20, Math.max.apply(null, H.map(function (q) { return Math.max(q.g || 0, q.s); }))), G = svgEl("svg", { viewBox: "0 0 330 92", role: "img", "class": "ins-b", "aria-label": L2("Vent maximal prévu : ", "Höchster Wind: ") + Math.round(Math.max.apply(null, H.map(function (q) { return q.s; }))) + L2(" nœuds", " Knoten") }, D), w = 330 / H.length;
-  H.forEach(function (q, i) { var x = i * w + 5, hh = Math.max(2, q.s / mx * 60), gy = 72 - Math.max(q.g || 0, q.s) / mx * 60; var r = svgEl("rect", { x: x.toFixed(1), y: (72 - hh).toFixed(1), width: (w - 10).toFixed(1), height: hh.toFixed(1), rx: 3 }, G); r.style.fill = insCol(q.s); svgEl("line", { x1: x.toFixed(1), x2: (x + w - 10).toFixed(1), y1: gy.toFixed(1), y2: gy.toFixed(1) }, G); if (i % 3 === 0) insTxt(G, new Date(q.t).getHours() + " h", { x: (x + (w - 10) / 2).toFixed(1), y: 88, "text-anchor": i ? "middle" : "middle" }); });
-  D.appendChild(el("span", "mu", L2("Barre : vent moyen · trait : rafales · orange dès 15 nœuds", "Balken: mittlerer Wind · Strich: Böen · orange ab 15 Knoten")));
+  /* calme (moins de 10 nœuds, rafales sous 15) : une seule ligne, le graphique s'ouvre au toucher (27 déc. 2026) */
+  var hS = 0, hG = 0, hQ = H[0]; H.forEach(function (q) { var y = Math.max(q.g || 0, q.s); if (q.s > hS) hS = q.s; if (y > hG) { hG = y; hQ = q; } });
+  var hh_ = function (q) { return new Date(q.t).getHours() + (DE_ ? " Uhr" : " h"); }, calme = hS < 10 && hG < 15, T12 = el(calme ? "button" : "div", "ins-12" + (calme ? " c" : "")), tl = el("span");
+  tl.appendChild(el("b", 0, calme ? L2("Calme jusqu'à ", "Ruhig bis ") + hh_(H[H.length - 1]) : L2("Les 12 prochaines heures", "Die nächsten 12 Stunden")));
+  tl.appendChild(el("span", "mu", calme ? L2("Rafales " + Math.round(hG) + " nœuds au plus", "Böen höchstens " + Math.round(hG) + " Knoten") : L2("Le plus fort : rafales " + Math.round(hG) + " nœuds vers ", "Am stärksten: Böen " + Math.round(hG) + " Knoten gegen ") + hh_(hQ))); T12.appendChild(tl);
+  if (calme) { T12.type = "button"; T12.setAttribute("aria-expanded", insVentO ? "true" : "false"); T12.appendChild(el("em", 0, insVentO ? L2("Fermer", "Schliessen") : L2("Détails ›", "Details ›"))); T12.onclick = function () { insVentO = !insVentO; insDrawVent(); }; }
+  D.appendChild(T12); if (calme && !insVentO) return;
+  var mx = Math.max(15, hG), G = svgEl("svg", { viewBox: "0 0 330 76", role: "img", "class": "ins-b", "aria-label": L2("Vent maximal prévu : ", "Höchster Wind: ") + Math.round(Math.max.apply(null, H.map(function (q) { return q.s; }))) + L2(" nœuds", " Knoten") }, D), w = 330 / H.length;
+  H.forEach(function (q, i) { var x = i * w + 5, hh = Math.max(2, q.s / mx * 48), gy = 54 - Math.max(q.g || 0, q.s) / mx * 48; var r = svgEl("rect", { x: x.toFixed(1), y: (54 - hh).toFixed(1), width: (w - 10).toFixed(1), height: hh.toFixed(1), rx: 3 }, G); r.style.fill = insCol(q.s); svgEl("line", { x1: x.toFixed(1), x2: (x + w - 10).toFixed(1), y1: gy.toFixed(1), y2: gy.toFixed(1) }, G); if (i % 3 === 0) insTxt(G, new Date(q.t).getHours() + " h", { x: (x + (w - 10) / 2).toFixed(1), y: 72, "text-anchor": i ? "middle" : "middle" }); });
+  D.appendChild(el("span", "mu", L2("Barre : vent · trait : rafales · orange dès 15", "Balken: Wind · Strich: Böen · orange ab 15")));
 }
 function insCol(k) { return k < 15 ? "var(--ac)" : k < 22 ? "var(--or)" : "var(--red)"; }
 function insTile(k, t, v, u, s, cl) {
@@ -3453,8 +3472,8 @@ function insTile(k, t, v, u, s, cl) {
 }
 function insDrawG() {
   var G = $("insG"), b = baroCalc(), j = insCiel(), z = cielPort(), F = document.createDocumentFragment();
-  if (b) { var tr = baroTrend(b.d3); F.appendChild(insTile("baro", L2("Baromètre", "Barometer"), String(Math.round(b.now)), "hPa", tr[1], tr[0] === "red" || tr[0] === "or" || b.al ? "ins-r" : 0)); }
-  if (LAC && LAC.niveau) { var n = LAC.niveau, d = Math.round((n.m - n.moy) * 100); F.appendChild(insTile("", L2("Niveau du lac", "Seepegel"), n.m.toFixed(2).replace(".", ","), "m", d === 0 ? L2("Dans la moyenne", "Im Durchschnitt") : (d > 0 ? "+" : "−") + Math.abs(d) + L2(" cm sur la moyenne", " cm zum Mittel"))); }
+  if (b) { var tr = baroTrend(b.d3), bm = baroMots(b), bt = F.appendChild(insTile("baro", L2("Baromètre", "Barometer"), bm[0], bm[1], bm[2], tr[0] === "red" || tr[0] === "or" || b.al ? "ins-r" : 0)); bt.classList.add("insb"); }
+  if (LAC && LAC.niveau) { var n = LAC.niveau, d = Math.round((n.m - n.moy) * 100); F.appendChild(insTile("", L2("Niveau du lac", "Seepegel"), n.m.toFixed(2).replace(".", ","), "m", (d === 0 ? L2("Dans la moyenne", "Im Durchschnitt") : (d > 0 ? "+" : "−") + Math.abs(d) + L2(" cm sur la moyenne", " cm zum Mittel")) + (Date.now() - ts(n.at) > 3 * 36e5 ? " · " + ago(n.at) : ""))); }
   if (j) F.appendChild(insTile("", L2("Air", "Luft"), String(Math.round(j.current.temperature_2m)), "°C", j.current.apparent_temperature != null ? L2("Ressenti ", "Gefühlt ") + Math.round(j.current.apparent_temperature) + "°" : ""));
   var T = LAC && LAC.temp || [], w = null; if (T.length && z) { var zn = z[2] > 6.75 ? "Haut-Lac" : z[2] < 6.36 ? "Petit-Lac" : "Grand-Lac", p1 = z[0].split(" ")[0]; w = T.filter(function (t) { return t.n && t.n.indexOf(p1) >= 0; })[0] || T.filter(function (t) { return t.n && t.n.indexOf(zn) >= 0; })[0] || T[0]; }
   if (w) F.appendChild(insTile("eau", L2("Eau", "Wasser"), String(w.t).replace(".", ","), "°C", String(w.n).split(" – ")[0]));
@@ -4795,9 +4814,11 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-invite]"), functio
 
 /* ================= LE LAC : TEMPÉRATURE & NIVEAU ================= */
 var LAC = null, lacAt = 0;
+/* la source ne répond pas toujours : on garde la dernière mesure du niveau (3 jours au plus), avec son heure */
+function lacNiv() { try { var n = JSON.parse(ls("nc-niv") || "null"); return n && n.m && Date.now() - ts(n.at) < 3 * 864e5 ? n : null; } catch (e) { return null; } }
 function loadLac() {
   if (Date.now() - lacAt < 20 * 6e4) return; lacAt = Date.now();
-  fetch(CFG.url + "/functions/v1/lac").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { LAC = j; renderLac(); }).catch(function () { LAC = { err: 1 }; renderLac(); });
+  fetch(CFG.url + "/functions/v1/lac").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { LAC = j; if (j.niveau) ls("nc-niv", JSON.stringify(j.niveau)); else j.niveau = lacNiv(); renderLac(); }).catch(function () { LAC = { err: 1, niveau: lacNiv() }; renderLac(); });
 }
 function renderLac() {
   try { condRender(); } catch (e) {} try { insRender(); } catch (e) {}
