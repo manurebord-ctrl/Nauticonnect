@@ -57,7 +57,11 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--ac)}de
 </main>
 <footer class="web"><nav aria-label="À lire aussi"><a href="/ports-du-leman/">Les ports du Léman</a><a href="/vents-du-leman/">Les vents du Léman</a><a href="/panne-bateau-leman/">En panne sur le Léman : que faire ?</a></nav>
 <a href="/confidentialite.html">Confidentialité</a> · <a href="mailto:info@nauticonnect.ch">info@nauticonnect.ch</a></footer>
+<script src="/config.js"></script>
 <script>(function(){
+/* compteur anonyme des écoutes, comme dans l'appli : un numéro de téléphone tiré au hasard, sans nom ; l'admin n'est pas compté (27 déc. 2026) */
+var vus={};function compte(r){try{var C=window.NC_CONFIG,L=localStorage;if(!C||vus[r]||L.getItem("nc-adm"))return;vus[r]=1;var a=L.getItem("nc-dev");if(!a){a=Math.random().toString(36).slice(2)+Date.now().toString(36);L.setItem("nc-dev",a)}
+fetch(C.url+"/rest/v1/rpc/vue",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json",apikey:C.key,Authorization:"Bearer "+C.key},body:JSON.stringify({r:r,a:a})}).catch(function(){})}catch(e){}}
 var TM={"chillon": [0.0, 3.98, 15.58, 26.46, 33.98, 36.24], "casino": [0.0, 7.7, 14.3, 21.78, 27.1, 32.4], "canyons": [0.0, 7.03, 18.1, 31.44, 41.76, 56.27, 64.64], "hirondelle": [0.0, 4.22, 15.98, 25.18, 31.42, 49.14, 56.18, 60.88], "vague563": [0.0, 5.35, 17.07, 24.5, 39.89, 53.16, 59.36]},au=new Audio(),cur=null,drag=false;au.preload="none";
 function q(s,e){return (e||document).querySelector(s)}
 function sec(k){return document.getElementById(k)}
@@ -71,6 +75,7 @@ function play(k){
 }
 function go(){au.play().catch(function(){if(cur)q(".tx",sec(cur)).textContent="Le son ne se charge pas. Vérifiez votre connexion et réessayez."})}
 ["play","pause","ended"].forEach(function(e){au.addEventListener(e,btn)});au.addEventListener("timeupdate",tick);
+au.addEventListener("playing",function(){compte("histoire:"+cur)});au.addEventListener("ended",function(){compte("histoire:"+cur+":fin")});
 document.querySelectorAll(".pl").forEach(function(b){b.onclick=function(){play(b.dataset.k)}});
 document.querySelectorAll(".pr").forEach(function(r){r.oninput=function(){drag=true};r.onchange=function(){drag=false;if(au.duration)au.currentTime=r.value/1000*au.duration}});
 })()</script>
