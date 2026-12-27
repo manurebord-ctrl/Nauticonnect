@@ -10,8 +10,12 @@ lacneuchatel {'datetime': '2020-01-01T00:00:00Z', 'created': '2021-06-24T14:22:4
 lacneuchatel 312 tuiles ['swissBATHY3D_CHLV95_LN02_2538_1182.asc', 'swissBATHY3D_CHLV95_LN02_2538_1183.asc', 'swissBATHY3D_CHLV95_LN02_2538_1184.asc'] []
 {'ncols': 1000.0, 'nrows': 1000.0, 'xllcorner': 2538000.0, 'yllcorner': 1182000.0, 'cellsize': 1.0, 'nodata_value': -9999.0}
 {'ncols': 1000.0, 'nrows': 1000.0, 'xllcorner': 2538000.0, 'yllcorner': 1183000.0, 'cellsize': 1.0, 'nodata_value': -9999.0}
-Traceback (most recent call last):
-  File "/home/runner/work/Nauticonnect/Nauticonnect/prof.py", line 27, in <module>
-    k, v = t.readline().split()[:2]; H[k.lower()] = float(v)
-                                                    ~~~~~^^^
-ValueError: could not convert string to float: 'in'
+IGNORÉ tiles.txt 24000 ValueError("could not convert string to float: 'in'") [' Volume in drive Y is tlmprodukte', ' Volume Serial Number is 8000-047B', '', ' Directory of Y:\\swissBATHY3D\\DATA\\__Tiles_ASC\\LacNeuchatel']
+lacneuchatel grille 6706 5842 km2 couverts 242.8068 altitudes [279.7  283.22 296.54 378.13 429.7  451.93 504.91]
+[(424.0, 117436), (424.5, 118203), (425.0, 109495), (425.5, 116191), (426.0, 125354), (426.5, 159319), (427.0, 284465), (427.5, 309377), (428.0, 130850), (428.5, 109415), (429.0, 53827), (429.5, 216757), (430.0, 123296), (430.5, 126510), (431.0, 103401), (431.5, 80272), (432.0, 51094), (432.5, 35125), (433.0, 28101), (433.5, 23998), (434.0, 20123), (434.5, 12224), (435.0, 9831)]
+murtensee {'datetime': '2023-01-01T00:00:00Z', 'created': '2021-06-24T14:22:27.054640Z', 'updated': '2025-01-17T21:29:25.480735Z'} 115 Mo
+murtensee 52 tuiles ['swissBATHY3D_CHLV95_LN02_2568_1195.asc', 'swissBATHY3D_CHLV95_LN02_2568_1196.asc', 'swissBATHY3D_CHLV95_LN02_2568_1197.asc'] []
+{'ncols': 282.0, 'nrows': 1000.0, 'xllcorner': 2568718.0, 'yllcorner': 1195000.0, 'cellsize': 1.0, 'nodata_value': -9999.0}
+{'ncols': 282.0, 'nrows': 1000.0, 'xllcorner': 2568718.0, 'yllcorner': 1196000.0, 'cellsize': 1.0, 'nodata_value': -9999.0}
+murtensee grille 1699 1349 km2 couverts 31.72675 altitudes [384.75 385.35 389.64 414.14 436.23 490.44 514.95]
+[(424.0, 6435), (424.5, 8087), (425.0, 12647), (425.5, 11894), (426.0, 12961), (426.5, 14216), (427.0, 15330), (427.5, 23199), (428.0, 41207), (428.5, 14426), (429.0, 5945), (429.5, 11844), (430.0, 11651), (430.5, 29182), (431.0, 54126), (431.5, 32462), (432.0, 19282), (432.5, 16486), (433.0, 13273), (433.5, 11695), (434.0, 9796), (434.5, 7116), (435.0, 6425)]
