@@ -1259,7 +1259,7 @@ if ($("exoGo")) {
   };
 }
 /* salon : 300 caractères pour les membres, 1000 pour l'admin (annonces @tous) — limite aussi vérifiée par la base */
-function slMax() { return isAdmin ? 1000 : 300; }
+function slMax() { return isAdmin || cptNC() ? 1000 : 300; } /* admin et compte officiel Nauticonnect (la base contrôle aussi) */
 /* déc. 2026 : Samsung Internet efface souvent la connexion et bloque les notifications → on guide vers Chrome */
 function renderSbWarn() {
   var C = $("sbWarn"); if (!C) return;
@@ -2650,7 +2650,7 @@ function renderPonton() {
   $("waJoin").hidden = ok; if (!ok) drawJoin();
   $("waNotif").hidden = !(ok && pushOk && !cptRelai() && !(mySub && myAbo) && Notification.permission !== "denied");
   /* salon : membres uniquement */
-  drawBubbles($("slMsgs"), SL.filter(function (m) { return !isBl(m.de); }), true); $("slBar").hidden = !ok;
+  drawBubbles($("slMsgs"), SL.filter(function (m) { return !isBl(m.de); }), true); $("slBar").hidden = !ok; $("slIn").maxLength = slMax();
   if (ok) pavBanners($("slMsgs"));
   if (waTab === "salon") { if (SL.length) ls(slVuK(LAC_ID), String(ts(SL[SL.length - 1].t))); slBottom(false); salAutre(); }
   var su = slUnread(); $("unreadSl").hidden = !su || waTab === "salon"; $("unreadSl").textContent = su;
