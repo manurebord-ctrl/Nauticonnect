@@ -2091,7 +2091,7 @@ function openThread(id, txt) {
   if (cur() !== "ponton") location.hash = "ponton";
   try { var st = chSt(); if (st && st.nc === "thr") history.replaceState({ nc: "thr", t: "prive" }, "", location.hash); else { if (!st || st.t !== "prive") chPushTab("prive"); history.pushState({ nc: "thr", t: "prive" }, "", location.hash); } } catch (e) {}
   if (cur() === "ponton") renderPonton();
-  setTimeout(function () { pvBottom(true); var i = $("pvIn"); if (txt) i.value = txt; if (me()) i.focus(); }, 150);
+  setTimeout(function () { pvBottom(true); var i = $("pvIn"); if (txt) i.value = txt; pvCompte(); if (me()) i.focus(); }, 150);
 }
 $("pvBack").onclick = function () { var st = chSt(); if (st && st.nc === "thr") { history.back(); return; } setReply("prive", null); openWith = null; ls("nc-open", ""); renderPonton(); };
 /* rendu des bulles, commun au salon et au privé */
@@ -2157,7 +2157,7 @@ var pvBottom = slBottom;
 /* envoi */
 var sending = false;
 function sendMsg(to, txt) {
-  txt = (txt || "").trim().slice(0, 200); if (!txt || sending || !uid) return; sending = true;
+  txt = (txt || "").trim().slice(0, 1000); if (!txt || sending || !uid) return; sending = true;
   sb.from("messages").insert({ a: to, txt: txt, reponse: replyTo.prive && replyTo.prive.de !== undefined ? replyTo.prive.id : null }).then(function (r) { if (r.error) toast("Message non envoyé."); else { setReply("prive", null); openWith = to; markThread(to); load("messages").then(function () { pvBottom(true); }); } }).then(function () { sending = false; });
 }
 /* « X écrit… » en privé : petit signal en direct (rien n'est enregistré) */
@@ -2176,8 +2176,10 @@ function typShow(f) {
   var t = $("pvTyp"); if (!t) return; t.textContent = ""; t.appendChild(el("span", 0, ((P[f] && P[f].pseudo) || "Votre ami") + " écrit")); t.appendChild(el("i", "typ-dots")); t.hidden = false;
   clearTimeout(typHide); typHide = setTimeout(function () { t.hidden = true; }, 4500);
 }
-$("pvIn").addEventListener("input", function () { if (this.value.trim()) typSend(); });
-$("pvBar").onsubmit = function (e) { e.preventDefault(); var i = $("pvIn"), v = i.value; if (!openWith || !v.trim()) return; i.value = ""; sendMsg(openWith, v); };
+/* messages privés : 1000 caractères, compteur dès 800 (27 déc. 2026) */
+function pvCompte() { var n = $("pvIn").value.length, c = $("pvCpt"); c.hidden = n < 800; c.textContent = n + " / 1000"; c.classList.toggle("fin", n >= 1000); }
+$("pvIn").addEventListener("input", function () { pvCompte(); if (this.value.trim()) typSend(); });
+$("pvBar").onsubmit = function (e) { e.preventDefault(); var i = $("pvIn"), v = i.value; if (!openWith || !v.trim()) return; i.value = ""; pvCompte(); sendMsg(openWith, v); };
 $("slBar").onsubmit = function (e) {
   e.preventDefault(); var i = $("slIn"), v = i.value.trim().slice(0, slMax()); if (!v || sending) return; sending = true;
   sb.from("salon").insert({ txt: v, cites: citesOf(v), tous: isTous(v), reponse: replyTo.salon ? replyTo.salon.id : null }).then(function (r) {
@@ -2286,10 +2288,10 @@ function pvPhotoBlock(m) {
 }
 $("pvPhIn").onchange = function () {
   var f = this.files && this.files[0]; this.value = ""; if (!f || !openWith || !me()) return;
-  var to = openWith, i = $("pvIn"), cap = i.value.trim().slice(0, 200), path = uid + "/pv-" + Date.now() + ".jpg"; toast("Envoi de la photo…");
+  var to = openWith, i = $("pvIn"), cap = i.value.trim().slice(0, 1000), path = uid + "/pv-" + Date.now() + ".jpg"; toast("Envoi de la photo…");
   shrink(f, 1400).then(function (blob) { return sb.storage.from("prives").upload(path, blob, { contentType: "image/jpeg" }); })
     .then(function (r) { if (r.error) throw r.error; return sb.from("messages").insert({ a: to, txt: cap, photo: path, reponse: replyTo.prive && replyTo.prive.de !== undefined ? replyTo.prive.id : null }); })
-    .then(function (r) { if (r.error) throw r.error; i.value = ""; setReply("prive", null); openWith = to; load("messages").then(function () { if (cur() === "ponton") { renderPonton(); slBottom(true); } }); })
+    .then(function (r) { if (r.error) throw r.error; i.value = ""; pvCompte(); setReply("prive", null); openWith = to; load("messages").then(function () { if (cur() === "ponton") { renderPonton(); slBottom(true); } }); })
     .catch(function () { toast("Photo non envoyée. Réessayez."); });
 };
 function photoBlock(m) {

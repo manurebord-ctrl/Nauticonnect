@@ -2141,3 +2141,4 @@ select.manq{border-color:#C8341A;box-shadow:0 0 0 3px rgba(200,52,26,.22)}#pnFor
 .rligne.rpart img{width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none}
 .rligne.rpart em{display:inline-block;margin-top:6px;font-style:normal;font-size:13px;font-weight:700;color:#6b4b00;background:#f5d07a;border-radius:8px;padding:3px 8px}
 .rcard.partner.on{border-color:#e0a82b;box-shadow:none}
+.wa-cpt{position:absolute;top:-8px;right:74px;font-size:12px;font-weight:700;line-height:1;color:var(--mu);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:4px 8px}.wa-cpt.fin{color:var(--red);border-color:var(--red)}
