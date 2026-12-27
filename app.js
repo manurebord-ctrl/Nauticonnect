@@ -4606,7 +4606,7 @@ function pushEnable(prefs) {
     if (p === "default") { pushLog(log); toast("Vous n'avez pas répondu. Attention : si la demande est ignorée plusieurs fois, le téléphone la bloque. Réessayez et touchez « Autoriser ».", 9000); notifUI(); return; }
     if (p !== "granted") { pushLog(log); toast("Notifications bloquées. Suivez les étapes affichées dans Profil.", 7000); notifUI(); return; }
     return withTimeout(swReg(), 15000, "service worker").then(function (r) { log.push("service worker : ok"); return r.pushManager.getSubscription().then(function (s) { return s || withTimeout(r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(CFG.vapid) }), 20000, "abonnement"); }); })
-      .then(function (s) { log.push("abonnement : ok"); return pushSave(s, prefs && prefs.vent ? prefs : null); }).then(function () { log.push("enregistré : ok"); pushLog(log); toast(prefs && prefs.vent ? "Alerte vaudaire activée sur ce téléphone !" : "Notifications activées !"); renderVd(); });
+      .then(function (s) { log.push("abonnement : ok"); return pushSave(s, prefs && (prefs.vent || prefs.lacs) ? prefs : null); }).then(function () { log.push("enregistré : ok"); pushLog(log); toast(prefs && prefs.vent ? "Alerte vaudaire activée sur ce téléphone !" : "Notifications activées !"); renderVd(); });
   }).catch(function (e) {
     log.push("ERREUR : " + ((e && (e.name + " " + e.message)) || e)); pushLog(log);
     toast(/délai/.test(String(e && e.message)) ? "Le téléphone ne répond pas. Fermez complètement l'appli, rouvrez-la et réessayez. Si ça bloque encore : " + notifHelp() : "Activation impossible. Réessayez.", 9000);
@@ -7713,7 +7713,7 @@ function vpOpen(keep) {
   $("vpSave").onclick = function () {
     var m = $("vpMsg"); m.className = "err"; m.textContent = "";
     if (!real()) { m.textContent = "Connectez-vous d'abord."; return; }
-    var ports = vpSel.map(function (n) { var z = Z.filter(function (x) { return x[0] === n; })[0]; return z ? { n: n.replace(/\s*\((F|CH)\)\s*$/, ""), la: z[1], lo: z[2] } : null; }).filter(Boolean);
+    var ports = vpSel.map(function (n) { var z = Z.filter(function (x) { return x[0] === n; })[0]; return z ? { n: n.replace(/\s*\((F|CH)\)\s*$/, ""), la: z[1], lo: z[2] } : ((VP && VP.ports) || []).filter(function (x) { return x.n === n; })[0] || null; /* port déjà enregistré (autre région, ou nom sans « (F) ») : gardé */ }).filter(Boolean);
     if (($("vpOn").checked || $("vpMatin").checked) && !ports.length) { m.textContent = "Choisissez au moins un port."; return; }
     $("vpSave").disabled = true;
     sb.from("alertes_vent").upsert({ uid: uid, ports: ports, seuil: +$("vpSeuil").value, actif: $("vpOn").checked, matin: $("vpMatin").checked, heure: +$("vpHeure").value, maj: nowIso() }).then(function (r) {

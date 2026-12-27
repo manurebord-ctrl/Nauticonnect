@@ -63,7 +63,37 @@
 
   /* rien n'est inventé : ce qui n'existe que pour le Léman reste vide ou caché ici */
   LAC = { temp: [], niveau: null }; loadLac = function () { LAC = { temp: [], niveau: null }; };
-  WXAL = []; wxAlLoad = function () {}; var ws0 = wxAlShow; wxAlShow = function () { WXAL = []; ws0(); };
+  /* alertes du serveur pour cette région (fonction « meteo_lacs ») + mes alertes par port situées ici */
+  WXAL = []; wxAlLoad = function () {
+    if (!sb) return; var d = new Date(Date.now() - 12 * 36e5).toISOString();
+    Promise.all([sb.from("alertes_meteo_lacs").select("k,titre,corps,t").eq("lac", LAC_ID).gte("t", d).order("t", { ascending: false }).limit(30),
+      sb.from("alertes_meteo").select("k,titre,corps,t").gte("t", d).order("t", { ascending: false }).limit(30)]).then(function (r) {
+      var vu = {}, ici = (r[1].data || []).filter(function (a) { var g = /^vp-(-?[\d.]+),(-?[\d.]+)/.exec(a.k); return g && nearLeman({ lat: +g[1], lon: +g[2] }); });
+      WXAL = (r[0].data || []).concat(ici).filter(function (a) { if (vu[a.k]) return false; vu[a.k] = 1; return true; }); wxAlShow();
+    }).catch(function () {});
+  };
+  var ls0 = lkFromSrv; lkFromSrv = function (k, t, c) { var o = ls0(k, t, c); if (/^(joran|bise)$/.test(k) || /Alerte joran|Forte bise/.test(t || "")) o.lv = 2; return o; };
+  /* notifications de la région : un réglage par téléphone, à part de celles du Léman */
+  (function () {
+    var c = $("vdMeteo"); if (!c) return;
+    c.querySelector("b").textContent = "Alertes des " + NOM + " sur votre téléphone";
+    c.querySelector(".vd-top div span").textContent = "Joran, forte bise, coup de vent et chute de pression : soyez prévenu avant, même appli fermée. S'ajoute à vos alertes habituelles.";
+    var ok = c.querySelector(".vd-ok"), old = c.querySelector(".vdGo"), go = old.cloneNode(true); old.parentNode.replaceChild(go, old);
+    go.classList.remove("vdGo"); go.classList.add("lacGo"); go.textContent = "Recevoir les alertes des " + NOM;
+    ok.textContent = "Alertes des " + NOM + " activées sur ce téléphone. ";
+    var non = el("button", "btn g sm", "Désactiver"); non.type = "button"; non.style.cssText = "display:inline-block;width:auto;margin-top:8px;background:none"; ok.appendChild(el("br")); ok.appendChild(non);
+    function mes() { return (myAbo && myAbo.lacs) || []; }
+    function poser(L, m) { return pushSave(mySub, { lacs: L }).then(function () { toast(m); renderVd(); }, function () { toast("Enregistrement impossible, réessayez."); }); }
+    go.onclick = function () {
+      if (!requireProfile(null, "Pour recevoir les alertes sur votre téléphone, créez votre compte gratuit.")) return;
+      if (pushOk && Notification.permission === "denied") { toast("Notifications bloquées. " + notifHelp()); return; }
+      if (mySub && myAbo) poser(mes().filter(function (x) { return x !== LAC_ID; }).concat(LAC_ID), "Alertes des " + NOM + " activées sur ce téléphone !");
+      else pushEnable({ lacs: [LAC_ID] });
+    };
+    non.onclick = function () { if (mySub && myAbo) poser(mes().filter(function (x) { return x !== LAC_ID; }), "Alertes des " + NOM + " désactivées."); };
+    renderVd = function () { c.classList.toggle("on", !!(mySub && myAbo && real() && mes().indexOf(LAC_ID) >= 0)); };
+    renderVd();
+  })();
   bulShow = function () { var b = $("bulBtn"); if (b) b.hidden = true; };
   renderCamHome = function () { ["camHome", "camPause"].forEach(function (i) { if ($(i)) $(i).hidden = true; }); };
   ["webcams", "restos", "partenaires", "meteo_obs"].forEach(function (k) { Q[k] = function () { return null; }; });
@@ -71,10 +101,9 @@
   renderWebcams = function () { ["wcMap", "wcSel", "wcNote"].forEach(function (i) { if ($(i)) $(i).style.display = "none"; }); var L = $("wcList"); L.textContent = ""; L.appendChild(el("p", "mu vide", "Pas encore de webcam pour les Trois-Lacs : nous demandons d'abord l'accord de chaque propriétaire.")); };
   wcFromHash = function () {};
   renderMeteoFeed = function () { var F = $("mFeed"); if (F) F.textContent = ""; };
-  renderVpMeteo = function () { var v = $("vpMeteo"); if (v) v.hidden = true; };
   var st = el("style"); st.textContent = ".lo-prev{display:none!important}"; document.head.appendChild(st); /* la liste d'attente des loueurs est celle du Léman */
   function cache(sel) { Array.prototype.forEach.call(document.querySelectorAll(sel), function (e) { e.style.setProperty("display", "none", "important"); }); }
-  cache('a.tile[href="#webcams"],[data-wo="eau"],[data-wo="photos"],[data-wo="alertes"],#vdMeteo,.vdcard,#reChips,#vidList');
+  cache('a.tile[href="#webcams"],[data-wo="eau"],[data-wo="photos"],#vdHome,#reChips,#vidList');
   /* formulaires liés au Léman : ajout de resto, région de l'événement */
   var rn = $("reN"); if (rn) { var f = rn.closest("details") || rn.closest(".card"); if (f) f.style.display = "none"; }
   $("evZo").style.display = "none"; var lz = document.querySelector('label[for="evZo"]'); if (lz) lz.style.display = "none";
@@ -123,5 +152,5 @@
   var et = document.querySelector('a.tile[href="#epaves"] .tt'); if (et) et.textContent = "Épaves et légendes";
 
   /* ce qui a été dessiné avant ce fichier est refait */
-  try { wxAlShow(); } catch (e) {} relire(); renderAll(); wxRender();
+  try { wxAlShow(); wxAlLoad(); } catch (e) {} relire(); renderAll(); wxRender();
 })();
