@@ -248,7 +248,7 @@ function skel(n, label) { var w = el("div", "sk-box"); w.setAttribute("aria-labe
 })();
 
 /* ---------------- navigation ---------------- */
-var VIEWS = ["accueil", "compte", "profil", "panne", "ponton", "avis", "ports", "meteo", "webcams", "restos", "epaves", "vitesse", "noeuds", "boussole", "carnet", "aide", "annonces", "location", "evenements", "admin", "loueur", "suivi", "quiz", "regles"].concat(PRIX_ON ? ["prix"] : [], SORTIES_ON ? ["sorties"] : []);
+var VIEWS = ["accueil", "compte", "profil", "panne", "ponton", "avis", "ports", "meteo", "webcams", "restos", "epaves", "vitesse", "noeuds", "boussole", "carnet", "aide", "annonces", "location", "evenements", "admin", "loueur", "suivi", "quiz", "regles", "clubs"].concat(PRIX_ON ? ["prix"] : [], SORTIES_ON ? ["sorties"] : []);
 var NEEDS_AUTH = { loueur: 1, profil: 1, admin: 1, location: 1, annonces: 1, vitesse: 1, epaves: 1, noeuds: 1, prix: 1, webcams: 1 }; /* webcams réservées aux membres depuis le 17 déc. 2026 (webcam du Bouveret) */
 var WHYV = {
   location: "La location de bateaux chez les loueurs du lac est réservée aux membres. Créez votre compte gratuit pour voir les bateaux et réserver.",
@@ -259,7 +259,7 @@ var WHYV = {
   noeuds: "Le guide des nœuds marins est réservé aux membres. Créez votre compte gratuit pour y accéder.",
   prix: "Les prix du lac (hivernage, chantiers, places) sont partagés entre membres. Créez votre compte gratuit pour les voir et comparer."
 };
-function cur() { var h = location.hash.slice(1); if (h.indexOf("suivi=") === 0) { SVCODE = decodeURIComponent(h.slice(6)).toUpperCase(); return "suivi"; } return VIEWS.indexOf(h) < 0 ? "accueil" : h; }
+function cur() { var h = location.hash.slice(1); if (h.indexOf("suivi=") === 0) { SVCODE = decodeURIComponent(h.slice(6)).toUpperCase(); return "suivi"; } if (h.indexOf("club=") === 0) return "clubs"; return VIEWS.indexOf(h) < 0 ? "accueil" : h; }
 var authReady = false;
 function authDone() { if (authReady) return; authReady = true; try { route(); } catch (e) { showErr(e); } }
 function goAuth(ret, why) { try { sessionStorage.setItem("nc-ret", ret || cur()); sessionStorage.setItem("nc-why", why || ""); } catch (e) {} location.hash = "compte"; }
@@ -5055,7 +5055,7 @@ function renderCamHome() {
   if (!camTimer) camTimer = setInterval(function () { if (!document.hidden && cur() === "accueil") try { renderCamHome(); } catch (e) {} }, 18e4);
 }
 function renderAll() {
-  var al = $("admLink"); if (al) al.hidden = !realAdmin; admPoll(); admDots();
+  var al = $("admLink"); if (al) al.hidden = !realAdmin; admPoll(); admDots(); if (typeof clSync === "function") clSync();
   renderHome(); renderFeed(); renderHomeSorties(); renderVd(); try { renderCamHome(); } catch (e) {}
   var v = cur();
   if (v === "panne") renderPanne(); else if (v === "ponton") renderPonton();
@@ -8051,3 +8051,129 @@ function wxAlVu() { ls("nc-wxal-vu", String(Date.now())); wxAlShow(); }
 wxAlLoad();
 document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") wxAlLoad(); });
 setInterval(function () { if (document.visibilityState === "visible") wxAlLoad(); }, 10 * 60000);
+
+/* ---------------- clubs nautiques (27 déc. 2026) ----------------
+   Fermé au public tant que le réglage « clubs » n'est pas à 1 : seul l'admin voit la rubrique.
+   Liens : #clubs (liste), #club=ID (page), #club=ID/gerer, #club=nouveau */
+var CL = null, CLD = [], CLA = [], CLR = [], clVu = null, clLogo = null, CLZ = { haut: "Haut-Lac", grand: "Grand-Lac", petit: "Petit-Lac" }, clZ = "";
+var CLC = "id,nom,lieu,zone,activites,descr,tel,mail,site,logo,statut,t";
+function clOn() { return isAdmin || REG.clubs === "1"; }
+function clSync() {
+  var b = $("poClubs"); if (b) b.hidden = !clOn();
+  var k = clOn() + "|" + (uid || "") + "|" + isAdmin; if (cur() === "clubs" && k !== clVu) { clVu = k; clLoad(); }
+}
+function clLoad() {
+  if (!sb || !clOn()) { clRender(); return Promise.resolve(); }
+  return Promise.all([
+    sb.from("clubs").select(CLC).order("nom").limit(200),
+    sb.from("club_dates").select("*").gte("jour", clJour()).order("jour").limit(500),
+    sb.from("club_annonces").select("*").order("t", { ascending: false }).limit(200),
+    real() ? sb.from("club_resp").select("*").limit(500) : { data: [] }
+  ]).then(function (r) {
+    if (r[0].error) { CL = CL || []; toast("Chargement impossible. Réessayez."); } else CL = r[0].data || [];
+    CLD = r[1].data || []; CLA = r[2].data || []; CLR = r[3].data || []; clRender();
+  }, function () { CL = CL || []; clRender(); });
+}
+function clGere(c) { return isAdmin || CLR.some(function (r) { return r.club_id === c.id && r.uid === uid; }); }
+function clSigle(n) { var w = n.split(/[\s'’-]+/).filter(function (x) { return x.length > 2 || /^[A-Z]/.test(x); }).map(function (x) { return x.charAt(0).toUpperCase(); }).join(""); return w.slice(0, 4) || "?"; }
+function clRond(c, g) { var d = el("span", "cl-lg" + (g ? " g" : ""), c.logo ? null : clSigle(c.nom)); if (c.logo) { d.style.backgroundImage = "url(\"" + photoUrl(c.logo) + "\")"; d.classList.add("ph"); } return d; }
+function clBack(B, h, t) { var d = el("div", "hd"), a = el("a", "back", "← " + t); a.href = h; d.appendChild(a); B.appendChild(d); }
+function clRender() {
+  var B = $("clMain"); if (!B || cur() !== "clubs") return; B.textContent = "";
+  if (!clOn()) { clBack(B, "#ports", "Ports"); B.appendChild(el("h1", "ph1", "Les clubs du Léman")); B.appendChild(el("p", "lead", "Cette rubrique arrive bientôt.")); return; }
+  if (!CL) { B.appendChild(el("p", "lead", "Chargement…")); return; }
+  var h = location.hash.slice(1), q = h.indexOf("club=") === 0 ? h.slice(5).split("/") : null;
+  if (!q) return clListe(B);
+  if (q[0] === "nouveau") return clForm(B, null);
+  var c = CL.filter(function (x) { return String(x.id) === q[0]; })[0];
+  if (!c) { clBack(B, "#clubs", "Clubs"); B.appendChild(el("p", "lead", "Ce club n'est plus dans la liste.")); return; }
+  if (q[1] === "infos" && clGere(c)) return clForm(B, c);
+  if (q[1] === "gerer" && clGere(c)) return clGerer(B, c);
+  clPage(B, c);
+}
+function clListe(B) {
+  clBack(B, "#ports", "Ports"); B.appendChild(el("h1", "ph1", "Les clubs du Léman")); B.appendChild(el("p", "lead", "Régates, sorties et vie des clubs."));
+  if (isAdmin && REG.clubs !== "1") B.appendChild(el("div", "card mu", "En préparation : vous seul voyez cette rubrique."));
+  var Z = el("div", "chips"); [""].concat(Object.keys(CLZ)).forEach(function (z) { var b = el("button", clZ === z ? "on" : "", CLZ[z] || "Tous"); b.type = "button"; b.onclick = function () { clZ = z; clRender(); }; Z.appendChild(b); }); B.appendChild(Z);
+  var L = CL.filter(function (c) { return !clZ || c.zone === clZ; });
+  L.forEach(function (c) {
+    var a = el("a", "card cl-c"), t = el("span", "cl-t"); a.href = "#club=" + c.id; a.appendChild(clRond(c));
+    t.appendChild(el("b", 0, c.nom)); t.appendChild(el("span", "mu", c.lieu + (c.activites ? " · " + c.activites : "")));
+    if (c.statut !== "publie") t.appendChild(el("span", "cl-st", c.statut === "attente" ? "En attente de validation" : "Masqué"));
+    a.appendChild(t); a.appendChild(el("i", 0, "›")); B.appendChild(a);
+  });
+  if (!L.length) B.appendChild(el("p", "mu", "Pas encore de club dans cette partie du lac."));
+  var n = el("div", "card cl-new"), t2 = el("span", "cl-t"), r = el("div", "cl-r"); r.appendChild(el("span", "cl-lg plus", "+"));
+  t2.appendChild(el("b", 0, "Votre club ici")); t2.appendChild(el("span", "mu", "Gratuit. La page est gérée par une personne du club.")); r.appendChild(t2); n.appendChild(r);
+  var bt = el("button", "btn", "Inscrire mon club"); bt.type = "button"; bt.onclick = function () { if (requireProfile(null, "Créez votre compte gratuit pour inscrire votre club.")) location.hash = "club=nouveau"; }; n.appendChild(bt); B.appendChild(n);
+}
+function clDates(K, c, suppr) {
+  CLD.filter(function (d) { return d.club_id === c.id; }).slice(0, suppr ? 100 : 8).forEach(function (d) {
+    var x = new Date(d.jour + "T12:00:00"), r = el("div", "cl-d"), j = el("span", "cl-j", String(x.getDate())), t = el("span", "cl-t"); j.appendChild(el("small", 0, MOIS[x.getMonth()]));
+    t.appendChild(el("b", 0, d.titre)); var s = [d.heure, d.info].filter(Boolean).join(" · "); if (s) t.appendChild(el("span", "mu", s)); r.appendChild(j); r.appendChild(t);
+    if (suppr) r.appendChild(clSuppr("club_dates", d.id)); K.appendChild(r);
+  });
+}
+function clSuppr(tb, id) {
+  var b = el("button", "linkb", "Supprimer"); b.type = "button";
+  b.onclick = function () { if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = "Confirmer"; return; } b.disabled = true; sb.from(tb).delete().eq("id", id).then(function (r) { if (r.error) { toast("Action impossible. Réessayez."); b.disabled = false; return; } clLoad(); }); };
+  return b;
+}
+function clPage(B, c) {
+  var T = el("div", "cl-top"), a = el("a", "back", "← Clubs"), r = el("div", "cl-r"), t = el("div", "cl-t"); a.href = "#clubs"; T.appendChild(a);
+  r.appendChild(clRond(c, true)); t.appendChild(el("b", 0, c.nom)); t.appendChild(el("span", 0, c.lieu)); r.appendChild(t); T.appendChild(r); B.appendChild(T);
+  if (c.statut !== "publie") B.appendChild(el("div", "card mu", c.statut === "attente" ? "Page en attente de validation. Elle n'est pas encore visible par les autres." : "Page masquée."));
+  if (clGere(c)) { var g = el("a", "btn", "Gérer la page"); g.href = "#club=" + c.id + "/gerer"; g.style.marginBottom = "10px"; B.appendChild(g); }
+  var G = el("div", "cl-g"), lien = function (tx, u, ext) { var l = el("a", 0, tx); l.href = u; if (ext) { l.target = "_blank"; l.rel = "noopener"; } G.appendChild(l); };
+  if (c.tel) lien("Appeler", "tel:" + c.tel.replace(/[^0-9+]/g, "")); if (/@/.test(c.mail)) lien("Écrire", "mailto:" + c.mail); if (/^https?:\/\//.test(c.site)) lien("Site web", c.site, true); lien("Y aller", mapsSearch(c.nom + " " + c.lieu), true); B.appendChild(G);
+  var K = el("div", "card"); K.appendChild(el("h3", "cl-h", "Prochaines dates")); if (CLD.some(function (d) { return d.club_id === c.id; })) clDates(K, c); else K.appendChild(el("p", "mu", "Aucune date annoncée pour l'instant.")); B.appendChild(K);
+  var N = CLA.filter(function (x) { return x.club_id === c.id; }).slice(0, 3);
+  if (N.length) { var W = el("div", "card"); W.appendChild(el("h3", "cl-h", "Le mot du club")); N.forEach(function (x) { W.appendChild(el("div", "cl-a", x.txt)); W.appendChild(el("div", "mu", ago(x.t))); }); B.appendChild(W); }
+  if (c.descr || c.activites) { var D = el("div", "card"); D.appendChild(el("h3", "cl-h", "Le club")); if (c.activites) D.appendChild(el("div", "mu", c.activites)); if (c.descr) D.appendChild(el("div", "cl-a", c.descr)); B.appendChild(D); }
+}
+function clChamp(K, lb, tag, o) { var l = el("label", "l", lb), i = el(tag, "f"); i.id = "clF" + clChamp.n++; l.htmlFor = i.id; Object.keys(o || {}).forEach(function (k) { i[k] = o[k]; }); K.appendChild(l); K.appendChild(i); return i; }
+clChamp.n = 0;
+function clJour() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+function clForm(B, c) {
+  clBack(B, c ? "#club=" + c.id + "/gerer" : "#clubs", c ? "Gérer la page" : "Clubs"); B.appendChild(el("h1", "ph1", c ? "Infos du club" : "Inscrire mon club"));
+  if (!c) B.appendChild(el("p", "lead", "Votre demande est vérifiée avant publication. Vous gérez ensuite la page vous-même."));
+  if (!real()) { B.appendChild(el("p", "err", "Un compte gratuit est nécessaire.")); return; }
+  var K = el("div", "card"), v = c || {}; B.appendChild(K); clLogo = null;
+  var nom = clChamp(K, "Nom du club", "input", { maxLength: 60, value: v.nom || "" }), lieu = clChamp(K, "Port ou commune", "input", { maxLength: 50, value: v.lieu || "" }), zo = clChamp(K, "Partie du lac", "select");
+  [["", "Choisir…"]].concat(Object.keys(CLZ).map(function (z) { return [z, CLZ[z]]; })).forEach(function (z) { var p = el("option", 0, z[1]); p.value = z[0]; zo.appendChild(p); }); zo.value = v.zone || "";
+  var ac = clChamp(K, "Activités", "input", { maxLength: 60, value: v.activites || "", placeholder: "Ex. voile, régates, école" }), de = clChamp(K, "Présentation", "textarea", { maxLength: 600, rows: 4, value: v.descr || "" });
+  var te = clChamp(K, "Téléphone (facultatif)", "input", { type: "tel", maxLength: 25, value: v.tel || "" }), ma = clChamp(K, "E-mail (facultatif)", "input", { type: "email", maxLength: 100, value: v.mail || "" }), si = clChamp(K, "Site web (facultatif)", "input", { type: "url", maxLength: 200, value: v.site || "", placeholder: "https://…" });
+  K.appendChild(el("div", "mu", "Le téléphone et l'e-mail sont visibles par tous."));
+  var lb = el("label", "btn g sm", v.logo ? "Changer le logo" : "Ajouter le logo"), fi = el("input"), ap = el("span", "cl-lg"); fi.type = "file"; fi.accept = "image/*"; fi.hidden = true; lb.appendChild(fi); ap.hidden = !v.logo; if (v.logo) { ap.classList.add("ph"); ap.style.backgroundImage = "url(\"" + photoUrl(v.logo) + "\")"; }
+  fi.onchange = function () { var f = fi.files && fi.files[0]; if (!f) return; squareJpeg(f, 400).then(function (b) { clLogo = b; ap.hidden = false; ap.classList.add("ph"); ap.style.backgroundImage = "url(\"" + URL.createObjectURL(b) + "\")"; }).catch(function () { toast("Image illisible."); }); };
+  var Lr = el("div", "cl-r"); Lr.style.margin = "10px 0"; Lr.appendChild(ap); Lr.appendChild(lb); K.appendChild(Lr);
+  var er = el("div", "err"), ok = el("button", "btn", c ? "Enregistrer" : "Envoyer la demande"); ok.type = "button"; K.appendChild(er); K.appendChild(ok);
+  ok.onclick = function () {
+    var s = si.value.trim(); if (s && !/^https?:\/\//i.test(s)) s = "https://" + s;
+    var d = { nom: nom.value.trim(), lieu: lieu.value.trim(), zone: zo.value, activites: ac.value.trim(), descr: de.value.trim(), tel: te.value.trim(), mail: ma.value.trim(), site: s };
+    if (d.nom.length < 3 || d.lieu.length < 2 || !d.zone) { er.textContent = "Indiquez le nom, le port et la partie du lac."; return; }
+    ok.disabled = true; er.textContent = ""; var np = clLogo ? uid + "/club-" + Date.now() + ".jpg" : "";
+    (np ? sb.storage.from("photos").upload(np, clLogo, { contentType: "image/jpeg" }).then(function (u) { if (u.error) throw u.error; d.logo = np; }) : Promise.resolve())
+      .then(function () { return c ? sb.from("clubs").update(d).eq("id", c.id) : sb.from("clubs").insert(d); })
+      .then(function (r) { if (r.error) throw r.error; toast(c ? "Infos enregistrées" : "Demande envoyée"); clLogo = null; CL = null; location.hash = c ? "club=" + c.id : "clubs"; return clLoad(); })
+      .catch(function () { ok.disabled = false; er.textContent = "Envoi impossible. Vérifiez votre connexion et réessayez."; });
+  };
+}
+function clGerer(B, c) {
+  clBack(B, "#club=" + c.id, c.nom); B.appendChild(el("h1", "ph1", "Gérer la page")); B.appendChild(el("p", "lead", "Visible seulement par les responsables du club."));
+  if (isAdmin) { var S = el("div", "card"); S.appendChild(el("h3", "cl-h", "Validation (admin)")); S.appendChild(el("div", "mu", c.statut === "publie" ? "Page publiée." : c.statut === "attente" ? "En attente de validation." : "Page masquée."));
+    var sb1 = el("button", "btn" + (c.statut === "publie" ? " g" : ""), c.statut === "publie" ? "Masquer la page" : "Publier la page"); sb1.type = "button"; sb1.style.marginTop = "8px"; sb1.onclick = function () { sb1.disabled = true; sb.rpc("club_statut", { c: c.id, s: c.statut === "publie" ? "cache" : "publie" }).then(function (r) { if (r.error) { toast("Action impossible. Réessayez."); sb1.disabled = false; } else clLoad(); }); }; S.appendChild(sb1); B.appendChild(S); }
+  var A = el("div", "card"); A.appendChild(el("h3", "cl-h", "Publier une annonce")); var tx = clChamp(A, "Votre message", "textarea", { rows: 3, maxLength: 600 }), pb = el("button", "btn", "Publier"); pb.type = "button";
+  pb.onclick = function () { var t = tx.value.trim(); if (!t) return; pb.disabled = true; sb.from("club_annonces").insert({ club_id: c.id, txt: t }).then(function (r) { if (r.error) { toast("Envoi impossible. Réessayez."); pb.disabled = false; } else { toast("Annonce publiée"); clLoad(); } }); }; A.appendChild(pb);
+  CLA.filter(function (x) { return x.club_id === c.id; }).forEach(function (x) { var r = el("div", "cl-d"), t = el("span", "cl-t"); t.appendChild(el("span", 0, x.txt)); t.appendChild(el("span", "mu", ago(x.t))); r.appendChild(t); r.appendChild(clSuppr("club_annonces", x.id)); A.appendChild(r); }); B.appendChild(A);
+  var D = el("div", "card"); D.appendChild(el("h3", "cl-h", "Régates et sorties")); clDates(D, c, true);
+  var ti = clChamp(D, "Titre", "input", { maxLength: 80, placeholder: "Ex. Régate du club" }), jo = clChamp(D, "Date", "input", { type: "date", min: clJour() }), he = clChamp(D, "Heure (facultatif)", "input", { maxLength: 40, placeholder: "Ex. dès 10h" }), inf = clChamp(D, "Précision (facultatif)", "input", { maxLength: 200, placeholder: "Ex. ouverte à tous" }), ad = el("button", "btn", "Ajouter la date"); ad.type = "button";
+  ad.onclick = function () { if (ti.value.trim().length < 3 || !jo.value) { toast("Indiquez un titre et une date."); return; } ad.disabled = true; sb.from("club_dates").insert({ club_id: c.id, titre: ti.value.trim(), jour: jo.value, heure: he.value.trim(), info: inf.value.trim() }).then(function (r) { if (r.error) { toast("Envoi impossible. Réessayez."); ad.disabled = false; } else { toast("Date ajoutée"); clLoad(); } }); }; D.appendChild(ad); B.appendChild(D);
+  var R = el("div", "card"); R.appendChild(el("h3", "cl-h", "Responsables")); CLR.filter(function (r) { return r.club_id === c.id; }).forEach(function (r) { var l = el("div", "cl-d"), t = el("span", "cl-t"); t.appendChild(badge(r.uid)); l.appendChild(t); var x = el("button", "linkb", "Retirer"); x.type = "button"; x.onclick = function () { if (x.dataset.ok !== "1") { x.dataset.ok = "1"; x.textContent = "Confirmer"; return; } clResp(c, r.uid, false); }; l.appendChild(x); R.appendChild(l); });
+  var ps = clChamp(R, "Ajouter un responsable (son nom dans l'appli)", "input", { maxLength: 24 }), re = el("button", "btn g", "Ajouter"); re.type = "button"; re.onclick = function () { var n = norm(ps.value.trim()), m = Object.keys(P).filter(function (k) { return norm(P[k].pseudo || "") === n; }); if (!n || m.length !== 1) { toast(m.length > 1 ? "Plusieurs membres portent ce nom." : "Membre introuvable."); return; } clResp(c, m[0], true); }; R.appendChild(re); B.appendChild(R);
+  var I = el("a", "btn g", "Modifier les infos et le logo"); I.href = "#club=" + c.id + "/infos"; B.appendChild(I);
+}
+function clResp(c, m, on) { sb.rpc("club_responsable", { c: c.id, membre: m, actif: on }).then(function (r) { if (r.error) toast(/au moins un/.test(r.error.message || "") ? "Il faut au moins un responsable." : "Action impossible. Réessayez."); else { toast(on ? "Responsable ajouté" : "Responsable retiré"); clLoad(); } }); }
+(function () { var b = el("a", "pzone", null), t = el("span"); b.id = "poClubs"; b.hidden = true; b.href = "#clubs"; t.appendChild(el("b", 0, "Clubs nautiques")); t.appendChild(el("small", 0, "Régates, sorties et vie des clubs")); b.appendChild(t); b.appendChild(el("i", 0, "›")); $("poChips").parentNode.insertBefore(b, $("poChips").nextSibling); })();
+window.addEventListener("hashchange", function () { if (cur() !== "clubs") { clVu = null; return; } clRender(); window.scrollTo(0, 0); clSync(); });
+clSync();

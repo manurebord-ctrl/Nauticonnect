@@ -2144,3 +2144,13 @@ select.manq{border-color:#C8341A;box-shadow:0 0 0 3px rgba(200,52,26,.22)}#pnFor
 .wa-cpt{position:absolute;top:-8px;right:74px;font-size:12px;font-weight:700;line-height:1;color:var(--mu);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:4px 8px}.wa-cpt.fin{color:var(--red);border-color:var(--red)}
 /* rien ne dépasse entre les onglets et le nom du contact (27 déc. 2026) */
 .wa-chd::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:10px;background:inherit}
+/* clubs nautiques (27 déc. 2026) */
+.cl-c,.cl-r{display:flex;align-items:center;gap:12px}.cl-c>i{font-style:normal;font-weight:700;font-size:22px;color:var(--ac)}.cl-c[hidden]{display:none}
+.cl-t{flex:1;min-width:0}.cl-t>b{display:block;font:700 17px/1.25 var(--fd)}.cl-t>span{display:block}.cl-st{color:var(--sunX);font-weight:700;font-size:13px}
+.cl-lg{flex:none;width:54px;height:54px;border-radius:50%;background:var(--navy) center/cover;color:#fff;display:flex;align-items:center;justify-content:center;font:800 15px var(--fd)}.cl-lg.g{width:64px;height:64px;font-size:18px;background-color:#fff;color:#0a2740}.cl-lg.plus{background:var(--sky);color:var(--skyx);font-size:26px}
+.cl-new{border-style:dashed}.cl-new .btn{margin-top:12px}
+.cl-top{background:#0E2A3B;color:#fff;border-radius:18px;padding:14px 16px 16px;margin-bottom:12px}.cl-top .back{color:#bfe0f2;display:block;margin-bottom:10px}.cl-top .cl-t>b{font-size:21px}.cl-top .cl-t>span{color:#c5d6e2;font-size:14px}
+.cl-g{display:flex;gap:8px;margin-bottom:12px}.cl-g a{flex:1;text-align:center;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 4px;font-weight:700;font-size:14px;color:var(--ac)}
+.cl-h{font:700 16px var(--fd);margin:0 0 6px}.cl-d{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--bd)}.cl-h+.cl-d{border-top:0}.cl-d .cl-t>b{font-size:15px}
+.cl-j{flex:none;width:48px;text-align:center;background:var(--sky);color:var(--skyx);border-radius:10px;padding:6px 0;font:800 18px/1 var(--fd)}.cl-j small{display:block;font:700 11px var(--fb);margin-top:3px}
+.cl-a{white-space:pre-line;overflow-wrap:anywhere;margin-top:4px}
