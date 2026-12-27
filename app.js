@@ -4598,7 +4598,7 @@ function devId() { var t = [navigator.userAgent, screen.width + "x" + screen.hei
 function pushSave(s, prefs) {
   var j = s.toJSON(), o = { endpoint: s.endpoint, uid: uid, p256dh: j.keys.p256dh, auth: j.keys.auth, maj: nowIso(), lang: window.NC_LANG === "de" ? "de" : "fr", dev: devId() };
   if (prefs) for (var k in prefs) o[k] = prefs[k];
-  return sb.from("push_abos").upsert(o, { onConflict: "endpoint" }).select().maybeSingle().then(function (r) { if (r.error) throw r.error; myAbo = r.data; mySub = s; pushKnown = true; cptPrincipal(s); notifUI(); });
+  return sb.from("push_abos").upsert(o, { onConflict: "endpoint" }).select().maybeSingle().then(function (r) { if (r.error) { if (r.error.code === "42501" && cptRepare(s)) return; throw r.error; } myAbo = r.data; mySub = s; pushKnown = true; cptPrincipal(s); notifUI(); });
 }
 /* navigateur Samsung ou Chrome : le chemin des réglages n'est pas le même */
 /* appli Play Store (TWA) : Android ouvre la page avec un referrer android-app://, on s'en souvient */
@@ -8272,8 +8272,14 @@ function cptPoser(p) {
   ls("nc-cpt-p", p ? JSON.stringify(p) : ""); if (!("caches" in window)) return;
   caches.open("nc-cpt").then(function (c) { return p ? c.put("principal", new Response(JSON.stringify({ uid: p.uid, n: p.n }), { headers: { "Content-Type": "application/json" } })) : c.delete("principal"); }).catch(function () {});
 }
-function cptPrincipal(s) { if (!s || !myAbo || !P[uid] || !cptDeux() || !cptLire()[uid]) return; var p = cptP(); if (p.uid !== uid || p.ep !== s.endpoint || p.n !== P[uid].pseudo) cptPoser({ uid: uid, n: P[uid].pseudo, ep: s.endpoint }); }
+/* myAbo.uid : pendant le passage d'un compte à l'autre, myAbo est encore celui de l'ancien compte */
+function cptPrincipal(s) { if (!s || !myAbo || myAbo.uid !== uid || !P[uid] || !cptDeux() || !cptLire()[uid]) return; var p = cptP(); if (p.uid !== uid || p.ep !== s.endpoint || p.n !== P[uid].pseudo) cptPoser({ uid: uid, n: P[uid].pseudo, ep: s.endpoint }); }
 function cptRelai() { var p = cptP(); return !!(p.uid && real() && p.uid !== uid && mySub && !myAbo && p.ep === mySub.endpoint && cptLire()[uid] && cptLire()[p.uid]); }
+/* la base refuse : l'abonnement de ce téléphone est à l'autre compte, on le note comme principal */
+function cptRepare(s) {
+  var o = cptLire(), au = Object.keys(o).filter(function (k) { return k !== uid; }); if (!real() || !o[uid] || au.length !== 1) return false;
+  cptPoser({ uid: au[0], n: o[au[0]].n, ep: s.endpoint }); mySub = s; myAbo = null; pushKnown = true; notifUI(); return true;
+}
 var cptAboK = "";
 function cptAbo(s) {
   if (!s || !real() || !cptDeux() || !cptLire()[uid] || cptAboK === uid + s.endpoint) return; var k = uid + s.endpoint, j = s.toJSON(); cptAboK = k; notifsClear();
