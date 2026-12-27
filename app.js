@@ -7694,17 +7694,26 @@ function fcRender() {
 
 /* ================= ALERTES VENT SUR MESURE (profil) ================= */
 var VP = null, vpSel = [];
+/* ports rangés par lac (27 déc. 2026) : Léman, puis Neuchâtel, Bienne et Morat ; 4 ports au plus par région */
+var VPL = ["Léman", "Lac de Neuchâtel", "Lac de Bienne", "Lac de Morat"];
+function vpLacDe(la, lo) { return !(la > 46.7) ? 0 : la < 46.98 && lo > 7.03 ? 3 : la > 47.03 && lo > 7.05 ? 2 : 1; }
+function vpGeo(n) { var z = Z.filter(function (x) { return x[0] === n; })[0]; if (z) return [z[1], z[2]]; var v = ((VP && VP.ports) || []).filter(function (x) { return x.n === n; })[0]; return v ? [v.la, v.lo] : null; }
+function vpLac(n) { var g = vpGeo(n); return g ? vpLacDe(g[0], g[1]) : 0; }
+function vpTri(L) { return L.map(function (n, i) { return [vpLac(n), i, n]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; }); }
+function vpPlein() { var ici = LAC_ID !== "leman"; return vpSel.filter(function (n) { return (vpLac(n) > 0) === ici; }).length >= 4; }
 function vpDraw() {
   var B = $("vpPorts"); if (!B) return; B.textContent = "";
   if (!vpSel.length) B.appendChild(el("div", "mu", "Aucun port choisi."));
-  vpSel.forEach(function (n, i) { var r = el("div", "vp-p"); r.appendChild(el("b", 0, n)); var x = el("button", "btn g sm", "Retirer"); x.type = "button"; x.onclick = function () { vpSel.splice(i, 1); vpDraw(); }; r.appendChild(x); B.appendChild(r); });
-  $("vpAdd").disabled = vpSel.length >= 4;
+  vpSel = vpTri(vpSel); var tit = LAC_ID !== "leman" || vpSel.some(function (n) { return vpLac(n) > 0; }), avant = -1;
+  vpSel.forEach(function (n, i) { var k = vpLac(n); if (tit && k !== avant) { avant = k; B.appendChild(el("div", "vp-lac", VPL[k])); } var r = el("div", "vp-p"); r.appendChild(el("b", 0, n)); var x = el("button", "btn g sm", "Retirer"); x.type = "button"; x.onclick = function () { vpSel.splice(i, 1); vpDraw(); }; r.appendChild(x); B.appendChild(r); });
+  if (tit) B.appendChild(el("div", "mu vp-aide", "La liste montre les ports de la région choisie. Pour les autres, changez de lac en haut de l'accueil. 4 ports au plus par région."));
+  $("vpAdd").disabled = vpPlein();
 }
 function vpOpen(keep) {
   if (!real()) return; if (!keep) $("vpMsg").textContent = "";
   sb.from("alertes_vent").select("*").eq("uid", uid).maybeSingle().then(function (r) {
     VP = r.data || null; var p = me();
-    vpSel = VP ? (VP.ports || []).map(function (x) { return x.n; }) : (p && p.port ? [p.port] : []);
+    vpSel = VP ? (VP.ports || []).map(function (x) { return x.n; }) : (p && p.port && vpGeo(p.port) ? [p.port] : []);
     $("vpOn").checked = VP ? !!VP.actif : true; $("vpSeuil").value = String(VP ? VP.seuil : (p && actsOf(p).some(function (t) { return SPORTS.indexOf(t) >= 0; }) ? 8 : 15));
     $("vpMatin").checked = VP ? !!VP.matin : false; $("vpHeure").value = String(VP ? VP.heure : 7);
     $("vpSum").textContent = VP && VP.actif ? "Activées · dès " + VP.seuil + " nœuds" : "Vos ports, votre seuil, bulletin du matin";
@@ -7714,10 +7723,15 @@ function vpOpen(keep) {
 (function () {
   var box = $("vpBox"); if (!box) return;
   var o0 = el("option", 0, "+ Ajouter un port"); o0.value = ""; $("vpAdd").appendChild(o0);
-  ZA().forEach(function (z) { var o = el("option", 0, z[0]); o.value = z[0]; $("vpAdd").appendChild(o); });
+  var vpG = {}; ZA().forEach(function (z) {
+    var o = el("option", 0, z[0]), k = vpLacDe(z[1], z[2]), G = $("vpAdd"); o.value = z[0];
+    if (LAC_ID !== "leman") { if (!vpG[k]) { vpG[k] = document.createElement("optgroup"); vpG[k].label = VPL[k]; } G = vpG[k]; }
+    G.appendChild(o);
+  });
+  VPL.forEach(function (n, k) { if (vpG[k]) $("vpAdd").appendChild(vpG[k]); });
   [8, 10, 12, 15, 18, 20, 25].forEach(function (k) { var o = el("option", 0, k + " nœuds" + (k === 8 ? " (paddle, kayak)" : k === 15 ? " (conseillé en bateau)" : "")); o.value = String(k); $("vpSeuil").appendChild(o); });
   [6, 7, 8, 9, 10].forEach(function (k) { var o = el("option", 0, "à " + k + "h00"); o.value = String(k); $("vpHeure").appendChild(o); });
-  $("vpAdd").onchange = function () { var v = this.value; this.value = ""; if (v && vpSel.indexOf(v) < 0 && vpSel.length < 4) { vpSel.push(v); vpDraw(); } };
+  $("vpAdd").onchange = function () { var v = this.value; this.value = ""; if (v && vpSel.indexOf(v) < 0 && !vpPlein()) { vpSel.push(v); vpDraw(); } };
   $("notifCard").addEventListener("toggle", function () { if (this.open && !box.hidden) vpOpen(); });
   $("vpSave").onclick = function () {
     var m = $("vpMsg"); m.className = "err"; m.textContent = "";
@@ -7743,13 +7757,17 @@ var vpGo = false, vpCache = null, vpCacheAt = 0;
 function vpFromNotif() { if (location.hash !== "#alertesvent") return; vpGo = true; location.replace("#profil"); }
 window.addEventListener("hashchange", vpFromNotif); setTimeout(vpFromNotif, 0);
 function vpGoTo() { if (!real()) { location.hash = "compte"; return; } vpGo = true; if (cur() === "profil") fillProfile(); else location.hash = "profil"; }
+function vpParLac(P) {
+  var G = VPL.map(function (n, k) { return P.filter(function (p) { return vpLacDe(p.la, p.lo) === k; }).map(function (p) { return p.n; }).join(", "); });
+  return !G[1] && !G[2] && !G[3] ? G[0] : G.map(function (t, k) { return t ? VPL[k] + " : " + t : ""; }).filter(Boolean).join(" · ");
+}
 function renderVpMeteo() {
   var B = $("vpMeteo"); if (!B) return;
   function draw() {
     B.textContent = ""; var v = vpCache, on = v && (v.actif || v.matin) && (v.ports || []).length;
     B.appendChild(el("b", 0, "Mes alertes vent"));
     if (!real()) B.appendChild(el("div", "mu", "Avec un compte gratuit, soyez prévenu quand le vent dépasse votre seuil sur vos ports, et recevez un bulletin chaque matin."));
-    else if (on) B.appendChild(el("div", "okm", "Activées" + (v.actif ? " · dès " + v.seuil + " nœuds" : "") + " · " + v.ports.map(function (p) { return p.n; }).join(", ") + (v.matin ? " · bulletin à " + v.heure + "h00" : "")));
+    else if (on) B.appendChild(el("div", "okm", "Activées" + (v.actif ? " · dès " + v.seuil + " nœuds" : "") + " · " + vpParLac(v.ports) + (v.matin ? " · bulletin à " + v.heure + "h00" : "")));
     else B.appendChild(el("div", "mu", "Soyez prévenu quand le vent dépasse votre seuil sur vos ports, et recevez un bulletin chaque matin."));
     var b = el("button", "btn sm" + (on ? " g" : ""), !real() ? "Créer mon compte" : on ? "Modifier" : "Régler mes alertes"); b.type = "button"; b.onclick = vpGoTo; B.appendChild(b);
   }
