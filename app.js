@@ -3,6 +3,8 @@
    ===================================================================== */
 "use strict";
 var $ = function (i) { return document.getElementById(i); };
+/* notification d'un autre compte : on retient la destination avant que l'appli ne l'ouvre sur le mauvais compte (27 déc. 2026) */
+var CPTGO = (function () { var m = /[?&]cpt=([0-9a-f-]{36})/.exec(location.search), h = location.hash; if (!m) return null; try { history.replaceState(null, "", location.pathname); } catch (e) {} return { id: m[1], h: h }; })();
 function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
 /* une erreur inattendue s'affiche en bas de l'écran (pour pouvoir la signaler) au lieu de bloquer l'appli en silence */
 /* hors connexion : petite bande discrète en haut, qui disparaît d'elle-même au retour du réseau */
@@ -2638,7 +2640,7 @@ function renderPonton() {
   $("paneSalon").hidden = waTab !== "salon"; $("panePrive").hidden = waTab !== "prive"; $("paneAmis").hidden = waTab !== "amis" || !ok; $("paneEau").hidden = waTab !== "eau";
   presSub(); presJoin(); if (Date.now() - ACTIFT > 5 * 6e4) actifsLoad();
   $("waJoin").hidden = ok; if (!ok) drawJoin();
-  $("waNotif").hidden = !(ok && pushOk && !(mySub && myAbo) && Notification.permission !== "denied");
+  $("waNotif").hidden = !(ok && pushOk && !cptRelai() && !(mySub && myAbo) && Notification.permission !== "denied");
   /* salon : membres uniquement */
   drawBubbles($("slMsgs"), SL.filter(function (m) { return !isBl(m.de); }), true); $("slBar").hidden = !ok;
   if (ok) pavBanners($("slMsgs"));
@@ -4597,7 +4599,7 @@ var hornLast = 0;
 function corne(force) { if (!force && (!hornOn() || Date.now() - hornLast < 15000)) return; hornLast = Date.now(); horn(); }
 if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", function (e) { if (e.data && e.data.nc === "sos" && document.visibilityState === "visible") corne(); });
 /* déc. 2026 : à l'ouverture de l'appli, on efface les notifications Nauticonnect restées dans le volet (sinon Samsung garde un chiffre fantôme sur l'icône) ; les alertes SOS, bateaux en difficulté et exercices SOS restent jusqu'à ce que le membre les touche */
-function notifsClear() { if (!("serviceWorker" in navigator) || document.visibilityState !== "visible") return; navigator.serviceWorker.getRegistration().then(function (r) { return r && r.getNotifications ? r.getNotifications() : []; }).then(function (ns) { ns.forEach(function (n) { if (!/^(sos|sig|exo)-/.test(n.tag || "")) n.close(); }); }).catch(function () {}); }
+function notifsClear() { if (!("serviceWorker" in navigator) || document.visibilityState !== "visible") return; navigator.serviceWorker.getRegistration().then(function (r) { return r && r.getNotifications ? r.getNotifications() : []; }).then(function (ns) { ns.forEach(function (n) { var c = /^cpt-([0-9a-f-]{36})-/.exec(n.tag || ""); if (c ? c[1] === uid : !/^(sos|sig|exo)-/.test(n.tag || "")) n.close(); }); }).catch(function () {}); }
 notifsClear(); document.addEventListener("visibilitychange", notifsClear);
 if ($("cbPlay")) $("cbPlay").onclick = function () { corne(true); };
 function swReg() { return navigator.serviceWorker.getRegistration().then(function (r) { return r || navigator.serviceWorker.register("sw.js"); }).then(function () { return navigator.serviceWorker.ready; }); }
@@ -4607,8 +4609,10 @@ function pushRefresh() {
   var r; return swReg().then(function (x) { r = x; return r.pushManager.getSubscription(); }).then(function (s) {
     if (!s && Notification.permission === "granted" && !ls("nc-push-off")) return r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(CFG.vapid) }).then(function (n) { return pushSave(n); }); /* déjà autorisé : on réabonne sans rien demander */
     mySub = s; if (!s) { myAbo = null; pushKnown = true; notifUI(); return; }
+    cptAbo(s);
     return sb.from("push_abos").select("*").eq("endpoint", s.endpoint).maybeSingle().then(function (r) {
       myAbo = r.data || null; pushKnown = true;
+      if (myAbo) cptPrincipal(s); else if (cptRelai()) { notifUI(); return; } /* deux comptes : l'autre compte tient déjà l'abonnement de ce téléphone */
       if (!myAbo && Notification.permission === "granted" && !ls("nc-push-off")) return pushSave(s); /* réabonner ce compte sur cet appareil */
       if (myAbo && ((myAbo.lang || "fr") !== (window.NC_LANG === "de" ? "de" : "fr") || myAbo.dev !== devId())) return pushSave(s, {}); /* langue à jour + empreinte de l'appareil (anti-doublons) */ /* langue des notifications = langue de l'appli */
       notifUI();
@@ -4620,7 +4624,7 @@ function devId() { var t = [navigator.userAgent, screen.width + "x" + screen.hei
 function pushSave(s, prefs) {
   var j = s.toJSON(), o = { endpoint: s.endpoint, uid: uid, p256dh: j.keys.p256dh, auth: j.keys.auth, maj: nowIso(), lang: window.NC_LANG === "de" ? "de" : "fr", dev: devId() };
   if (prefs) for (var k in prefs) o[k] = prefs[k];
-  return sb.from("push_abos").upsert(o, { onConflict: "endpoint" }).select().maybeSingle().then(function (r) { if (r.error) throw r.error; myAbo = r.data; mySub = s; pushKnown = true; notifUI(); });
+  return sb.from("push_abos").upsert(o, { onConflict: "endpoint" }).select().maybeSingle().then(function (r) { if (r.error) throw r.error; myAbo = r.data; mySub = s; pushKnown = true; cptPrincipal(s); notifUI(); });
 }
 /* navigateur Samsung ou Chrome : le chemin des réglages n'est pas le même */
 /* appli Play Store (TWA) : Android ouvre la page avec un referrer android-app://, on s'en souvient */
@@ -4665,6 +4669,10 @@ function pushDisable() {
 }
 function notifUI() {
   var on = !!(mySub && myAbo), den = pushOk && Notification.permission === "denied";
+  if (!on && !den && cptRelai()) { /* second compte : messages reçus, réglages sur le compte principal */
+    $("nfState").textContent = "Activées pour vos deux comptes sur ce téléphone. Les réglages (SOS, vent, astuces) se font sur le compte " + cptP().n + "."; if ($("nfSum")) $("nfSum").textContent = "Activées";
+    $("nfOn").hidden = true; $("nfPrefs").hidden = true; $("notifAsk").hidden = true; if ($("waNotif")) $("waNotif").hidden = true; renderVd(); return;
+  }
   $("nfState").textContent = !pushOk ? "Pas disponible sur ce navigateur. Installez l'appli sur l'écran d'accueil (Chrome)." : den ? "Bloquées sur ce téléphone. " + notifHelp() : on ? "Activées sur ce téléphone." : "Désactivées.";
   if ($("nfSum")) $("nfSum").textContent = on ? "Activées" : den ? "Bloquées" : "Désactivées";
   $("nfOn").hidden = on || !pushOk || den; $("nfPrefs").hidden = !on;
@@ -8185,7 +8193,30 @@ clSync();
 function cptNC() { return real() && !!P[uid] && P[uid].pseudo === "Nauticonnect"; }
 function cptLire() { try { return JSON.parse(ls("nc-cpt") || "{}") || {}; } catch (e) { return {}; } }
 function cptEcrire(o) { ls("nc-cpt", JSON.stringify(o)); }
-function cptOubli(id) { var o = cptLire(); if (id && o[id]) { delete o[id]; cptEcrire(o); } }
+function cptOubli(id) {
+  var o = cptLire(); if (id && o[id]) { delete o[id]; cptEcrire(o); if (sb && id === uid && mySub) sb.from("push_double").delete().eq("endpoint", mySub.endpoint).eq("uid", id).then(function () {}, function () {}); }
+  if (cptP().uid === id || !cptDeux()) cptPoser(null);
+}
+/* notifications des deux comptes : l'abonnement du téléphone reste au compte principal (SOS, météo) ; chacun s'inscrit en plus pour ses messages */
+function cptDeux() { return Object.keys(cptLire()).length > 1; }
+function cptP() { try { return JSON.parse(ls("nc-cpt-p") || "{}") || {}; } catch (e) { return {}; } }
+function cptPoser(p) {
+  ls("nc-cpt-p", p ? JSON.stringify(p) : ""); if (!("caches" in window)) return;
+  caches.open("nc-cpt").then(function (c) { return p ? c.put("principal", new Response(JSON.stringify({ uid: p.uid, n: p.n }), { headers: { "Content-Type": "application/json" } })) : c.delete("principal"); }).catch(function () {});
+}
+function cptPrincipal(s) { if (!s || !myAbo || !P[uid] || !cptDeux() || !cptLire()[uid]) return; var p = cptP(); if (p.uid !== uid || p.ep !== s.endpoint || p.n !== P[uid].pseudo) cptPoser({ uid: uid, n: P[uid].pseudo, ep: s.endpoint }); }
+function cptRelai() { var p = cptP(); return !!(p.uid && real() && p.uid !== uid && mySub && !myAbo && p.ep === mySub.endpoint && cptLire()[uid] && cptLire()[p.uid]); }
+var cptAboK = "";
+function cptAbo(s) {
+  if (!s || !real() || !cptDeux() || !cptLire()[uid] || cptAboK === uid + s.endpoint) return; var k = uid + s.endpoint, j = s.toJSON(); cptAboK = k; notifsClear();
+  sb.from("push_double").upsert({ endpoint: s.endpoint, uid: uid, p256dh: j.keys.p256dh, auth: j.keys.auth, maj: nowIso() }, { onConflict: "endpoint,uid" }).then(function (r) { if (r.error) cptAboK = ""; }, function () { cptAboK = ""; });
+}
+/* notification touchée : « ?cpt=COMPTE#pv=… » passe d'abord sur le bon compte, puis ouvre la discussion */
+function cptArrive() {
+  if (!CPTGO || !uid || !P[uid]) return; var g = CPTGO; CPTGO = null;
+  if (g.id === uid || !cptLire()[g.id]) { if (g.id === uid) location.hash = g.h.slice(1); return; }
+  cptPasser(g.id, null, g.h);
+}
 function cptGarde(s) {
   if (!s || !s.user || !s.refresh_token || s.user.id !== uid || !P[uid]) return;
   var o = cptLire(); if (o[uid] && o[uid].r === s.refresh_token && o[uid].n === P[uid].pseudo) return;
@@ -8195,21 +8226,21 @@ function cptSync() {
   var W = $("cptBox"); if (!W) return;
   var ok = !!uid && !guest && !!P[uid] && !!ls("nc-adm") && (realAdmin || cptNC());
   document.documentElement.classList.toggle("est-nc", cptNC()); W.hidden = !ok || preview(); if (!ok) return;
-  cptGarde(session);
+  cptGarde(session); cptArrive(); if (mySub) { cptAbo(mySub); cptPrincipal(mySub); }
   var o = cptLire(), au = Object.keys(o).filter(function (k) { return k !== uid; })[0], k = uid + "|" + (au ? au + o[au].n : ""); if (W.dataset.k === k) return;
   W.dataset.k = k; W.textContent = "";
   var b = el("button", "btn"); b.type = "button"; b.textContent = au ? "Passer à " + o[au].n : "Ajouter mon autre compte";
   b.onclick = function () { b.disabled = true; if (au) cptPasser(au, b); else ncGoogle(b); }; W.appendChild(b);
   if (!au) W.appendChild(el("div", "mu", "Une seule fois : choisissez l'autre adresse Google. Ensuite, un toucher suffira."));
 }
-function cptPasser(id, b) {
-  var c = cptLire()[id], moi = null; if (!c) { b.disabled = false; return; }
+function cptPasser(id, b, h) {
+  var c = cptLire()[id], moi = null; if (!c) { if (b) b.disabled = false; return; }
   sb.auth.getSession().then(function (r) { moi = r.data && r.data.session; cptGarde(moi); return sb.auth.setSession({ access_token: c.a, refresh_token: c.r }); }).then(function (r) {
     if (r.error || !r.data || !r.data.session) throw r.error || new Error("session");
     var o = cptLire(); o[id] = { n: c.n, a: r.data.session.access_token, r: r.data.session.refresh_token }; cptEcrire(o);
-    ls("nc-open", ""); ls("nc-watab", "salon"); try { history.replaceState(null, "", location.pathname); } catch (e) {} location.reload();
+    ls("nc-open", ""); ls("nc-watab", "salon"); try { history.replaceState(null, "", location.pathname + (h || "")); } catch (e) {} location.reload();
   }).catch(function (e) {
-    b.disabled = false;
+    if (b) b.disabled = false;
     if (e && (e.status === 400 || e.status === 401 || e.status === 403)) { cptOubli(id); toast("La connexion à " + c.n + " a expiré. Ajoutez-le de nouveau.", 5000); } else toast("Changement impossible. Vérifiez votre connexion.");
     if (moi) sb.auth.setSession({ access_token: moi.access_token, refresh_token: moi.refresh_token }).then(cptSync, function () {});
   });

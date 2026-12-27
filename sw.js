@@ -1,9 +1,9 @@
 /* Nauticonnect – service worker : l'appli s'ouvre même avec peu de réseau */
-const CACHE = "nauticonnect-v500";
+const CACHE = "nauticonnect-v501";
 const SHELL = ["./", "index.html", "app.css", "app.js", "config.js", "manifest.webmanifest", "confidentialite.html", "securite-enfants.html", "loc.html", "fond-aube.svg?v=2", "fond-jour.svg?v=2", "fond-accueil.svg?v=2", "fond-nuit.svg?v=2", "fond-accueil.svg", "filigrane-marin.png", "marin-360.png", "marin-face-300.png", "i18n.js", "noel.js", "nouvelan.js",
   "icon-192.png", "icon-512.png", "maskable-512.png", "apple-180.png", "favicon-64.png", "sc-sos.png", "sc-meteo.png", "sc-chat.png", "sc-ports.png", "corne-de-brume.mp3"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
-self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== "nc-cpt").map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin || u.pathname.indexOf("/videos/") >= 0 || u.pathname.indexOf("/voix/") >= 0 || /^\/histoires\/.*\.mp3$/.test(u.pathname)) return; // Supabase & co : toujours en direct
@@ -20,18 +20,30 @@ function exoRecu(exo, ouvert) {
     method: "POST", headers: { "Content-Type": "application/json", apikey: C.key, Authorization: "Bearer " + C.key },
     body: JSON.stringify({ p_exo: exo, p_endpoint: s.endpoint, p_ua: navigator.userAgent, p_ouvert: !!ouvert }) })).catch(() => {});
 }
+/* deux comptes sur ce téléphone (27 déc. 2026) : les messages du compte principal disent aussi pour qui ils sont. SOS et météo : jamais concernés */
+function pourQui(d) {
+  if (!/^(msg|sl|ami|pav)-/.test(d.tag || "")) return Promise.resolve(d);
+  return caches.open("nc-cpt").then(c => c.match("principal")).then(r => r ? r.json() : null).then(p => {
+    if (p && p.uid && p.n) { d.title = "Pour " + p.n + " · " + (d.title || "Nauticonnect"); d.tag = "cpt-" + p.uid + "-" + d.tag; }
+    return d;
+  }).catch(() => d);
+}
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data && e.data.text() }; }
-  e.waitUntil(Promise.all([self.registration.showNotification(d.title || "Nauticonnect", {
+  if (/^(msg|sl|ami|pav)-/.test(d.tag || "")) { e.waitUntil(pourQui(d).then(montrer)); return; }
+  e.waitUntil(montrer(d));
+});
+function montrer(d) {
+  return Promise.all([self.registration.showNotification(d.title || "Nauticonnect", {
     body: d.body || "", icon: "icon-192.png?v=3", badge: "badge-96.png?v=2", tag: d.tag || "nc", renotify: true,
     data: { url: d.url || "#", exo: d.exo || 0 }, vibrate: [120, 60, 120] }), d.exo ? exoRecu(d.exo, false) : null,
-    /^(sos|sig|exo)-/.test(d.tag || "") ? clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => ws.forEach(w => w.postMessage({ nc: "sos" }))) : null]));
-});
+    /^(sos|sig|exo)-/.test(d.tag || "") ? clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => ws.forEach(w => w.postMessage({ nc: "sos" }))) : null]);
+}
 self.addEventListener("notificationclick", e => {
   e.notification.close();
   const ex = e.notification.data && e.notification.data.exo; if (ex) e.waitUntil(exoRecu(ex, true));
   /* déc. 2026 : un message du salon ouvre le salon tout en bas, un message privé ouvre directement la conversation */
-  const tg = e.notification.tag || "";
+  const cp = /^cpt-([0-9a-f-]{36})-(.+)$/.exec(e.notification.tag || ""), tg = cp ? cp[2] : e.notification.tag || "";
   /* chaque notification ouvre l'endroit qu'elle signale */
   const pre = (p) => tg.indexOf(p) === 0, rest = (p) => tg.slice(p.length);
   const h = pre("sl-") ? "#salon"
@@ -51,7 +63,7 @@ self.addEventListener("notificationclick", e => {
   const meteo = info && (tg === "meteo" || tg === "vm" || pre("vp-") || tg === "vaudaire" || tg === "coupdevent" || tg === "pression" || (e.notification.data && e.notification.data.url) === "#meteo");
   const hh = meteo ? "#meteo" : h;
   const q = info ? "?nf=" + encodeURIComponent(JSON.stringify({ t: e.notification.title || "", b: e.notification.body || "", m: meteo ? 1 : 0 })) : "";
-  const url = new URL("./" + q + hh, self.registration.scope).href;
+  const url = new URL("./" + (cp ? "?cpt=" + cp[1] : q) + hh, self.registration.scope).href;
   e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => {
     for (const w of ws) if (w.url.startsWith(self.registration.scope)) { w.focus(); return w.navigate(url); }
     return clients.openWindow(url);
