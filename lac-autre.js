@@ -24,8 +24,9 @@
   var ZC = [], ziOn = function () { return ls("nc-zi") !== "0"; };
   function ziPose(m, LF) {
     if (!B.ZI || !LF.tileLayer.wms) return;
-    if (!m._ncZi) { m._ncZi = LF.tileLayer.wms(B.ZI.u, { layers: B.ZI.l, format: "image/png", transparent: true, version: "1.3.0", opacity: .65, maxZoom: 18, attribution: B.ZI.a }); m._ncZi.on("tileerror", function () { ziMsg("Zones interdites indisponibles pour le moment : fiez-vous aux bouées et aux panneaux."); }); m._ncZi.on("load", function () { ziMsg(""); }); ZC.push(m); }
-    if (ziOn()) { if (!m.hasLayer(m._ncZi)) m._ncZi.addTo(m); } else if (m.hasLayer(m._ncZi)) m.removeLayer(m._ncZi);
+    if (!m._ncZi) { var ziC = function (l, o) { return LF.tileLayer.wms(B.ZI.u, Object.assign({ layers: l, format: "image/png", transparent: true, version: "1.3.0", maxZoom: 18, attribution: B.ZI.a }, o)); }; /* zones et limites renforcées en rouge, bouées et panneaux par-dessus */
+      m._ncZi = ziC(B.ZI.l, { className: "nc-zi", zIndex: 2 }); m._ncZb = ziC(B.ZI.b, { zIndex: 3 }); m._ncZi.on("tileerror", function () { ziMsg("Zones interdites indisponibles pour le moment : fiez-vous aux bouées et aux panneaux."); }); m._ncZi.on("load", function () { ziMsg(""); }); ZC.push(m); }
+    [m._ncZi, m._ncZb].forEach(function (c) { if (ziOn()) { if (!m.hasLayer(c)) c.addTo(m); } else if (m.hasLayer(c)) m.removeLayer(c); });
   }
   var rm0 = realMap; realMap = function (svg, draw, click) { return rm0(svg, function (m, LF) { m.setMinZoom(8); if (svg.id !== "wcMap") { try { ziPose(m, LF); } catch (e) {} } return draw(m, LF); }, click); };
   function ziMsg(t) { var e = $("ziMsg"); if (e) { e.textContent = t; e.hidden = !t; } }

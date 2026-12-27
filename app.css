@@ -1872,7 +1872,8 @@ html.rn-noscroll,html.rn-noscroll body{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.nce-bul,.nce-live{animation:none}}
 .card.ck.al-go{outline-color:var(--ok)}
 /* cartes : supprime les fines lignes claires entre les morceaux de carte sur certains Android (déc. 2026) */
-.rmap .leaflet-tile-container img.leaflet-tile{width:256.5px!important;height:256.5px!important}
+.rmap .leaflet-tile-container img.leaflet-tile{width:256.5px!important;height:256.5px!important;mix-blend-mode:normal}/* « plus-lighter » de Leaflet éclaircit le léger recouvrement : traits blancs */
+.rmap .nc-zi{filter:drop-shadow(0 0 .6px #C81E1E) drop-shadow(0 0 .6px #C81E1E)}
 .rmap{background:#aad3df}
 /* bouton « Continuer avec Google » (déc. 2026) */
 .btn.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border:1.5px solid #dadce0;margin-top:0}
