@@ -93,13 +93,13 @@ var Q = {
   }); },
   ouverts: function () { return sb.from("ouverts").select("*").eq("lac", LAC_ID).gte("maj", iso(2 * 36e5)); },
   likes: function () { return sb.from("salon_likes").select("salon_id,uid,emoji").limit(5000); },
-  salon: function () { return sb.from("salon").select("*").order("t", { ascending: false }).limit(200); },
+  salon: function () { return sb.from("salon").select("*").eq("lac", LAC_ID).order("t", { ascending: false }).limit(200); },
   messages: function () { return uid ? sb.from("messages").select("*").order("t", { ascending: false }).limit(3000) : null; }, /* tout l'historique (avant : 7 jours seulement, les vieilles discussions disparaissaient) */
   avis: function () { return sb.from("avis").select("*").order("t", { ascending: false }).limit(300); },
   votes: function () { return sb.from("votes").select("*").limit(5000); },
   places: function () { return sb.from("places").select("*").gte("t", iso(12 * 36e5)); },
   avis_ports: function () { return sb.from("avis_ports").select("*").order("t", { ascending: false }).limit(3000); },
-  carnet: function () { return real() ? sb.from("carnet").select("*").order("debut", { ascending: false }).limit(120) : null; },
+  carnet: function () { return real() ? sb.from("carnet").select("*").or("auteur.eq." + uid + ",lac.eq." + LAC_ID).order("debut", { ascending: false }).limit(120) : null; },
   sortie_likes: function () { return real() ? sb.from("sortie_likes").select("sortie_id,uid").limit(5000) : null; },
   misealeau: function () { return sb.from("misealeau").select("*").order("t", { ascending: false }).limit(1000); },
   carbu: function () { return sb.from("carbu").select("*").gte("t", iso(90 * 864e5)).order("t", { ascending: false }).limit(1000); },
@@ -110,7 +110,7 @@ var Q = {
   meteo_obs: function () { return sb.from("meteo_obs").select("*").gte("t", iso(3 * 36e5)).order("t", { ascending: false }).limit(150); },
   locations: function () { sb.rpc("loueur_notes").then(function (r) { LONOTE = {}; (r.data || []).forEach(function (x) { LONOTE[x.uid] = x; }); if (cur() === "location") renderLoc(); }); sb.rpc("lo_pros_info").then(function (r) { LOPRO = {}; (r.data || []).forEach(function (x) { LOPRO[x.uid] = x; }); if (cur() === "location") renderLoc(); }); resaMine(); return sb.from("locations").select("*").eq("lac", LAC_ID).order("maj", { ascending: false }).limit(300); },
   annonces: function () { return sb.from("annonces").select("*").gte("maj", iso(90 * 864e5)).order("maj", { ascending: false }).limit(300); },
-  photos: function () { return sb.from("photos").select("*").order("t", { ascending: false }).limit(400); },
+  photos: function () { return sb.from("photos").select("*").eq("lac", LAC_ID).order("t", { ascending: false }).limit(400); },
   reglages: function () { return sb.from("reglages").select("*"); },
   sauvetages: function () { return sb.from("sauvetages").select("*"); },
   evenements: function () { return sb.from("evenements").select("*").eq("lac", LAC_ID).order("debut").limit(300); },
@@ -137,6 +137,8 @@ function toggleBlock(id) {
 var VAT = 0; /* heure de la dernière lecture réussie des alertes */
 function store(t, rows) {
   rows = rows || [];
+  /* signalements des ports : ceux de l'autre région ne sont pas mélangés (codes n-, b- et m- = Trois-Lacs) */
+  if (t === "places" || t === "avis_ports" || t === "carbu" || t === "misealeau") rows = rows.filter(function (x) { return /^[nbm]-/.test(x.port || "") === (LAC_ID !== "leman"); });
   if (t === "salon" || t === "messages") rows.forEach(function (m) { if (m.audio) m.txt = DE_ ? "Sprachnachricht" : "Message vocal"; });
   if (t === "blocages") { BL = rows.map(function (r) { return r.bloque; }); return; }
   if (t === "profils") { var o = {}; rows.forEach(function (r) { o[r.id] = r; }); P = o; }
@@ -190,6 +192,7 @@ function presSub() {
   if (nm) parts.push(nm + " membre" + (nm > 1 ? "s" : ""));
   if (eau) parts.push(eau + " sur l'eau");
   if (cptNC()) { S.textContent = ""; S.appendChild(el("b", "cpt-nc", "Vous écrivez en tant que Nauticonnect")); return; }
+  if (parts.length && LAC_ID !== "leman") S.appendChild(document.createTextNode("Nauticonnect : ")); /* membres de toute l'appli, pas de ce lac seulement */
   S.appendChild(document.createTextNode(parts.length ? parts.join(" · ") : "Le chat des plaisanciers du Léman"));
 }
 /* point vert sur la photo des membres en ligne (messages privés, amis) */
@@ -2078,7 +2081,8 @@ function markRead() { if (openWith) markThread(openWith); }
 function threads() { var T = {}, C = {}; M.forEach(function (m) { var o = m.de === uid ? m.a : m.a === uid ? m.de : null; if (!o || isBl(o)) return; if (C[o] == null) C[o] = +ls("nc-clr-" + o) || 0; if (ts(m.t) <= C[o]) return; (T[o] = T[o] || []).push(m); }); return T; }
 function unreadOf(id, list) { var s = seenOf(id); return (list || []).filter(function (m) { return m.de === id && ts(m.t) > s; }).length; }
 function unread() { if (!uid) return 0; var T = threads(), n = 0; Object.keys(T).forEach(function (k) { if (!(cur() === "ponton" && waTab === "prive" && k === openWith)) n += unreadOf(k, T[k]); }); return n; }
-function slUnread() { var s = +ls("nc-slseen") || 0; return SL.filter(function (m) { return m.de !== uid && !isBl(m.de) && ts(m.t) > s; }).length; }
+function slVuK(k) { return "nc-slseen" + (k === "leman" ? "" : "-" + k); } /* dernier message lu, un par lac */
+function slUnread() { var s = +ls(slVuK(LAC_ID)) || 0; return SL.filter(function (m) { return m.de !== uid && !isBl(m.de) && ts(m.t) > s; }).length; }
 /* onglets */
 /* bouton retour du téléphone dans le chat : conversation -> liste Privé -> Salon -> page d'avant */
 function chSt() { var st = history.state; return st && st.nc ? st : null; }
@@ -2189,7 +2193,7 @@ $("pvIn").addEventListener("input", function () { pvCompte(); if (this.value.tri
 $("pvBar").onsubmit = function (e) { e.preventDefault(); var i = $("pvIn"), v = i.value; if (!openWith || !v.trim()) return; i.value = ""; pvCompte(); sendMsg(openWith, v); };
 $("slBar").onsubmit = function (e) {
   e.preventDefault(); var i = $("slIn"), v = i.value.trim().slice(0, slMax()); if (!v || sending) return; sending = true;
-  sb.from("salon").insert({ txt: v, cites: citesOf(v), tous: isTous(v), reponse: replyTo.salon ? replyTo.salon.id : null }).then(function (r) {
+  sb.from("salon").insert({ lac: LAC_ID, txt: v, cites: citesOf(v), tous: isTous(v), reponse: replyTo.salon ? replyTo.salon.id : null }).then(function (r) {
     sending = false;
     if (r.error) { toast(/rapide/.test(r.error.message || "") ? "Doucement, un message toutes les 3 secondes." : "Message non envoyé."); return; }
     i.value = ""; slTags = {}; setReply("salon", null); $("slSug").hidden = true; load("salon").then(function () { slBottom(true); });
@@ -2428,7 +2432,7 @@ function vocSend(v, go, l) {
   var ty = v.b.type, ext = ty === "audio/mp4" ? "m4a" : ty === "audio/ogg" ? "ogg" : "webm", path = uid + "/" + (v.g ? "salon-" : "pv-") + Date.now() + "." + ext, up = false, re = v.g ? replyTo.salon : replyTo.prive;
   sb.storage.from("vocaux").upload(path, v.b, { contentType: ty }).then(function (r) {
     if (r.error) throw r.error; up = true; var o = { txt: "Message vocal", audio: path, duree: v.d, onde: v.o || null, reponse: re && re.de !== undefined ? re.id : null };
-    if (v.g) { o.cites = re && re.de !== uid ? [re.de] : []; o.tous = false; } else o.a = v.to;
+    if (v.g) { o.cites = re && re.de !== uid ? [re.de] : []; o.tous = false; o.lac = LAC_ID; } else o.a = v.to;
     return sb.from(v.g ? "salon" : "messages").insert(o);
   }).then(function (r) {
     if (r.error) throw r.error; if (VR === v) vocFin(); setReply(v.g ? "salon" : "prive", null, true); vue("vocal");
@@ -2461,7 +2465,7 @@ $("slPhIn").onchange = function () {
   var f = this.files && this.files[0]; this.value = ""; if (!f || !me()) return;
   var i = $("slIn"), cap = i.value.trim().slice(0, slMax()), path = uid + "/salon-" + Date.now() + ".jpg"; toast("Envoi de la photo…");
   shrink(f, 1400).then(function (blob) { return sb.storage.from("photos").upload(path, blob, { contentType: "image/jpeg" }); })
-    .then(function (r) { if (r.error) throw r.error; return sb.from("salon").insert({ txt: cap, photo: path, cites: citesOf(cap), tous: isTous(cap), reponse: replyTo.salon ? replyTo.salon.id : null }); })
+    .then(function (r) { if (r.error) throw r.error; return sb.from("salon").insert({ lac: LAC_ID, txt: cap, photo: path, cites: citesOf(cap), tous: isTous(cap), reponse: replyTo.salon ? replyTo.salon.id : null }); })
     .then(function (r) { if (r.error) throw r.error; i.value = ""; slTags = {}; load("salon").then(function () { slBottom(true); }); })
     .catch(function (e) { toast(/rapide/.test((e && e.message) || "") ? "Doucement, une publication toutes les 3 secondes." : "Envoi impossible. Réessayez."); });
 };
@@ -2648,7 +2652,7 @@ function renderPonton() {
   /* salon : membres uniquement */
   drawBubbles($("slMsgs"), SL.filter(function (m) { return !isBl(m.de); }), true); $("slBar").hidden = !ok;
   if (ok) pavBanners($("slMsgs"));
-  if (waTab === "salon") { if (SL.length) ls("nc-slseen", String(ts(SL[SL.length - 1].t))); slBottom(false); }
+  if (waTab === "salon") { if (SL.length) ls(slVuK(LAC_ID), String(ts(SL[SL.length - 1].t))); slBottom(false); salAutre(); }
   var su = slUnread(); $("unreadSl").hidden = !su || waTab === "salon"; $("unreadSl").textContent = su;
   /* nombre de plaisanciers sur l'eau en ce moment (moi non compris), sur l'onglet « Sur l'eau » (déc. 2026) */
   try { var ew = {}; openOthers().forEach(function (x) { ew[x.id] = 1; }); (FR || []).forEach(function (x) { if (x.auteur && x.auteur !== uid) ew[x.auteur] = 1; }); var ne = Object.keys(ew).length; if ($("unreadEau")) { $("unreadEau").hidden = !ne; $("unreadEau").textContent = ne; } } catch (e) {}
@@ -2844,7 +2848,7 @@ function pickPhoto(k, label) {
     var f = fi.files && fi.files[0]; if (!f) return; go.disabled = true; msg.className = "mu"; msg.textContent = "Envoi en cours…";
     var path = uid + "/" + Date.now() + ".jpg";
     shrink(f, 1600).then(function (blob) { return sb.storage.from("photos").upload(path, blob, { contentType: "image/jpeg" }); })
-      .then(function (r) { if (r.error) throw r.error; return sb.from("photos").insert({ k: k, chemin: path, c: cap.value.trim().slice(0, 120) }); })
+      .then(function (r) { if (r.error) throw r.error; return sb.from("photos").insert({ lac: LAC_ID, k: k, chemin: path, c: cap.value.trim().slice(0, 120) }); })
       .then(function (r) { if (r.error) throw r.error; md.close(); toast("Photo publiée, merci !"); load("photos"); })
       .catch(function () { msg.className = "err"; msg.textContent = "L'envoi a échoué. Vérifiez la connexion et réessayez (photo JPEG ou PNG)."; go.disabled = false; });
   };
@@ -4477,7 +4481,7 @@ $("loNx").onclick = function () {
     var up = files.reduce(function (pr, f) {
       return pr.then(function () { var path = uid + "/" + Date.now() + "-" + (n++) + ".jpg";
         return shrink(f.f, 1600).then(function (blob) { return sb.storage.from("photos").upload(path, blob, { contentType: "image/jpeg" }); })
-          .then(function (u) { if (u.error) throw u.error; return sb.from("photos").insert({ k: "loc-" + id, chemin: path, c: "" }); })
+          .then(function (u) { if (u.error) throw u.error; return sb.from("photos").insert({ lac: LAC_ID, k: "loc-" + id, chemin: path, c: "" }); })
           .catch(function () { n = -99; }); });
     }, Promise.resolve());
     if (files.length) loMsg("Envoi des photos…");
@@ -5035,6 +5039,25 @@ function renderCamHome() {
   im.src = src;
   if (!camTimer) camTimer = setInterval(function () { if (!document.hidden && cur() === "accueil") try { renderCamHome(); } catch (e) {} }, 18e4);
 }
+/* chaque lac a son salon : une ligne en haut du chat mène à l'autre et dit s'il s'y passe quelque chose */
+var SLA = { t: 0, n: {} };
+function salAutre() {
+  var L = real() && me() ? LACL.filter(function (x) { return x[0] !== LAC_ID && (realAdmin || lacOuvert(x[0])); }) : [], B = $("slAutre");
+  if (!L.length) { if (B) B.remove(); return; }
+  if (!B) { B = el("div"); B.id = "slAutre"; $("paneSalon").insertBefore(B, $("slMsgs")); }
+  var dessin = function () {
+    B.textContent = "";
+    L.forEach(function (x) {
+      var n = SLA.n[x[0]] || 0, b = el("button", "sl-autre" + (n ? " on" : "")); b.type = "button";
+      b.appendChild(el("span", 0, x[0] === "leman" ? L2("Salon du Léman", "Salon Léman") : L2("Salon des " + x[1], "Salon " + x[1])));
+      b.appendChild(el("b", 0, n ? L2(n + (n > 1 ? " nouveaux ›" : " nouveau ›"), n + " neu ›") : L2("Ouvrir ›", "Öffnen ›"))); b.onclick = function () { lacAller(x[0]); }; B.appendChild(b);
+    });
+  };
+  dessin(); if (Date.now() - SLA.t < 3e4) return; SLA.t = Date.now(); var u = uid;
+  L.forEach(function (x) {
+    sb.from("salon").select("id", { count: "exact", head: true }).eq("lac", x[0]).neq("de", u).gt("t", new Date(Math.max(+ls(slVuK(x[0])) || 0, Date.now() - 7 * 864e5)).toISOString()).then(function (r) { if (!r.error && u === uid) { SLA.n[x[0]] = r.count || 0; dessin(); } }, function () {});
+  });
+}
 /* ---------------- choix du lac (27 déc. 2026) ----------------
    Une seule appli : on choisit le lac en haut de l'accueil, la page se recharge avec les données de ce lac.
    Tant que le réglage « lacs » ne nomme pas un lac, seul l'admin voit le bouton (contrôlé aussi par la base). */
@@ -5063,7 +5086,7 @@ function lacBtn() {
     var m = modal(L2("Où naviguez-vous ?", "Wo sind Sie unterwegs?"), null, true);
     LACL.filter(function (x) { return realAdmin || lacOuvert(x[0]); }).forEach(function (x) { var c = el("button", "btn" + (x[0] === LAC_ID ? "" : " g"), x[1]); c.type = "button"; c.style.marginTop = "10px"; c.onclick = function () { lacAller(x[0]); if (x[0] === LAC_ID) m.close(); }; m.bx.appendChild(c); });
     if (LACT.length) m.bx.appendChild(el("p", "note", L2("Version test : elle n'est visible que par vous et quelques testeurs. Merci de la garder pour vous et de ne pas en parler dans le salon.", "Testversion: Nur Sie und einige Tester sehen sie. Bitte behalten Sie sie für sich und erwähnen Sie sie nicht im Salon.")));
-    m.bx.appendChild(el("p", "mu", L2("Météo, balises, ports, escales et événements suivent le lac choisi.", "Wetter, Windstationen, Häfen, Zwischenstopps und Anlässe folgen dem gewählten See.")));
+    m.bx.appendChild(el("p", "mu", L2("Météo, balises, ports, escales, événements, salon et photos suivent le lac choisi.", "Wetter, Windstationen, Häfen, Zwischenstopps, Anlässe, Salon und Fotos folgen dem gewählten See.")));
     m.bx.appendChild(el("p", 0, L2("Vous y amenez votre bateau ? Nettoyez la coque et videz l'eau avant (moule quagga). Certains cantons exigent aussi une déclaration.", "Sie bringen Ihr Boot mit? Vorher Rumpf reinigen und Wasser ablassen (Quaggamuschel). Einige Kantone verlangen zudem eine Meldung.")));
   };
   H.insertBefore(b, $("meChip")); H.classList.add("aveclac");
@@ -7206,7 +7229,7 @@ $("modClear").onclick = function () {
   if (!isAdmin) return;
   if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = "Confirmer : tout effacer (" + SL.length + " message" + (SL.length > 1 ? "s" : "") + ")"; b.classList.add("danger"); setTimeout(function () { if (b.dataset.ok === "1") { b.dataset.ok = ""; b.textContent = "Vider le chat principal"; b.classList.remove("danger"); } }, 6000); return; }
   b.dataset.ok = ""; b.disabled = true;
-  sb.rpc("vider_salon").then(function (r) {
+  sb.rpc("vider_salon", { p_lac: LAC_ID }).then(function (r) {
     b.disabled = false; b.textContent = "Vider le chat principal"; b.classList.remove("danger");
     if (r.error) { m.className = "err"; m.textContent = "Impossible de vider le chat : " + r.error.message; return; }
     SL = []; LK = []; m.className = "okm"; m.textContent = r.data + " message" + (r.data > 1 ? "s" : "") + " effacé" + (r.data > 1 ? "s" : "") + ". Le salon est vide.";
@@ -7504,7 +7527,7 @@ function ckEndForm() {
     var chain = Promise.resolve();
     files.forEach(function (fi, i) { chain = chain.then(function () { var path = uid + "/carnet-" + Date.now() + "-" + i + ".jpg"; return shrink(fi, 1400).then(function (blob) { return sb.storage.from("photos").upload(path, blob, { contentType: "image/jpeg" }); }).then(function (q) { if (!q.error) paths.push(path); }); }); });
     chain.then(function () {
-      return sb.from("carnet").insert({ titre: ti.value.trim().slice(0, 80) || "Sortie", note: no.value.trim().slice(0, 500), debut: new Date(T.start).toISOString(), fin: new Date(T.start + dur).toISOString(),
+      return sb.from("carnet").insert({ lac: LAC_ID, titre: ti.value.trim().slice(0, 80) || "Sortie", note: no.value.trim().slice(0, 500), debut: new Date(T.start).toISOString(), fin: new Date(T.start + dur).toISOString(),
         km: Math.round(T.km * 100) / 100, vmax: Math.round(T.vmax * 10) / 10, vmoy: Math.round(vm * 10) / 10, depart: dep, arrivee: arr, trace: trSimplify(T.pts),
         photos: LP.map(function (q) { return q.p; }).concat(paths), photos_pos: LP.map(function (q) { return q.la != null ? [q.la, q.lo] : null; }).concat(paths.map(function () { return null; })), public: pc.checked });
     }).then(function (q) {

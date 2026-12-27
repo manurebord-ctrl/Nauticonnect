@@ -181,6 +181,26 @@
     if (poOpen && B.VIS[poOpen]) { var pc = $("po-" + poOpen), h4 = pc && pc.querySelector("h4.pst"); if (h4) h4.parentNode.insertBefore(el("p", 0, B.VIS[poOpen]), h4.nextSibling); }
   };
 
+  /* message épinglé du salon : celui du Léman parle du Léman */
+  var pb0 = pinBlock; pinBlock = function () {
+    var w = welText; welText = function () { return L2("Bienvenue dans le salon des Trois-Lacs : Neuchâtel, Bienne et Morat.\n\nIci, on parle de ces trois lacs. Le Léman a son propre salon : la ligne juste en dessous des onglets vous y mène. Vos messages privés et vos amis sont les mêmes partout.\n\nC'est une version test : une erreur, un port manquant ? Écrivez-le ici.",
+      "Willkommen im Salon der Drei Seen: Neuenburger-, Bieler- und Murtensee.\n\nHier geht es um diese drei Seen. Der Léman hat seinen eigenen Salon: Die Zeile direkt unter den Reitern führt dorthin. Private Nachrichten und Freunde sind überall dieselben.\n\nDies ist eine Testversion: Ein Fehler, ein fehlender Hafen? Schreiben Sie es hier."); };
+    try { return pb0(); } finally { welText = w; }
+  };
+
+  /* mention « version test » sur l'accueil : ce qui manque est dit clairement */
+  (function () {
+    var a = document.querySelector(".sosbar2"); if (!a) return;
+    var c = el("details", "card"), s = el("summary"); c.id = "vtest"; c.style.marginTop = "12px";
+    s.appendChild(el("b", 0, L2(NOM + " : version test", NOM + ": Testversion"))); s.appendChild(el("div", "mu", L2("À vérifier sur place. Voir ce qui manque\u00a0›", "Angaben vor Ort prüfen. Was noch fehlt ›"))); c.appendChild(s);
+    c.appendChild(el("p", 0, L2("Fiez-vous toujours aux bouées, aux panneaux et aux règles sur place. Il manque encore :", "Massgebend sind immer die Bojen, die Tafeln und die Regeln vor Ort. Es fehlen noch:")));
+    var u = el("ul"); u.style.paddingLeft = "18px";
+    [["les zones interdites bernoises, autour de l'île Saint-Pierre", "die Berner Sperrzonen rund um die St. Petersinsel"], ["la hauteur des ponts sur la Broye et la Thielle", "die Höhe der Brücken über Broye und Zihl"], ["la grue et la rampe de plusieurs ports", "Kran und Rampe mehrerer Häfen"],
+      ["les webcams, la température de l'eau et le niveau des lacs", "die Webcams, die Wassertemperatur und der Seespiegel"], ["l'alerte SOS de l'appli : ici, appelez le 117", "der SOS-Alarm der App: hier die 117 anrufen"]].forEach(function (y) { u.appendChild(el("li", 0, L2(y[0], y[1]))); }); c.appendChild(u);
+    c.appendChild(el("p", "mu", L2("Une erreur ? Écrivez-le dans le salon des Trois-Lacs.", "Ein Fehler? Schreiben Sie es im Salon der Drei Seen.")));
+    a.parentNode.insertBefore(c, a.nextSibling);
+  })();
+
   /* histoires et légendes, sous les épaves */
   var ep0 = renderEpaves; renderEpaves = function () {
     ep0(); if ($("epLeg") || !B.LEG) return; var L = el("div"); L.id = "epLeg"; L.appendChild(el("h2", 0, "Histoires et légendes"));

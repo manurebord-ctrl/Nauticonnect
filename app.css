@@ -2191,3 +2191,6 @@ select.manq{border-color:#C8341A;box-shadow:0 0 0 3px rgba(200,52,26,.22)}#pnFor
 .vt-n{display:flex;gap:8px;margin-top:10px}.vt-n>div{flex:1;text-align:center;background:var(--sky);color:var(--skyx);border-radius:12px;padding:9px 4px}.vt-n b{display:block;font:800 22px var(--fd)}.vt-n span{font-size:12.5px}.vt-n+.btn{margin-top:12px}
 .vt-ok{width:120px;height:120px;border-radius:50%;background:#1F8A4C;display:grid;place-items:center;margin:26px auto 16px}.vt-ok svg{width:72px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .vt-m{text-align:center;font-size:40px;color:#1F8A4C;overflow-wrap:anywhere}.vt-chez{text-align:center;font-size:18px}.vt-ca{text-align:center}.vt-ca>*{display:block}.vt-ca b{font:700 21px var(--fd);margin:2px 0 10px}.vt-po{margin-top:10px}
+
+/* ligne vers le salon de l'autre lac (27 déc. 2026) */
+.sl-autre{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;margin:0 0 8px;padding:8px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:inherit;font:inherit;font-size:14px;cursor:pointer}.sl-autre b{color:var(--ac)}.sl-autre.on{border-color:var(--ac)}

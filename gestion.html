@@ -851,14 +851,14 @@ function renderSauvegarde() {
   c.appendChild(go); sh.style.marginTop = "8px"; c.appendChild(sh); m.style.marginTop = "8px"; c.appendChild(m); M.appendChild(c);
 }
 function renderVider() {
-  loading(); sb.from("salon").select("id", { count: "exact", head: true }).then(function (r) {
+  loading(); sb.from("salon").select("id", { count: "exact", head: true }).eq("lac", "leman").then(function (r) {
     var n = r.count || 0, M = screen(), c = el("div", "card");
-    c.appendChild(el("p", 0, "Efface tous les messages du salon (le chat principal), pour tout le monde. Les messages privés entre membres ne sont pas touchés."));
+    c.appendChild(el("p", 0, "Efface tous les messages du salon du Léman (le chat principal), pour tout le monde. Les messages privés entre membres ne sont pas touchés."));
     c.appendChild(el("p", "err", "Action définitive : rien ne peut être récupéré, sauf depuis une sauvegarde."));
     c.appendChild(el("p", "mu", "Le salon contient actuellement " + n + " message" + (n > 1 ? "s" : "") + "."));
     var m = el("div", "mu"), b = btn("Vider le chat principal", "r", function () {
       if (!b.dataset.ok) { b.dataset.ok = "1"; b.textContent = "Confirmer : tout effacer (" + n + " messages)"; return; }
-      b.disabled = true; sb.rpc("vider_salon").then(function (q) { b.disabled = false; if (q.error) { m.className = "err"; m.textContent = "Impossible de vider le chat : " + q.error.message; return; } toast(q.data + " messages effacés"); renderVider(); });
+      b.disabled = true; sb.rpc("vider_salon", { p_lac: "leman" }).then(function (q) { b.disabled = false; if (q.error) { m.className = "err"; m.textContent = "Impossible de vider le chat : " + q.error.message; return; } toast(q.data + " messages effacés"); renderVider(); });
     }); c.appendChild(b); c.appendChild(m); M.appendChild(c);
   });
 }
