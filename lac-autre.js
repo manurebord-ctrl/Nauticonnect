@@ -30,7 +30,7 @@
   }
   var rm0 = realMap; realMap = function (svg, draw, click) { return rm0(svg, function (m, LF) { m.setMinZoom(8); if (svg.id !== "wcMap") { try { ziPose(m, LF); } catch (e) {} } if (svg.id === "poMap") { try { prPose(m, LF); } catch (e) {} } return draw(m, LF); }, click); };
   /* profondeurs (27 déc. 2026) : tuiles grises codées, fabriquées d'avance avec swissBATHY3D, coloriées ici ; éteintes au départ */
-  var PC = [[1, 11, "139,84,58", "< 1 m"], [12, 21, "226,140,60", "1–2 m"], [22, 51, "250,222,120", "2–5 m"], [52, 61, "150,205,228", "5–10 m"]], prOn = function () { return ls("nc-prof") === "1"; };
+  var PC = [[1, 11, "139,84,58", "< 1 m"], [12, 21, "226,140,60", "1–2 m"], [22, 51, "250,222,120", "2–5 m"], [52, 61, "58,128,190", "5–10 m"]], prOn = function () { return ls("nc-prof") === "1"; };
   function prA(z, x, y) { var a = B.PROF.i[z]; a = a && a[x]; return !!a && a.indexOf(y) >= 0; }
   function prLit(z, x, y, ok) { /* codes de la tuile, ou null */
     if (!prA(z, x, y)) { ok(null); return; } var im = new Image();
