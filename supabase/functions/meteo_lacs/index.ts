@@ -1,5 +1,5 @@
 // Nauticonnect – alertes météo des autres lacs (27 déc. 2026) : joran, coup de vent ou bise, baromètre.
-// Fonction à part : « notifier » (SOS, vaudaire, Léman) n'est pas touchée. Tant qu'un lac n'est pas ouvert (reglages.lacs), seuls les administrateurs reçoivent.
+// Fonction à part : « notifier » (SOS, vaudaire, Léman) n'est pas touchée. Tant qu'un lac n'est pas ouvert, seuls les administrateurs et les testeurs reçoivent (fonction SQL lac_abos).
 // Appel avec {"essai":true} : calcule et répond, sans rien envoyer ni enregistrer.
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -24,6 +24,7 @@ const LAC: Record<string, { nom: string; de: string; jura: Pt[]; autres: Pt[]; c
   },
 };
 type Al = { k: string; nuit?: boolean; seuil?: number; t: string; b: string; tde: string; bde: string };
+type Abo = { endpoint: string; p256dh: string; auth: string; lang?: string; vent: boolean; baro: boolean | null; baro_seuil: number | null };
 async function recent(k: string, h: number) {
   const { data } = await sb.from("notif_etat").select("t").eq("k", k).maybeSingle();
   return !!data && Date.now() - new Date(data.t).getTime() < h * 36e5;
@@ -77,20 +78,15 @@ Deno.serve(async (req) => {
     const s = await secrets();
     if (req.headers.get("x-nc-key") !== s.hook) return new Response("non", { status: 401 });
     const b = await req.json().catch(() => ({})), essai = !!b.essai, R: Record<string, unknown> = {};
-    const { data: rg } = await sb.from("reglages").select("v").eq("k", "lacs").maybeSingle();
-    const ouverts = String((rg && rg.v) || "").split(",");
-    const { data: ad, error: eA } = await sb.from("admins").select("uid"); if (eA) throw eA;
-    const admins = (ad || []).map((x: { uid: string }) => x.uid);
     for (const id of Object.keys(LAC)) {
-      let q = sb.from("push_abos").select("endpoint,uid,p256dh,auth,lang,vent,baro,baro_seuil").contains("lacs", [id]);
-      if (!ouverts.includes(id)) q = q.in("uid", admins);
-      const { data: D, error } = await q; if (error) throw error;
+      const { data, error } = await sb.rpc("lac_abos", { l: id }); if (error) throw error;
+      const D = (data || []) as Abo[];
       const { A, note } = await calcul(id); let sent = 0, garde = false;
       if (!essai) for (const a of A) {
         if (NUIT() && !a.nuit) continue;
         const cle = id + "-" + a.k + (a.seuil || ""); if (await recent(cle, 8)) continue;
         // baromètre : chaque téléphone reçoit à son propre seuil ; le reste suit le réglage « vent »
-        const X = (D || []).filter((d) => a.seuil ? d.baro !== false && (d.baro_seuil === 3 ? 3 : 5) === a.seuil : d.vent);
+        const X = D.filter((d) => a.seuil ? d.baro !== false && (d.baro_seuil === 3 ? 3 : 5) === a.seuil : d.vent);
         await sb.from("notif_etat").upsert({ k: cle, t: new Date().toISOString() });
         if (!(a.seuil && garde)) { await sb.from("alertes_meteo_lacs").insert({ lac: id, k: a.k, titre: a.t, corps: "Prévision Nauticonnect · " + a.b }); if (a.seuil) garde = true; }
         for (const d of X) {
@@ -99,7 +95,7 @@ Deno.serve(async (req) => {
           catch (e) { console.log("push err", (e as { statusCode?: number }).statusCode); }
         }
       }
-      R[id] = { alertes: essai ? A : A.map((a) => a.k + (a.seuil || "")), telephones: (D || []).length, sent, ...note };
+      R[id] = { alertes: essai ? A : A.map((a) => a.k + (a.seuil || "")), telephones: D.length, sent, ...note };
     }
     if (!essai) await sb.from("alertes_meteo_lacs").delete().lt("t", new Date(Date.now() - 2 * 864e5).toISOString());
     return Response.json({ lacs: R, essai });

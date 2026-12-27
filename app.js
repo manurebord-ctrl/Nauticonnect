@@ -568,8 +568,8 @@ function onSession(s, ev) {
   var was = uid; session = s; uid = s ? s.user.id : null; guest = !!(s && s.user && s.user.is_anonymous);
   if (ev === "PASSWORD_RECOVERY") { NC_RECOV = false; location.hash = "compte"; setAuthMode("reset"); }
   if (uid !== was) {
-    isAdmin = false; realAdmin = false; presLeave(); typLeave(); ACTIFS = 0; ACTIFT = 0; if (s) setTimeout(function () { if (real()) { presJoin(); typJoin(); actifsLoad(); } }, 1500);
-    LOUEUR = null; if (uid) lrLoad(); if (uid) sb.from("admins").select("uid").eq("uid", uid).then(function (r) { realAdmin = !!(r.data && r.data.length); if (realAdmin) ls("nc-adm", "1"); else if (!r.error && LAC_ID !== "leman" && !lacOuvert(LAC_ID)) { lacAller("leman"); return; } applyView(); if (realAdmin) load("photos"); renderAll(); });
+    LACT = []; isAdmin = false; realAdmin = false; presLeave(); typLeave(); ACTIFS = 0; ACTIFT = 0; if (s) setTimeout(function () { if (real()) { presJoin(); typJoin(); actifsLoad(); } }, 1500);
+    LOUEUR = null; if (uid) lrLoad(); if (uid) sb.from("admins").select("uid").eq("uid", uid).then(function (r) { realAdmin = !!(r.data && r.data.length); if (realAdmin) ls("nc-adm", "1"); else if (!r.error) lacTestLoad(); applyView(); if (realAdmin) load("photos"); renderAll(); });
     subscribeAll(); loadAll().then(function () { pushRefresh();
       if (real() && cur() === "compte" && authMode !== "reset") {
         var ret = ""; try { ret = sessionStorage.getItem("nc-ret") || ""; sessionStorage.removeItem("nc-ret"); sessionStorage.removeItem("nc-why"); } catch (e) {}
@@ -5016,7 +5016,15 @@ function renderCamHome() {
    Une seule appli : on choisit le lac en haut de l'accueil, la page se recharge avec les données de ce lac.
    Tant que le réglage « lacs » ne nomme pas un lac, seul l'admin voit le bouton (contrôlé aussi par la base). */
 var LACL = [["leman", "Léman"], ["troislacs", "Trois-Lacs"]];
-function lacOuvert(k) { return k === "leman" || !!(REG && String(REG.lacs || "").split(",").indexOf(k) >= 0); }
+var LACT = LACT || []; /* lacs que ce membre teste (table lac_testeurs, remplie dans Nauti Gestion) */
+function lacTestLoad() {
+  var u = uid; sb.from("lac_testeurs").select("lac").eq("uid", u).then(function (r) {
+    if (r.error || u !== uid) return; LACT = (r.data || []).map(function (x) { return x.lac; });
+    if (LAC_ID !== "leman" && !lacOuvert(LAC_ID)) { lacAller("leman"); return; }
+    if (LACT.length) lacBtn();
+  }, function () {});
+}
+function lacOuvert(k) { return k === "leman" || LACT.indexOf(k) >= 0 || !!(REG && String(REG.lacs || "").split(",").indexOf(k) >= 0); }
 function lacAller(k) {
   if (k === LAC_ID) return; shareOff(true, true, "");
   ["nc-wx", "nc-baro", "nc-ciel", "nc-fc", "nc-mzone", "nc-mzone-t", "nc-zone", "nc-pzone", "nc-man"].forEach(function (x) { try { localStorage.removeItem(x); } catch (e) {} });
@@ -5031,6 +5039,7 @@ function lacBtn() {
   b.onclick = function () {
     var m = modal(L2("Où naviguez-vous ?", "Wo sind Sie unterwegs?"), null, true);
     LACL.filter(function (x) { return realAdmin || lacOuvert(x[0]); }).forEach(function (x) { var c = el("button", "btn" + (x[0] === LAC_ID ? "" : " g"), x[1]); c.type = "button"; c.style.marginTop = "10px"; c.onclick = function () { lacAller(x[0]); if (x[0] === LAC_ID) m.close(); }; m.bx.appendChild(c); });
+    if (LACT.length) m.bx.appendChild(el("p", "note", L2("Version test : elle n'est visible que par vous et quelques testeurs. Merci de la garder pour vous et de ne pas en parler dans le salon.", "Testversion: Nur Sie und einige Tester sehen sie. Bitte behalten Sie sie für sich und erwähnen Sie sie nicht im Salon.")));
     m.bx.appendChild(el("p", "mu", L2("Météo, balises, ports, escales et événements suivent le lac choisi.", "Wetter, Windstationen, Häfen, Zwischenstopps und Anlässe folgen dem gewählten See.")));
     m.bx.appendChild(el("p", 0, L2("Vous y amenez votre bateau ? Nettoyez la coque et videz l'eau avant (moule quagga). Certains cantons exigent aussi une déclaration.", "Sie bringen Ihr Boot mit? Vorher Rumpf reinigen und Wasser ablassen (Quaggamuschel). Einige Kantone verlangen zudem eine Meldung.")));
   };
