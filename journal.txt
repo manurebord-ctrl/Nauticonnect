@@ -1,0 +1,17 @@
+lacs ['swissbathy3d_aegerisee', 'swissbathy3d_baldeggersee', 'swissbathy3d_bielersee', 'swissbathy3d_bodensee', 'swissbathy3d_brienzersee', 'swissbathy3d_hallwilersee', 'swissbathy3d_lacdejoux', 'swissbathy3d_lacleman', 'swissbathy3d_lacneuchatel', 'swissbathy3d_lagomaggiore', 'swissbathy3d_lungernsee', 'swissbathy3d_murtensee', 'swissbathy3d_rotsee', 'swissbathy3d_sarnersee', 'swissbathy3d_sempachersee', 'swissbathy3d_silsersee', 'swissbathy3d_silvaplanersee', 'swissbathy3d_thunersee', 'swissbathy3d_vierwaldstaettersee', 'swissbathy3d_walensee', 'swissbathy3d_zuerichsee', 'swissbathy3d_zugersee']
+conditions proprietary None
+bielersee {'datetime': '2016-01-01T00:00:00Z', 'created': '2021-06-24T14:22:27.141233Z', 'updated': '2025-01-17T21:29:25.744600Z'} 161 Mo
+bielersee 70 tuiles ['swissBATHY3D_CHLV95_LN02_2572_1210.asc', 'swissBATHY3D_CHLV95_LN02_2572_1211.asc', 'swissBATHY3D_CHLV95_LN02_2572_1212.asc'] []
+{'ncols': 936.0, 'nrows': 1000.0, 'xllcorner': 2572064.0, 'yllcorner': 1210000.0, 'cellsize': 1.0, 'nodata_value': -9999.0}
+{'ncols': 936.0, 'nrows': 1000.0, 'xllcorner': 2572064.0, 'yllcorner': 1211000.0, 'cellsize': 1.0, 'nodata_value': -9999.0}
+bielersee grille 2533 2192 km2 couverts 45.223575 altitudes [355.04 357.67 371.63 406.68 429.88 440.95 483.39]
+[(424.0, 14382), (424.5, 11582), (425.0, 12827), (425.5, 24319), (426.0, 25734), (426.5, 43242), (427.0, 82007), (427.5, 68377), (428.0, 35526), (428.5, 24673), (429.0, 14370), (429.5, 49918), (430.0, 42559), (430.5, 39960), (431.0, 15545), (431.5, 7590), (432.0, 6176), (432.5, 7409), (433.0, 7062), (433.5, 6179), (434.0, 4122), (434.5, 3174), (435.0, 2121)]
+lacneuchatel {'datetime': '2020-01-01T00:00:00Z', 'created': '2021-06-24T14:22:40.402289Z', 'updated': '2025-01-17T21:29:27.025584Z'} 723 Mo
+lacneuchatel 312 tuiles ['swissBATHY3D_CHLV95_LN02_2538_1182.asc', 'swissBATHY3D_CHLV95_LN02_2538_1183.asc', 'swissBATHY3D_CHLV95_LN02_2538_1184.asc'] []
+{'ncols': 1000.0, 'nrows': 1000.0, 'xllcorner': 2538000.0, 'yllcorner': 1182000.0, 'cellsize': 1.0, 'nodata_value': -9999.0}
+{'ncols': 1000.0, 'nrows': 1000.0, 'xllcorner': 2538000.0, 'yllcorner': 1183000.0, 'cellsize': 1.0, 'nodata_value': -9999.0}
+Traceback (most recent call last):
+  File "/home/runner/work/Nauticonnect/Nauticonnect/prof.py", line 27, in <module>
+    k, v = t.readline().split()[:2]; H[k.lower()] = float(v)
+                                                    ~~~~~^^^
+ValueError: could not convert string to float: 'in'
