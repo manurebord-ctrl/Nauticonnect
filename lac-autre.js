@@ -10,15 +10,18 @@
   X = function (o) { return G.x + (o - lo0) * C * G.k; }; Y = function (a) { return G.y + (la1 - a) * G.k; };
   X2 = function (o) { return D.x + (o - lo0) * C * D.k; }; Y2 = function (a) { return D.y + (la1 - a) * D.k; };
   svgPoint = function (s, e) { var r = s.getBoundingClientRect(); return { lon: lo0 + ((e.clientX - r.left) / r.width * 680 - G.x) / (C * G.k), lat: la1 - ((e.clientY - r.top) / r.height * 410 - G.y) / G.k }; };
-  lkZoneOf = function () { return "grand"; };
+  lkZoneOf = function (la, lo) { return la > 47.03 ? "petit" : la < 46.965 && lo > 7.03 ? "haut" : "grand"; };
+  var lf0 = lkFromCalc; lkFromCalc = function (a) { var r = lf0(a); if (a.k !== "pression") r.z = null; return r; };
   nearLeman = function (p) { return p && p.lat >= la0 - .04 && p.lat <= la1 + .04 && p.lon >= lo0 - .06 && p.lon <= lo1 + .06; };
-  FAR_MSG = "Vous êtes trop loin de ce lac : le partage de position fonctionne seulement sur l'eau et sur les rives.";
+  FAR_MSG = "Vous êtes trop loin des trois lacs : le partage de position fonctionne seulement sur l'eau et sur les rives.";
   Object.keys(B.PTEL || {}).forEach(function (k) { PTEL[k] = B.PTEL[k]; });
+
+  Object.keys(B.FUEL || {}).forEach(function (k) { FUEL[k] = "station signalée ici, à confirmer auprès du port"; });
 
   /* textes écrits pour le Léman */
   function tx(t) {
     return String(t).replace(/, surtout vers Genève/g, "").replace(/ sur le Grand-Lac/g, " sur le lac").replace(/Sur le Léman, /g, "Sur le lac, ").replace(/34 sections/g, "sections")
-      .replace(/Météo Léman/g, "Météo " + NOM.replace(/^Lac/, "lac")).replace(/, eau Alplakes \(Eawag\), niveau OFEV/g, "").replace(/Le Léman/g, "Le lac").replace(/Tout le Léman|Ganzer Léman/g, "Tout le lac").replace(/(du|sur le|au|le|auf dem|Der) Léman/g, function (m, a) { return a + (/dem|Der/.test(a) ? " See" : " lac"); });
+      .replace(/Météo Léman/g, "Météo " + NOM).replace(/, eau Alplakes \(Eawag\), niveau OFEV/g, "").replace(/Les trois parties du lac : Petit-Lac, Grand-Lac et Haut-Lac\.?/g, "").replace(/Webcams du Léman/g, "Webcams des Trois-Lacs").replace(/Épaves du Léman/g, "Épaves des Trois-Lacs").replace(/autour du Léman/g, "autour des trois lacs").replace(/plaisanciers du Léman/g, "plaisanciers des Trois-Lacs").replace(/Vent sur le Léman/g, "Vent sur les trois lacs").replace(/Le Léman/g, "Trois-Lacs").replace(/Tout le Léman|Ganzer Léman/g, "Tout le lac").replace(/(du|sur le|au|le|auf dem|Der) Léman/g, function (m, a) { return a + (/dem|Der/.test(a) ? " See" : " lac"); });
   }
   var ba0 = baroAlert; baroAlert = function () { var a = ba0(); if (a) a.d = tx(a.d); return a; };
   var wa0 = wxAlertsCalc; wxAlertsCalc = function () { return wa0().map(function (a) { a.t = tx(a.t); a.d = tx(a.d); return a; }); };
@@ -43,7 +46,7 @@
   renderCamHome = function () { ["camHome", "camPause"].forEach(function (i) { if ($(i)) $(i).hidden = true; }); };
   ["webcams", "restos", "partenaires", "meteo_obs"].forEach(function (k) { Q[k] = function () { return null; }; });
   CAMS = []; RU = []; PA = []; MO = [];
-  renderWebcams = function () { ["wcMap", "wcSel", "wcNote"].forEach(function (i) { if ($(i)) $(i).style.display = "none"; }); var L = $("wcList"); L.textContent = ""; L.appendChild(el("p", "mu vide", "Pas encore de webcam pour ce lac : nous demandons d'abord l'accord de chaque propriétaire.")); };
+  renderWebcams = function () { ["wcMap", "wcSel", "wcNote"].forEach(function (i) { if ($(i)) $(i).style.display = "none"; }); var L = $("wcList"); L.textContent = ""; L.appendChild(el("p", "mu vide", "Pas encore de webcam pour les Trois-Lacs : nous demandons d'abord l'accord de chaque propriétaire.")); };
   wcFromHash = function () {};
   renderMeteoFeed = function () { var F = $("mFeed"); if (F) F.textContent = ""; };
   renderVpMeteo = function () { var v = $("vpMeteo"); if (v) v.hidden = true; };
@@ -65,7 +68,7 @@
     renderSc = function () {};
     ["pnSos", "sgBtn", "pnGo", "sgGo"].forEach(function (i) { if ($(i)) { $(i).disabled = true; $(i).onclick = null; } });
   })();
-  function sosTx() { var b = document.querySelector(".sosbar2 small"); if (b && !activeAlerts().length) b.textContent = "Sur ce lac : appelez le 117"; }
+  function sosTx() { var b = document.querySelector(".sosbar2 small"); if (b && !activeAlerts().length) b.textContent = "Sur les Trois-Lacs : appelez le 117"; }
   var vh0 = veHome; veHome = function () { vh0(); sosTx(); };
 
   /* passages vers les autres lacs, en haut de la liste des ports */
@@ -79,13 +82,14 @@
     if (B.COQUE) { var q = B.COQUE, cq = el("details", "card warn"), sq = el("summary"); cq.id = "coque"; sq.appendChild(el("b", 0, q.t)); sq.appendChild(el("div", 0, "Coque à nettoyer et déclaration à faire")); cq.appendChild(sq);
       q.p.forEach(function (y) { var e = el("p", 0, y); e.style.margin = "8px 0"; cq.appendChild(e); }); var ul = el("ul"); ul.style.paddingLeft = "18px"; q.r.forEach(function (y) { ul.appendChild(el("li", 0, y)); }); cq.appendChild(ul); cq.appendChild(el("div", "mu", q.n));
       var gq = el("a", "btn g sm", "Règles et déclaration en ligne"); gq.href = q.u; gq.target = "_blank"; gq.rel = "noopener"; gq.style.marginTop = "10px"; cq.appendChild(gq); W.appendChild(cq); }
-    W.appendChild(el("h3", "sub", "Passer sur un autre lac"));
+    W.appendChild(el("h3", "sub", B.PASST)); if (B.PASSI) { var pi = el("div", "card"); pi.appendChild(el("div", 0, B.PASSI)); W.appendChild(pi); }
     B.PASS.forEach(function (x) {
       var c = el("details", "card"), s = el("summary"); s.appendChild(el("b", 0, x.n)); s.appendChild(el("span", "mu", " " + x.v)); c.appendChild(s);
       x.t.forEach(function (y) { c.appendChild(el("div", 0, y)); }); c.appendChild(el("div", "mu", B.PASSN));
       var g = el("a", "btn g sm", "Voir l'entrée sur la carte"); g.href = "https://www.google.com/maps/search/?api=1&query=" + x.la + "," + x.lo; g.target = "_blank"; g.rel = "noopener"; g.style.marginTop = "10px"; c.appendChild(g); W.appendChild(c);
     });
     L.insertBefore(W, L.firstChild);
+    if (poOpen && B.VIS[poOpen]) { var pc = $("po-" + poOpen), h4 = pc && pc.querySelector("h4.pst"); if (h4) h4.parentNode.insertBefore(el("p", 0, B.VIS[poOpen]), h4.nextSibling); }
   };
 
   /* histoires et légendes, sous les épaves */

@@ -3273,7 +3273,7 @@ function knCol(k) { return k < 8 ? "var(--ok)" : k < 15 ? "var(--ac)" : k < 22 ?
 function hourTxt(t) { return new Date(t).getHours() + "h00"; }
 function loadWind(force) {
   if (wxLoading) return; if (!force && WX && Date.now() - WX.at < 10 * 6e4) return;
-  if (!WX) { try { var c = JSON.parse(ls("nc-wx") || "null"); if (c && Date.now() - c.at < 60 * 6e4) { WX = c; wxRender(); } } catch (e) {} }
+  if (!WX) { try { var c = JSON.parse(ls("nc-wx") || "null"); if (c && Date.now() - c.at < 60 * 6e4 && c.st && c.st.length === BAL.length) { WX = c; wxRender(); } } catch (e) {} }
   wxLoading = true; loadBaro();
   var u = "https://api.open-meteo.com/v1/forecast?latitude=" + BAL.map(function (b) { return b.la; }).join(",") + "&longitude=" + BAL.map(function (b) { return b.lo; }).join(",") +
     "&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&forecast_hours=13&wind_speed_unit=kn&timezone=Europe%2FZurich";
@@ -5015,7 +5015,7 @@ function renderCamHome() {
 /* ---------------- choix du lac (27 déc. 2026) ----------------
    Une seule appli : on choisit le lac en haut de l'accueil, la page se recharge avec les données de ce lac.
    Tant que le réglage « lacs » ne nomme pas un lac, seul l'admin voit le bouton (contrôlé aussi par la base). */
-var LACL = [["leman", "Léman"], ["neuchatel", "Neuchâtel"]];
+var LACL = [["leman", "Léman"], ["troislacs", "Trois-Lacs"]];
 function lacOuvert(k) { return k === "leman" || !!(REG && String(REG.lacs || "").split(",").indexOf(k) >= 0); }
 function lacAller(k) {
   if (k === LAC_ID) return; shareOff(true, true, "");
@@ -5029,7 +5029,7 @@ function lacBtn() {
   b = el("button", "lacbt" + (LAC_ID === "leman" ? "" : " on")); b.id = "lacBt"; b.type = "button"; b.setAttribute("aria-label", L2("Changer de lac", "See wechseln"));
   b.appendChild(el("span", 0, LAC_BOITE.court || LAC_BOITE.nom)); b.appendChild(el("i", 0, "▾"));
   b.onclick = function () {
-    var m = modal(L2("Quel lac ?", "Welcher See?"), null, true);
+    var m = modal(L2("Où naviguez-vous ?", "Wo sind Sie unterwegs?"), null, true);
     LACL.filter(function (x) { return realAdmin || lacOuvert(x[0]); }).forEach(function (x) { var c = el("button", "btn" + (x[0] === LAC_ID ? "" : " g"), x[1]); c.type = "button"; c.style.marginTop = "10px"; c.onclick = function () { lacAller(x[0]); if (x[0] === LAC_ID) m.close(); }; m.bx.appendChild(c); });
     m.bx.appendChild(el("p", "mu", L2("Météo, balises, ports, escales et événements suivent le lac choisi.", "Wetter, Windstationen, Häfen, Zwischenstopps und Anlässe folgen dem gewählten See.")));
     m.bx.appendChild(el("p", 0, L2("Vous y amenez votre bateau ? Nettoyez la coque et videz l'eau avant (moule quagga). Certains cantons exigent aussi une déclaration.", "Sie bringen Ihr Boot mit? Vorher Rumpf reinigen und Wasser ablassen (Quaggamuschel). Einige Kantone verlangen zudem eine Meldung.")));
