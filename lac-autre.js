@@ -69,8 +69,17 @@
   var vh0 = veHome; veHome = function () { vh0(); sosTx(); };
 
   /* passages vers les autres lacs, en haut de la liste des ports */
+  var dgO = true, sb2 = document.querySelector(".sosbar2");
+  if (B.DANGER && sb2) { var dh = el("a", "card warn"); dh.id = "dgHome"; dh.href = "#ports"; dh.style.cssText = "display:block;margin-top:12px;text-decoration:none;color:inherit"; dh.appendChild(el("b", 0, B.DANGER.t)); dh.appendChild(el("div", "mu", B.DANGER.s + " ›")); sb2.parentNode.insertBefore(dh, sb2.nextSibling); }
   var po0 = renderPorts; renderPorts = function () {
-    po0(); if (!B.PASS || poQ) return; var L = $("poList"), W = el("div"); W.appendChild(el("h3", "sub", "Passer sur un autre lac"));
+    po0(); if (!B.PASS || poQ) return; var L = $("poList"), W = el("div");
+    if (B.DANGER) { var dg = B.DANGER, cd = el("details", "card warn"), sd = el("summary"); cd.id = "dangers"; cd.open = dgO; cd.addEventListener("toggle", function () { dgO = cd.open; }); sd.appendChild(el("b", 0, dg.t)); sd.appendChild(el("div", 0, dg.s)); cd.appendChild(sd);
+      dg.l.forEach(function (y) { var e = el("p"); e.style.margin = "8px 0"; e.appendChild(el("b", 0, y[0] + ". ")); e.appendChild(document.createTextNode(y[1])); cd.appendChild(e); }); cd.appendChild(el("div", "mu", dg.n));
+      var gd = el("a", "btn g sm", "Carte des zones interdites"); gd.href = dg.u; gd.target = "_blank"; gd.rel = "noopener"; gd.style.marginTop = "10px"; cd.appendChild(gd); W.appendChild(cd); }
+    if (B.COQUE) { var q = B.COQUE, cq = el("details", "card warn"), sq = el("summary"); cq.id = "coque"; sq.appendChild(el("b", 0, q.t)); sq.appendChild(el("div", 0, "Coque à nettoyer et déclaration à faire")); cq.appendChild(sq);
+      q.p.forEach(function (y) { var e = el("p", 0, y); e.style.margin = "8px 0"; cq.appendChild(e); }); var ul = el("ul"); ul.style.paddingLeft = "18px"; q.r.forEach(function (y) { ul.appendChild(el("li", 0, y)); }); cq.appendChild(ul); cq.appendChild(el("div", "mu", q.n));
+      var gq = el("a", "btn g sm", "Règles et déclaration en ligne"); gq.href = q.u; gq.target = "_blank"; gq.rel = "noopener"; gq.style.marginTop = "10px"; cq.appendChild(gq); W.appendChild(cq); }
+    W.appendChild(el("h3", "sub", "Passer sur un autre lac"));
     B.PASS.forEach(function (x) {
       var c = el("details", "card"), s = el("summary"); s.appendChild(el("b", 0, x.n)); s.appendChild(el("span", "mu", " " + x.v)); c.appendChild(s);
       x.t.forEach(function (y) { c.appendChild(el("div", 0, y)); }); c.appendChild(el("div", "mu", B.PASSN));

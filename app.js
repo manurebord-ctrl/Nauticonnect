@@ -5032,6 +5032,7 @@ function lacBtn() {
     var m = modal(L2("Quel lac ?", "Welcher See?"), null, true);
     LACL.filter(function (x) { return realAdmin || lacOuvert(x[0]); }).forEach(function (x) { var c = el("button", "btn" + (x[0] === LAC_ID ? "" : " g"), x[1]); c.type = "button"; c.style.marginTop = "10px"; c.onclick = function () { lacAller(x[0]); if (x[0] === LAC_ID) m.close(); }; m.bx.appendChild(c); });
     m.bx.appendChild(el("p", "mu", L2("Météo, balises, ports, escales et événements suivent le lac choisi.", "Wetter, Windstationen, Häfen, Zwischenstopps und Anlässe folgen dem gewählten See.")));
+    m.bx.appendChild(el("p", 0, L2("Vous y amenez votre bateau ? Nettoyez la coque et videz l'eau avant (moule quagga). Certains cantons exigent aussi une déclaration.", "Sie bringen Ihr Boot mit? Vorher Rumpf reinigen und Wasser ablassen (Quaggamuschel). Einige Kantone verlangen zudem eine Meldung.")));
   };
   H.insertBefore(b, $("meChip")); H.classList.add("aveclac");
 }
