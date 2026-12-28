@@ -5900,7 +5900,7 @@ function lrLoad() {
 /* un membre (location entre membres) voit « Suivi de mes locations » ; un loueur pro « Espace loueur » */
 function lrTitles() {
   var b = $("lrLink"), m = LOUEUR && LOUEUR.membre, t = m ? "Suivi de mes locations" : "Espace loueur";
-  if (b) { b.hidden = !LOUEUR; b.textContent = t; } var jl = $("lrJoinLink"); if (jl) jl.hidden = !!LOUEUR || !uid; var h = $("lrH1"); if (h) h.textContent = t;
+  if (b) { b.hidden = !LOUEUR; b.textContent = t; } var jl = $("lrJoinLink"); if (jl) jl.hidden = true; /* retiré le 28 déc. 2026 : ancien Espace loueur caché */ var h = $("lrH1"); if (h) h.textContent = t;
   var pv = $("lrPub"); if (pv) pv.hidden = true; lrTilesSync();
 }
 function lrTeamBanner() { var b = $("lrTeamBan"); if (b) { b.hidden = !lrIsTeam(); b.textContent = lrIsTeam() ? "Vous gérez la flotte de " + (LOUEUR.nom || "votre loueur") + "." : ""; } var tb = $("lrTeam"); if (tb) tb.hidden = !LOUEUR; lrTilesSync(); }
