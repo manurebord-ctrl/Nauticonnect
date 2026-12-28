@@ -1,9 +1,9 @@
 /* Nauticonnect – service worker : l'appli s'ouvre même avec peu de réseau */
-const CACHE = "nauticonnect-v530";
-const SHELL = ["./", "index.html", "app.css", "app.js", "loueurs.js", "lac-leman.js", "config.js", "manifest.webmanifest", "confidentialite.html", "securite-enfants.html", "loc.html", "fond-aube.svg?v=2", "fond-jour.svg?v=2", "fond-accueil.svg?v=2", "fond-nuit.svg?v=2", "fond-accueil.svg", "filigrane-marin.png", "marin-360.png", "marin-face-300.png", "i18n.js", "noel.js", "nouvelan.js",
+const CACHE = "nauticonnect-v531";
+const SHELL = ["./", "index.html", "app.css", "app.js", "loueurs.js", "bateau.js", "bateau.css", "lac-leman.js", "config.js", "manifest.webmanifest", "confidentialite.html", "securite-enfants.html", "loc.html", "fond-aube.svg?v=2", "fond-jour.svg?v=2", "fond-accueil.svg?v=2", "fond-nuit.svg?v=2", "fond-accueil.svg", "filigrane-marin.png", "marin-360.png", "marin-face-300.png", "i18n.js", "noel.js", "nouvelan.js",
   "icon-192.png", "icon-512.png", "maskable-512.png", "apple-180.png", "favicon-64.png", "sc-sos.png", "sc-meteo.png", "sc-chat.png", "sc-ports.png", "corne-de-brume.mp3"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
-self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== "nc-cpt" && k !== "nc-cloche").map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== "nc-cpt" && k !== "nc-cloche" && k !== "nc-bateau").map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin || u.pathname.indexOf("/videos/") >= 0 || u.pathname.indexOf("/voix/") >= 0 || /^\/histoires\/.*\.mp3$/.test(u.pathname)) return; // Supabase & co : toujours en direct

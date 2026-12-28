@@ -257,8 +257,8 @@ function skel(n, label) { var w = el("div", "sk-box"); w.setAttribute("aria-labe
 })();
 
 /* ---------------- navigation ---------------- */
-var VIEWS = ["accueil", "compte", "profil", "panne", "ponton", "avis", "ports", "meteo", "webcams", "restos", "epaves", "vitesse", "noeuds", "boussole", "carnet", "aide", "annonces", "location", "evenements", "admin", "loueur", "suivi", "quiz", "regles", "clubs"].concat(PRIX_ON ? ["prix"] : [], SORTIES_ON ? ["sorties"] : []);
-var NEEDS_AUTH = { loueur: 1, profil: 1, admin: 1, location: 1, annonces: 1, vitesse: 1, epaves: 1, noeuds: 1, prix: 1, webcams: 1 }; /* webcams réservées aux membres depuis le 17 déc. 2026 (webcam du Bouveret) */
+var VIEWS = ["accueil", "compte", "profil", "panne", "ponton", "avis", "ports", "meteo", "webcams", "restos", "epaves", "vitesse", "noeuds", "boussole", "carnet", "aide", "annonces", "location", "evenements", "admin", "loueur", "suivi", "quiz", "regles", "clubs", "bateau"].concat(PRIX_ON ? ["prix"] : [], SORTIES_ON ? ["sorties"] : []);
+var NEEDS_AUTH = { bateau: 1, loueur: 1, profil: 1, admin: 1, location: 1, annonces: 1, vitesse: 1, epaves: 1, noeuds: 1, prix: 1, webcams: 1 }; /* webcams réservées aux membres depuis le 17 déc. 2026 (webcam du Bouveret) */
 var WHYV = {
   location: "La location de bateaux chez les loueurs du lac est réservée aux membres. Créez votre compte gratuit pour voir les bateaux et contacter les loueurs.",
   annonces: "Les petites annonces (vente, troc, dons) sont réservées aux membres. Créez votre compte gratuit pour les voir.",
@@ -268,7 +268,7 @@ var WHYV = {
   noeuds: "Le guide des nœuds marins est réservé aux membres. Créez votre compte gratuit pour y accéder.",
   prix: "Les prix du lac (hivernage, chantiers, places) sont partagés entre membres. Créez votre compte gratuit pour les voir et comparer."
 };
-function cur() { var h = location.hash.slice(1); if (h.indexOf("suivi=") === 0) { SVCODE = decodeURIComponent(h.slice(6)).toUpperCase(); return "suivi"; } if (h.indexOf("club=") === 0) return "clubs"; if (/^(ma-vitrine|vitrine=|rabais=)/.test(h)) { if (!real()) ls("nc-vt-ret", Date.now() + "|" + h.slice(0, 40)); return "location"; } return VIEWS.indexOf(h) < 0 ? "accueil" : h; }
+function cur() { var h = location.hash.slice(1); if (h.indexOf("suivi=") === 0) { SVCODE = decodeURIComponent(h.slice(6)).toUpperCase(); return "suivi"; } if (h.indexOf("club=") === 0) return "clubs"; if (h.indexOf("bateau=") === 0) return "bateau"; if (/^(ma-vitrine|vitrine=|rabais=)/.test(h)) { if (!real()) ls("nc-vt-ret", Date.now() + "|" + h.slice(0, 40)); return "location"; } return VIEWS.indexOf(h) < 0 ? "accueil" : h; }
 var authReady = false;
 function authDone() { if (authReady) return; authReady = true; try { route(); } catch (e) { showErr(e); } }
 function goAuth(ret, why) { try { sessionStorage.setItem("nc-ret", ret || cur()); sessionStorage.setItem("nc-why", why || ""); } catch (e) {} location.hash = "compte"; }
@@ -679,6 +679,7 @@ $("pDelete").onclick = function () {
   }).then(function () { return LOUEUR && LRUID === uid ? prvPurge("edl/" + uid) : null; })
     .then(function () { return prvPurge(uid + "/edl"); })
     .then(function () { return prvPurge(uid, "vocaux"); })
+    .then(function () { return prvPurge(uid, "bateau"); })
     .then(function () { return sb.rpc("supprimer_mon_compte"); }).then(function (r) {
     if (r && r.error) throw r.error;
     return sb.auth.signOut();
@@ -5122,7 +5123,7 @@ function lacBtn() {
   H.insertBefore(b, $("meChip")); H.classList.add("aveclac");
 }
 function renderAll() {
-  var al = $("admLink"); if (al) al.hidden = !realAdmin; admPoll(); admDots(); if (typeof clSync === "function") clSync(); if (typeof cptSync === "function") cptSync();
+  var al = $("admLink"); if (al) al.hidden = !realAdmin; admPoll(); admDots(); if (typeof clSync === "function") clSync(); if (typeof btSync === "function") btSync(); if (typeof cptSync === "function") cptSync();
   lacBtn(); renderHome(); renderFeed(); renderHomeSorties(); renderVd(); try { renderCamHome(); } catch (e) {}
   var v = cur();
   if (v === "panne") renderPanne(); else if (v === "ponton") renderPonton();
