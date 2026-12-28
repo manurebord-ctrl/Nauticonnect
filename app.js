@@ -4799,7 +4799,7 @@ function invite() {
     if (!Q.firstChild) {
       var q = el("img", "iv-qr"); q.alt = "QR code vers Nauticonnect"; q.src = "https://api.qrserver.com/v1/create-qr-code/?size=480x480&margin=0&data=" + encodeURIComponent(invLien("qr")); Q.appendChild(q);
       Q.appendChild(el("p", "iv-p iv-c", "À scanner avec l'appareil photo du téléphone, Android ou iPhone."));
-      var re = el("button", "btn g", "Retour"); re.onclick = function () { Q.hidden = true; V.hidden = false; }; Q.appendChild(re);
+      var re = el("button", "btn g", veT("Retour", "Zurück")); re.setAttribute("data-nt", ""); re.onclick = function () { Q.hidden = true; V.hidden = false; }; Q.appendChild(re);
     }
     V.hidden = true; Q.hidden = false;
   };
