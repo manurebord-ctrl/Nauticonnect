@@ -23,10 +23,19 @@ a.p{background:#0b6fa4;color:#fff;border-color:#0b6fa4;margin-top:18px}
 <main>
 <h1>Affiche pour votre port</h1>
 <p>À poser à la capitainerie, au ponton ou au restaurant du port.</p>
-<img src="affiche-apercu.png?v=1" width="1112" height="1572" alt="Affiche Nauticonnect : Le Léman a enfin son appli. Vent, ports, SOS, chat.">
-<a class="p" href="affiche-a4.pdf?v=1" target="_blank" rel="noopener">Affiche A4 (PDF)</a>
-<a href="affiche-petit-format.pdf?v=1" target="_blank" rel="noopener">Petit format, 4 par page (PDF)</a>
+<img id="im" src="affiche-apercu.png?v=1" width="1112" height="1572" alt="Affiche Nauticonnect : Le Léman a enfin son appli. Vent, ports, SOS, chat.">
+<a class="p" id="a4" href="affiche-a4.pdf?v=1" target="_blank" rel="noopener">Affiche A4 (PDF)</a>
+<a id="a6" href="affiche-petit-format.pdf?v=1" target="_blank" rel="noopener">Petit format, 4 par page (PDF)</a>
 <p class="n">Demandez l'accord du port avant de l'afficher.</p>
 </main>
+<script>
+/* l'affiche suit le lac choisi dans l'appli */
+try {
+  if (localStorage.getItem("nc-lac") === "troislacs") {
+    var i = document.getElementById("im"); i.src = "affiche-trois-lacs-apercu.png?v=1"; i.alt = "Affiche Nauticonnect : Les Trois-Lacs ont enfin leur appli. Vent, ports, SOS, chat.";
+    document.getElementById("a4").href = "affiche-trois-lacs-a4.pdf?v=1"; document.getElementById("a6").href = "affiche-trois-lacs-petit-format.pdf?v=1";
+  }
+} catch (e) {}
+</script>
 </body>
 </html>

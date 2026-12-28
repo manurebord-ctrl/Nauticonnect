@@ -5186,7 +5186,7 @@ var LACT = LACT || []; /* lacs que ce membre teste (table lac_testeurs, remplie 
 function lacTestLoad() {
   var u = uid; sb.from("lac_testeurs").select("lac").eq("uid", u).then(function (r) {
     if (r.error || u !== uid) return; LACT = (r.data || []).map(function (x) { return x.lac; });
-    if (LAC_ID !== "leman" && !lacOuvert(LAC_ID)) { lacAller("leman"); return; }
+    if (LAC_ID !== "leman" && Object.keys(REG || {}).length && !lacOuvert(LAC_ID)) { lacAller("leman"); return; } /* seulement une fois les réglages reçus */
     if (LACT.length) lacBtn();
   }, function () {});
 }
