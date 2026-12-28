@@ -4761,6 +4761,10 @@ function invRow(c) {
 function invite() {
   var url = invLien("qr"), md = modal("Inviter un ami"), bx = md.bx, lk = invLien("invitation"), pk = invPeut() && "contacts" in navigator && "ContactsManager" in window;
   bx.appendChild(el("p", "mu", invPeut() ? "Invitez vos amis de bateau : une fois inscrits, vous vous voyez sur la carte quand vous naviguez." : "Plus on est nombreux sur le lac, plus l'entraide marche. Envoyez Nauticonnect à vos amis plaisanciers."));
+  /* 28 déc. 2026 : on voit tout de suite que ça marche aussi pour un ami qui a un iPhone */
+  var os = el("div", "inv-os"), o1 = el("div"), o2 = el("div"), gp = el("img"); gp.src = "google-play-fr.svg"; gp.alt = "Disponible sur Google Play";
+  o1.appendChild(el("b", 0, "Android")); o1.appendChild(gp); o2.appendChild(el("b", 0, "iPhone")); o2.appendChild(el("span", "inv-site", "nauticonnect.ch")); os.appendChild(o1); os.appendChild(o2); bx.appendChild(os);
+  bx.appendChild(el("p", "mu inv-nt", "Le même lien marche pour les deux."));
   if (pk) {
     var L = el("div", "wa-list inv-l"), ch = el("button", "btn", "Choisir dans mes contacts"), nt = el("p", "mu inv-nt", "Nauticonnect n'enregistre pas vos contacts.");
     ch.onclick = function () {

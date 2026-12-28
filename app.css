@@ -2227,3 +2227,4 @@ select.manq{border-color:#C8341A;box-shadow:0 0 0 3px rgba(200,52,26,.22)}#pnFor
 /* 28 déc. 2026 : inviter un ami */
 .inv-l:not(:empty){margin:4px 0 12px;max-height:44vh;overflow-y:auto}.inv-go{text-decoration:none;font-size:14px;padding:9px 16px}.inv-nt{font-size:13px;margin:6px 0 14px;text-align:center}
 .inv-vide{padding:14px 2px 4px}.inv-vide p{margin:0 0 10px;font-size:17px;font-weight:700}
+.inv-os{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 0;text-align:center}.inv-os b{display:block;font-size:14px;margin-bottom:5px}.inv-os img,.inv-site{display:block;box-sizing:border-box;width:100%;aspect-ratio:241/71}.inv-site{display:flex;align-items:center;justify-content:center;background:#000;color:#fff;border:1px solid #a6a6a6;border-radius:7px;font-weight:700;font-size:16px}

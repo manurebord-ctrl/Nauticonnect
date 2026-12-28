@@ -14,6 +14,7 @@
   /* textes exacts */
   var D = {
     /* 28 déc. 2026 : inviter un ami */
+    "Le même lien marche pour les deux.": "Derselbe Link funktioniert für beide.",
     "Invitez vos amis de bateau : une fois inscrits, vous vous voyez sur la carte quand vous naviguez.": "Laden Sie Ihre Bootsfreunde ein: Sobald sie angemeldet sind, sehen Sie sich auf der Karte, wenn Sie auf dem See sind.",
     "Choisir dans mes contacts": "Aus meinen Kontakten wählen",
     "Choisir d'autres contacts": "Weitere Kontakte wählen",
