@@ -5,7 +5,7 @@
 var BT = null, btUid = null, btBusy = null, btVu = "", btF = null, btCh = null, btBord = "4", BTI = "bateau/";
 function btOn() { return real() && (isAdmin || REG.bateau === "1"); }
 function btSub() { var h = location.hash.slice(1); return h.indexOf("bateau=") === 0 ? h.slice(7) : ""; }
-function btCss() { if ($("btCss")) return; var l = el("link"); l.id = "btCss"; l.rel = "stylesheet"; l.href = "bateau.css?v=1"; document.head.appendChild(l); }
+function btCss() { if ($("btCss")) return; var l = el("link"); l.id = "btCss"; l.rel = "stylesheet"; l.href = "bateau.css?v=2"; document.head.appendChild(l); }
 function btGarde() { if (uid && BT) ls("nc-bt-" + uid, JSON.stringify(BT)); }
 function btLoad() {
   if (!sb || !btOn()) return Promise.resolve(); if (btBusy) return btBusy;
@@ -38,7 +38,7 @@ function btDans(j) { /* [nombre, unité] */
   if (j < 63) return [Math.floor(j / 7), "semaines"]; if (j < 700) return [Math.floor(j / 30.4), "mois"]; return [Math.floor(j / 365.25), "ans"];
 }
 function btDansT(j) { if (j < 0) return "en retard"; if (j === 0) return "aujourd'hui"; var d = btDans(j); return "dans " + d[0] + " " + d[1]; }
-function btImg(t) { t = norm(t); return /extincteur/.test(t) ? "extincteur" : /gilet/.test(t) ? "gilet" : /bouee|pharmacie|secours/.test(t) ? "bouee" : /pavillon|fusee/.test(t) ? "pav" : /pompe|moteur|vidange|service/.test(t) ? "pompe" : "ancre"; }
+function btImg(t) { t = norm(t); return /extincteur/.test(t) ? "extincteur" : /gilet/.test(t) ? "gilet" : /pharmacie|secours/.test(t) ? "pharmacie" : /bouee/.test(t) ? "bouee" : /pavillon|fusee/.test(t) ? "pav" : /moteur|vidange|service|helice|filtre|bougie/.test(t) ? "helice" : /assurance|expertise|permis|carte|impot|taxe|place/.test(t) ? "papier" : /corde|amarre/.test(t) ? "corde" : /pompe/.test(t) ? "pompe" : "ancre"; }
 function btErr(e) { return /limite/.test((e && e.message) || "") ? "Vous avez atteint la limite de documents." : navigator.onLine === false ? "Pas de réseau. Réessayez une fois connecté." : "Enregistrement impossible. Réessayez."; }
 
 /* ---- la gravure : décor, bateau qui tangue, nom peint sur la coque ---- */
@@ -135,7 +135,7 @@ function btPage(B) {
   if (K.length) { var pd = btB("bt-lien", "Dossier PDF pour la vente", function () { btPdf(pd); }); B.appendChild(pd); }
   var mo = btB("bt-lien", "Modifier le bateau", function () { btCh = null; location.hash = "bateau=choisir"; }); mo.style.cssText = "display:block;margin-top:14px"; B.appendChild(mo);
 }
-function btLiD(x) { var j = btJ(x.echeance), b = btB("", null, function () { btDate(x); }), s = el("span"); s.appendChild(el("b", 0, x.titre)); if (x.note) s.appendChild(el("small", 0, x.note)); b.appendChild(s); b.appendChild(el("i", j <= 30 ? "bt-tag" : 0, j <= 30 ? btDansT(j) : btD(x.echeance).toLocaleDateString("fr-CH", { month: "short", year: "numeric" }))); if (j <= 30) b.lastChild.style.font = "inherit"; return b; }
+function btLiD(x) { var j = btJ(x.echeance), b = btB("", null, function () { btDate(x); }), s = el("span"), md = el("span", "bt-med"); md.appendChild(btO(btImg(x.titre))); b.appendChild(md); s.appendChild(el("b", 0, x.titre)); if (x.note) s.appendChild(el("small", 0, x.note)); b.appendChild(s); b.appendChild(el("i", j <= 30 ? "bt-tag" : 0, j <= 30 ? btDansT(j) : btD(x.echeance).toLocaleDateString("fr-CH", { month: "short", year: "numeric" }))); if (j <= 30) b.lastChild.style.font = "inherit"; return b; }
 
 /* ---- matériel : canton de Vaud, fiche 1801 (équipement minimum), lue le 28 déc. 2026.
    0 moteur > 30 kW, 1 moteur ≤ 30 kW, 2 voile > 15 m², 3 voile ≤ 15 m², 4 rames au large, 5 rames à moins de 300 m */

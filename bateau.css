@@ -35,8 +35,9 @@
 .bt-next .bt-o{width:96px;height:96px}
 .bt-fil{position:relative;margin:12px 0 0 20px}
 .bt-fil::before{content:"";position:absolute;left:-1px;top:0;bottom:0;width:12px;background:url(bateau/corde-v.svg) repeat-y center/12px 14px;border-radius:2px}
-.bt-fil button{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:58px;border:0;background:none;padding:8px 0;text-align:left;color:var(--tx);cursor:pointer}
-.bt-fil button::before{content:"";flex:none;width:26px;height:18px;border-radius:9px;background:#fffbe8;border:3px solid #0d263a;box-sizing:border-box;margin-left:-8px}
+.bt-fil button{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:70px;border:0;background:none;padding:10px 0;text-align:left;color:var(--tx);cursor:pointer}
+.bt-fil .bt-med{flex:none;width:50px;height:50px;margin-left:-20px;box-sizing:border-box;border-radius:50%;background:#0d263a;border:3px solid #f4c22b;box-shadow:0 0 0 2px #0d263a;display:flex;align-items:center;justify-content:center}
+.bt-fil .bt-med .bt-o{flex:none;width:32px;height:32px;background:#fffbe8}
 .bt-fil span{flex:1;min-width:0}.bt-fil small{display:block;font-size:14px;color:var(--bg2)}
 .bt-fil i{font:400 18px/1.1 var(--bs);color:var(--bt);white-space:nowrap}
 /* papiers */
