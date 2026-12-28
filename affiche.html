@@ -8,26 +8,27 @@
 <link rel="icon" href="favicon-64.png?v=3">
 <style>
 @page{size:A4;margin:0}
+@font-face{font-family:"Abril Fatface";src:url(bateau/abril.woff2) format("woff2")}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#e8eef3;color:#0d2a3d}
-.tools{max-width:620px;margin:16px auto;padding:16px;background:#fff;border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.08)}
-.tools b{display:block;margin-bottom:8px}
-.tools input{width:100%;font-size:17px;padding:12px;border:1px solid #b9c7d2;border-radius:12px;margin-bottom:12px}
-.tools button{width:100%;font-size:17px;font-weight:700;padding:14px;border:0;border-radius:14px;background:#0f6fa3;color:#fff}
-.tools p{color:#5a6f7e;font-size:14px;margin:10px 0 0}
-.sheet{width:210mm;min-height:297mm;margin:0 auto 24px;background:#fff;display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden}
-.top{width:100%;background:linear-gradient(160deg,#0b3954,#0f6fa3);color:#fff;padding:22mm 16mm 16mm}
-.brand{font-size:15mm;font-weight:800;letter-spacing:-.5px}.brand b{color:#8fd3ff}
-.port{margin-top:4mm;font-size:7mm;opacity:.9}
-h1{font-size:13mm;line-height:1.1;margin:14mm 14mm 6mm}
-.qr{width:95mm;height:95mm;border:3mm solid #0f6fa3;border-radius:8mm;padding:4mm}
-.qr img{width:100%;height:100%;display:block}
-.scan{font-size:6.5mm;font-weight:700;margin-top:6mm;color:#0f6fa3}
-ul{list-style:none;padding:0;margin:10mm 20mm 0;display:grid;grid-template-columns:1fr 1fr;gap:4mm 8mm;text-align:left;font-size:5mm}
-li{border-left:2mm solid #0f6fa3;padding:1mm 0 1mm 4mm}
-.foot{margin-top:auto;padding:10mm;font-size:4.5mm;color:#5a6f7e}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#e8eef3;color:#0d263a}
+.tools{max-width:620px;margin:0 auto 16px;padding:18px;background:#fff;border-radius:0 0 18px 18px}
+.tools b{display:block;font:400 23px/1.2 "Abril Fatface",Georgia,serif;margin-bottom:12px}
+.tools input{width:100%;font:inherit;font-size:17px;padding:13px;border:1px solid #b9c7d2;border-radius:12px;margin-bottom:10px}
+.tools button{width:100%;font:inherit;font-size:17px;font-weight:700;padding:14px;border:0;border-radius:14px;background:#0b6fa4;color:#fff}
+.tools p{color:#4a6070;font-size:14px;line-height:1.4;margin:12px 0 0}
+.sheet{width:210mm;height:296mm;margin:0 auto 24px;background:#fff;display:flex;flex-direction:column;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.top{background:#000b2e;color:#fffbe8;text-align:center;padding:13mm 12mm 12mm}
+.top img{display:block;width:82mm;height:82mm;margin:0 auto 7mm}
+h1{font:400 18.5mm/1.05 "Abril Fatface",Georgia,serif;margin:0}
+.port{margin-top:5mm;font-size:7mm;line-height:1.2}
+.low{flex:1;display:grid;grid-template-columns:78mm 1fr;gap:14mm;align-items:center;padding:0 16mm}
+.qr{display:block;width:78mm;height:78mm}
+.scan{font:400 10mm/1.12 "Abril Fatface",Georgia,serif}
+ul{list-style:none;padding:0;margin:5mm 0 7mm;font-size:5.3mm;line-height:1.62}
+.gp{display:block;width:62mm;margin-left:-.5mm}
+.ip{font-size:5.3mm;margin-top:4mm}
 .wrap{overflow-x:auto}
-@media print{body{background:#fff}.tools{display:none}.sheet{margin:0;box-shadow:none;zoom:1!important}}
+@media print{body{background:#fff}.tools{display:none}.wrap{overflow:visible}.sheet{margin:0;zoom:1!important}}
 </style>
 </head>
 <body>
@@ -38,23 +39,13 @@ li{border-left:2mm solid #0f6fa3;padding:1mm 0 1mm 4mm}
 <p>Affichez-la à la capitainerie, au ponton ou au restaurant du port. Les plaisanciers scannent le QR code et arrivent directement sur Nauticonnect.</p>
 </div>
 <div class="wrap"><div class="sheet">
-<div class="top"><div class="brand">Nauti<b>connect</b></div><div class="port" id="portOut">Les plaisanciers du Léman</div></div>
-<h1>On se retrouve sur l'eau ?</h1>
-<div class="qr"><img id="qr" alt="QR code vers Nauticonnect"></div>
-<div class="scan">Scannez avec l'appareil photo de votre téléphone</div>
-<ul>
-<li>Vent, balises et alerte vaudaire</li>
-<li>Entraide en cas de panne</li>
-<li>Le Ponton : le chat du lac</li>
-<li>Ports, escales et webcams</li>
-</ul>
-<div class="foot">Gratuit · <span id="urlOut"></span></div>
+<div class="top"><img src="marin-360.png?v=2" alt="Nauticonnect Léman"><h1>On se retrouve<br>sur l'eau ?</h1><div class="port" id="portOut">Les plaisanciers du Léman</div></div>
+<div class="low"><img class="qr" src="qr-affiche.svg" alt="QR code vers Nauticonnect">
+<div><div class="scan">Scannez,<br>c'est gratuit.</div>
+<ul><li>Vent, balises et alerte vaudaire</li><li>Entraide en cas de panne</li><li>Le chat du lac</li><li>Ports, escales et webcams</li></ul>
+<img class="gp" src="google-play-fr.svg" alt="Disponible sur Google Play"><div class="ip">Sur iPhone : <b>nauticonnect.ch</b></div></div></div>
 </div></div>
 <script>
-var base = location.origin + location.pathname.replace(/affiche\.html$/, "");
-var url = base + "app/?src=affiche"; /* Android : Google Play, les autres : le site */
-document.getElementById("qr").src = "https://api.qrserver.com/v1/create-qr-code/?size=700x700&margin=0&data=" + encodeURIComponent(url);
-document.getElementById("urlOut").textContent = base.replace(/^https?:\/\//, "").replace(/\/$/, "");
 var pi = document.getElementById("portIn"), po = document.getElementById("portOut");
 function fit() { var sh = document.querySelector(".sheet"); sh.style.zoom = innerWidth < 800 ? String((innerWidth - 8) / 794) : ""; }
 fit(); addEventListener("resize", fit);
