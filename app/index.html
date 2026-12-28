@@ -10,7 +10,7 @@
 <meta property="og:url" content="https://nauticonnect.ch/app/">
 <meta property="og:title" content="Nauticonnect Léman est sur le Play Store">
 <meta property="og:description" content="Météo, ports, entraide et chat du Léman. Gratuit, sur Android, iPhone et ordinateur.">
-<meta property="og:image" content="https://nauticonnect.ch/partage-playstore-2.png">
+<meta property="og:image" content="https://nauticonnect.ch/partage-playstore-3.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <link rel="icon" href="/favicon-64.png?v=3">
@@ -18,12 +18,12 @@
 (function(){var a=/Android/i.test(navigator.userAgent),m=/[?&]src=([a-z-]{2,20})/.exec(location.search),s=m?m[1]:"qr",deja=false,d=/[?&]de=([a-z0-9]{12})(&|$)/.exec(location.search);try{if(d)localStorage.setItem("nc-parrain",d[1]);if(/^android-app:\/\/ch\.nauticonnect/.test(document.referrer))localStorage.setItem("nc-twa","1");deja=localStorage.getItem("nc-twa")==="1"}catch(e){}
 window.NC_P="https://play.google.com/store/apps/details?id=ch.nauticonnect.app&referrer="+encodeURIComponent("utm_source="+s+"&utm_medium=lien");window.NC_W=deja?"/":"/?src="+s;
 location.replace(a&&!deja?NC_P:NC_W)})();</script>
-<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0E2A3B;color:#fff;font:17px/1.4 system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}img{width:120px;height:120px;border-radius:50%}h1{font-size:26px;margin:0}a{display:block;width:100%;max-width:320px;box-sizing:border-box;padding:15px;border-radius:30px;background:#F2C230;color:#0E2A3B;font-weight:700;text-decoration:none}p{margin:0;font-size:15px;opacity:.8}a+a{background:none;color:#fff;border:1.5px solid #fff}</style>
+<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0E2A3B;color:#fff;font:17px/1.4 system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}img{width:120px;height:120px;border-radius:50%}h1{font-size:26px;margin:0}a{display:block;width:100%;max-width:320px;box-sizing:border-box;padding:15px;border-radius:30px;background:#F2C230;color:#0E2A3B;font-weight:700;text-decoration:none}p{margin:0;font-size:15px;opacity:.8}a+a{background:none;color:#fff;border:1.5px solid #fff}a.gp{background:none;padding:0}a.gp img{width:260px;height:auto;border-radius:0}</style>
 </head>
 <body>
 <img src="/marin-360.png?v=2" alt="">
 <h1>Nauticonnect Léman</h1>
-<a id="p" href="https://play.google.com/store/apps/details?id=ch.nauticonnect.app">Ouvrir dans Google Play</a>
+<a id="p" href="https://play.google.com/store/apps/details?id=ch.nauticonnect.app" class="gp"><img src="/google-play-fr.svg" alt="Disponible sur Google Play"></a>
 <a id="w" href="/?src=qr">Continuer sur le site</a>
 <p>iPhone et ordinateur : l'appli marche directement sur le site.</p>
 <script>document.getElementById("p").href=NC_P;document.getElementById("w").href=NC_W;</script>
