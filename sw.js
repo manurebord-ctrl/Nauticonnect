@@ -1,9 +1,9 @@
 /* Nauticonnect – service worker : l'appli s'ouvre même avec peu de réseau */
-const CACHE = "nauticonnect-v528";
+const CACHE = "nauticonnect-v529";
 const SHELL = ["./", "index.html", "app.css", "app.js", "loueurs.js", "lac-leman.js", "config.js", "manifest.webmanifest", "confidentialite.html", "securite-enfants.html", "loc.html", "fond-aube.svg?v=2", "fond-jour.svg?v=2", "fond-accueil.svg?v=2", "fond-nuit.svg?v=2", "fond-accueil.svg", "filigrane-marin.png", "marin-360.png", "marin-face-300.png", "i18n.js", "noel.js", "nouvelan.js",
   "icon-192.png", "icon-512.png", "maskable-512.png", "apple-180.png", "favicon-64.png", "sc-sos.png", "sc-meteo.png", "sc-chat.png", "sc-ports.png", "corne-de-brume.mp3"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
-self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== "nc-cpt").map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== "nc-cpt" && k !== "nc-cloche").map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin || u.pathname.indexOf("/videos/") >= 0 || u.pathname.indexOf("/voix/") >= 0 || /^\/histoires\/.*\.mp3$/.test(u.pathname)) return; // Supabase & co : toujours en direct
@@ -28,19 +28,38 @@ function pourQui(d) {
     return d;
   }).catch(() => d);
 }
+/* cloche (28 déc. 2026) : chaque notification reçue est gardée 7 jours sur ce téléphone, pour être relue dans l'appli.
+   Une fiche par notification dans le cache « nc-cloche ». Le contenu des messages n'est jamais gardé. L'affichage de la notification passe toujours avant. */
+const CLOCHE = "nc-cloche", CLOCHE_J = 7 * 864e5;
+function clocheCle(d, t) { const g = d.tag || "nc"; return "./cloche/" + (/^(cpt-[0-9a-f-]{36}-)?msg-/.test(g) ? encodeURIComponent(g) : t + "-" + encodeURIComponent(g).slice(0, 80)); }
+function clocheGarder(d, cle, t) {
+  const cp = /^cpt-([0-9a-f-]{36})-(.+)$/.exec(d.tag || ""), g = cp ? cp[2] : d.tag || "";
+  let titre = String(d.title || "Nauticonnect"); if (cp) titre = titre.replace(/^Pour .+? · /, "");
+  const n = { t: t, g: g, u: cp ? cp[1] : "", ti: titre, b: /^(msg|sl)-/.test(g) ? "" : String(d.body || ""), url: d.url || "#" };
+  return caches.open(CLOCHE).then(c => c.put(cle, new Response(JSON.stringify(n), { headers: { "Content-Type": "application/json" } }))
+    .then(() => c.keys()).then(ks => Promise.all(ks.map(k => c.match(k).then(r => r && r.json()).then(o => { if (!o || t - o.t > CLOCHE_J) return c.delete(k); })))))
+    .then(() => clients.matchAll({ type: "window", includeUncontrolled: true })).then(ws => ws.forEach(w => w.postMessage({ nc: "cloche" }))).catch(() => {});
+}
+/* notification touchée : elle ne compte plus comme nouvelle */
+function clocheLu(cle) {
+  if (!cle) return Promise.resolve();
+  return caches.open(CLOCHE).then(c => c.match(cle).then(r => r && r.json()).then(o => { if (o) { o.lu = 1; return c.put(cle, new Response(JSON.stringify(o), { headers: { "Content-Type": "application/json" } })); } })).catch(() => {});
+}
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data && e.data.text() }; }
   if (/^(msg|sl|ami|pav)-/.test(d.tag || "")) { e.waitUntil(pourQui(d).then(montrer)); return; }
   e.waitUntil(montrer(d));
 });
 function montrer(d) {
+  const t = Date.now(), cle = clocheCle(d, t);
   return Promise.all([self.registration.showNotification(d.title || "Nauticonnect", {
     body: d.body || "", icon: "icon-192.png?v=3", badge: "badge-96.png?v=2", tag: d.tag || "nc", renotify: true,
-    data: { url: d.url || "#", exo: d.exo || 0 }, vibrate: [120, 60, 120] }), d.exo ? exoRecu(d.exo, false) : null,
-    /^(sos|sig|exo)-/.test(d.tag || "") ? clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => ws.forEach(w => w.postMessage({ nc: "sos" }))) : null]);
+    data: { url: d.url || "#", exo: d.exo || 0, cle: cle }, vibrate: [120, 60, 120] }), d.exo ? exoRecu(d.exo, false) : null,
+    /^(sos|sig|exo)-/.test(d.tag || "") ? clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => ws.forEach(w => w.postMessage({ nc: "sos" }))) : null, clocheGarder(d, cle, t)]);
 }
 self.addEventListener("notificationclick", e => {
   e.notification.close();
+  e.waitUntil(clocheLu(e.notification.data && e.notification.data.cle));
   const ex = e.notification.data && e.notification.data.exo; if (ex) e.waitUntil(exoRecu(ex, true));
   /* déc. 2026 : un message du salon ouvre le salon tout en bas, un message privé ouvre directement la conversation */
   const cp = /^cpt-([0-9a-f-]{36})-(.+)$/.exec(e.notification.tag || ""), tg = cp ? cp[2] : e.notification.tag || "";

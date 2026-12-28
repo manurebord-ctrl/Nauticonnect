@@ -650,7 +650,7 @@ $("pSave").onclick = function () {
     else { toast("Fiche mise à jour"); $("accFiche").open = false; setTimeout(pfIdDraw, 0); }
   }).then(function () { $("pSave").disabled = false; });
 };
-$("pLogout").onclick = function () { (mySub ? sb.from("push_abos").delete().eq("endpoint", mySub.endpoint).then(function () { mySub = null; myAbo = null; }) : Promise.resolve()).catch(function () {}).then(function () { cptOubli(uid); return sb.auth.signOut(); }).then(function () { location.hash = ""; nceShow(); toast("Déconnecté. À bientôt sur l'eau !"); }); };
+$("pLogout").onclick = function () { (mySub ? sb.from("push_abos").delete().eq("endpoint", mySub.endpoint).then(function () { mySub = null; myAbo = null; }) : Promise.resolve()).catch(function () {}).then(function () { cptOubli(uid); cloVider(); return sb.auth.signOut(); }).then(function () { location.hash = ""; nceShow(); toast("Déconnecté. À bientôt sur l'eau !"); }); };
 /* après la déconnexion : retour sur l'écran d'entrée (Google, e-mail, créer un compte, découvrir) (déc. 2026) */
 function nceShow() { var n = $("ncEntry"); if (!n) return; n.classList.remove("out"); n.hidden = false; document.documentElement.classList.add("splashing"); window.scrollTo(0, 0); try { nceLive(); } catch (e) {} }
 var delStep = 0;
@@ -7896,7 +7896,7 @@ var AIDE = [
 ["Mon compte", [
  ["Mon profil et ma photo", "profil photo prenom bateau port sans bateau", ["Ouvrez Profil (en bas à droite).", "Seul le prénom est obligatoire ; bateau et port sont facultatifs (« Sans bateau » ou « Je loue des bateaux » si besoin).", "Ajoutez une photo depuis la galerie ou l'appareil ; touchez-la pour l'agrandir."], "profil"],
  ["Mot de passe oublié ou à changer", "mot de passe oublie code email reinitialiser changer connexion", ["Sur la page de connexion, touchez « Mot de passe oublié ? » et indiquez votre e-mail.", "Vous recevez un e-mail avec un code à 6 chiffres : tapez-le dans l'appli avec votre nouveau mot de passe (8 caractères min.). Pas besoin de toucher le lien.", "Pas d'e-mail ? Regardez dans les indésirables, attendez une minute puis réessayez.", "Déjà connecté ? Profil › Mon compte › « Changer mon mot de passe »."], "compte"],
- ["Notifications", "notifications activer bloquees reparer", ["Profil › Notifications › « Activer les notifications » et acceptez.", "Choisissez ce que vous recevez : messages, SOS, vaudaire.", "Bloquées ? Réglages du téléphone › Applications › Nauticonnect Léman (ou Chrome) › Notifications, puis « Réparer les notifications »."], "profil"],
+ ["Notifications", "notifications activer bloquees reparer", ["Profil › Notifications › « Activer les notifications » et acceptez.", "Choisissez ce que vous recevez : messages, SOS, vaudaire.", "Bloquées ? Réglages du téléphone › Applications › Nauticonnect Léman (ou Chrome) › Notifications, puis « Réparer les notifications ».", "Relire une notification : touchez la cloche en haut de l'accueil, elle les garde 7 jours sur votre téléphone."], "profil"],
  ["Badges", "badges fondateur sauveteur reporter", ["Profil › Mes badges.", "Exemples : « Membre fondateur » pour les 100 premiers inscrits, « Entraide » quand vous aidez un bateau en panne, « Reporter du lac » pour 3 photos partagées."], "profil"],
  ["Inviter un ami et affiche QR", "inviter ami qr affiche partager", ["Profil › « Inviter un ami sur Nauticonnect » : envoyez le lien ou montrez le QR code.", "« Affiche à imprimer pour votre port » crée une affiche avec QR code à poser à la capitainerie."], "profil"],
  ["Boîte à idées", "idee avis suggestion voter ameliorer", ["Ouvrez la Boîte à idées pour dire ce qui vous plaît ou proposer une amélioration.", "Votez pour les idées des autres : les plus soutenues passent en priorité."], "avis"]
@@ -8335,3 +8335,86 @@ function cptPasser(id, b, h) {
 }
 (function () { var w = el("div", "cpt-box"); w.id = "cptBox"; w.hidden = true; var f = document.querySelector("#v-profil .pfid"); f.parentNode.insertBefore(w, f.nextSibling); })();
 cptSync();
+
+/* ---------------- cloche : relire ses notifications (28 déc. 2026) ----------------
+   Les fiches sont écrites par sw.js au moment où la notification arrive (cache « nc-cloche »). Rien n'est envoyé au serveur. */
+var CLO = [], CLOJ = 7 * 864e5, CLOI = {
+  vent: '<path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h16a3 3 0 1 1-3 3"/><path d="M3 16h8"/>',
+  msg: '<path d="M4 5h16v11H9l-5 4z"/>',
+  ami: '<circle cx="9" cy="8" r="3.4"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6"/><path d="M16 5a3.200 3.200 0 0 1 0 6.200M18 14.400c2.200.8 3.500 2.800 3.500 5.600"/>',
+  eau: '<path d="M12 3v11M12 4l6 9h-6M10 7l-4 6h4"/><path d="M3 17c1.500 1.500 3 1.500 4.500 0s3-1.500 4.500 0 3 1.500 4.500 0 3-1.500 4.500 0"/><path d="M5 21h14"/>',
+  sos: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.8"/><path d="M5.6 5.6l3.7 3.7M14.7 14.7l3.7 3.7M18.4 5.6l-3.7 3.7M9.3 14.7l-3.7 3.7"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.500v.1"/>'
+};
+function cloVider() { CLO = []; cloBadge(); return "caches" in window ? caches.delete("nc-cloche").catch(function () {}) : Promise.resolve(); }
+function cloLire() {
+  if (!("caches" in window)) return Promise.resolve([]);
+  return caches.open("nc-cloche").then(function (c) { return c.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return c.match(k).then(function (r) { return r && r.json(); }).catch(function () { return null; }); })); }); })
+    .then(function (L) { return L.filter(function (n) { return n && Date.now() - n.t < CLOJ; }).sort(function (a, b) { return b.t - a.t; }).slice(0, 100); }).catch(function () { return []; });
+}
+function cloNeuf(n, vu) { return !n.lu && n.t > vu; }
+function cloSync() { return cloLire().then(function (L) { CLO = L; cloBadge(); return L; }); }
+function cloBadge() {
+  var H = document.querySelector("#hero .hero-top"), b = $("cloBt"); if (!H) return;
+  if (!real()) { if (b) b.remove(); return; }
+  if (!b) {
+    b = el("button", "clo"); b.id = "cloBt"; b.type = "button";
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.500 2 6.500H4S6 15 6 10z"/><path d="M10 20a2.200 2.200 0 0 0 4 0"/></svg>';
+    b.appendChild(el("b")); b.onclick = cloOuvrir; H.insertBefore(b, $("meChip"));
+  }
+  var vu = +ls("nc-clo-vu") || 0, n = CLO.filter(function (x) { return cloNeuf(x, vu); }).length, t = b.querySelector("b"); t.hidden = !n; t.textContent = n > 9 ? "9+" : n;
+  b.setAttribute("aria-label", n ? L2("Notifications, nouvelles : ", "Mitteilungen, neue: ") + n : "Notifications");
+}
+function cloGenre(n) {
+  var g = n.g || "";
+  if (/^(sos|sig|exo)-/.test(g)) return ["sos", "r"];
+  if (/^(msg|sl)-/.test(g)) return ["msg", "v"];
+  if (/^pav-/.test(g)) return ["eau", "v"];
+  if (/^(ami|lk)-/.test(g)) return ["ami", "d"];
+  if (n.url === "#meteo" && g !== "astuce") return ["vent", ""];
+  return ["info", "o"];
+}
+/* même destination que la notification elle-même (voir notificationclick dans sw.js) */
+function cloLien(n) {
+  var g = n.g || "", r = function (p) { return g.slice(p.length); };
+  if (/^sl-/.test(g)) return "#salon"; if (/^msg-/.test(g)) return "#pv=" + r("msg-"); if (/^pav-/.test(g)) return "#eau"; if (/^ami-/.test(g)) return "#amis";
+  if (/^(sos|sig)-/.test(g)) return "#alerte=" + g.slice(4);
+  if (g === "astuce" && n.url === "#profil") return "#alertesvent";
+  if (g === "relance" && n.url === "#ponton") return "#salon";
+  return /^#./.test(n.url || "") ? n.url : "";
+}
+function cloJour(t) {
+  var d = new Date(t), a = new Date(), h = new Date(); h.setDate(h.getDate() - 1);
+  if (d.toDateString() === a.toDateString()) return L2("Aujourd'hui", "Heute"); if (d.toDateString() === h.toDateString()) return L2("Hier", "Gestern");
+  var s = d.toLocaleDateString("fr-CH", { weekday: "long", day: "numeric", month: "long" }); return s.charAt(0).toUpperCase() + s.slice(1);
+}
+function cloOuvrir() {
+  cloSync().then(function (L) {
+    if (document.querySelector(".clo-box")) return;
+    var vu = +ls("nc-clo-vu") || 0, md = modal("Notifications", null, true), bx = md.bx, jour = ""; bx.classList.add("clo-box");
+    if (!L.length) {
+      bx.appendChild(el("p", "clo-vide", L2("Rien pour l'instant. Vos prochaines notifications resteront ici 7 jours, pour les relire tranquillement.", "Noch nichts da. Ihre nächsten Mitteilungen bleiben 7 Tage hier, damit Sie sie in Ruhe nachlesen können.")));
+      if (pushOk && !(mySub && myAbo) && !cptRelai()) { var ac = el("button", "btn", L2("Activer les notifications", "Mitteilungen aktivieren")); ac.type = "button"; ac.onclick = function () { md.close(); if (Notification.permission === "denied") toast(notifHelp(), 12000); else pushEnable(); }; bx.appendChild(ac); }
+    }
+    L.forEach(function (n) {
+      var j = cloJour(n.t); if (j !== jour) { jour = j; bx.appendChild(el("div", "clo-j", j)); }
+      var g = cloGenre(n), r = el("button", "clo-l" + (cloNeuf(n, vu) ? " neuf" : "")), i = el("i", g[1]), t = el("span", "clo-t"), h = el("span", "clo-h"), d = new Date(n.t); r.type = "button";
+      i.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + CLOI[g[0]] + "</svg>"; r.appendChild(i);
+      h.appendChild(el("b", 0, /^msg-/.test(n.g) ? L2("Message de ", "Nachricht von ") + n.ti.replace(/ (sur Le|auf dem) Ponton$/, "") : n.ti)); h.appendChild(el("small", 0, d.getHours() + "h" + String(d.getMinutes()).padStart(2, "0"))); t.appendChild(h);
+      var b = n.b || (/^msg-/.test(n.g) ? L2("Touchez pour ouvrir la conversation.", "Tippen, um die Unterhaltung zu öffnen.") : /^sl-/.test(n.g) ? L2("Touchez pour ouvrir le salon.", "Tippen, um den Salon zu öffnen.") : "");
+      if (b) t.appendChild(el("span", "clo-b", b));
+      var o = cptLire()[n.u]; if (n.u && n.u !== uid && o) t.appendChild(el("em", 0, L2("Pour ", "Für ") + o.n));
+      r.appendChild(t); r.onclick = function () {
+        var u = cloLien(n); if (n.u && n.u !== uid && o) { r.disabled = true; cptPasser(n.u, null, u); return; }
+        if (!u || u === location.hash) md.close(); else location.hash = u;
+      }; bx.appendChild(r);
+    });
+    if (L.length) { var x = el("button", "btn g", L2("Tout effacer", "Alles löschen")); x.type = "button"; x.onclick = function () { cloVider(); md.close(); }; bx.appendChild(x);
+      bx.appendChild(el("p", "clo-n", L2("Gardées 7 jours, sur ce téléphone seulement.", "7 Tage gespeichert, nur auf diesem Handy."))); }
+    ls("nc-clo-vu", String(Date.now())); cloBadge();
+  });
+}
+if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", function (e) { if (e.data && e.data.nc === "cloche") cloSync(); });
+document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") cloSync(); });
+(function () { var f = renderChip; renderChip = function () { f(); cloBadge(); }; })();
+cloSync();

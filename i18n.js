@@ -13,6 +13,8 @@
 
   /* textes exacts */
   var D = {
+    /* 28 déc. 2026 : cloche */
+    "Relire une notification : touchez la cloche en haut de l'accueil, elle les garde 7 jours sur votre téléphone.": "Eine Mitteilung nachlesen: Tippen Sie auf die Glocke oben auf der Startseite, sie bewahrt sie 7 Tage auf Ihrem Handy auf.",
     /* 26 déc. 2026 : lieu obligatoire dans une alerte */
     "Ou choisir le port le plus proche": "Oder den nächsten Hafen wählen", "2. Où est le bateau ?": "2. Wo ist das Boot?", "Port le plus proche": "Nächster Hafen",
     "Position GPS en cours de recherche, un instant.": "GPS-Position wird gesucht, einen Moment.",
