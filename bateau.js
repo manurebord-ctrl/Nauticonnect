@@ -5,7 +5,7 @@
 var BT = null, btUid = null, btBusy = null, btVu = "", btF = null, btCh = null, btBord = "4", BTI = "bateau/";
 function btOn() { return real() && (isAdmin || REG.bateau === "1"); }
 function btSub() { var h = location.hash.slice(1); return h.indexOf("bateau=") === 0 ? h.slice(7) : ""; }
-function btCss() { if ($("btCss")) return; var l = el("link"); l.id = "btCss"; l.rel = "stylesheet"; l.href = "bateau.css?v=2"; document.head.appendChild(l); }
+function btCss() { if ($("btCss")) return; var l = el("link"); l.id = "btCss"; l.rel = "stylesheet"; l.href = "bateau.css?v=3"; document.head.appendChild(l); }
 function btGarde() { if (uid && BT) ls("nc-bt-" + uid, JSON.stringify(BT)); }
 function btLoad() {
   if (!sb || !btOn()) return Promise.resolve(); if (btBusy) return btBusy;
@@ -44,11 +44,11 @@ function btErr(e) { return /limite/.test((e && e.message) || "") ? "Vous avez at
 /* ---- la gravure : décor, bateau qui tangue, nom peint sur la coque ---- */
 var BTG = { moteur: [40, 172, 166, 221], voile: [31, 118, 175, 221], rames: [36, 144, 180, 229] };
 function btHero(f) {
-  var H = el("div", "bt-hero"), T = el("div", "bt-tangue"), im = el("img"), g = BTG[f.genre] || BTG.moteur, nom = f.nom || "Votre bateau";
+  var H = el("div", "bt-hero"), Q = el("div", "bt-sc"), E = el("div", "bt-ech"), T = el("div", "bt-tangue"), im = el("img"), g = BTG[f.genre] || BTG.moteur, nom = f.nom || "Votre bateau";
   im.src = BTI + (BTG[f.genre] ? f.genre : "moteur") + ".png"; im.alt = ""; T.appendChild(im);
   var n = el("div", "bt-nom", nom); n.style.top = (g[2] / 3.1) + "%"; n.style.fontSize = (Math.max(9, Math.min(g[0], g[1] / (nom.length * .56))) / 3.9).toFixed(2) + "cqw"; T.appendChild(n);
   if (f.immat) { var i = el("div", "bt-imm", f.immat); i.style.top = (g[3] / 3.1) + "%"; T.appendChild(i); }
-  H.appendChild(T); return H;
+  E.appendChild(T); Q.appendChild(E); H.appendChild(Q); return H;
 }
 
 /* ---- bouton du profil ---- */
@@ -57,9 +57,10 @@ function btPf() {
   var b = $("btPf"), c = document.querySelector("#v-profil .pfid"); if (!b) { b = el("a", "bt-pf"); b.id = "btPf"; } if (c.nextSibling !== b) c.parentNode.insertBefore(b, c.nextSibling); /* juste sous la photo */
   b.hidden = !btOn() || !me() || !(BT && BT.f || btCoque()); if (b.hidden) return;
   var f = BT && BT.f, p = me(); b.href = f ? "#bateau" : "#bateau=choisir"; b.textContent = "";
-  var r = el("span", "r"), g = el("span", "g"), v = el("span", "v"); g.appendChild(el("b", 0, "Mon bateau")); g.appendChild(el("span", 0, f ? "Papiers, entretien, rappels" : "Ajouter mon bateau")); r.appendChild(g); r.appendChild(el("span", "c"));
-  v.appendChild(btHero(f ? { genre: f.genre, nom: f.nom } : { genre: btGenre(p), nom: p.bateau })); r.appendChild(v); b.appendChild(r);
-  var n = f && BT.e[0]; if (n && btJ(n.echeance) <= 60) { var d = el("span", "d"); d.appendChild(el("span", 0, n.titre)); d.appendChild(el("span", 0, btDansT(btJ(n.echeance)))); b.appendChild(d); }
+  /* une seule ligne claire, comme les autres cartes du profil (28 déc. 2026, allégé) */
+  var g = el("span", "g"), v = el("span", "v"), n = f && BT.e[0], j = n ? btJ(n.echeance) : 99; g.appendChild(el("b", 0, "Mon bateau"));
+  g.appendChild(n && j <= 30 ? el("span", "d", n.titre + " " + btDansT(j)) : el("span", 0, f ? "Papiers, entretien, rappels" : "Ajouter mon bateau")); b.appendChild(g);
+  v.appendChild(btHero(f ? { genre: f.genre, nom: f.nom } : { genre: btGenre(p), nom: p.bateau })); b.appendChild(v);
 }
 function btGenre(p) { var t = [p && p.type].concat((p && p.autres) || []); return t.indexOf("Bateau à moteur") >= 0 ? "moteur" : t.some(function (x) { return /^Voil/.test(x || ""); }) ? "voile" : t.indexOf("Aviron") >= 0 ? "rames" : "moteur"; }
 
@@ -78,7 +79,7 @@ function btChoix(B) {
   var p = me() || {}, f = BT.f, c = btCh = btCh || (f ? { genre: f.genre, grand: f.grand, nom: f.nom, immat: f.immat } : { genre: btGenre(p), grand: true, nom: p.bateau || "", immat: p.immat || "" });
   btBack(B, f ? "#bateau" : "#profil", f ? (f.nom || "Mon bateau") : "Mon profil");
   var P1 = el("div", "bt-plein"); P1.id = "btCh"; B.appendChild(P1);
-  B.appendChild(el("h1", "bt-h", "À quoi ressemble votre bateau ?")); B.lastChild.style.cssText = "font-size:29px;margin-top:22px";
+  B.appendChild(el("h1", "bt-h", "À quoi ressemble votre bateau ?")); B.lastChild.style.cssText = "font-size:22px;margin-top:16px";
   var G = el("div", "bt-3"), Q = el("div"), R = el("div", "bt-d"); B.appendChild(G); B.appendChild(Q); B.appendChild(R);
   function hero() { P1.textContent = ""; P1.appendChild(btHero(c)); P1.appendChild(el("div", "bt-corde")); }
   function choix() {
@@ -113,7 +114,7 @@ function btPage(B) {
     var v = btB("bt-next", null, function () { btDate(null); }), vs = el("span"); vs.appendChild(el("i", 0, "Rien à surveiller")); vs.appendChild(el("em", 0, "Ajoutez une date : extincteur, service, expertise…")); v.appendChild(vs); v.insertBefore(el("span"), vs); v.firstChild.style.display = "none"; v.appendChild(btO("extincteur")); B.appendChild(v);
   }
   var m = btB("bt-lien", "Matériel et dates", function () { location.hash = "bateau=materiel"; }); m.style.cssText = "display:block;margin-top:8px"; B.appendChild(m);
-  var g = btB("bt-gros", null, function () { btF = null; location.hash = "bateau=facture"; }); g.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg>'; g.appendChild(document.createTextNode("Photographier une facture")); g.style.marginTop = "20px"; B.appendChild(g);
+  var g = btB("bt-gros", null, function () { btF = null; location.hash = "bateau=facture"; }); g.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg>'; g.appendChild(document.createTextNode("Photographier une facture")); g.style.marginTop = "12px"; B.appendChild(g);
   /* papiers */
   var S = btTitre(B, "Papiers", btB("bt-lien", "Ajouter", function () { btPapier(""); })), G = el("div", "bt-pap"), T = {}, L = BTP.slice();
   BT.d.filter(function (x) { return x.sorte === "papier"; }).forEach(function (x) { (T[x.titre] = T[x.titre] || []).push(x); });
@@ -156,8 +157,10 @@ function btMat(B) {
   var S = btTitre(B, "Dates à surveiller", btB("bt-lien", "Ajouter", function () { btDate(null); }));
   if (!BT.e.length) S.appendChild(el("p", "bt-pt", "Extincteur, gilets gonflables, pharmacie, service moteur : notez la date une fois, elle s'affiche ici et dans votre profil."));
   else { var F = el("div", "bt-fil"); BT.e.forEach(function (x) { F.appendChild(btLiD(x)); }); S.appendChild(F); }
-  B.appendChild(el("p", "bt-pt", "Corde ou chaîne d'ancre : environ trois fois la longueur du bateau, 20 m au moins. Extincteur de 2 kg au moins avec un moteur in-bord, ou un hors-bord de plus de 25 kW, à faire réviser au minimum tous les trois ans. Un deuxième, ou une couverture antifeu, s'il y a du gaz, une cuisine ou un chauffage."));
-  B.appendChild(el("p", "bt-pt", "Source : canton de Vaud, fiche 1801. Bateau basé en France : autre liste. Le règlement officiel fait foi."));
+  var RG = el("details", "bt-reg"); RG.appendChild(el("summary", 0, "Ce que dit le règlement"));
+  RG.appendChild(el("p", "bt-pt", "Corde ou chaîne d'ancre : environ trois fois la longueur du bateau, 20 m au moins. Extincteur de 2 kg au moins avec un moteur in-bord, ou un hors-bord de plus de 25 kW, à faire réviser au minimum tous les trois ans. Un deuxième, ou une couverture antifeu, s'il y a du gaz, une cuisine ou un chauffage."));
+  RG.appendChild(el("p", "bt-pt", "Source : canton de Vaud, fiche 1801. Bateau basé en France : autre liste. Le règlement officiel fait foi."));
+  B.appendChild(RG);
 }
 
 /* ---- échéance ---- */
@@ -225,7 +228,7 @@ function btFacture(B, id) {
   function pris(n) { f = n; Z.textContent = ""; if (n.type === "application/pdf") { var p = el("div", "bt-pdf"); p.appendChild(el("b", 0, "PDF")); p.appendChild(document.createTextNode(n.name || "")); Z.appendChild(p); } else { var i = el("img"); i.alt = "Votre facture"; i.src = URL.createObjectURL(n); Z.appendChild(i); } re.hidden = false; }
   var re = btB("bt-lien", "Changer la photo", vide); B.appendChild(re);
   if (x && x.fichier) { btApercu(Z, x); if (Z.firstChild && Z.firstChild.tagName === "A") Z.firstChild.className = "bt-gros"; } else vide();
-  var h = el("h1", "bt-h", x ? "Modifier la facture" : "Notez l'essentiel"); h.style.cssText = "font-size:28px;margin-top:10px"; B.appendChild(h);
+  var h = el("h1", "bt-h", x ? "Modifier la facture" : "Notez l'essentiel"); h.style.cssText = "font-size:21px;margin-top:6px"; B.appendChild(h);
   var t = btChamp(B, "Travail effectué", x ? x.titre : "", 80), R = el("div", "bt-d"); B.appendChild(R);
   var d = btChamp(R, "Date", x ? x.jour : btIso(btAuj()), 0, "date"), m = btChamp(R, "Montant CHF", x && x.montant != null ? (+x.montant).toFixed(2) : "", 12), he = btChamp(B, "Heures moteur (facultatif)", x ? x.heures : "", 6);
   m.inputMode = "decimal"; he.inputMode = "numeric"; t.placeholder = "Vidange, antifouling…";
