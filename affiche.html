@@ -52,7 +52,7 @@ li{border-left:2mm solid #0f6fa3;padding:1mm 0 1mm 4mm}
 </div></div>
 <script>
 var base = location.origin + location.pathname.replace(/affiche\.html$/, "");
-var url = base + "?src=affiche";
+var url = base + "app/?src=affiche"; /* Android : Google Play, les autres : le site */
 document.getElementById("qr").src = "https://api.qrserver.com/v1/create-qr-code/?size=700x700&margin=0&data=" + encodeURIComponent(url);
 document.getElementById("urlOut").textContent = base.replace(/^https?:\/\//, "").replace(/\/$/, "");
 var pi = document.getElementById("portIn"), po = document.getElementById("portOut");

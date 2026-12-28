@@ -4719,14 +4719,16 @@ $("nfTest").onclick = function () { sb.rpc("push_test").then(function (r) { toas
 /* ================= INVITER UN AMI ================= */
 var INV_TXT = "Rejoins-moi sur Nauticonnect, l'appli des plaisanciers du Léman : chat, entraide en cas de panne, vent et météo du lac";
 /* inviter : QR code à faire scanner (Android et iPhone), ou envoi du lien */
+/* un seul lien pour tous (28 déc. 2026) : Android ouvre Google Play, iPhone et ordinateur ouvrent le site (app/index.html) */
+function invLien(src) { return location.origin + location.pathname.replace(/[^/]*$/, "") + "app/?src=" + src; }
 function invite() {
-  var url = location.origin + location.pathname + "?src=qr", md = modal("Inviter un ami"), bx = md.bx;
+  var url = invLien("qr"), md = modal("Inviter un ami"), bx = md.bx;
   /* déc. 2026 : WhatsApp en premier (le plus utilisé), puis les autres moyens, puis le QR code */
-  var lk = location.origin + location.pathname + "?src=invitation";
+  var lk = invLien("invitation");
   bx.appendChild(el("p", "mu", "Plus on est nombreux sur le lac, plus l'entraide marche. Envoyez Nauticonnect à vos amis plaisanciers."));
   var wa = el("a", "btn", "Envoyer sur WhatsApp"); wa.href = "https://wa.me/?text=" + encodeURIComponent(INV_TXT + " " + lk); wa.target = "_blank"; wa.rel = "noopener"; wa.onclick = function () { md.close(); }; bx.appendChild(wa);
   var ot = el("button", "btn g", "Autre (SMS, e-mail…)"); ot.style.marginTop = "8px"; ot.onclick = function () { md.close(); shareIt(INV_TXT, "", "Inviter un ami"); }; bx.appendChild(ot);
-  bx.appendChild(el("p", "mu inv-qr-t", "Ou faites scanner ce code avec l'appareil photo du téléphone. Ça marche sur Android et sur iPhone."));
+  bx.appendChild(el("p", "mu inv-qr-t", "Ou faites scanner ce code avec l'appareil photo du téléphone. Android ouvre Google Play, iPhone ouvre l'appli sur le site."));
   var q = el("img", "qrimg"); q.alt = "QR code vers Nauticonnect"; q.src = "https://api.qrserver.com/v1/create-qr-code/?size=480x480&margin=12&data=" + encodeURIComponent(url); bx.appendChild(q);
   bx.appendChild(el("p", "mu", "Sur iPhone : le lien s'ouvre dans Safari. Touchez ensuite Partager, puis « Sur l'écran d'accueil » pour avoir l'appli."));
 }
@@ -4808,7 +4810,7 @@ if ($("locNew")) $("locNew").onclick = function () {
 };
 /* ancien guide iPhone de l'accueil remplacé (déc. 2026) par le bouton « Activer les notifications » et iosGuide() */
 function shareIt(txt, hash, title) {
-  var url = location.origin + location.pathname + "?src=" + (hash ? "partage" : "invitation") + (hash ? "#" + hash : "");
+  var url = hash ? location.origin + location.pathname + "?src=partage#" + hash : invLien("invitation");
   if (navigator.share) { navigator.share({ title: "Nauticonnect", text: txt, url: url }).catch(function () {}); return; }
   var md = modal(title || "Partager"), bx = md.bx;
   var wa = el("a", "btn", "Partager sur WhatsApp"); wa.href = "https://wa.me/?text=" + encodeURIComponent(txt + " " + url); wa.target = "_blank"; wa.rel = "noopener"; bx.appendChild(wa);

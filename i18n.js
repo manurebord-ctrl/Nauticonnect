@@ -350,7 +350,7 @@
     "Plus on est nombreux sur le lac, plus l'entraide marche. Envoyez Nauticonnect à vos amis plaisanciers.": "Je mehr wir auf dem See sind, desto besser funktioniert die gegenseitige Hilfe. Senden Sie Nauticonnect an Ihre Bootsfreunde.",
     "Envoyer sur WhatsApp": "Per WhatsApp senden",
     "Autre (SMS, e-mail…)": "Andere (SMS, E-Mail…)",
-    "Ou faites scanner ce code avec l'appareil photo du téléphone. Ça marche sur Android et sur iPhone.": "Oder lassen Sie diesen Code mit der Handykamera scannen. Funktioniert auf Android und iPhone.",
+    "Ou faites scanner ce code avec l'appareil photo du téléphone. Android ouvre Google Play, iPhone ouvre l'appli sur le site.": "Oder lassen Sie diesen Code mit der Handykamera scannen. Android öffnet Google Play, das iPhone öffnet die App auf der Website.",
     /* ajouts nov. 2026 */
     "Pendant combien de temps ?": "Wie lange?",
     "Me montrer à tout le monde": "Mich allen zeigen",
