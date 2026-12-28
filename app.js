@@ -1984,6 +1984,7 @@ function renderMembers() {
   $("mbHead").textContent = words.length ? (res.length ? res.length + " résultat" + (res.length > 1 ? "s" : "") : "") : "Tous les membres (" + Object.keys(P).length + ")"; foldUI();
   $("mbHint").textContent = words.length && !res.length ? "Aucun plaisancier trouvé. Essayez un prénom, un bateau ou un port (ex. « bouveret », « voilier »)."
     : !words.length && !res.length ? (mbF === "port" ? (my.port ? "Personne d'autre à " + my.port + " pour l'instant." : "Indiquez votre port d'attache dans votre profil.") : mbF === "eau" ? "Personne sur l'eau en ce moment. Montre-toi avec le gros bouton jaune !" : "Pas encore d'autres membres.") : "";
+  var iv = $("mbInv"); if (iv) iv.remove(); iv = words.length && !res.length ? invVide(mbQ) : null; if (iv) { iv.id = "mbInv"; $("mbHint").textContent = ""; $("mbHint").after(iv); }
   var mbV = !words.length && !res.length && mbF === "eau"; $("mbHint").classList.toggle("vide", mbV); $("mbHint").style.margin = mbV ? "" : "4px 2px";
   var max = mbMore || words.length ? 60 : 15;
   res.slice(0, max).forEach(function (id) { L.appendChild(memberRow(id)); });
@@ -2582,6 +2583,7 @@ function newMsgPicker() {
   function draw() {
     L.textContent = ""; var w = norm(q.value.trim()).split(/\s+/).filter(Boolean);
     var res = ids.filter(function (id) { var p = P[id], h = norm([p.pseudo, p.bateau, actsOf(p).join(" "), p.port].join(" ")); return w.every(function (x) { return h.indexOf(x) >= 0; }); });
+    var iv = w.length && !res.length ? invVide(q.value) : null; if (iv) { L.appendChild(iv); return; }
     if (!res.length) { L.appendChild(el("p", "mu", w.length ? "Aucun membre trouvé." : "Pas encore d'autres membres.")); return; }
     res.slice(0, 80).forEach(function (id) {
       var p = P[id], it = el("button", "wa-it"); it.type = "button"; it.appendChild(avatar(id));
@@ -4720,18 +4722,88 @@ $("nfTest").onclick = function () { sb.rpc("push_test").then(function (r) { toas
 var INV_TXT = "Rejoins-moi sur Nauticonnect, l'appli des plaisanciers du Léman : chat, entraide en cas de panne, vent et météo du lac";
 /* inviter : QR code à faire scanner (Android et iPhone), ou envoi du lien */
 /* un seul lien pour tous (28 déc. 2026) : Android ouvre Google Play, iPhone et ordinateur ouvrent le site (app/index.html) */
-function invLien(src) { return location.origin + location.pathname.replace(/[^/]*$/, "") + "app/?src=" + src; }
+function invLien(src, code) { var c = code || (src === "invitation" ? invGroupe() : ""); return location.origin + location.pathname.replace(/[^/]*$/, "") + "app/?src=" + src + (c ? "&de=" + c : ""); }
+/* 28 déc. 2026 : l'ami invité devient ami tout seul. Code « perso » = une seule personne ; code « groupe » (lien partagé) = simple demande d'ami, car un ami voit la position précise. */
+function invNew() { var A = "abcdefghijklmnopqrstuvwxyz0123456789", o = "", u = crypto.getRandomValues(new Uint32Array(12)); for (var i = 0; i < 12; i++) o += A.charAt(u[i] % 36); return o; }
+function invPeut() { return !!(sb && real() && me()); }
+function invSave(L, genre) { return sb.from("invitations").insert(L.map(function (c) { return { code: c, genre: genre }; })).then(function (x) { return !x.error; }, function () { return false; }); }
+function invGroupe() {
+  if (!invPeut()) return ""; var g = null; try { g = JSON.parse(ls("nc-invg") || "null"); } catch (e) {}
+  if (g && g.u === uid && Date.now() - g.t < 30 * 864e5) return g.c;
+  g = { c: invNew(), t: Date.now(), u: uid }; ls("nc-invg", JSON.stringify(g));
+  invSave([g.c], "groupe").then(function (ok) { if (!ok) ls("nc-invg", ""); }); return g.c;
+}
+/* un code perso d'avance : WhatsApp doit s'ouvrir dès le toucher, sans attendre le réseau */
+var INVC = "", INVCB = false;
+function invPret() { if (INVC || INVCB || !invPeut()) return; INVCB = true; var c = invNew(); invSave([c], "perso").then(function (ok) { INVCB = false; if (ok) INVC = c; }); }
+function invMsg(nom, lk) {
+  return (nom ? veT("Salut " + nom + " ! ", "Hallo " + nom + "! ") : veT("Salut ! ", "Hallo! ")) + veT("Installe Nauticonnect, comme ça on se voit sur la carte quand on navigue : ", "Installiere Nauticonnect, dann sehen wir uns auf der Karte, wenn wir auf dem See sind: ") + lk;
+}
+/* numéro au format WhatsApp (international, sans +). Il reste sur le téléphone : jamais enregistré ni envoyé à Nauticonnect. */
+function invTel(L) {
+  var fr = /\(F\)/.test((me() || {}).port || ""), R = (L || []).map(function (t) {
+    var n = String(t).replace(/\(0\)/g, "").replace(/[^\d+]/g, "");
+    if (n.charAt(0) === "+") n = n.slice(1); else if (n.slice(0, 2) === "00") n = n.slice(2);
+    else if (n.charAt(0) === "0") n = (/^06/.test(n) || (/^07/.test(n) && (!/^07[5-9]/.test(n) || (fr && !/^079/.test(n)))) || (!/^07/.test(n) && fr) ? "33" : "41") + n.slice(1);
+    return n.length >= 10 && n.length <= 15 ? n : "";
+  }).filter(Boolean);
+  return R.filter(function (n) { return /^(417|33[67])/.test(n); })[0] || R[0] || "";
+}
+function invDeja() { try { return JSON.parse(ls("nc-invites") || "[]"); } catch (e) { return []; } }
+function invNote(nom) { if (!nom) return; var L = invDeja().filter(function (x) { return x !== nom; }); L.unshift(nom); ls("nc-invites", JSON.stringify(L.slice(0, 60))); }
+function invRow(c) {
+  var it = el("div", "wa-it"), av = el("span", "wa-av", (c.nom || "?").charAt(0).toUpperCase()); av.style.backgroundColor = "#0b6fa4"; it.appendChild(av);
+  var mid = el("span", "wa-im"), nb = el("b", 0, c.nom || c.tel); nb.setAttribute("data-nt", ""); mid.appendChild(nb); it.appendChild(mid);
+  var fait = invDeja().indexOf(c.nom) >= 0, a = el("a", "wa-add inv-go" + (fait ? " done" : ""), fait ? "Invité" : "Inviter");
+  a.href = "https://wa.me/" + c.tel + "?text=" + encodeURIComponent(invMsg(c.nom.split(/\s+/)[0], invLien("invitation", c.code))); a.target = "_blank"; a.rel = "noopener";
+  a.onclick = function () { invNote(c.nom); a.textContent = "Invité"; a.classList.add("done"); }; it.appendChild(a); return it;
+}
 function invite() {
-  var url = invLien("qr"), md = modal("Inviter un ami"), bx = md.bx;
-  /* déc. 2026 : WhatsApp en premier (le plus utilisé), puis les autres moyens, puis le QR code */
-  var lk = invLien("invitation");
-  bx.appendChild(el("p", "mu", "Plus on est nombreux sur le lac, plus l'entraide marche. Envoyez Nauticonnect à vos amis plaisanciers."));
-  var wa = el("a", "btn", "Envoyer sur WhatsApp"); wa.href = "https://wa.me/?text=" + encodeURIComponent(INV_TXT + " " + lk); wa.target = "_blank"; wa.rel = "noopener"; wa.onclick = function () { md.close(); }; bx.appendChild(wa);
+  var url = invLien("qr"), md = modal("Inviter un ami"), bx = md.bx, lk = invLien("invitation"), pk = invPeut() && "contacts" in navigator && "ContactsManager" in window;
+  bx.appendChild(el("p", "mu", invPeut() ? "Invitez vos amis de bateau : une fois inscrits, vous vous voyez sur la carte quand vous naviguez." : "Plus on est nombreux sur le lac, plus l'entraide marche. Envoyez Nauticonnect à vos amis plaisanciers."));
+  if (pk) {
+    var L = el("div", "wa-list inv-l"), ch = el("button", "btn", "Choisir dans mes contacts"), nt = el("p", "mu inv-nt", "Nauticonnect n'enregistre pas vos contacts.");
+    ch.onclick = function () {
+      navigator.contacts.select(["name", "tel"], { multiple: true }).then(function (R) {
+        R = (R || []).slice(0, 20).map(function (x) { return { nom: String((x.name || [])[0] || "").trim(), tel: invTel(x.tel), code: invNew() }; }); if (!R.length) return;
+        ch.disabled = true;
+        return invSave(R.map(function (x) { return x.code; }), "perso").then(function (ok) {
+          ch.disabled = false; L.textContent = ""; if (!ok) R.forEach(function (x) { x.code = ""; });
+          R.forEach(function (x) { L.appendChild(invRow(x)); }); ch.textContent = "Choisir d'autres contacts"; ch.className = "btn g";
+        });
+      }).catch(function () { ch.disabled = false; toast("Impossible d'ouvrir vos contacts. Utilisez le bouton WhatsApp."); });
+    };
+    bx.appendChild(L); bx.appendChild(ch); bx.appendChild(nt);
+  }
+  var wa = el("a", pk ? "btn g" : "btn", pk ? "Envoyer dans un groupe WhatsApp" : "Envoyer sur WhatsApp"); wa.href = "https://wa.me/?text=" + encodeURIComponent(invPeut() ? invMsg("", lk) : INV_TXT + " " + lk); wa.target = "_blank"; wa.rel = "noopener"; wa.onclick = function () { md.close(); }; bx.appendChild(wa);
   var ot = el("button", "btn g", "Autre (SMS, e-mail…)"); ot.style.marginTop = "8px"; ot.onclick = function () { md.close(); shareIt(INV_TXT, "", "Inviter un ami"); }; bx.appendChild(ot);
   bx.appendChild(el("p", "mu inv-qr-t", "Ou faites scanner ce code avec l'appareil photo du téléphone. Android ouvre Google Play, iPhone ouvre l'appli sur le site."));
   var q = el("img", "qrimg"); q.alt = "QR code vers Nauticonnect"; q.src = "https://api.qrserver.com/v1/create-qr-code/?size=480x480&margin=12&data=" + encodeURIComponent(url); bx.appendChild(q);
   bx.appendChild(el("p", "mu", "Sur iPhone : le lien s'ouvre dans Safari. Touchez ensuite Partager, puis « Sur l'écran d'accueil » pour avoir l'appli."));
 }
+/* recherche sans résultat : la personne n'est pas encore membre, on propose de l'inviter */
+function invVide(q) {
+  q = q.trim(); if (q.length < 2 || q.length > 30 || !invPeut()) return null; invPret();
+  var nom = /^[A-Za-zÀ-ÿ'’-]+$/.test(q) ? q.charAt(0).toUpperCase() + q.slice(1) : "", D = el("div", "inv-vide"), p = el("p", 0, veT("« " + q + " » n'est pas encore à bord.", "« " + q + " » ist noch nicht an Bord.")); p.setAttribute("data-nt", ""); D.appendChild(p);
+  var b = el("button", "btn", "Inviter sur WhatsApp"); b.type = "button";
+  b.onclick = function () { var c = INVC; INVC = ""; window.open("https://wa.me/?text=" + encodeURIComponent(invMsg(nom, invLien("invitation", c))), "_blank", "noopener"); invNote(nom); };
+  D.appendChild(b); return D;
+}
+/* l'invité : le code du lien est gardé sur le téléphone jusqu'à ce que sa fiche existe */
+var PARRB = false;
+function parrain() {
+  var c = ls("nc-parrain"); if (!c || PARRB || !invPeut()) return; PARRB = true;
+  sb.rpc("invitation_prendre", { c: c }).then(function (x) {
+    PARRB = false; if (x.error) return; var d = x.data || {}; if (d.r === "compte") return; ls("nc-parrain", "");
+    if (d.r === "ami") toast(veT("Vous êtes maintenant ami avec " + d.n, "Sie sind jetzt mit " + d.n + " befreundet"), 6000);
+    else if (d.r === "demande") toast(veT("Demande d'ami envoyée à " + d.n, "Freundschaftsanfrage an " + d.n + " gesendet"), 6000);
+    if (d.r === "ami" || d.r === "demande") load("amities").then(loadFriends);
+  }, function () { PARRB = false; });
+}
+(function () { /* écran d'entrée : « Manu vous a invité » */
+  var c = ls("nc-parrain"), h = document.querySelector("#ncEntry .nce-ti h1"); if (!c || !sb || !h || !/^[a-z0-9]{12}$/.test(c)) return;
+  sb.rpc("invitation_de", { c: c }).then(function (x) { if (!x.data || invPeut()) return; h.setAttribute("data-nt", ""); h.textContent = veT(x.data + " vous attend à bord", x.data + " erwartet Sie an Bord"); }, function () {});
+})();
 
 /* ===== Localiser quelqu'un (déc. 2026) : lien envoyé par SMS/WhatsApp, la personne partage sa position 30 min (page loc.html) ===== */
 var LOCS = [], LOCT = null;
@@ -5126,7 +5198,7 @@ function lacBtn() {
 }
 function renderAll() {
   var al = $("admLink"); if (al) al.hidden = !realAdmin; admPoll(); admDots(); if (typeof clSync === "function") clSync(); if (typeof btSync === "function") btSync(); if (typeof cptSync === "function") cptSync();
-  lacBtn(); renderHome(); renderFeed(); renderHomeSorties(); renderVd(); try { renderCamHome(); } catch (e) {}
+  parrain(); lacBtn(); renderHome(); renderFeed(); renderHomeSorties(); renderVd(); try { renderCamHome(); } catch (e) {}
   var v = cur();
   if (v === "panne") renderPanne(); else if (v === "ponton") renderPonton();
   else if (v === "avis") renderAvis(); else if (v === "ports") renderPorts(); else if (v === "meteo") { moDraw(); try { mzAuto(); } catch (e) {} renderMeteoFeed(); renderPhotoMod(); loadWind(); wxRender(); cielLoad(); loadLac(); renderLac(); fcLoad(); renderVpMeteo(); wxAlVu(); }
@@ -5387,6 +5459,7 @@ function welcome(ret) {
   var p = me(); if (!p) return;
   popMark(); var md = modal("Bienvenue à bord, " + p.pseudo + " !"), bx = md.bx;
   bx.appendChild(el("p", "mu", "Trois petites choses pour bien démarrer sur Nauticonnect."));
+  if (!friendIds().length && !PARRB && isTwa()) bx.appendChild(el("p", "mu", "Un ami vous a invité ? Touchez encore une fois son lien : vous serez amis automatiquement."));
   function step(n, t, sub) { var c = el("div", "card wl-st"); var h = el("div", "wl-h"); h.appendChild(el("span", "wl-n", String(n))); h.appendChild(el("b", 0, t)); c.appendChild(h); if (sub) c.appendChild(el("div", "mu", sub)); bx.appendChild(c); return c; }
   var s1 = step(1, "Activez les notifications", "Alerte vaudaire, appels à l'aide sur le lac, messages et amis sur l'eau.");
   var nb = el("button", "btn", mySub ? "Notifications activées" : "Activer les notifications"); nb.disabled = !!mySub;

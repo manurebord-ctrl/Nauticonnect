@@ -2223,3 +2223,7 @@ select.manq{border-color:#C8341A;box-shadow:0 0 0 3px rgba(200,52,26,.22)}#pnFor
 .clo-t em{display:inline-block;font-style:normal;margin-top:6px;font-size:12px;font-weight:700;border-radius:8px;padding:2px 8px;background:var(--deepT);color:var(--deepX)}
 .clo-box .btn{width:100%;margin-top:8px}.clo-n{text-align:center;color:var(--mu);font-size:13.5px;margin:10px 0 0}.clo-vide{font-size:15px;line-height:1.45;margin:6px 0 14px}
 .hero-top .clo{order:1}.hero-top .me{order:2}
+
+/* 28 déc. 2026 : inviter un ami */
+.inv-l:not(:empty){margin:4px 0 12px;max-height:44vh;overflow-y:auto}.inv-go{text-decoration:none;font-size:14px;padding:9px 16px}.inv-nt{font-size:13px;margin:6px 0 14px;text-align:center}
+.inv-vide{padding:14px 2px 4px}.inv-vide p{margin:0 0 10px;font-size:17px;font-weight:700}

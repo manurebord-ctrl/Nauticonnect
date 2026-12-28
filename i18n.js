@@ -13,6 +13,17 @@
 
   /* textes exacts */
   var D = {
+    /* 28 déc. 2026 : inviter un ami */
+    "Invitez vos amis de bateau : une fois inscrits, vous vous voyez sur la carte quand vous naviguez.": "Laden Sie Ihre Bootsfreunde ein: Sobald sie angemeldet sind, sehen Sie sich auf der Karte, wenn Sie auf dem See sind.",
+    "Choisir dans mes contacts": "Aus meinen Kontakten wählen",
+    "Choisir d'autres contacts": "Weitere Kontakte wählen",
+    "Nauticonnect n'enregistre pas vos contacts.": "Nauticonnect speichert Ihre Kontakte nicht.",
+    "Impossible d'ouvrir vos contacts. Utilisez le bouton WhatsApp.": "Kontakte konnten nicht geöffnet werden. Benutzen Sie die WhatsApp-Taste.",
+    "Envoyer dans un groupe WhatsApp": "In eine WhatsApp-Gruppe senden",
+    "Inviter sur WhatsApp": "Per WhatsApp einladen",
+    "Inviter": "Einladen",
+    "Invité": "Eingeladen",
+    "Un ami vous a invité ? Touchez encore une fois son lien : vous serez amis automatiquement.": "Hat ein Freund Sie eingeladen? Tippen Sie nochmals auf seinen Link: Sie werden automatisch Freunde.",
     /* 28 déc. 2026 : cloche */
     "Relire une notification : touchez la cloche en haut de l'accueil, elle les garde 7 jours sur votre téléphone.": "Eine Mitteilung nachlesen: Tippen Sie auf die Glocke oben auf der Startseite, sie bewahrt sie 7 Tage auf Ihrem Handy auf.",
     /* 26 déc. 2026 : lieu obligatoire dans une alerte */
