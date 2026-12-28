@@ -8343,6 +8343,7 @@ var CLO = [], CLOJ = 7 * 864e5, CLOI = {
   msg: '<path d="M4 5h16v11H9l-5 4z"/>',
   ami: '<circle cx="9" cy="8" r="3.4"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6"/><path d="M16 5a3.200 3.200 0 0 1 0 6.200M18 14.400c2.200.8 3.500 2.800 3.500 5.600"/>',
   eau: '<path d="M12 3v11M12 4l6 9h-6M10 7l-4 6h4"/><path d="M3 17c1.500 1.500 3 1.500 4.500 0s3-1.500 4.500 0 3 1.500 4.500 0 3-1.500 4.500 0"/><path d="M5 21h14"/>',
+  bord: '<path d="M12 21s-6.500-6.200-6.500-11a6.500 6.500 0 0 1 13 0c0 4.800-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.400"/>',
   sos: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.8"/><path d="M5.6 5.6l3.7 3.7M14.7 14.7l3.7 3.7M18.4 5.6l-3.7 3.7M9.3 14.7l-3.7 3.7"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.500v.1"/>'
 };
@@ -8369,7 +8370,7 @@ function cloGenre(n) {
   var g = n.g || "";
   if (/^(sos|sig|exo)-/.test(g)) return ["sos", "r"];
   if (/^(msg|sl)-/.test(g)) return ["msg", "v"];
-  if (/^pav-/.test(g)) return ["eau", "v"];
+  if (/^pav-/.test(g)) return n.url === "#bord" ? ["bord", "o"] : ["eau", "v"]; /* au bord de l'eau : un repère, sur l'eau : un voilier */
   if (/^(ami|lk)-/.test(g)) return ["ami", "d"];
   if (n.url === "#meteo" && g !== "astuce") return ["vent", ""];
   return ["info", "o"];
