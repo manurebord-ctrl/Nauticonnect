@@ -4758,32 +4758,51 @@ function invRow(c) {
   a.href = "https://wa.me/" + c.tel + "?text=" + encodeURIComponent(invMsg(c.nom.split(/\s+/)[0], invLien("invitation", c.code))); a.target = "_blank"; a.rel = "noopener";
   a.onclick = function () { invNote(c.nom); a.textContent = "Invité"; a.classList.add("done"); }; it.appendChild(a); return it;
 }
+/* 28 déc. 2026 : écran refait au propre. Une action principale, puis une liste ; le QR code a sa propre vue. */
+var INV_IC = {
+  groupe: "M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2.5 19c0-3 2.400-5 5.500-5s5.500 2 5.500 5M16 11.500a2.500 2.500 0 1 0 0-5M16.500 14.200c2.900.2 5 2 5 4.800",
+  sms: "M4 5h16v11H10l-6 4z", qr: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2M14 18h2v2M20 18v2h-2", affiche: "M6 3h12v18H6zM9 7h6M9 17h6M9.500 10h5v4h-5z", plus: "M12 5v14M5 12h14"
+};
+function invLi(ic, txt, href) {
+  var r = el(href ? "a" : "button", "iv-li"); if (href) { r.href = href; r.target = "_blank"; r.rel = "noopener"; } else r.type = "button";
+  r.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + INV_IC[ic] + '"/></svg>'; r.appendChild(el("span", 0, txt));
+  r.insertAdjacentHTML("beforeend", '<svg class="iv-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'); return r;
+}
 function invite() {
-  var url = invLien("qr"), md = modal("Inviter un ami"), bx = md.bx, lk = invLien("invitation"), pk = invPeut() && "contacts" in navigator && "ContactsManager" in window;
-  bx.appendChild(el("p", "mu", invPeut() ? "Invitez vos amis de bateau : une fois inscrits, vous vous voyez sur la carte quand vous naviguez." : "Plus on est nombreux sur le lac, plus l'entraide marche. Envoyez Nauticonnect à vos amis plaisanciers."));
-  /* 28 déc. 2026 : on voit tout de suite que ça marche aussi pour un ami qui a un iPhone */
-  var os = el("div", "inv-os"), o1 = el("div"), o2 = el("div"), gp = el("img"); gp.src = "google-play-fr.svg"; gp.alt = "Disponible sur Google Play";
-  o1.appendChild(el("b", 0, "Android")); o1.appendChild(gp); o2.appendChild(el("b", 0, "iPhone")); o2.appendChild(el("span", "inv-site", "nauticonnect.ch")); os.appendChild(o1); os.appendChild(o2); bx.appendChild(os);
-  bx.appendChild(el("p", "mu inv-nt", "Le même lien marche pour les deux."));
+  var md = modal("Inviter vos amis de bateau"), bx = md.bx, hd = bx.querySelector(".ph-hd"), lk = invLien("invitation"), ok = invPeut(), pk = ok && "contacts" in navigator && "ContactsManager" in window;
+  bx.classList.add("iv"); var im = el("img"); im.src = "marin-360.png?v=2"; im.alt = ""; hd.insertBefore(im, hd.firstChild);
+  var V = el("div", "iv-b"), Q = el("div", "iv-b"); Q.hidden = true; bx.appendChild(V); bx.appendChild(Q);
+  V.appendChild(el("p", "iv-p", ok ? "Une fois inscrits, vous vous voyez sur la carte quand vous naviguez." : "Plus on est nombreux sur le Léman, plus l'entraide marche."));
+  var L = el("div", "inv-l"), M = el("div", "iv-m"), wt = "https://wa.me/?text=" + encodeURIComponent(ok ? invMsg("", lk) : INV_TXT + " " + lk);
+  V.appendChild(L);
   if (pk) {
-    var L = el("div", "wa-list inv-l"), ch = el("button", "btn", "Choisir dans mes contacts"), nt = el("p", "mu inv-nt", "Nauticonnect n'enregistre pas vos contacts.");
-    ch.onclick = function () {
+    var ch = el("button", "btn", "Choisir dans mes contacts"), pl = invLi("plus", "Choisir d'autres contacts"); pl.hidden = true;
+    ch.onclick = pl.onclick = function () {
       navigator.contacts.select(["name", "tel"], { multiple: true }).then(function (R) {
         R = (R || []).slice(0, 20).map(function (x) { return { nom: String((x.name || [])[0] || "").trim(), tel: invTel(x.tel), code: invNew() }; }); if (!R.length) return;
         ch.disabled = true;
-        return invSave(R.map(function (x) { return x.code; }), "perso").then(function (ok) {
-          ch.disabled = false; L.textContent = ""; if (!ok) R.forEach(function (x) { x.code = ""; });
-          R.forEach(function (x) { L.appendChild(invRow(x)); }); ch.textContent = "Choisir d'autres contacts"; ch.className = "btn g";
+        return invSave(R.map(function (x) { return x.code; }), "perso").then(function (bon) {
+          ch.disabled = false; L.textContent = ""; if (!bon) R.forEach(function (x) { x.code = ""; });
+          R.forEach(function (x) { L.appendChild(invRow(x)); }); ch.hidden = true; pl.hidden = false;
         });
       }).catch(function () { ch.disabled = false; toast("Impossible d'ouvrir vos contacts. Utilisez le bouton WhatsApp."); });
     };
-    bx.appendChild(L); bx.appendChild(ch); bx.appendChild(nt);
+    V.appendChild(ch); M.appendChild(pl);
+    var g = invLi("groupe", "Groupe WhatsApp", wt); g.onclick = function () { md.close(); }; M.appendChild(g);
+  } else {
+    var wa = el("a", "btn", "Envoyer sur WhatsApp"); wa.href = wt; wa.target = "_blank"; wa.rel = "noopener"; wa.onclick = function () { md.close(); }; V.appendChild(wa);
   }
-  var wa = el("a", pk ? "btn g" : "btn", pk ? "Envoyer dans un groupe WhatsApp" : "Envoyer sur WhatsApp"); wa.href = "https://wa.me/?text=" + encodeURIComponent(invPeut() ? invMsg("", lk) : INV_TXT + " " + lk); wa.target = "_blank"; wa.rel = "noopener"; wa.onclick = function () { md.close(); }; bx.appendChild(wa);
-  var ot = el("button", "btn g", "Autre (SMS, e-mail…)"); ot.style.marginTop = "8px"; ot.onclick = function () { md.close(); shareIt(INV_TXT, "", "Inviter un ami"); }; bx.appendChild(ot);
-  bx.appendChild(el("p", "mu inv-qr-t", "Ou faites scanner ce code avec l'appareil photo du téléphone. Android ouvre Google Play, iPhone ouvre l'appli sur le site."));
-  var q = el("img", "qrimg"); q.alt = "QR code vers Nauticonnect"; q.src = "https://api.qrserver.com/v1/create-qr-code/?size=480x480&margin=12&data=" + encodeURIComponent(url); bx.appendChild(q);
-  bx.appendChild(el("p", "mu", "Sur iPhone : le lien s'ouvre dans Safari. Touchez ensuite Partager, puis « Sur l'écran d'accueil » pour avoir l'appli."));
+  var ot = invLi("sms", "SMS ou e-mail"); ot.onclick = function () { md.close(); shareIt(INV_TXT, "", "Inviter un ami"); }; M.appendChild(ot);
+  var qr = invLi("qr", "Faire scanner un QR code"); M.appendChild(qr); M.appendChild(invLi("affiche", "Affiche pour votre port", "affiche.html")); V.appendChild(M);
+  V.appendChild(el("p", "iv-f", pk ? "Pour Android et iPhone. Vos contacts ne sont pas enregistrés." : "Pour Android et iPhone."));
+  qr.onclick = function () {
+    if (!Q.firstChild) {
+      var q = el("img", "iv-qr"); q.alt = "QR code vers Nauticonnect"; q.src = "https://api.qrserver.com/v1/create-qr-code/?size=480x480&margin=0&data=" + encodeURIComponent(invLien("qr")); Q.appendChild(q);
+      Q.appendChild(el("p", "iv-p iv-c", "À scanner avec l'appareil photo du téléphone, Android ou iPhone."));
+      var re = el("button", "btn g", "Retour"); re.onclick = function () { Q.hidden = true; V.hidden = false; }; Q.appendChild(re);
+    }
+    V.hidden = true; Q.hidden = false;
+  };
 }
 /* recherche sans résultat : la personne n'est pas encore membre, on propose de l'inviter */
 function invVide(q) {
@@ -7980,7 +7999,7 @@ var AIDE = [
  ["Mon profil et ma photo", "profil photo prenom bateau port sans bateau", ["Ouvrez Profil (en bas à droite).", "Seul le prénom est obligatoire ; bateau et port sont facultatifs (« Sans bateau » ou « Je loue des bateaux » si besoin).", "Ajoutez une photo depuis la galerie ou l'appareil ; touchez-la pour l'agrandir."], "profil"],
  ["Mot de passe oublié ou à changer", "mot de passe oublie code email reinitialiser changer connexion", ["Sur la page de connexion, touchez « Mot de passe oublié ? » et indiquez votre e-mail.", "Vous recevez un e-mail avec un code à 6 chiffres : tapez-le dans l'appli avec votre nouveau mot de passe (8 caractères min.). Pas besoin de toucher le lien.", "Pas d'e-mail ? Regardez dans les indésirables, attendez une minute puis réessayez.", "Déjà connecté ? Profil › Mon compte › « Changer mon mot de passe »."], "compte"],
  ["Notifications", "notifications activer bloquees reparer", ["Profil › Notifications › « Activer les notifications » et acceptez.", "Choisissez ce que vous recevez : messages, SOS, vaudaire.", "Bloquées ? Réglages du téléphone › Applications › Nauticonnect Léman (ou Chrome) › Notifications, puis « Réparer les notifications ».", "Relire une notification : touchez la cloche en haut de l'accueil, elle les garde 7 jours sur votre téléphone."], "profil"],
- ["Inviter un ami et affiche QR", "inviter ami qr affiche partager", ["Profil › « Inviter un ami sur Nauticonnect » : envoyez le lien ou montrez le QR code.", "« Affiche à imprimer pour votre port » crée une affiche avec QR code à poser à la capitainerie."], "profil"],
+ ["Inviter un ami et affiche QR", "inviter ami qr affiche partager", ["Profil › « Inviter des amis » : choisissez vos contacts, envoyez le lien ou montrez le QR code.", "« Affiche pour votre port », au même endroit, crée une affiche avec QR code à poser à la capitainerie."], "profil"],
  ["Boîte à idées", "idee avis suggestion voter ameliorer", ["Ouvrez la Boîte à idées pour dire ce qui vous plaît ou proposer une amélioration.", "Votez pour les idées des autres : les plus soutenues passent en priorité."], "avis"]
 ]],
 ["Questions fréquentes", [

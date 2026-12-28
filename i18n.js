@@ -14,6 +14,21 @@
   /* textes exacts */
   var D = {
     /* 28 déc. 2026 : inviter un ami */
+    "Inviter vos amis de bateau": "Bootsfreunde einladen",
+    "Une fois inscrits, vous vous voyez sur la carte quand vous naviguez.": "Sobald sie angemeldet sind, sehen Sie sich auf der Karte, wenn Sie auf dem See sind.",
+    "Plus on est nombreux sur le Léman, plus l'entraide marche.": "Je mehr wir auf dem Léman sind, desto besser funktioniert die gegenseitige Hilfe.",
+    "Groupe WhatsApp": "WhatsApp-Gruppe",
+    "SMS ou e-mail": "SMS oder E-Mail",
+    "Faire scanner un QR code": "QR-Code scannen lassen",
+    "Affiche pour votre port": "Plakat für Ihren Hafen",
+    "Pour Android et iPhone. Vos contacts ne sont pas enregistrés.": "Für Android und iPhone. Ihre Kontakte werden nicht gespeichert.",
+    "Pour Android et iPhone.": "Für Android und iPhone.",
+    "À scanner avec l'appareil photo du téléphone, Android ou iPhone.": "Mit der Kamera des Handys scannen, Android oder iPhone.",
+    "Inviter des amis": "Freunde einladen",
+    "WhatsApp, SMS, QR code ou affiche": "WhatsApp, SMS, QR-Code oder Plakat",
+    "Nauti Gestion": "Nauti Gestion",
+    "Profil › « Inviter des amis » : choisissez vos contacts, envoyez le lien ou montrez le QR code.": "Profil › « Freunde einladen »: Wählen Sie Ihre Kontakte, senden Sie den Link oder zeigen Sie den QR-Code.",
+    "« Affiche pour votre port », au même endroit, crée une affiche avec QR code à poser à la capitainerie.": "« Plakat für Ihren Hafen », am selben Ort, erstellt ein Plakat mit QR-Code für die Hafenmeisterei.",
     "Le même lien marche pour les deux.": "Derselbe Link funktioniert für beide.",
     "Invitez vos amis de bateau : une fois inscrits, vous vous voyez sur la carte quand vous naviguez.": "Laden Sie Ihre Bootsfreunde ein: Sobald sie angemeldet sind, sehen Sie sich auf der Karte, wenn Sie auf dem See sind.",
     "Choisir dans mes contacts": "Aus meinen Kontakten wählen",

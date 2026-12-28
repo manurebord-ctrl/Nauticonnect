@@ -23,7 +23,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;600;700&family=IBM+Plex+Mono:wght@500&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=288">
+<link rel="stylesheet" href="app.css?v=289">
 <script>/* ciel de l'écran d'accueil selon l'heure réelle et la saison (déc. 2026) */ window.ncSky = function () {   var d = new Date(), m = d.getMonth(), h = d.getHours() + d.getMinutes() / 60;   var LEV = [8.1, 7.6, 6.9, 6.9, 6.1, 5.7, 5.9, 6.5, 7.2, 7.9, 7.4, 8.1], COU = [17.1, 17.8, 18.5, 20.2, 20.9, 21.5, 21.4, 20.8, 19.8, 18.8, 17.0, 16.8];   var f = h < LEV[m] - 1 || h >= COU[m] + 0.75 ? "nuit" : h < LEV[m] + 1.5 ? "aube" : h < COU[m] - 1 ? "jour" : "accueil";   return "fond-" + f + ".svg?v=2"; }; </script>
 </head>
 <body>
@@ -167,7 +167,7 @@
 <p class="mu" style="margin:8px 0 0">N'indiquez ni adresse ni numéro de téléphone dans votre profil.</p>
 </details>
 <div class="sec pfgt" id="pfTools">Outils</div>
-<button class="btn pfinv pfbig" id="admLink" hidden onclick="location.href='gestion.html'">⚙️ Nauti Gestion</button>
+<button class="btn pfinv pfbig" id="admLink" hidden onclick="location.href='gestion.html'">Nauti Gestion</button>
 <button class="btn pfinv pfbig" id="lrLink" hidden onclick="location.hash='loueur'">Espace loueur</button>
 <button class="btn pfinv pfbig" id="vtLink" hidden onclick="location.hash='ma-vitrine'">Ma vitrine de loueur</button>
 <button class="btn pfinv sv-on" id="svLink" hidden onclick="location.hash='suivi'">Ma location en cours : partage actif</button>
@@ -206,9 +206,7 @@
 <button class="btn g sm" id="nfCorneTest">Écouter la corne</button>
 <button class="linkb" id="nfFix">Réparer les notifications</button><div class="mu" id="nfDiag" style="white-space:pre-line;font-size:12px"></div></details>
 <details class="card acc" id="bdgBox" hidden><summary><b>Mes badges</b><span class="mu" id="bdgSum"></span></summary><div id="myBadges"></div></details>
-<details class="card acc"><summary><b>Inviter des amis (QR code)</b><span class="mu">Faire connaître Nauticonnect</span></summary>
-<button class="btn" data-invite>Inviter un ami sur Nauticonnect</button>
-<a class="btn g" href="affiche.html" target="_blank" rel="noopener" style="margin-top:8px">Affiche à imprimer pour votre port (QR code)</a></details>
+<button class="card pf-inv" type="button" data-invite><span><b>Inviter des amis</b><i class="mu">WhatsApp, SMS, QR code ou affiche</i></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
 <details class="card acc"><summary><b>Mon compte</b><span class="mu">Mot de passe, déconnexion, suppression</span></summary><div class="mu" id="pEmail" style="margin:4px 0 10px"></div>
 <button class="btn g" id="pPass" type="button" style="margin-bottom:8px">Changer mon mot de passe</button>
 <button class="btn g" id="pLogout">Se déconnecter</button>
@@ -221,7 +219,7 @@
 <div class="hd"><a class="back" href="#profil">← Mon profil</a></div>
 <h1 class="ph1">Espace modérateur</h1>
 <p class="lead">Les outils de gestion (annonces, exercice SOS, statistiques, membres, partenariats, sauvegarde…) sont maintenant dans Nauti Gestion.</p>
-<a class="btn" href="gestion.html" style="display:block;text-align:center;margin-bottom:12px">⚙️ Ouvrir Nauti Gestion</a>
+<a class="btn" href="gestion.html" style="display:block;text-align:center;margin-bottom:12px">Ouvrir Nauti Gestion</a>
 <div class="card" id="pvBox" hidden><b>Voir l'appli comme…</b><div class="mu" style="margin:4px 0 10px">Réservé à votre compte admin. Rien n'est modifié pour les autres.</div>
 <div class="pvbtns"><button class="btn" data-view="admin">Admin (modérateur)</button><button class="btn g" data-view="membre">Membre</button><button class="btn g" data-view="invite">Invité sans compte</button></div></div>
 <!-- anciens outils : remplacés par Nauti Gestion (14 déc. 2026), gardés cachés car le code de l'appli y fait référence -->
@@ -876,13 +874,13 @@
 <a data-v="profil" href="#profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>Profil</a>
 </nav>
 
-<script src="i18n.js?v=171"></script>
+<script src="i18n.js?v=172"></script>
 <script src="config.js?v=40"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.78.0"></script>
 <script>if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.78.0/dist/umd/supabase.js"><\/script>')</script>
 <script>/* autre lac choisi : ses données se chargent avant celles du Léman */try{if(/^(neuchatel|troislacs)$/.test(localStorage.getItem("nc-lac"))){if(localStorage.getItem("nc-lac")!=="troislacs"){["nc-wx","nc-baro","nc-ciel","nc-fc"].forEach(function(k){localStorage.removeItem(k)});localStorage.setItem("nc-lac","troislacs")}window.NC_LAC="troislacs";document.write('<script src="lac-troislacs.js?v=6"><\/script>')}}catch(e){}</script>
 <script src="lac-leman.js?v=1"></script>
-<script src="app.js?v=434"></script>
+<script src="app.js?v=435"></script>
 <script src="loueurs.js?v=2"></script>
 <script src="bateau.js?v=3"></script>
 <script>if(window.LAC_ID&&LAC_ID!=="leman")document.write('<script src="lac-autre.js?v=12"><\/script>')</script>
