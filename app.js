@@ -5416,8 +5416,10 @@ function welcome(ret) {
 }
 
 /* ================= BADGES ================= */
+/* retirés de l'appli le 28 déc. 2026 (tout le monde avait « fondateur », presque personne les autres). Calculés à partir des actions : rien n'est perdu, remettre à true pour les revoir. */
+var BADGES_ON = false;
 var BG = {}, bgT = null;
-function loadBadges() { if (!sb) return; sb.rpc("badges").then(function (r) { if (r.error || !r.data) return; var o = {}; r.data.forEach(function (x) { o[x.uid] = x; }); BG = o; renderAll(); }); }
+function loadBadges() { if (!sb || !BADGES_ON) return; sb.rpc("badges").then(function (r) { if (r.error || !r.data) return; var o = {}; r.data.forEach(function (x) { o[x.uid] = x; }); BG = o; renderAll(); }); }
 function badgesSoon() { clearTimeout(bgT); bgT = setTimeout(loadBadges, 3000); }
 setInterval(function () { if (!document.hidden) loadBadges(); }, 10 * 60000);
 /* [clé, nom, comment l'obtenir, obtenu ?, détail] */
@@ -5433,13 +5435,14 @@ function badgeList(id) {
   ]);
 }
 function badgeRow(id) {
+  if (!BADGES_ON) return null;
   /* « Membre fondateur » reste dans le profil (Mes badges) mais n'est plus affiché dans les listes, pour ne pas créer de jaloux */
   var got = badgeList(id).filter(function (x) { return x[3] && x[0] !== "fond"; }); if (!got.length) return null;
   var w = el("div", "bdg-row"); got.forEach(function (x) { var s = el("span", "bdg bdg-" + x[0], x[1]); s.title = x[4]; w.appendChild(s); }); return w;
 }
 function renderMyBadges() {
   var B = $("myBadges"); if (!B) return; B.textContent = "";
-  $("bdgBox").hidden = !me(); if (!me()) return;
+  $("bdgBox").hidden = !BADGES_ON || !me(); if (!BADGES_ON || !me()) return;
   var L = badgeList(uid), n = L.filter(function (x) { return x[3]; }).length;
   $("bdgSum").textContent = n + " sur " + L.length;
   L.forEach(function (x) {
@@ -7898,7 +7901,6 @@ var AIDE = [
  ["Mon profil et ma photo", "profil photo prenom bateau port sans bateau", ["Ouvrez Profil (en bas à droite).", "Seul le prénom est obligatoire ; bateau et port sont facultatifs (« Sans bateau » ou « Je loue des bateaux » si besoin).", "Ajoutez une photo depuis la galerie ou l'appareil ; touchez-la pour l'agrandir."], "profil"],
  ["Mot de passe oublié ou à changer", "mot de passe oublie code email reinitialiser changer connexion", ["Sur la page de connexion, touchez « Mot de passe oublié ? » et indiquez votre e-mail.", "Vous recevez un e-mail avec un code à 6 chiffres : tapez-le dans l'appli avec votre nouveau mot de passe (8 caractères min.). Pas besoin de toucher le lien.", "Pas d'e-mail ? Regardez dans les indésirables, attendez une minute puis réessayez.", "Déjà connecté ? Profil › Mon compte › « Changer mon mot de passe »."], "compte"],
  ["Notifications", "notifications activer bloquees reparer", ["Profil › Notifications › « Activer les notifications » et acceptez.", "Choisissez ce que vous recevez : messages, SOS, vaudaire.", "Bloquées ? Réglages du téléphone › Applications › Nauticonnect Léman (ou Chrome) › Notifications, puis « Réparer les notifications ».", "Relire une notification : touchez la cloche en haut de l'accueil, elle les garde 7 jours sur votre téléphone."], "profil"],
- ["Badges", "badges fondateur sauveteur reporter", ["Profil › Mes badges.", "Exemples : « Membre fondateur » pour les 100 premiers inscrits, « Entraide » quand vous aidez un bateau en panne, « Reporter du lac » pour 3 photos partagées."], "profil"],
  ["Inviter un ami et affiche QR", "inviter ami qr affiche partager", ["Profil › « Inviter un ami sur Nauticonnect » : envoyez le lien ou montrez le QR code.", "« Affiche à imprimer pour votre port » crée une affiche avec QR code à poser à la capitainerie."], "profil"],
  ["Boîte à idées", "idee avis suggestion voter ameliorer", ["Ouvrez la Boîte à idées pour dire ce qui vous plaît ou proposer une amélioration.", "Votez pour les idées des autres : les plus soutenues passent en priorité."], "avis"]
 ]],
