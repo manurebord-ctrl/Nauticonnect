@@ -8058,7 +8058,8 @@ function bulClips() {
   if (cx && !(cx === "c_beau" && al.length) && memes[mot] !== cx) L.push(cx);
   if (mot) L.push("m_" + mot);
   L.push("m_fin");
-  return L.map(function (n) { n = (n.slice(0, 2) === "m_" ? "" : "a_") + n; return "voix/" + (T3 && BUL3[n] ? n.charAt(0) + "3" + n.slice(1) : n) + ".mp3?v=4"; });
+  L.splice(1, 0, "pause"); /* court silence entre le bonjour du marin et Ariane : au changement de voix, le téléphone avalait le début de sa phrase */
+  return L.map(function (n) { n = (n.slice(0, 2) === "m_" ? "" : "a_") + n; return "voix/" + (T3 && BUL3[n] ? n.charAt(0) + "3" + n.slice(1) : n) + ".mp3?v=5"; });
 }
 var bulA = null, bulN = 0;
 function bulUi(on) { var b = $("bulBtn"); if (!b) return; b.classList.toggle("on", on); b.querySelector("b").textContent = on ? "Le marin parle…" : "Écouter la météo"; b.querySelector("small").textContent = on ? "Touchez pour arrêter" : "Le marin vous raconte le lac"; $("bulPr").style.width = "0"; b.querySelector("path").setAttribute("d", on ? "M7 6h4v12H7zM13 6h4v12h-4z" : "M8 5v14l11-7z"); }
