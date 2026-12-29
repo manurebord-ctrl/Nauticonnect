@@ -5444,6 +5444,10 @@ function evCard(e, adm) {
     if (e.contact) b.appendChild(el("div", "mu ev-ct", "Contact : " + e.contact));
   } else if (e.auteur === uid && e.statut === "attente") {
     var cx = el("button", "btn g sm", "Annuler ma demande"); cx.onclick = function () { sb.from("evenements").delete().eq("id", e.id).then(function (r) { if (!r.error) evPhDel(e.photo); load("evenements"); }); }; b.appendChild(cx);
+  } else if (e.auteur === uid && e.statut === "refuse") { /* refusé : l'auteur peut l'enlever de « Mes demandes » (29 déc. 2026) */
+    var rx = el("button", "btn g sm", L2("Enlever de la liste", "Aus der Liste entfernen")); rx.type = "button"; rx.style.color = "var(--red)"; rx.style.marginTop = "8px";
+    rx.onclick = function () { if (rx.dataset.ok !== "1") { rx.dataset.ok = "1"; rx.textContent = L2("Confirmer : enlever", "Bestätigen: entfernen"); return; } rx.disabled = true;
+      sb.from("evenements").delete().eq("id", e.id).select("id").then(function (r) { if (r.error || !(r.data && r.data.length)) { rx.disabled = false; toast(L2("Action impossible, réessayez.", "Nicht möglich, versuchen Sie es nochmals.")); return; } evPhDel(e.photo); toast(L2("Événement enlevé", "Anlass entfernt")); load("evenements"); }); }; b.appendChild(rx);
   }
   c.appendChild(b); return c;
 }
