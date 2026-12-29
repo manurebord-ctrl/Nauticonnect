@@ -14,6 +14,7 @@
   /* textes exacts */
   var D = {
     /* 28 déc. 2026 : inviter un ami */
+    "« Rencontrer des amis » : vous apparaissez pour tous les membres pendant 2 h (position arrondie), ouvert à la rencontre. De retour à terre, votre drapeau s'enlève tout seul si l'appli est ouverte et le GPS actif ; sinon, un rappel arrive après une heure.": "« Freunde treffen »: Sie erscheinen 2 Std. lang für alle Mitglieder (gerundete Position), offen für Begegnungen. Zurück an Land verschwindet Ihre Flagge von selbst, wenn die App offen und das GPS aktiv ist; sonst kommt nach einer Stunde eine Erinnerung.",
     "Mes spots": "Meine Spots",
     "Garder ce spot": "Diesen Spot speichern",
     "Ligne droite": "Gerade Linie",

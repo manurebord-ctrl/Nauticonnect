@@ -336,6 +336,8 @@ function route() {
   }
   /* « X est sur l'eau » → onglet Sur l'eau ; demande d'ami → onglet Amis */
   if (rh === "eau" || rh === "amis") { openWith = null; ls("nc-open", ""); waTab = rh; ls("nc-watab", rh); try { history.replaceState(null, "", "#ponton"); } catch (e) { location.hash = "ponton"; return; } }
+  /* rappel « Toujours sur l'eau ? » → onglet Sur l'eau, et on vérifie s'il est rentré */
+  if (rh === "retour") { openWith = null; ls("nc-open", ""); waTab = "eau"; ls("nc-watab", "eau"); setTimeout(rnRetour, 300); try { history.replaceState(null, "", "#ponton"); } catch (e) { location.hash = "ponton"; return; } }
   /* alerte SOS ou signalement → écran SOS, sur la carte de cette alerte */
   if (rh.indexOf("alerte=") === 0) { ALGO = { id: rh.slice(7).replace(/[^0-9]/g, ""), t: Date.now() }; try { history.replaceState(null, "", "#panne"); } catch (e) { location.hash = "panne"; return; } }
   var h = cur(); if (h !== lastView) { prevView = lastView; lastView = h; if (SEL) selEnd(true); if (typeof RM === "object") for (var rk in RM) if (RM[rk]) RM[rk]._ncFit = 0; } /* cartes : retour sur le Léman entier à chaque ouverture de rubrique */
@@ -1768,14 +1770,14 @@ try { var mm = JSON.parse(ls("nc-man") || "null"); if (mm && typeof mm.lat === "
 function nearLeman(p) { return p && p.lat >= 46.17 && p.lat <= 46.57 && p.lon >= 6.09 && p.lon <= 6.98; }
 /* contour du Léman (swisstopo, généralisé) : [lat, lon] en 1/10000 de degré depuis 46 / 6. Sert à distinguer « sur l'eau », « au bord » et « à terre » (27 déc. 2026) */
 var LAC_C = LAC_BOITE.LAC_C;
-function lacM(p) { /* 0 = sur le lac, sinon distance à la rive en mètres */
+function lacM(p, bord) { /* bord = distance à la rive même au large */ /* 0 = sur le lac, sinon distance à la rive en mètres */
   var n = LAC_C.length / 2, x = (p.lon - 6) * 1e4 * 7.67, y = (p.lat - 46) * 1e4 * 11.12, dans = false, best = 1e9;
   for (var i = 0, j = n - 1; i < n; j = i++) {
     var ax = LAC_C[2 * j + 1] * 7.67, ay = LAC_C[2 * j] * 11.12, bx = LAC_C[2 * i + 1] * 7.67, by = LAC_C[2 * i] * 11.12;
     if ((ay > y) !== (by > y) && x < (bx - ax) * (y - ay) / (by - ay) + ax) dans = !dans;
     var dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(x - ax - t * dx, y - ay - t * dy); if (d < best) best = d;
   }
-  return dans ? 0 : best;
+  return dans && !bord ? 0 : best;
 }
 /* « eau », « bord » (jusqu'à 300 m de la rive, ou près d'un port : terrasse, plage, spot) ou « terre » */
 function lieuDe(p) { var m = lacM(p); if (!m) return "eau"; if (m <= 300) return "bord"; for (var k in PGPS) if (km(p.lat, p.lon, PGPS[k][0], PGPS[k][1]) <= 0.4) return "bord"; return "terre"; }
@@ -1786,7 +1788,7 @@ var rnDem = false; /* question en cours : rien n'est envoyé tant que le membre 
 function rnDemande(terre) {
   if (rnDem) return; rnDem = true; var fait = false, md = modal(terre ? "Vous semblez être à terre" : "Vous êtes au bord de l'eau", function () { rep(""); }), bx = md.bx, po = monPort(); /* fermer sans choisir = annuler */
   bx.appendChild(el("p", 0, terre ? "Votre position n'est pas envoyée : les membres pourraient voir où vous habitez." : "Les membres verront ce lieu à 250 m près, pendant 2 h. Si c'est chez vous, affichez plutôt votre port."));
-  function rep(v) { if (fait) return; fait = true; rnDem = false; if (v) { ls("nc-open-l", ls("nc-open-t") + "|" + v); push(); stat(); } else { shareOff(true, false, ""); rnGpsOff(); renderPonton(); } }
+  function rep(v) { if (fait) return; fait = true; rnDem = false; if (v) { ls("nc-open-l", ls("nc-open-t") + "|" + v); ls("nc-open-d", ls("nc-open-t")); push(); stat(); } else { shareOff(true, false, ""); rnGpsOff(); renderPonton(); } }
   function bt(c, t, v) { var b = el("button", c, t); b.type = "button"; b.style.marginTop = "8px"; b.onclick = function () { rep(v); md.close(); }; bx.appendChild(b); }
   if (!terre) bt("btn", "Me montrer ici", "ici"); if (po) bt(terre ? "btn" : "btn g", "Afficher mon port : " + po.n, "port"); bt("btn g", "Annuler", "");
   if (terre && !po) bx.insertBefore(el("p", "mu", "Indiquez votre port d'attache dans votre profil pour pouvoir l'afficher ici."), bx.lastChild);
@@ -1796,10 +1798,69 @@ function rnChoix() { var a = ls("nc-open-l").split("|"); return a[0] && a[0] ===
 function pushPub(p) {
   var ch = rnChoix(), l = lieuDe(p), t0 = +ls("nc-open-t") || Date.now(), po = ch === "port" ? monPort() : null;
   if (po) { p = po; l = "port"; }
+  else if (l === "eau") { if (rnParti(t0) || ls("nc-open-d") !== String(t0) || lacM(p, true) > 150) rnEau(t0); } /* mis exprès depuis la rive : il faut avoir vraiment pris le large */
+  else if (rnParti(t0) && p === rgp) { if (lacM(p) <= RIVE_M) l = "eau"; else { rnRive(); return; } } /* parti de l'eau, maintenant sur la rive : on vérifie, puis on enlève */
+  if (l === "eau" || l === "port") { if (l === "eau" && !ch) ls("nc-open-l", ls("nc-open-t") + "|ici"); }
   else if (l === "terre") { if (ch || Date.now() - t0 > 3 * 6e4) shareOff(true, false, "Vous n'êtes plus au bord du lac : vous n'apparaissez plus sur la carte."); else rnDemande(true); return; }
   else if (!ch) { if (l === "bord") { rnDemande(false); return; } ls("nc-open-l", ls("nc-open-t") + "|ici"); }
   if (rnDem) return;
   sb.from("ouverts").upsert({ id: uid, msg: $("rnMsgTxt").value.trim().slice(0, 60), lat: Math.round(p.lat * 400) / 400, lon: Math.round(p.lon * 400) / 400 /* arrondi ~250 m */, lieu: l, lac: LAC_ID, maj: new Date(t0).toISOString() }).then(function (r) { if (r.error) rErr("Partage refusé."); else load("ouverts"); });
+}
+/* retour à terre (29 déc. 2026, demande de Manu) : drapeau mis sur l'eau, puis GPS sur la rive → il s'enlève tout seul.
+   Deux lectures GPS à terre et 3 minutes sans être sur l'eau, pour qu'il ne saute pas quand on longe la rive.
+   Un drapeau mis exprès depuis une terrasse ou une plage n'est jamais touché. */
+var RIVE_M = 40, RIVE_MS = 3 * 6e4, rnVer = false;
+function rnEau(t0) { ls("nc-open-e", t0 + "|" + Date.now()); }
+/* dernière fois vu sur l'eau pour CE drapeau (0 = jamais) ; les drapeaux d'avant cette version se lisent sur la fiche en ligne */
+function rnParti(t0) {
+  var a = ls("nc-open-e").split("|"); if (a[0] === String(t0)) return +a[1] || t0;
+  if (ls("nc-open-d") === String(t0)) return 0; var o = O.filter(function (x) { return x.id === uid; })[0]; return o && o.lieu === "eau" && Math.abs(ts(o.maj) - t0) < 6e4 ? t0 : 0;
+}
+function rnATerre(p) { return lieuDe(p) !== "eau" && lacM(p) > RIVE_M; }
+/* lecture GPS toute fraîche ; k(« terre » | « eau » | « ? ») */
+function rnLire(k) {
+  if (!navigator.geolocation) { k("?"); return; }
+  navigator.geolocation.getCurrentPosition(function (g) { var p = { lat: g.coords.latitude, lon: g.coords.longitude }; k(g.coords.accuracy > 100 ? "?" : rnATerre(p) ? "terre" : "eau"); }, function () { k("?"); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+}
+function rnRive() {
+  var t0 = +ls("nc-open-t"), e = rnParti(t0); if (rnVer || !t0 || !e || !$("rnOpen").checked || rnChoix() === "port" || Date.now() - e < RIVE_MS) return;
+  rnVer = true; rnLire(function (l) { rnVer = false; if (!$("rnOpen").checked || +ls("nc-open-t") !== t0) return; if (l === "terre") rnRentre(true); else if (l === "eau") rnEau(t0); });
+}
+function rnRentre(auto) {
+  if ($("rnOpen").checked) shareOff(true, false, ""); else if (uid) rnBaisse();
+  if (!$("rnFr").checked) rnGpsOff(); stat(); renderPonton();
+  toast(auto ? L2("Vous êtes rentré : votre drapeau est enlevé.", "Sie sind zurück: Ihre Flagge wurde entfernt.") : L2("Drapeau enlevé. À bientôt sur l'eau !", "Flagge entfernt. Bis bald auf dem Wasser!"), 6000);
+}
+/* enlève le drapeau en ligne ; sans réseau, on réessaie jusqu'à ce que ce soit fait */
+function rnBaisse() { var id = uid; ls("nc-open-x", id); return sb.from("ouverts").delete().eq("id", id).then(function (r) { if (r.error) return; ls("nc-open-x", ""); load("ouverts"); }, function () {}); }
+/* contrôle : à l'ouverture, au retour dans l'appli, puis toutes les 30 s ; seulement si le GPS est déjà autorisé */
+function rnVeille() {
+  if (document.hidden || !sb || !real()) return;
+  if (ls("nc-open-x") === uid && !$("rnOpen").checked && navigator.onLine !== false) rnBaisse();
+  if (!$("rnOpen").checked || Date.now() - (+ls("nc-open-t") || 0) > SHARE_MS || rnChoix() === "port" || rman || !rnParti(+ls("nc-open-t"))) return;
+  if (rgp) { if (rnATerre(rgp)) rnRive(); return; }
+  if (watchId == null && me() && navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: "geolocation" }).then(function (q) { if (q.state === "granted" && watchId == null && $("rnOpen").checked) $("rnGps").onclick(); }, function () {});
+}
+setInterval(rnVeille, 30000); setTimeout(rnVeille, 6000);
+document.addEventListener("visibilitychange", function () { if (!document.hidden) setTimeout(function () { rnVeille(); if ($("rnOpen").checked && rnParti(+ls("nc-open-t"))) rnRive(); }, 1500); });
+/* notification « Toujours sur l'eau ? » touchée : le GPS répond s'il peut, sinon on demande */
+function rnRetour(n) {
+  if (!sb || !real() || !me()) { if ((n || 0) < 20) setTimeout(function () { rnRetour((n || 0) + 1); }, 500); return; }
+  load("ouverts").then(function () {
+    var o = O.filter(function (x) { return x.id === uid && ts(x.maj) > Date.now() - SHARE_MS; })[0];
+    if (!o) { if (navigator.onLine === false) { pasReseau(); return; } toast(L2("Votre drapeau est déjà enlevé.", "Ihre Flagge ist bereits entfernt."), 4000); return; }
+    var fait = false, demande = function () {
+      if (fait) return; fait = true; var md = modal(L2("Toujours sur l'eau ?", "Noch auf dem Wasser?"), null, true), bx = md.bx;
+      bx.appendChild(el("p", 0, L2("Votre drapeau est visible sur la carte jusqu'à ", "Ihre Flagge ist auf der Karte sichtbar bis ") + new Date(ts(o.maj) + SHARE_MS).toLocaleTimeString("fr-CH", { hour: "2-digit", minute: "2-digit" }) + "."));
+      var a = el("button", "btn", L2("Je suis rentré", "Ich bin zurück")), b = el("button", "btn g", L2("Encore sur l'eau", "Noch auf dem Wasser")); a.type = b.type = "button"; b.style.marginTop = "8px";
+      a.onclick = function () { md.close(); rnRentre(false); }; b.onclick = function () { md.close(); toast(L2("Bonne navigation !", "Gute Fahrt!")); }; bx.appendChild(a); bx.appendChild(b);
+    };
+    if (o.lieu !== "eau" || !navigator.permissions || !navigator.permissions.query) { demande(); return; }
+    navigator.permissions.query({ name: "geolocation" }).then(function (q) {
+      if (q.state !== "granted") { demande(); return; } setTimeout(demande, 6000);
+      rnLire(function (l) { if (l === "terre" && !fait) { fait = true; rnRentre(true); } else demande(); });
+    }, demande);
+  });
 }
 var FAR_MSG = "Vous êtes trop loin du lac : le partage de position fonctionne seulement sur le Léman et ses rives.";
 /* durée du partage avec les amis : 2 h, 4 h ou sans limite (-1) */
@@ -1807,7 +1868,7 @@ function frDur() { var v = +ls("nc-fr-dur"); if (!isPremium() && (v === -1 || v 
 function frPour() { try { var a = JSON.parse(ls("nc-fr-pour") || "null"); return Array.isArray(a) ? a : null; } catch (e) { return null; } }
 /* coupe le pavillon et/ou le partage amis (expiration, hors du lac) */
 function shareOff(open, fr, msg) {
-  if (open && $("rnOpen").checked) { $("rnOpen").checked = false; ls("nc-isopen", "0"); if (uid) sb.from("ouverts").delete().eq("id", uid).then(function () { load("ouverts"); }); }
+  if (open && $("rnOpen").checked) { $("rnOpen").checked = false; ls("nc-isopen", "0"); if (uid) rnBaisse(); }
   if (fr && $("rnFr").checked) { $("rnFr").checked = false; ls("nc-isfr", "0"); if (uid) sb.from("amis").delete().eq("auteur", uid).then(function () {}); }
   if (msg) rErr(msg); stat(); frPick();
 }
@@ -1900,7 +1961,7 @@ setInterval(function () { if (!document.hidden) shareExpire(); if (cur() === "po
 $("rnOpen").onchange = function () {
   rErr(); if (!requireProfile()) { this.checked = false; return; }
   ls("nc-isopen", this.checked ? "1" : "0"); if (this.checked) ls("nc-open-t", String(Date.now()));
-  if (this.checked) { if (!rPos()) rErr("Localisez-vous (GPS) ou touchez la carte."); push(); } else sb.from("ouverts").delete().eq("id", uid).then(function () { load("ouverts"); });
+  if (this.checked) { if (!rPos()) rErr("Localisez-vous (GPS) ou touchez la carte."); ls("nc-open-x", ""); push(); } else rnBaisse();
   stat();
 };
 $("rnFr").onchange = function () {
@@ -8246,7 +8307,7 @@ var AIDE = [
  ["Boussole", "boussole cap compas nord port", ["Ouvrez Boussole (menu, ou depuis Météo) et tenez le téléphone à plat.", "Le cap s'affiche en grand ; touchez « Repère vers mon port » pour voir la direction et la distance de votre port d'attache.", "Si le cap semble faux, éloignez-vous du moteur et dessinez quelques 8 avec le téléphone. Indicatif seulement."], "boussole"],
  ["Mes sorties", "carnet sortie trajet gps distance saison gpx", ["Ouvrez Mes sorties (accueil ou menu) et touchez « Démarrer ma sortie » en partant.", "Gardez l'appli ouverte : l'écran reste allumé. Si vous la quittez, l'enregistrement reprend à votre retour.", "Au retour, « Terminer la sortie » (deux fois), ajoutez un titre et des photos, puis enregistrez.", "La sortie est privée ; cochez « Partager avec les membres » pour la montrer (début et fin masqués).", "« Ma saison » résume votre année ; « Exporter (GPX) » envoie le trajet vers Google Earth ou Navionics."], "carnet"],
  ["Mes spots", "spot coin mouillage peche point gps garder retour guider", ["Pendant une sortie, touchez « Garder ce spot » et donnez-lui un nom. Hors sortie : Mes sorties › Mes spots.", "« Me guider » ouvre la boussole : le repère jaune montre la direction du spot, avec la distance.", "Vous seul voyez vos spots. Sans réseau, le spot est gardé sur le téléphone et envoyé plus tard.", "La boussole montre la ligne droite : elle ne connaît ni les hauts-fonds, ni la rive, ni les zones interdites."], "carnet"],
- ["Rencontrer des amis et partager sa position", "pavillon position amis partager sur l'eau carte", ["Dans Chat, onglet « Sur l'eau ».", "« Rencontrer des amis » : vous apparaissez pour tous les membres pendant 2 h (position arrondie), ouvert à la rencontre.", "« Partager avec mes amis » : position exacte, seulement pour les amis cochés, pendant la durée choisie (2 h, 4 h ou sans limite).", "Activez le GPS ou touchez la carte pour indiquer où vous êtes. Fonctionne seulement sur le Léman."], "ponton"]
+ ["Rencontrer des amis et partager sa position", "pavillon position amis partager sur l'eau carte", ["Dans Chat, onglet « Sur l'eau ».", "« Rencontrer des amis » : vous apparaissez pour tous les membres pendant 2 h (position arrondie), ouvert à la rencontre. De retour à terre, votre drapeau s'enlève tout seul si l'appli est ouverte et le GPS actif ; sinon, un rappel arrive après une heure.", "« Partager avec mes amis » : position exacte, seulement pour les amis cochés, pendant la durée choisie (2 h, 4 h ou sans limite).", "Activez le GPS ou touchez la carte pour indiquer où vous êtes. Fonctionne seulement sur le Léman."], "ponton"]
 ]],
 ["Entre membres", [
  ["Espace loueur : suivre ses bateaux loués", "loueur location suivi locataire position qr code", ["Réservé aux loueurs de bateaux, activé sur demande : écrivez à info@nauticonnect.ch.", "Mon profil › Espace loueur : créez une location (bateau, départ, retour prévu) et montrez le QR code au locataire.", "Le locataire le scanne et accepte le partage de sa position. Il peut l'arrêter à tout moment.", "Vous voyez vos bateaux sur la carte, avec la dernière position, l'heure et la batterie. Vous êtes prévenu en cas de SOS, de retard ou si plus aucune position n'arrive.", "La position vient du téléphone du locataire quand l'appli est ouverte : ce n'est pas une balise antivol. Tout est effacé 48 h après la location."], "loueur"],
