@@ -5616,7 +5616,7 @@ function renderMyBadges() {
   var neuf = !ls("nc-vis"); ls("nc-vis", d);
   /* déc. 2026 : on note aussi si l'habitué arrive par l'appli Play (lancée depuis l'icône) ou par le navigateur */
   var twaNow = false; try { twaNow = /^android-app:\/\//.test(document.referrer); } catch (e) {}
-  sb.rpc("visite", { src: neuf ? (src || (ls("nc-twa") ? "play-store" : "direct")) : (twaNow ? "retour-play" : "retour"), nouveau: neuf }).then(function () {});
+  sb.rpc("visite", { src: neuf ? (src || (/^(facebook|instagram|tiktok|groupe|whatsapp)$/.test(ls("nc-src") || "") ? ls("nc-src") : "") || (ls("nc-twa") ? "play-store" : "direct")) : (twaNow ? "retour-play" : "retour"), nouveau: neuf }).then(function () {});
 })();
 
 /* ================= TABLEAU DE BORD ADMIN ================= */
@@ -5650,7 +5650,7 @@ function loadDash() {
       [["ont vu la photo", j.vu], ["ont joué", j.joue], ["ont fini", j.fini], ["ont trouvé", j.trouve], ["ont partagé", j.partage], ["venus par un ami", j.arrive], ["passés sur l'appli", j.appli], ["inscrits ensuite", j.inscrit]].forEach(function (x) { var c = el("div", "dt"); c.appendChild(el("b", 0, String(x[1] || 0))); c.appendChild(el("span", 0, x[0])); g.appendChild(c); });
       JX.appendChild(g);
     });
-    var SRC = { direct: "Accès direct", affiche: "Affiche QR", qr: "QR d'invitation", partage: "Contenu partagé", invitation: "Invitation d'un membre", jeu: "Jeu des vieux ports", autre: "Autre" };
+    var SRC = { direct: "Accès direct", affiche: "Affiche QR", qr: "QR d'invitation", partage: "Contenu partagé", invitation: "Invitation d'un membre", jeu: "Jeu des vieux ports", "play-store": "Play Store", facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok", groupe: "Groupe Facebook", whatsapp: "WhatsApp", autre: "Autre" };
     var src = {}, raw = s.sources || {};
     Object.keys(raw).forEach(function (k) { var c = SRC[k] ? k : "autre"; src[c] = (src[c] || 0) + (Number(raw[k]) || 0); });
     var ks = Object.keys(src).sort(function (a, b) { return a === "autre" ? 1 : b === "autre" ? -1 : src[b] - src[a]; });
@@ -7310,7 +7310,7 @@ function renderMb() {
     c.appendChild(t);
     c.appendChild(el("div", "mu", [m.bateau, m.type, m.port].filter(Boolean).join(" · ") || "Profil pas encore créé"));
     c.appendChild(el("div", "mu", (m.email || "") + " · inscrit le " + mbDate(m.inscrit) + " · vu le " + mbDate(m.vu)));
-    var ORI = { invitation: "lien d'invitation", qr: "QR code", partage: "lien partagé", "play-store": "Play Store", direct: "visite directe" };
+    var ORI = { invitation: "lien d'invitation", qr: "QR code", partage: "lien partagé", "play-store": "Play Store", facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok", groupe: "Groupe Facebook", whatsapp: "WhatsApp", direct: "visite directe" };
     c.appendChild(el("div", "mu", "Arrivé par : " + (m.origine ? (ORI[m.origine] || m.origine) : "inconnu (avant le 8 déc.)")));
     var row = el("div", "row"); row.style.marginTop = "8px";
     var be = el("button", "btn g sm", mbOpen === m.id ? "Fermer" : "Modifier");
