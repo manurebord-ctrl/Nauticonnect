@@ -1,9 +1,9 @@
 /* Nauticonnect – Mon bateau (28 déc. 2026)
    Fiche du bateau, papiers, factures d'entretien, matériel et échéances. Strictement privé : chaque membre ne lit que ses lignes et ses fichiers (coffre « bateau »).
-   Fermé tant que le réglage « bateau » n'est pas à 1 : seul l'admin voit le bouton dans son profil.
+   Fermé tant que le réglage « bateau » n'est pas à 1 : personne ne le voit, admin compris.
    Liens : #bateau (page), #bateau=choisir, #bateau=facture, #bateau=facture-ID, #bateau=materiel */
 var BT = null, btUid = null, btBusy = null, btVu = "", btF = null, btCh = null, btBord = "4", BTI = "bateau/";
-function btOn() { return real() && (isAdmin || REG.bateau === "1"); }
+function btOn() { return real() && REG.bateau === "1"; } /* 29 déc. 2026 : mis de côté jusqu'à l'été, caché aussi pour l'admin. Pour le ressortir : réglage « bateau » à 1 et tâche nc-bateau-rappel à réactiver */
 function btSub() { var h = location.hash.slice(1); return h.indexOf("bateau=") === 0 ? h.slice(7) : ""; }
 function btCss() { if ($("btCss")) return; var l = el("link"); l.id = "btCss"; l.rel = "stylesheet"; l.href = "bateau.css?v=3"; document.head.appendChild(l); }
 function btGarde() { if (uid && BT) ls("nc-bt-" + uid, JSON.stringify(BT)); }
