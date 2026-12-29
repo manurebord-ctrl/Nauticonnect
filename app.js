@@ -5248,7 +5248,7 @@ function lacBtn() {
       if (D.p) { var g = el("span", "lc-f"); g.setAttribute("aria-hidden", "true"); g.innerHTML = '<svg viewBox="0 0 120 76"><path d="' + D.p + '"/></svg>'; c.appendChild(g); }
       var h = el("span", "lc-n", x[1]); t.appendChild(h); if (D.s) t.appendChild(el("span", "lc-s", L2(D.s[0], D.s[1])));
       var w = lacDemain(x[0]); if (w) { var wl = el("span", "lc-w"); wl.appendChild(el("b", 0, w[0])); wl.appendChild(document.createTextNode(" " + w[1])); }
-      var e = el("span", "lc-e"); if (ici) e.appendChild(el("i", "ici", L2("Vous êtes ici", "Sie sind hier"))); if (D.test) e.appendChild(el("i", 0, ici ? "Test" : L2("Version test", "Testversion"))); if (e.firstChild) t.appendChild(e);
+      var e = el("span", "lc-e"); if (ici) e.appendChild(el("i", "ici", L2("Vous êtes ici", "Sie sind hier"))); if (D.test) e.appendChild(el("i", 0, L2("Nouveau", "Neu"))); if (e.firstChild) t.appendChild(e);
       c.appendChild(t); if (w) c.appendChild(wl); c.onclick = function () { if (ici) { m.close(); return; } c.classList.add("va"); lacAller(x[0]); }; m.bx.appendChild(c);
     });
     if (LACT.length && !(REG && REG.lacs)) m.bx.appendChild(el("p", "note", L2("Version test : elle n'est visible que par vous et quelques testeurs. Merci de la garder pour vous et de ne pas en parler dans le salon.", "Testversion: Nur Sie und einige Tester sehen sie. Bitte behalten Sie sie für sich und erwähnen Sie sie nicht im Salon.")));

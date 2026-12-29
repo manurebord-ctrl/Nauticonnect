@@ -181,16 +181,16 @@
 
   /* message épinglé du salon : celui du Léman parle du Léman */
   var pb0 = pinBlock; pinBlock = function () {
-    var w = welText; welText = function () { return L2("Bienvenue dans le salon des Trois-Lacs : Neuchâtel, Bienne et Morat.\n\nIci, on parle de ces trois lacs. Le Léman a son propre salon : la ligne juste en dessous des onglets vous y mène. Vos messages privés et vos amis sont les mêmes partout.\n\nC'est une version test : une erreur, un port manquant ? Écrivez-le ici.",
-      "Willkommen im Salon der Drei Seen: Neuenburger-, Bieler- und Murtensee.\n\nHier geht es um diese drei Seen. Der Léman hat seinen eigenen Salon: Die Zeile direkt unter den Reitern führt dorthin. Private Nachrichten und Freunde sind überall dieselben.\n\nDies ist eine Testversion: Ein Fehler, ein fehlender Hafen? Schreiben Sie es hier."); };
+    var w = welText; welText = function () { return L2("Bienvenue dans le salon des Trois-Lacs : Neuchâtel, Bienne et Morat.\n\nIci, on parle de ces trois lacs. Le Léman a son propre salon : la ligne juste en dessous des onglets vous y mène. Vos messages privés et vos amis sont les mêmes partout.\n\nC'est tout nouveau : une erreur, un port manquant ? Écrivez-le ici.",
+      "Willkommen im Salon der Drei Seen: Neuenburger-, Bieler- und Murtensee.\n\nHier geht es um diese drei Seen. Der Léman hat seinen eigenen Salon: Die Zeile direkt unter den Reitern führt dorthin. Private Nachrichten und Freunde sind überall dieselben.\n\nDas ist ganz neu: Ein Fehler, ein fehlender Hafen? Schreiben Sie es hier."); };
     try { return pb0(); } finally { welText = w; }
   };
 
-  /* mention « version test » sur l'accueil : ce qui manque est dit clairement */
+  /* mention « nouveau » sur l'accueil (29 déc. 2026, avant : « version test ») : ce qui manque est dit clairement */
   (function () {
     var a = document.querySelector(".sosbar2"); if (!a) return;
     var c = el("details", "card"), s = el("summary"); c.id = "vtest"; c.style.marginTop = "12px";
-    s.appendChild(el("b", 0, L2(NOM + " : version test", NOM + ": Testversion"))); s.appendChild(el("div", "mu", L2("À vérifier sur place. Voir ce qui manque\u00a0›", "Angaben vor Ort prüfen. Was noch fehlt ›"))); c.appendChild(s);
+    s.appendChild(el("b", 0, L2(NOM + " : c'est nouveau", NOM + ": ganz neu"))); s.appendChild(el("div", "mu", L2("Une erreur ? Dites-le-nous. À vérifier sur place, voir ce qui manque\u00a0›", "Ein Fehler? Sagen Sie es uns. Angaben vor Ort prüfen, was noch fehlt ›"))); c.appendChild(s);
     c.appendChild(el("p", 0, L2("Fiez-vous toujours aux bouées, aux panneaux et aux règles sur place. Il manque encore :", "Massgebend sind immer die Bojen, die Tafeln und die Regeln vor Ort. Es fehlen noch:")));
     var u = el("ul"); u.style.paddingLeft = "18px";
     [["les zones interdites bernoises, autour de l'île Saint-Pierre", "die Berner Sperrzonen rund um die St. Petersinsel"], ["la hauteur des ponts sur la Broye et la Thielle", "die Höhe der Brücken über Broye und Zihl"], ["la grue et la rampe de plusieurs ports", "Kran und Rampe mehrerer Häfen"],
