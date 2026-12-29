@@ -23,7 +23,21 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;600;700&family=IBM+Plex+Mono:wght@500&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=292">
+<script>/* aucune copie sur le téléphone et réseau coupé pendant le chargement : écran propre au lieu d'une page sans habillage (29 déc. 2026) */
+window.ncPanne=function(){if(window.ncPn)return;window.ncPn=1;var de=false;try{de=localStorage.getItem("nc-lang")==="de"}catch(x){}
+function go(){if(document.getElementById("ncPanne"))return;var d=document.createElement("div");d.id="ncPanne";d.setAttribute("role","alert");d.setAttribute("data-nt","");
+d.style.cssText="position:fixed;inset:0;z-index:2147483647;background:#0a2740;color:#f4f1ea;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box;font:400 17px/1.5 system-ui,sans-serif";
+var b="display:block;width:100%;max-width:320px;box-sizing:border-box;padding:16px;border-radius:14px;font:700 17px/1.2 system-ui,sans-serif;text-decoration:none;text-align:center;";
+d.innerHTML='<svg width="120" height="44" viewBox="0 0 120 44" fill="none" stroke="#f6d58e" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M10 12q12.500-9 25 0t25 0t25 0t25 0"/><path d="M22 26q9.500-7 19 0t19 0t19 0t19 0" opacity=".65"/><path d="M36 39q8-5 16 0t16 0t16 0" opacity=".35"/></svg>'
++'<div style="font:400 24px/1.2 system-ui,sans-serif;margin:18px 0 26px">Nauti<b>connect</b></div>'
++'<div style="font:700 26px/1.25 system-ui,sans-serif;margin-bottom:10px">'+(de?"Kein Netz":"Pas de réseau")+'</div>'
++'<div style="max-width:320px;margin-bottom:28px;color:#c9d5dc">'+(de?"Die App konnte nicht fertig laden. Sie startet von selbst, sobald das Netz zurück ist.":"L'appli n'a pas pu finir de se charger. Elle repartira toute seule dès que le réseau revient.")+'</div>'
++'<button type="button" id="ncPnR" style="'+b+'background:#f6d58e;color:#0a2740;border:0;margin-bottom:12px">'+(de?"Erneut versuchen":"Réessayer")+'</button>'
++'<a href="tel:117" style="'+b+'border:2px solid #f4f1ea;color:#f4f1ea">'+(de?"Notfall: 117 anrufen":"Urgence : appeler le 117")+'</a>';
+document.body.appendChild(d);document.documentElement.style.overflow="hidden";document.getElementById("ncPnR").onclick=function(){location.reload()}}
+window.addEventListener("online",function(){location.reload()});
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()};</script>
+<link rel="stylesheet" href="app.css?v=292" onerror="ncPanne()">
 <script>/* ciel de l'écran d'accueil selon l'heure réelle et la saison (déc. 2026) */ window.ncSky = function () {   var d = new Date(), m = d.getMonth(), h = d.getHours() + d.getMinutes() / 60;   var LEV = [8.1, 7.6, 6.9, 6.9, 6.1, 5.7, 5.9, 6.5, 7.2, 7.9, 7.4, 8.1], COU = [17.1, 17.8, 18.5, 20.2, 20.9, 21.5, 21.4, 20.8, 19.8, 18.8, 17.0, 16.8];   var f = h < LEV[m] - 1 || h >= COU[m] + 0.75 ? "nuit" : h < LEV[m] + 1.5 ? "aube" : h < COU[m] - 1 ? "jour" : "accueil";   return "fond-" + f + ".svg?v=2"; }; </script>
 </head>
 <body>
@@ -881,7 +895,7 @@
 <script>if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.78.0/dist/umd/supabase.js"><\/script>')</script>
 <script>/* autre lac choisi : ses données se chargent avant celles du Léman */try{if(/^(neuchatel|troislacs)$/.test(localStorage.getItem("nc-lac"))){if(localStorage.getItem("nc-lac")!=="troislacs"){["nc-wx","nc-baro","nc-ciel","nc-fc"].forEach(function(k){localStorage.removeItem(k)});localStorage.setItem("nc-lac","troislacs")}window.NC_LAC="troislacs";document.write('<script src="lac-troislacs.js?v=6"><\/script>')}}catch(e){}</script>
 <script src="lac-leman.js?v=1"></script>
-<script src="app.js?v=443"></script>
+<script src="app.js?v=443" onerror="ncPanne()"></script>
 <script src="loueurs.js?v=2"></script>
 <script src="bateau.js?v=4"></script>
 <script>if(window.LAC_ID&&LAC_ID!=="leman")document.write('<script src="lac-autre.js?v=13"><\/script>')</script>
