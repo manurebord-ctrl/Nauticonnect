@@ -157,13 +157,36 @@ function store(t, rows) {
   else if (t === "reglages") { var g = {}; rows.forEach(function (r) { g[r.k] = r.v; }); REG = g; try { bulShow(); } catch (e) {} applyBanner(); renderNw(); renderSondage(); try { renderCamHome(); } catch (e) {} if ($("modWel") && document.activeElement !== $("modWel")) $("modWel").value = welText(); }
 }
 var pending = {}, reloadT = {};
+/* réseau coupé (29 déc. 2026) : ce qui n'a pas pu se charger (ECH) est redemandé au retour du réseau, profil compris.
+   PFU = compte dont la fiche a vraiment été lue. Tant qu'elle ne l'est pas, le membre n'est jamais pris pour un nouveau.
+   Sa propre fiche est gardée sur son téléphone (nc-moi), effacée à la déconnexion. */
+var ECH = {}, PFU = null, PFOK = false;
+function pfAtt() { return real() && !P[uid] && PFU !== uid; }
+function nbMb() { return PFOK ? Object.keys(P).length : 0; }
+function moiGarde() { if (real() && P[uid]) ls("nc-moi", JSON.stringify(P[uid])); }
+function moiPose() { if (!real() || P[uid]) return; try { var o = JSON.parse(ls("nc-moi") || "null"); if (o && o.id === uid) P[uid] = o; } catch (e) {} }
+function rattrape() {
+  if (!sb || document.hidden || navigator.onLine === false) return;
+  if (uid && ADMU !== uid) admCheck();
+  Object.keys(ECH).forEach(function (t) { load(t); });
+}
+setInterval(rattrape, 10000);
+function pasReseau() { toast(L2("Pas de réseau pour l'instant. Réessayez dans un moment.", "Zurzeit kein Netz. Versuchen Sie es gleich nochmals.")); }
 function load(t, again) {
   if (!sb) return Promise.resolve();
-  var q = Q[t](); if (!q) { store(t, []); return Promise.resolve(); }
+  var qui = uid, q = Q[t](); if (!q) { store(t, []); return Promise.resolve(); }
   return q.then(function (r) {
+    if (qui !== uid && t === "profils") return; /* réponse d'avant un changement de compte */
+    /* liste vide pour un membre : la connexion n'est pas encore rétablie, ce n'est pas un nouveau membre */
+    if (t === "profils" && !r.error && real() && !(r.data || []).length) r = { error: { message: "profils vides" }, status: 0 };
     /* jeton de connexion expiré (téléphone resté en veille) : on le renouvelle et on réessaie une fois */
     if (r.error && !again && (r.status === 401 || /jwt|expired/i.test(r.error.message || ""))) return sb.auth.refreshSession().catch(function () {}).then(function () { return load(t, true); });
-    if (!r.error) store(t, r.data); renderAll();
+    if (r.error) ECH[t] = 1;
+    else {
+      delete ECH[t]; store(t, r.data);
+      if (t === "profils") { PFOK = true; moiGarde(); if (PFU !== uid) { PFU = uid; if (cur() === "profil") fillProfile(); } }
+    }
+    renderAll();
     if (GOBOT && Date.now() - GOBOT < 10000 && cur() === "ponton" && !SEL) setTimeout(function () { window.scrollTo(0, document.body.scrollHeight); }, 60);
   });
 }
@@ -185,7 +208,7 @@ function actifsLoad() { if (!sb || !real()) return; ACTIFT = Date.now(); sb.rpc(
 /* sous-titre du chat : « en ligne » seulement à partir de 3 personnes, sinon les actifs du jour */
 function presSub() {
   var S = $("waSub"); if (!S) return;
-  var on = Object.keys(ONLINE).length, nm = Object.keys(P).length, eau = typeof openNow === "function" ? openNow().length : 0, parts = [];
+  var on = Object.keys(ONLINE).length, nm = nbMb(), eau = typeof openNow === "function" ? openNow().length : 0, parts = [];
   S.textContent = "";
   if (on >= 3) { S.appendChild(el("i", "wa-live")); parts.push(on + " en ligne"); }
   else if (ACTIFS >= 2) parts.push(ACTIFS + " actifs aujourd'hui");
@@ -216,7 +239,7 @@ function subscribeAll() {
 var resubT = null;
 function catchUp() {
   if (!sb || document.hidden) return;
-  ["salon", "likes", "messages", "amities", "alertes"].forEach(function (t) { load(t); });
+  ["salon", "likes", "messages", "amities", "alertes"].forEach(function (t) { delete ECH[t]; load(t); }); rattrape();
   if (!channel || channel.state !== "joined") subscribeAll();
 }
 document.addEventListener("visibilitychange", catchUp); window.addEventListener("focus", catchUp); window.addEventListener("online", catchUp); window.addEventListener("pageshow", catchUp);
@@ -281,6 +304,7 @@ function memberOk(msgEl, why) {
 function requireProfile(msgEl, why) {
   if (!sb) { if (msgEl) msgEl.textContent = "L'appli n'est pas encore configurée."; return false; }
   if (!real()) { goAuth(cur(), why); return false; }
+  if (pfAtt()) { pasReseau(); rattrape(); return false; }
   if (!me()) { try { sessionStorage.setItem("nc-ret", cur()); } catch (e) {} location.hash = "profil"; toast("Choisissez d'abord votre prénom"); return false; }
   return true;
 }
@@ -566,13 +590,18 @@ $("auOtpGo").onclick = function () {
     $("auForgot").hidden = false;
   }, 600);
 })();
+var ADMU = null; /* compte dont les droits ont vraiment été lus */
+function admCheck() {
+  var q = uid; sb.from("admins").select("uid").eq("uid", q).then(function (r) { if (q !== uid) return; if (!r.error) ADMU = q; realAdmin = !!(r.data && r.data.length); if (realAdmin) ls("nc-adm", "1"); else if (!r.error) lacTestLoad(); applyView(); if (realAdmin) load("photos"); renderAll(); });
+}
 function onSession(s, ev) {
   try { wxAlLoad(); } catch (e) {}
   var was = uid; session = s; uid = s ? s.user.id : null; guest = !!(s && s.user && s.user.is_anonymous);
   if (ev === "PASSWORD_RECOVERY") { NC_RECOV = false; location.hash = "compte"; setAuthMode("reset"); }
   if (uid !== was) {
+    PFU = null; moiPose();
     LACT = []; isAdmin = false; realAdmin = false; presLeave(); typLeave(); ACTIFS = 0; ACTIFT = 0; if (s) setTimeout(function () { if (real()) { presJoin(); typJoin(); actifsLoad(); } }, 1500);
-    LOUEUR = null; if (uid) lrLoad(); if (uid) sb.from("admins").select("uid").eq("uid", uid).then(function (r) { realAdmin = !!(r.data && r.data.length); if (realAdmin) ls("nc-adm", "1"); else if (!r.error) lacTestLoad(); applyView(); if (realAdmin) load("photos"); renderAll(); });
+    LOUEUR = null; if (uid) lrLoad(); ADMU = null; if (uid) admCheck();
     subscribeAll(); loadAll().then(function () { pushRefresh();
       if (real() && cur() === "compte" && authMode !== "reset") {
         var ret = ""; try { ret = sessionStorage.getItem("nc-ret") || ""; sessionStorage.removeItem("nc-ret"); sessionStorage.removeItem("nc-why"); } catch (e) {}
@@ -581,7 +610,7 @@ function onSession(s, ev) {
       /* retour de Google : nouveau membre sans profil → on l'amène sur son profil (choisir un pseudo) ; sinon là où il voulait aller */
       else if (real() && ev === "SIGNED_IN" && s && s.user && s.user.app_metadata && s.user.app_metadata.provider === "google") {
         var rt = ""; try { rt = sessionStorage.getItem("nc-ret") || ""; sessionStorage.removeItem("nc-ret"); sessionStorage.removeItem("nc-why"); } catch (e) {}
-        if (!me()) location.hash = "profil"; else if (rt && rt !== "compte" && rt !== "accueil") location.hash = rt;
+        if (pfAtt()) return; if (!me()) location.hash = "profil"; else if (rt && rt !== "compte" && rt !== "accueil") location.hash = rt;
       }
     });
   }
@@ -595,9 +624,9 @@ function pfClose() { if (prevView && prevView !== "profil" && prevView !== "comp
 $("pfClose").onclick = pfClose;
 function fillProfile() {
   drawPfPhoto(); var vb = $("vpBox"); if (vb) { vb.hidden = !me(); if (vpGo && me()) { vpGo = false; $("notifCard").open = true; vpOpen(); setTimeout(function () { try { vb.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }, 250); } }
-  var pp = me(); $("accFiche").open = !pp; $("pfLead").hidden = !!pp; pfIdDraw();
-  var p = me(); $("pfTitle").textContent = p ? "Mon profil" : "Créez votre profil";
-  $("pSave").textContent = p ? "Mettre à jour" : "Rejoindre l'équipage";
+  var pp = me(), at = pfAtt(); $("accFiche").open = !pp && !at; $("pfLead").hidden = !!pp || at; pfIdDraw();
+  var p = me(); $("pfTitle").textContent = p || at ? "Mon profil" : "Créez votre profil";
+  $("pSave").textContent = p || at ? "Mettre à jour" : "Rejoindre l'équipage";
   if (p) { $("pPseudo").value = p.pseudo || ""; $("pBoat").value = p.bateau || ""; $("pType").value = p.type || ""; PACT = actsOf(p); $("pPort").value = p.port || ""; $("pImm").value = p.immat || ""; } actDraw();
   var svl = $("svLink"); if (svl) svl.hidden = !ls("nc-sv-id");
   $("pEmail").textContent = session ? "Connecté avec " + session.user.email : "";
@@ -605,9 +634,9 @@ function fillProfile() {
 }
 /* carte d'identité en haut du profil */
 function pfIdDraw() {
-  var p = me(); $("pfName").textContent = p ? p.pseudo || "Membre" : "Nouveau membre";
+  var p = me(); $("pfName").textContent = p ? p.pseudo || "Membre" : pfAtt() ? L2("Votre compte", "Ihr Konto") : "Nouveau membre";
   var sm = $("accFicheSum"); sm.textContent = "";
-  if (!p) sm.textContent = "À remplir pour rejoindre le chat";
+  if (!p) sm.textContent = pfAtt() ? L2("Votre profil s'affiche dès que le réseau répond.", "Ihr Profil erscheint, sobald das Netz antwortet.") : "À remplir pour rejoindre le chat";
   else { var l1 = [p.bateau, actTxt(p)].filter(Boolean).join(" · "), l2 = p.port ? "Port d'attache : " + p.port : ""; if (!l1 && !l2) sm.textContent = "Profil à compléter"; [l1, l2].forEach(function (x) { if (x) sm.appendChild(el("span", "pfl", x)); }); }
   /* chiffres du membre : amis, avis sur les ports, sorties du carnet (déc. 2026) */
   var st = $("pfStats"); if (!st) { st = el("div", "pfstats"); st.id = "pfStats"; $("pfName").parentNode.appendChild(st); }
@@ -632,6 +661,7 @@ function noteOrigine() { try { sb.rpc("noter_origine", { s: ls("nc-src") || (ls(
 $("pSave").onclick = function () {
   var m = $("pMsg"); m.className = "err"; m.textContent = "";
   if (!real()) { goAuth("profil"); return; }
+  if (pfAtt()) { m.textContent = L2("Votre profil n'est pas encore chargé. Réessayez dès que le réseau revient.", "Ihr Profil ist noch nicht geladen. Versuchen Sie es, sobald das Netz zurück ist."); rattrape(); return; } /* ne jamais écraser une fiche existante */
   var ps = $("pPseudo").value.trim(), bt = $("pBoat").value.trim();
   if (ps.length < 2) { m.textContent = "Indiquez un prénom ou un pseudo (2 caractères min.)."; return; }
   var taken = Object.keys(P).some(function (k) { return k !== uid && norm(P[k].pseudo) === norm(ps) && norm(P[k].bateau) === norm(bt); });
@@ -642,7 +672,7 @@ $("pSave").onclick = function () {
   sb.from("profils").upsert(d).then(function (r) {
     if (r.error) { m.textContent = /réservé à l'appli/.test(r.error.message) ? "Ce nom est réservé à l'appli. Choisissez un autre prénom ou pseudo." : "Enregistrement impossible : " + r.error.message; return; }
     if (first) noteOrigine();
-    P[uid] = Object.assign({}, P[uid], d); m.className = "okm"; m.textContent = first ? "Bienvenue à bord, " + ps + " !" : "Fiche mise à jour.";
+    P[uid] = Object.assign({}, P[uid], d); moiGarde(); m.className = "okm"; m.textContent = first ? "Bienvenue à bord, " + ps + " !" : "Fiche mise à jour.";
     renderAll();
     var ret = ""; try { ret = sessionStorage.getItem("nc-ret") || ""; sessionStorage.removeItem("nc-ret"); sessionStorage.removeItem("nc-why"); } catch (e) {}
     if (first) setTimeout(function () { nfEtape(function () { welcome(ret); }); }, 600);
@@ -650,7 +680,16 @@ $("pSave").onclick = function () {
     else { toast("Fiche mise à jour"); $("accFiche").open = false; setTimeout(pfIdDraw, 0); }
   }).then(function () { $("pSave").disabled = false; });
 };
-$("pLogout").onclick = function () { (mySub ? sb.from("push_abos").delete().eq("endpoint", mySub.endpoint).then(function () { mySub = null; myAbo = null; }) : Promise.resolve()).catch(function () {}).then(function () { cptOubli(uid); cloVider(); return sb.auth.signOut(); }).then(function () { location.hash = ""; nceShow(); toast("Déconnecté. À bientôt sur l'eau !"); }); };
+$("pLogout").onclick = function () {
+  /* sans réseau, le serveur ne peut pas fermer la session : on le dit, au lieu d'afficher « Déconnecté » à tort (29 déc. 2026) */
+  var non = function () { toast(L2("Pas de réseau : vous restez connecté. Réessayez plus tard.", "Kein Netz: Sie bleiben angemeldet. Versuchen Sie es später."), 5000); }, b = $("pLogout"), id = uid;
+  if (navigator.onLine === false) { non(); return; }
+  b.disabled = true;
+  sb.auth.getSession().then(function (r) { if (r.error) throw r.error; return mySub ? sb.from("push_abos").delete().eq("endpoint", mySub.endpoint) : null; })
+    .then(function (r) { if (r && r.error && isNetErr(r.error.message)) throw r.error; if (r) { mySub = null; myAbo = null; } return sb.auth.signOut(); })
+    .then(function (r) { if (r && r.error) throw r.error; cptOubli(id); cloVider(); ls("nc-moi", ""); brOubli(id); location.hash = ""; nceShow(); toast("Déconnecté. À bientôt sur l'eau !"); })
+    .catch(non).then(function () { b.disabled = false; });
+};
 /* après la déconnexion : retour sur l'écran d'entrée (Google, e-mail, créer un compte, découvrir) (déc. 2026) */
 function nceShow() { var n = $("ncEntry"); if (!n) return; n.classList.remove("out"); n.hidden = false; document.documentElement.classList.add("splashing"); window.scrollTo(0, 0); try { nceLive(); } catch (e) {} }
 var delStep = 0;
@@ -682,7 +721,7 @@ $("pDelete").onclick = function () {
     .then(function () { return prvPurge(uid, "bateau"); })
     .then(function () { return sb.rpc("supprimer_mon_compte"); }).then(function (r) {
     if (r && r.error) throw r.error;
-    return sb.auth.signOut();
+    ls("nc-moi", ""); brOubli(uid); return sb.auth.signOut();
   }).then(function () { location.hash = ""; toast("Compte supprimé."); })
     .catch(function (e) { m.textContent = "Suppression impossible : " + ((e && e.message) || "réessayez."); $("pDelete").disabled = false; });
 };
@@ -815,7 +854,7 @@ function renderHome() {
   renderChip(); loadWind(); loadLac(); condRender();
   Array.prototype.forEach.call(document.querySelectorAll("a.tile"), function (a) { a.classList.toggle("locked", !!NEEDS_AUTH[a.getAttribute("href").slice(1)] && !real()); }); var ph = document.querySelector(".p-how"); if (ph) ph.hidden = !!me();
   var op = openNow();
-  var nm = Object.keys(P).length; $("stMembers").textContent = !sb ? "–" : nm; $("stMembers").classList.toggle("sk-in", !!sb && !nm); $("stMembers").nextElementSibling.textContent = nm === 1 ? "membre" : "membres"; $("stOpen").textContent = sb ? op.length : "–"; if ($("stOpenW")) $("stOpenW").hidden = !!sb && !op.length; if ($("stCnt")) $("stCnt").hidden = !sb || nm < 50; if ($("phcFoot")) $("phcFoot").hidden = !sb || nm < 50; /* déc. 2026 : nombre de membres affiché à partir de 50 */ /* « 0 sur l'eau » masqué : plus accueillant en hiver */
+  var nm = nbMb(); $("stMembers").textContent = !sb ? "–" : nm; $("stMembers").classList.toggle("sk-in", !!sb && !nm); $("stMembers").nextElementSibling.textContent = nm === 1 ? "membre" : "membres"; $("stOpen").textContent = sb ? op.length : "–"; if ($("stOpenW")) $("stOpenW").hidden = !!sb && !op.length; if ($("stCnt")) $("stCnt").hidden = !sb || nm < 50; if ($("phcFoot")) $("phcFoot").hidden = !sb || nm < 50; /* déc. 2026 : nombre de membres affiché à partir de 50 */ /* « 0 sur l'eau » masqué : plus accueillant en hiver */
   renderFav(); renderSbWarn(); renderJoinBar(nm); renderSondage(); if ($("phcInv")) $("phcInv").hidden = !real(); renderNudge(); renderQuiz(); homeUne();
   var HS = $("heroStat"); HS.hidden = !sb || !nm; HS.textContent = ""; HS.appendChild(el("b", 0, String(nm))); HS.appendChild(document.createTextNode(" plaisancier" + (nm > 1 ? "s" : "") + " inscrit" + (nm > 1 ? "s" : "")));
   if (op.length) { HS.appendChild(el("i")); HS.appendChild(el("b", 0, String(op.length))); HS.appendChild(document.createTextNode(" sur l\u2019eau")); }
@@ -2104,7 +2143,7 @@ function openThread(id, txt) {
   if (cur() !== "ponton") location.hash = "ponton";
   try { var st = chSt(); if (st && st.nc === "thr") history.replaceState({ nc: "thr", t: "prive" }, "", location.hash); else { if (!st || st.t !== "prive") chPushTab("prive"); history.pushState({ nc: "thr", t: "prive" }, "", location.hash); } } catch (e) {}
   if (cur() === "ponton") renderPonton();
-  setTimeout(function () { pvBottom(true); var i = $("pvIn"); if (txt) i.value = txt; pvCompte(); if (me()) i.focus(); }, 150);
+  setTimeout(function () { pvBottom(true); var i = $("pvIn"); if (txt) { i.value = txt; brNote(i); } pvCompte(); if (me()) i.focus(); }, 150);
 }
 $("pvBack").onclick = function () { var st = chSt(); if (st && st.nc === "thr") { history.back(); return; } setReply("prive", null); openWith = null; ls("nc-open", ""); renderPonton(); };
 /* rendu des bulles, commun au salon et au privé */
@@ -2169,9 +2208,20 @@ function slBottom(force) { if (force || nearBottom()) setTimeout(function () { w
 var pvBottom = slBottom;
 /* envoi */
 var sending = false;
-function sendMsg(to, txt) {
-  txt = (txt || "").trim().slice(0, 1000); if (!txt || sending || !uid) return; sending = true;
-  sb.from("messages").insert({ a: to, txt: txt, reponse: replyTo.prive && replyTo.prive.de !== undefined ? replyTo.prive.id : null }).then(function (r) { if (r.error) toast("Message non envoyé."); else { setReply("prive", null); openWith = to; markThread(to); load("messages").then(function () { pvBottom(true); }); } }).then(function () { sending = false; });
+/* brouillons (29 déc. 2026) : un texte pas encore envoyé reste sur le téléphone, par compte et par conversation ; effacé à l'envoi ou à la déconnexion */
+function brLire() { try { return JSON.parse(ls("nc-br") || "{}") || {}; } catch (e) { return {}; } }
+function brEcrire(id, k, v) { if (!id) return; var o = brLire(), m = o[id] || {}; if ((m[k] || "") === v) return; if (v.trim()) m[k] = v; else delete m[k]; o[id] = m; ls("nc-br", JSON.stringify(o)); }
+function brOubli(id) { var o = brLire(); if (o[id]) { delete o[id]; ls("nc-br", JSON.stringify(o)); } ["slIn", "pvIn"].forEach(function (x) { $(x).value = ""; $(x).dataset.br = ""; }); }
+function brNote(i) { var d = i.dataset.br; if (d) brEcrire(d.split("|")[0], d.split("|")[1], i.value); }
+function brMontre(i, k) { var d = uid + "|" + k; if (i.dataset.br === d) return; brNote(i); i.dataset.br = d; i.value = (brLire()[uid] || {})[k] || ""; }
+/* message vraiment parti : on l'enlève, sauf si le membre a déjà écrit autre chose */
+function brParti(i, id, k, v) { var d = id + "|" + k; if (i.dataset.br === d) { if (i.value === v) i.value = ""; brNote(i); } else if ((brLire()[id] || {})[k] === v) brEcrire(id, k, ""); }
+document.addEventListener("visibilitychange", function () { if (document.hidden) { brNote($("slIn")); brNote($("pvIn")); } });
+window.addEventListener("pagehide", function () { brNote($("slIn")); brNote($("pvIn")); });
+$("slIn").addEventListener("input", function () { brNote(this); });
+function sendMsg(to, txt, brut) {
+  txt = (txt || "").trim().slice(0, 1000); if (!txt || sending || !uid) return; sending = true; var qui = uid;
+  sb.from("messages").insert({ a: to, txt: txt, reponse: replyTo.prive && replyTo.prive.de !== undefined ? replyTo.prive.id : null }).then(function (r) { if (r.error) toast("Message non envoyé."); else { if (brut != null) { brParti($("pvIn"), qui, "p-" + to, brut); pvCompte(); } setReply("prive", null); if (brut == null) openWith = to; markThread(to); load("messages").then(function () { pvBottom(true); }); } }).catch(function () { toast("Message non envoyé."); }).then(function () { sending = false; });
 }
 /* « X écrit… » en privé : petit signal en direct (rien n'est enregistré) */
 var TYPIN = null, TYPOUT = null, typLast = 0, typHide = null;
@@ -2191,14 +2241,14 @@ function typShow(f) {
 }
 /* messages privés : 1000 caractères, compteur dès 800 (27 déc. 2026) */
 function pvCompte() { var n = $("pvIn").value.length, c = $("pvCpt"); c.hidden = n < 800; c.textContent = n + " / 1000"; c.classList.toggle("fin", n >= 1000); }
-$("pvIn").addEventListener("input", function () { pvCompte(); if (this.value.trim()) typSend(); });
-$("pvBar").onsubmit = function (e) { e.preventDefault(); var i = $("pvIn"), v = i.value; if (!openWith || !v.trim()) return; i.value = ""; pvCompte(); sendMsg(openWith, v); };
+$("pvIn").addEventListener("input", function () { pvCompte(); brNote(this); if (this.value.trim()) typSend(); });
+$("pvBar").onsubmit = function (e) { e.preventDefault(); var i = $("pvIn"), v = i.value; if (!openWith || !v.trim()) return; sendMsg(openWith, v, v); };
 $("slBar").onsubmit = function (e) {
   e.preventDefault(); var i = $("slIn"), v = i.value.trim().slice(0, slMax()); if (!v || sending) return; sending = true;
   sb.from("salon").insert({ lac: LAC_ID, txt: v, cites: citesOf(v), tous: isTous(v), reponse: replyTo.salon ? replyTo.salon.id : null }).then(function (r) {
     sending = false;
     if (r.error) { toast(/rapide/.test(r.error.message || "") ? "Doucement, un message toutes les 3 secondes." : "Message non envoyé."); return; }
-    i.value = ""; slTags = {}; setReply("salon", null); $("slSug").hidden = true; load("salon").then(function () { slBottom(true); });
+    i.value = ""; brNote(i); slTags = {}; setReply("salon", null); $("slSug").hidden = true; load("salon").then(function () { slBottom(true); });
   });
 };
 /* répondre à un message */
@@ -2304,7 +2354,7 @@ $("pvPhIn").onchange = function () {
   var to = openWith, i = $("pvIn"), cap = i.value.trim().slice(0, 1000), path = uid + "/pv-" + Date.now() + ".jpg"; toast("Envoi de la photo…");
   shrink(f, 1400).then(function (blob) { return sb.storage.from("prives").upload(path, blob, { contentType: "image/jpeg" }); })
     .then(function (r) { if (r.error) throw r.error; return sb.from("messages").insert({ a: to, txt: cap, photo: path, reponse: replyTo.prive && replyTo.prive.de !== undefined ? replyTo.prive.id : null }); })
-    .then(function (r) { if (r.error) throw r.error; i.value = ""; pvCompte(); setReply("prive", null); openWith = to; load("messages").then(function () { if (cur() === "ponton") { renderPonton(); slBottom(true); } }); })
+    .then(function (r) { if (r.error) throw r.error; brParti(i, uid, "p-" + to, i.value.trim() === cap ? i.value : cap); pvCompte(); setReply("prive", null); openWith = to; load("messages").then(function () { if (cur() === "ponton") { renderPonton(); slBottom(true); } }); })
     .catch(function () { toast("Photo non envoyée. Réessayez."); });
 };
 function photoBlock(m) {
@@ -2468,7 +2518,7 @@ $("slPhIn").onchange = function () {
   var i = $("slIn"), cap = i.value.trim().slice(0, slMax()), path = uid + "/salon-" + Date.now() + ".jpg"; toast("Envoi de la photo…");
   shrink(f, 1400).then(function (blob) { return sb.storage.from("photos").upload(path, blob, { contentType: "image/jpeg" }); })
     .then(function (r) { if (r.error) throw r.error; return sb.from("salon").insert({ lac: LAC_ID, txt: cap, photo: path, cites: citesOf(cap), tous: isTous(cap), reponse: replyTo.salon ? replyTo.salon.id : null }); })
-    .then(function (r) { if (r.error) throw r.error; i.value = ""; slTags = {}; load("salon").then(function () { slBottom(true); }); })
+    .then(function (r) { if (r.error) throw r.error; i.value = ""; brNote(i); slTags = {}; load("salon").then(function () { slBottom(true); }); })
     .catch(function (e) { toast(/rapide/.test((e && e.message) || "") ? "Doucement, une publication toutes les 3 secondes." : "Envoi impossible. Réessayez."); });
 };
 
@@ -2506,7 +2556,7 @@ function drawJoin() {
     J.classList.add("lock");
     J.appendChild(el("b", "lk-t", "Le Ponton est réservé aux membres"));
     var st = el("div", "lk-st"); J.appendChild(st);
-    var nm = Object.keys(P).length;
+    var nm = nbMb();
     function lkStat(n, t) { var d = el("div"); d.appendChild(el("b", 0, String(n))); d.appendChild(el("span", 0, t)); st.appendChild(d); }
     if (nm) lkStat(nm, "membre" + (nm > 1 ? "s" : ""));
     if (PST) { if (PST.msg7) lkStat(PST.msg7, "message" + (PST.msg7 > 1 ? "s" : "") + " cette semaine"); } else setTimeout(loadPst, 0);
@@ -2653,7 +2703,7 @@ function renderPonton() {
   $("waJoin").hidden = ok; if (!ok) drawJoin();
   $("waNotif").hidden = !(ok && pushOk && !cptRelai() && !(mySub && myAbo) && Notification.permission !== "denied");
   /* salon : membres uniquement */
-  drawBubbles($("slMsgs"), SL.filter(function (m) { return !isBl(m.de); }), true); $("slBar").hidden = !ok; $("slIn").maxLength = slMax();
+  drawBubbles($("slMsgs"), SL.filter(function (m) { return !isBl(m.de); }), true); $("slBar").hidden = !ok; $("slIn").maxLength = slMax(); if (ok) brMontre($("slIn"), "s-" + LAC_ID);
   if (ok) pavBanners($("slMsgs"));
   if (waTab === "salon") { if (SL.length) ls(slVuK(LAC_ID), String(ts(SL[SL.length - 1].t))); slBottom(false); salAutre(); }
   var su = slUnread(); $("unreadSl").hidden = !su || waTab === "salon"; $("unreadSl").textContent = su;
@@ -2662,7 +2712,7 @@ function renderPonton() {
   /* privé */
   var conv = waTab === "prive" && ok && openWith && openWith !== uid;
   $("pvList").hidden = conv || !ok; $("pvConv").hidden = !conv;
-  if (ok) { if (conv) { renderConv(); slBottom(false); } else renderThreads(); }
+  if (ok) { if (conv) { brMontre($("pvIn"), "p-" + openWith); pvCompte(); renderConv(); slBottom(false); } else renderThreads(); }
   var u = unread(); $("unreadRn").hidden = !u || (waTab === "prive" && !conv); $("unreadRn").textContent = u;
   var ua = ok ? pendingIn().filter(function (id) { return P[id]; }).length : 0; $("unreadAm").hidden = !ua; $("unreadAm").textContent = ua;
   if (waTab === "amis" && ok) { renderAmis(); renderMembers(); }
@@ -5278,9 +5328,12 @@ if (!configured || !sb) {
 }
 /* la connexion passe AVANT l'affichage : une erreur d'affichage ne doit jamais empêcher de se connecter */
 if (sb) {
-  sb.auth.onAuthStateChange(function (ev, s) { if (ev === "INITIAL_SESSION") return; if (ev === "TOKEN_REFRESHED") { session = s; cptSync(); return; } try { onSession(s, ev); } catch (e) { showErr(e); } });
+  sb.auth.onAuthStateChange(function (ev, s) { if (ev === "INITIAL_SESSION") return; if (ev === "TOKEN_REFRESHED" && s && s.user && s.user.id === uid) { session = s; cptSync(); rattrape(); return; } try { onSession(s, ev); } catch (e) { showErr(e); } });
   setTimeout(authDone, 8000); /* réseau très lent : on n'attend pas plus de 8 s */
-  sb.auth.getSession().then(function (r) { var rec = NC_RECOV && r.data.session; NC_RECOV = false; try { onSession(r.data.session, rec ? "PASSWORD_RECOVERY" : "INITIAL"); } catch (e) { showErr(e); } authDone(); if (rec) setTimeout(function () { location.hash = "compte"; setAuthMode("reset"); var m = $("auMsg"); if (m) { m.className = "okm"; m.textContent = "Choisissez votre nouveau mot de passe, puis validez."; } }, 400); if (!r.data.session) { subscribeAll(); loadAll(); } });
+  /* ouverte sans réseau avec une connexion à renouveler : le membre reste reconnu, au lieu de passer pour un visiteur */
+  var sesGardee = function () { try { var o = JSON.parse(localStorage.getItem("sb-" + new URL(CFG.url).hostname.split(".")[0] + "-auth-token") || "null"); return o && o.user && o.refresh_token ? o : null; } catch (e) { return null; } };
+  if (navigator.onLine === false && !NC_RECOV && sesGardee()) { try { onSession(sesGardee(), "INITIAL"); } catch (e) { showErr(e); } authDone(); }
+  sb.auth.getSession().then(function (r) { if (!r.data.session && r.error && sesGardee()) r = { data: { session: sesGardee() } }; var rec = NC_RECOV && r.data.session; NC_RECOV = false; try { onSession(r.data.session, rec ? "PASSWORD_RECOVERY" : "INITIAL"); } catch (e) { showErr(e); } authDone(); if (rec) setTimeout(function () { location.hash = "compte"; setAuthMode("reset"); var m = $("auMsg"); if (m) { m.className = "okm"; m.textContent = "Choisissez votre nouveau mot de passe, puis validez."; } }, 400); if (!r.data.session) { subscribeAll(); loadAll(); } });
 }
 try { route(); } catch (e) { showErr(e); }
 
