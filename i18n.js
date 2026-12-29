@@ -14,6 +14,18 @@
   /* textes exacts */
   var D = {
     /* 28 déc. 2026 : inviter un ami */
+    "Votre événement": "Ihr Anlass",
+    "Modifier l'événement": "Anlass bearbeiten",
+    "Ajouter une photo ou des détails": "Foto oder Details hinzufügen",
+    "Description (facultatif)": "Beschreibung (freiwillig)",
+    "Contact affiché sur l'événement (facultatif)": "Kontakt, beim Anlass sichtbar (freiwillig)",
+    "E-mail ou téléphone": "E-Mail oder Telefon",
+    "Gratuit. Votre événement est vérifié, puis affiché à tous.": "Kostenlos. Ihr Anlass wird geprüft und dann allen angezeigt.",
+    "Votre correction est vérifiée avant de réapparaître. D'ici là, l'événement n'est plus affiché.": "Ihre Korrektur wird vor der Anzeige geprüft. Bis dahin ist der Anlass nicht sichtbar.",
+    "Merci ! Votre correction sera vérifiée.": "Danke! Ihre Korrektur wird geprüft.",
+    "Événement modifié": "Anlass geändert",
+    "Pour proposer un événement, créez votre compte gratuit.": "Um einen Anlass vorzuschlagen, erstellen Sie Ihr kostenloses Konto.",
+    "Le contact doit être un e-mail ou un téléphone.": "Der Kontakt muss eine E-Mail oder eine Telefonnummer sein.",
     "Inviter vos amis de bateau": "Bootsfreunde einladen",
     "Une fois inscrits, vous vous voyez sur la carte quand vous naviguez.": "Sobald sie angemeldet sind, sehen Sie sich auf der Karte, wenn Sie auf dem See sind.",
     "Plus on est nombreux sur le Léman, plus l'entraide marche.": "Je mehr wir auf dem Léman sind, desto besser funktioniert die gegenseitige Hilfe.",

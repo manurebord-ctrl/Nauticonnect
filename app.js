@@ -5308,8 +5308,12 @@ function evCard(e, adm) {
     if (cm) { var c2 = el("a", "btn g sm", cp ? "E-mail" : "Contact"); c2.href = "mailto:" + cm[0]; A.appendChild(c2); }
   }
   b.appendChild(A);
+  if (real() && (isAdmin || e.auteur === uid)) { /* corriger une erreur : l'auteur ou l'admin (29 déc. 2026) */
+    var ed = el("button", "btn g sm ev-mod", "Modifier"); ed.type = "button"; ed.onclick = function () { evOuvrir(e); }; if (!isAdmin) b.appendChild(ed);
+  }
   if (isAdmin && real()) {
     var PR = el("div", "row ev-phr");
+    PR.appendChild(ed);
     var pl = el("label", "btn g sm", e.photo ? "Changer la photo" : "Ajouter une photo"), pin = el("input"); pin.type = "file"; pin.accept = "image/*"; pin.hidden = true; pl.appendChild(pin);
     pin.onchange = function () { var f = pin.files && pin.files[0]; if (!f) return; pl.textContent = "Envoi…"; evPhUp(f).then(function (p) { if (!p) throw 0; return sb.from("evenements").update({ photo: p }).eq("id", e.id).then(function (r) { if (r.error) throw r.error; evPhDel(e.photo); toast("Photo ajoutée"); load("evenements"); }); }).catch(function () { toast("Envoi de la photo impossible."); load("evenements"); }); };
     PR.appendChild(pl);
@@ -5369,29 +5373,42 @@ function renderEvAdmin() {
   }
 }
 function evMsg(t, ok) { $("evMsg").className = ok ? "okm" : "err"; $("evMsg").textContent = t || ""; }
-$("evAdd").onclick = function () { $("evForm").hidden = !$("evForm").hidden; evMsg(); if (!$("evForm").hidden) $("evForm").scrollIntoView({ behavior: "smooth" }); };
-$("evCx").onclick = function () { $("evForm").hidden = true; };
+var evEd = null; /* événement en cours de modification */
+var EVCH = { evTi: "titre", evLi: "lieu", evZo: "zone", evD1: "debut", evD2: "fin", evHe: "heure", evDs: "descr", evSi: "site", evCt: "contact" };
+function evOuvrir(e) {
+  if (!real()) { memberOk($("evMsg"), "Pour proposer un événement, créez votre compte gratuit."); return; }
+  evEd = e || null; evMsg(); evPh = null; $("evPhIn").value = "";
+  for (var k in EVCH) $(k).value = e ? e[EVCH[k]] || "" : "";
+  if (e && e.fin === e.debut) $("evD2").value = "";
+  $("evPhV").hidden = !(e && e.photo); if (e && e.photo) $("evPhV").src = photoUrl(e.photo); $("evPhRm").hidden = true;
+  $("evPlus").open = !!(e && (e.photo || e.heure || e.descr || e.site || e.contact));
+  $("evFt").textContent = e ? "Modifier l'événement" : "Votre événement"; $("evSv").textContent = e ? "Enregistrer" : isAdmin ? "Publier" : "Envoyer";
+  $("evNote").hidden = isAdmin; $("evNote").textContent = e && e.statut === "publie" ? "Votre correction est vérifiée avant de réapparaître. D'ici là, l'événement n'est plus affiché." : "Gratuit. Votre événement est vérifié, puis affiché à tous.";
+  $("evForm").hidden = false; $("evAdd").hidden = true; if (cur() !== "evenements") location.hash = "evenements"; setTimeout(function () { $("evForm").scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
+}
+function evFermer() { evEd = null; evPh = null; $("evForm").hidden = true; $("evAdd").hidden = false; evMsg(); }
+$("evAdd").onclick = function () { evOuvrir(null); };
+$("evCx").onclick = evFermer;
 var evPh = null;
 if ($("evPhIn")) $("evPhIn").onchange = function () { var f = this.files && this.files[0]; if (!f) return; evPh = f; $("evPhV").src = URL.createObjectURL(f); $("evPhV").hidden = false; $("evPhRm").hidden = false; };
-if ($("evPhRm")) $("evPhRm").onclick = function () { evPh = null; $("evPhV").hidden = true; $("evPhRm").hidden = true; $("evPhIn").value = ""; };
+if ($("evPhRm")) $("evPhRm").onclick = function () { evPh = null; $("evPhV").hidden = !(evEd && evEd.photo); if (evEd && evEd.photo) $("evPhV").src = photoUrl(evEd.photo); $("evPhRm").hidden = true; $("evPhIn").value = ""; };
 $("evSv").onclick = function () {
   evMsg(); if (!memberOk($("evMsg"), "Pour publier un événement, créez votre compte gratuit.")) return;
   var d = { titre: $("evTi").value.trim(), lieu: $("evLi").value.trim(), zone: $("evZo").value, debut: $("evD1").value, fin: $("evD2").value || $("evD1").value, heure: $("evHe").value.trim(), descr: $("evDs").value.trim(), site: $("evSi").value.trim(), contact: $("evCt").value.trim(), lac: LAC_ID };
   if (d.titre.length < 3 || d.lieu.length < 2) { evMsg("Indiquez le nom de l'événement et le lieu."); return; }
   if (!d.zone && LAC_ID === "leman") { evMsg("Choisissez la région."); return; }
   if (!d.debut) { evMsg("Choisissez la date."); return; }
-  if (d.debut < today()) { evMsg("La date est déjà passée."); return; }
+  if (d.fin < today()) { evMsg("La date est déjà passée."); return; }
   if (d.fin < d.debut) { evMsg("La date de fin est avant la date de début."); return; }
-  if (!/@/.test(d.contact) && !/^[+0-9 ().\/-]{7,20}$/.test(d.contact)) { evMsg("Indiquez un e-mail ou un téléphone de contact."); return; }
+  if (d.contact && !(evEd && d.contact === evEd.contact) && !/@/.test(d.contact) && !/^[+0-9 ().\/-]{7,20}$/.test(d.contact)) { evMsg("Le contact doit être un e-mail ou un téléphone."); return; }
   if (d.site && !/^https?:\/\//.test(d.site)) d.site = "https://" + d.site;
-  if (isAdmin) d.statut = "publie";
+  var ed = evEd; if (ed) { d.lac = ed.lac; if (!isAdmin) d.statut = "attente"; } else if (isAdmin) d.statut = "publie";
   $("evSv").disabled = true;
-  (evPh && real() ? evPhUp(evPh) : Promise.resolve("")).then(function (p) { if (p) d.photo = p; return sb.from("evenements").insert(d).then(function (r) { if (r.error && p) evPhDel(p); return r; }); }).then(function (r) {
+  (evPh && real() ? evPhUp(evPh) : Promise.resolve("")).then(function (p) { if (p) d.photo = p; return (ed ? sb.from("evenements").update(d).eq("id", ed.id).select("id") : sb.from("evenements").insert(d)).then(function (r) { if (ed && !r.error && !(r.data && r.data.length)) r.error = { message: "réessayez." }; if (r.error && p) evPhDel(p); if (!r.error && p && ed && ed.photo) evPhDel(ed.photo); return r; }); }).then(function (r) {
     if (r.error) { evMsg("Envoi impossible : " + r.error.message); return; }
-    evPh = null; if ($("evPhIn")) { $("evPhIn").value = ""; $("evPhV").hidden = true; $("evPhRm").hidden = true; }
-    ["evTi", "evLi", "evZo", "evD1", "evD2", "evHe", "evDs", "evSi", "evCt"].forEach(function (k) { $(k).value = ""; });
-    $("evForm").hidden = true; load("evenements");
-    toast(isAdmin ? "Événement publié" : "Merci ! Votre événement sera publié après vérification.");
+    for (var k in EVCH) $(k).value = "";
+    evFermer(); load("evenements");
+    toast(ed ? (isAdmin ? "Événement modifié" : "Merci ! Votre correction sera vérifiée.") : isAdmin ? "Événement publié" : "Merci ! Votre événement sera publié après vérification.");
     setTimeout(function () { var h = $("evMineH"); if (h && !h.hidden) h.scrollIntoView({ behavior: "smooth" }); }, 600);
   }).then(function () { $("evSv").disabled = false; });
 };
