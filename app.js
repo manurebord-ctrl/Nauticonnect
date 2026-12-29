@@ -645,7 +645,7 @@ $("pSave").onclick = function () {
     P[uid] = Object.assign({}, P[uid], d); m.className = "okm"; m.textContent = first ? "Bienvenue à bord, " + ps + " !" : "Fiche mise à jour.";
     renderAll();
     var ret = ""; try { ret = sessionStorage.getItem("nc-ret") || ""; sessionStorage.removeItem("nc-ret"); sessionStorage.removeItem("nc-why"); } catch (e) {}
-    if (first) setTimeout(function () { welcome(ret); }, 600);
+    if (first) setTimeout(function () { nfEtape(function () { welcome(ret); }); }, 600);
     else if (ret) setTimeout(function () { location.hash = ret !== "profil" ? ret : "ponton"; }, 900);
     else { toast("Fiche mise à jour"); $("accFiche").open = false; setTimeout(pfIdDraw, 0); }
   }).then(function () { $("pSave").disabled = false; });
@@ -2528,7 +2528,7 @@ function drawJoin() {
   f.onsubmit = function (e) {
     e.preventDefault(); var ps = i.value.trim().slice(0, 24); if (ps.length < 2) { m.textContent = "Au moins 2 lettres."; return; }
     b.disabled = true; var d = { id: uid, pseudo: ps, maj: nowIso() };
-    sb.from("profils").upsert(d).then(function (r) { b.disabled = false; if (r.error) { m.textContent = /réservé à l'appli/.test(r.error.message) ? "Ce nom est réservé à l'appli. Choisissez un autre prénom ou pseudo." : "Enregistrement impossible, réessayez."; return; } noteOrigine(); P[uid] = Object.assign({}, P[uid], d); toast("Bienvenue à bord, " + ps + " !"); renderAll(); slBottom(true); });
+    sb.from("profils").upsert(d).then(function (r) { b.disabled = false; if (r.error) { m.textContent = /réservé à l'appli/.test(r.error.message) ? "Ce nom est réservé à l'appli. Choisissez un autre prénom ou pseudo." : "Enregistrement impossible, réessayez."; return; } noteOrigine(); P[uid] = Object.assign({}, P[uid], d); toast("Bienvenue à bord, " + ps + " !"); renderAll(); slBottom(true); setTimeout(nfEtape, 1500); });
   };
 }
 /* repère d'effacement : jamais avant le dernier message (l'horloge du téléphone peut retarder sur celle du serveur) */
@@ -4561,11 +4561,49 @@ $("loQ").oninput = renderLoc;
 /* ================= NOTIFICATIONS PUSH ================= */
 /* iPhone dans Safari (appli pas ajoutée à l'écran d'accueil) : les notifications n'y fonctionnent pas (déc. 2026) */
 var IOSWEB = (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) && !(navigator.standalone === true || matchMedia("(display-mode: standalone)").matches);
-function iosGuide() {
-  var md = modal("Notifications sur iPhone"), bx = md.bx;
-  bx.appendChild(el("p", 0, "Sur iPhone, les notifications marchent seulement si Nauticonnect est ajoutée à votre écran d'accueil. Ça prend 20 secondes :"));
-  var o = el("ol", "iosg-l"); ["Touchez le bouton Partager de Safari (le carré avec la flèche vers le haut, en bas de l'écran).", "Choisissez « Sur l'écran d'accueil », puis « Ajouter ».", "Ouvrez Nauticonnect depuis l'icône du marin et touchez « Activer les notifications »."].forEach(function (t) { o.appendChild(el("li", 0, t)); }); bx.appendChild(o);
-  var ok = el("button", "btn", "Compris"); ok.type = "button"; ok.onclick = function () { md.close ? md.close() : (bx.closest(".ph-ov") && bx.closest(".ph-ov").remove()); }; bx.appendChild(ok);
+/* iPhone, lien ouvert dans Facebook, Instagram ou Messenger : il faut d'abord passer dans Safari (29 déc. 2026) */
+var IOSAPP = IOSWEB && /FBAN|FBAV|FB_IAB|Instagram|Messenger/.test(navigator.userAgent);
+function iosGuide(fin) {
+  var md = modal(L2("Notifications sur iPhone", "Benachrichtigungen auf dem iPhone"), typeof fin === "function" ? fin : null), bx = md.bx;
+  bx.appendChild(el("p", 0, L2("Sur iPhone, les notifications marchent seulement si Nauticonnect est ajoutée à votre écran d'accueil. Une petite minute suffit :", "Auf dem iPhone funktionieren Benachrichtigungen nur, wenn Nauticonnect zum Home-Bildschirm hinzugefügt wurde. Eine Minute genügt:")));
+  var S = [];
+  if (IOSAPP) S.push(L2("Vous êtes dans Facebook ou Instagram. Touchez ••• puis « Ouvrir dans le navigateur ». Sinon, copiez le lien ci-dessous et collez-le dans Safari.", "Sie sind in Facebook oder Instagram. Tippen Sie auf ••• und dann auf « Im Browser öffnen ». Oder kopieren Sie den Link unten und fügen Sie ihn in Safari ein."));
+  S.push(L2("Dans Safari, touchez Partager : le carré avec la flèche vers le haut.", "Tippen Sie in Safari auf Teilen: das Quadrat mit dem Pfeil nach oben."),
+    L2("Choisissez « Sur l'écran d'accueil », puis « Ajouter ».", "Wählen Sie « Zum Home-Bildschirm », dann « Hinzufügen »."),
+    L2("Ouvrez Nauticonnect avec l'icône du marin. Reconnectez-vous si l'appli le demande.", "Öffnen Sie Nauticonnect über das Seemann-Symbol. Melden Sie sich wieder an, falls nötig."),
+    L2("Touchez « Activer les notifications », puis « Autoriser ».", "Tippen Sie auf « Mitteilungen aktivieren », dann auf « Erlauben »."));
+  var o = el("ol", "nfg"); S.forEach(function (t, k) { var li = el("li"); li.appendChild(el("span", "wl-n", String(k + 1))); li.appendChild(el("span", 0, t)); o.appendChild(li); }); bx.appendChild(o);
+  if (IOSAPP) {
+    var cp = el("button", "btn", L2("Copier le lien", "Link kopieren")); cp.type = "button";
+    cp.onclick = function () { var u = "https://nauticonnect.ch/"; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast(L2("Lien copié", "Link kopiert")); }, function () { prompt(L2("Copiez ce lien :", "Kopieren Sie diesen Link:"), u); }); };
+    bx.appendChild(cp);
+  }
+  var ok = el("button", "btn" + (IOSAPP ? " g" : ""), L2("Compris", "Verstanden")); ok.type = "button"; ok.style.marginTop = "8px"; ok.onclick = md.close; bx.appendChild(ok);
+}
+/* dernière étape de l'inscription : les notifications, seules sur un écran (29 déc. 2026). Sur 27 nouveaux sans notifications, 19 étaient sur iPhone et ne voyaient aucune marche à suivre */
+function nfEtape(suite) {
+  suite = suite || function () {};
+  if (!(pushOk || IOSWEB) || (mySub && myAbo) || cptRelai() || (pushOk && Notification.permission === "denied")) { suite(); return; }
+  popMark(); ls("nc-notif-inv", String(Date.now()));
+  var fait = false, tm = 0, guide = false;
+  var md = modal(L2("Dernière étape", "Letzter Schritt"), function () { clearInterval(tm); if (!fait && !guide) { fait = true; suite(); } }), bx = md.bx; bx.classList.add("nf-et");
+  var im = el("img", "nf-inv-m"); im.src = "marin-face-300.png?v=2"; im.alt = ""; bx.appendChild(im);
+  bx.appendChild(el("h2", 0, L2("Soyez prévenu à temps", "Rechtzeitig gewarnt")));
+  bx.appendChild(el("p", "mu", L2("Sans les notifications, un appel à l'aide ne vous parvient que si l'appli est ouverte.", "Ohne Benachrichtigungen erreicht Sie ein Hilferuf nur, wenn die App offen ist.")));
+  var u = el("ul", "nf-et-l");
+  [[L2("Un bateau en difficulté", "Ein Boot in Not"), L2("Les membres peuvent aller l'aider", "Die Mitglieder können helfen")],
+   [L2("Vaudaire et coups de vent", "Vaudaire und Sturmböen"), L2("Avant que ça se lève", "Bevor der Wind auffrischt")],
+   [L2("Vos messages", "Ihre Nachrichten"), L2("Quand on vous écrit sur le Ponton", "Wenn Ihnen jemand auf dem Ponton schreibt")]].forEach(function (t) { var li = el("li"); li.appendChild(el("b", 0, t[0])); li.appendChild(el("span", 0, t[1])); u.appendChild(li); });
+  bx.appendChild(u);
+  var go = el("button", "btn nf-et-go", IOSWEB ? L2("Voir comment faire", "So geht's") : L2("Activer les notifications", "Mitteilungen aktivieren")); go.type = "button";
+  go.onclick = function () {
+    if (IOSWEB) { guide = true; md.close(); iosGuide(function () { if (!fait) { fait = true; suite(); } }); return; }
+    pushEnable(); clearInterval(tm);
+    tm = setInterval(function () { if ((mySub && myAbo) || Notification.permission === "denied") md.close(); }, 500);
+  };
+  bx.appendChild(go);
+  var no = el("button", "linkb nf-et-no", L2("Plus tard", "Später")); no.type = "button"; no.onclick = md.close; bx.appendChild(no);
+  bx.appendChild(el("p", "mu nf-et-n", L2("Vous choisissez ce que vous recevez dans Profil › Notifications.", "Unter Profil › Mitteilungen wählen Sie, was Sie erhalten.")));
 }
 var pushOk = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && !!CFG.vapid;
 var mySub = null, myAbo = null;
@@ -4663,7 +4701,7 @@ function notifUI() {
 /* déc. 2026 : fenêtre d'invitation à l'ouverture pour ceux qui n'ont pas activé les notifications (au plus une fois par semaine) */
 var nfInvDone = false;
 function notifInvite(on, den) {
-  if (nfInvDone || on || !pushOk || !pushKnown || !real() || Date.now() - (+ls("nc-notif-inv") || 0) < 7 * 864e5) return;
+  if (nfInvDone || on || !(pushOk || IOSWEB) || !pushKnown || !real() || Date.now() - (+ls("nc-notif-inv") || 0) < 7 * 864e5) return;
   nfInvDone = true;
   setTimeout(function () {
     if (mySub && myAbo) return; var it = $("ncIntro"); if ((it && !it.hidden) || !popFree()) { setTimeout(function () { nfInvDone = false; notifUI(); }, it && !it.hidden ? 2500 : 6e5); return; }
@@ -4671,8 +4709,8 @@ function notifInvite(on, den) {
     var md = modal(den ? "Notifications bloquées" : "Ne ratez pas les SOS du lac"), bx = md.bx; bx.classList.add("nf-inv");
     var im = el("img", "nf-inv-m"); im.src = "marin-face-300.png?v=2"; im.alt = ""; bx.appendChild(im);
     bx.appendChild(el("p", 0, den ? "Les notifications de Nauticonnect sont bloquées sur ce téléphone : vous ne recevrez pas les SOS des bateaux proches." : "Activez les notifications pour être prévenu quand un bateau est en difficulté près de vous, en cas de vaudaire ou de coup de vent, et quand on vous écrit sur le Ponton."));
-    var go = el("button", "btn", den ? "Comment les débloquer" : "Activer les notifications"); go.type = "button";
-    go.onclick = function () { md.close(); if (den) toast(notifHelp(), 15000); else pushEnable(); }; bx.appendChild(go);
+    var go = el("button", "btn", den ? "Comment les débloquer" : IOSWEB ? L2("Voir comment faire", "So geht's") : "Activer les notifications"); go.type = "button";
+    go.onclick = function () { md.close(); if (IOSWEB) iosGuide(); else if (den) toast(notifHelp(), 15000); else pushEnable(); }; bx.appendChild(go);
     var no = el("button", "btn g", "Plus tard"); no.type = "button"; no.style.marginTop = "8px"; no.onclick = md.close; bx.appendChild(no);
   }, 3500);
 }
@@ -5264,7 +5302,11 @@ function evCard(e, adm) {
   if (/^https?:\/\//.test(e.site)) { var a = el("a", "btn sm", "Infos"); a.href = e.site; a.target = "_blank"; a.rel = "noopener"; A.appendChild(a); }
   var go = el("a", "btn g sm", "Y aller"); go.href = mapsSearch(e.lieu); go.target = "_blank"; go.rel = "noopener"; A.appendChild(go);
   if (e.statut === "publie") { var sh = el("button", "btn g sm", "Partager"); sh.onclick = function () { shareIt(e.titre + ", " + evDates(e) + (e.heure ? " · " + e.heure : "") + " · " + e.lieu + ". On y va en bateau ?", "evenements", "Partager l'événement"); }; A.appendChild(sh); }
-  if (e.contact) { var ct = el("a", "btn g sm", "Contact"); ct.href = /@/.test(e.contact) ? "mailto:" + e.contact : "tel:" + e.contact.replace(/[^0-9+]/g, ""); A.appendChild(ct); }
+  if (e.contact) { /* le champ peut contenir un e-mail, un téléphone, ou les deux */
+    var cm = /[^\s<>·,;:]+@[^\s<>·,;:]+\.[a-z]{2,}/i.exec(e.contact), cr = cm ? e.contact.replace(cm[0], " ") : e.contact, cp = /\+?\d[\d\s.\/()'-]{7,}\d/.exec(cr);
+    if (cp) { var c1 = el("a", "btn g sm", "Appeler"); c1.href = "tel:" + cp[0].replace(/\(0\)/, "").replace(/[^0-9+]/g, ""); A.appendChild(c1); }
+    if (cm) { var c2 = el("a", "btn g sm", cp ? "E-mail" : "Contact"); c2.href = "mailto:" + cm[0]; A.appendChild(c2); }
+  }
   b.appendChild(A);
   if (isAdmin && real()) {
     var PR = el("div", "row ev-phr");
@@ -5481,18 +5523,13 @@ $("soSv").onclick = function () {
 function welcome(ret) {
   var p = me(); if (!p) return;
   popMark(); var md = modal("Bienvenue à bord, " + p.pseudo + " !"), bx = md.bx;
-  bx.appendChild(el("p", "mu", "Trois petites choses pour bien démarrer sur Nauticonnect."));
+  bx.appendChild(el("p", "mu", L2("Pour bien démarrer sur Nauticonnect.", "Für einen guten Start auf Nauticonnect.")));
   if (!friendIds().length && !PARRB && isTwa()) bx.appendChild(el("p", "mu", "Un ami vous a invité ? Touchez encore une fois son lien : vous serez amis automatiquement."));
   function step(n, t, sub) { var c = el("div", "card wl-st"); var h = el("div", "wl-h"); h.appendChild(el("span", "wl-n", String(n))); h.appendChild(el("b", 0, t)); c.appendChild(h); if (sub) c.appendChild(el("div", "mu", sub)); bx.appendChild(c); return c; }
-  var s1 = step(1, "Activez les notifications", "Alerte vaudaire, appels à l'aide sur le lac, messages et amis sur l'eau.");
-  var nb = el("button", "btn", mySub ? "Notifications activées" : "Activer les notifications"); nb.disabled = !!mySub;
-  nb.onclick = function () { pushEnable(); setTimeout(function () { if (mySub) { nb.textContent = "Notifications activées"; nb.disabled = true; } }, 2500); };
-  var vw = el("button", "btn g sm", "Régler mes alertes vent"); vw.style.marginTop = "6px"; vw.onclick = function () { md.close(); vpGoTo(); };
-  if (pushOk) { s1.appendChild(nb); s1.appendChild(vw); } else s1.appendChild(el("div", "mu", "Installez l'appli sur l'écran d'accueil de votre téléphone pour les recevoir."));
   var mine = Object.keys(P).filter(function (k) { return k !== uid; }), same = p.port ? mine.filter(function (k) { return P[k].port === p.port; }) : [];
   var L = (same.length ? same : mine).slice(0, 5);
   if (L.length) {
-    var s2 = step(2, same.length ? "Leur bateau est aussi à " + p.port : "Quelques membres du lac", "Ajoutez-les en ami : vous saurez quand ils sont sur l'eau.");
+    var s2 = step(1, same.length ? "Leur bateau est aussi à " + p.port : "Quelques membres du lac", "Ajoutez-les en ami : vous saurez quand ils sont sur l'eau.");
     L.forEach(function (id) {
       var r = el("div", "wl-m"); r.appendChild(badge(id));
       var b = el("button", "btn g sm", rel(id) === "ami" ? "Ami" : rel(id) === "envoye" ? "Demande envoyée" : "Ajouter en ami");
@@ -5501,12 +5538,12 @@ function welcome(ret) {
     });
   }
   if (SORTIES_ON) {
-  var s3 = step(L.length ? 3 : 2, "Retrouvez-vous sur l'eau", soUp().length ? soUp().length + " sortie" + (soUp().length > 1 ? "s" : "") + " avec des places à bord : demandez la vôtre, ou proposez de la place sur votre bateau." : "Proposez de la place sur votre bateau, ou dites bonjour sur le Ponton.");
+  var s3 = step(L.length ? 2 : 1, "Retrouvez-vous sur l'eau", soUp().length ? soUp().length + " sortie" + (soUp().length > 1 ? "s" : "") + " avec des places à bord : demandez la vôtre, ou proposez de la place sur votre bateau." : "Proposez de la place sur votre bateau, ou dites bonjour sur le Ponton.");
   var r3 = el("div", "row"), a = el("button", "btn sm", "Places à bord"), b2 = el("button", "btn g sm", "Ouvrir le chat");
   a.onclick = function () { md.close(); location.hash = "sorties"; }; b2.onclick = function () { md.close(); location.hash = "ponton"; };
   r3.appendChild(a); r3.appendChild(b2); s3.appendChild(r3);
   } else {
-    var s3b = step(L.length ? 3 : 2, "Dites bonjour sur le Ponton", "Le chat des plaisanciers du Léman : présentez-vous et votre bateau.");
+    var s3b = step(L.length ? 2 : 1, "Dites bonjour sur le Ponton", "Le chat des plaisanciers du Léman : présentez-vous et votre bateau.");
     var c3 = el("button", "btn sm", "Ouvrir le chat"); c3.onclick = function () { md.close(); location.hash = "ponton"; }; s3b.appendChild(c3);
   }
   var gd = el("button", "linkb", "Découvrir toutes les fonctions (mode d'emploi)"); gd.onclick = function () { md.close(); location.hash = "aide"; }; bx.appendChild(gd);

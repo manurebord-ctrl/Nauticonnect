@@ -1,14 +1,39 @@
 /* Nauticonnect – service worker : l'appli s'ouvre même avec peu de réseau */
-const CACHE = "nauticonnect-v542";
+const CACHE = "nauticonnect-v543";
 const SHELL = ["./", "index.html", "app.css", "app.js", "loueurs.js", "bateau.js", "bateau.css", "lac-leman.js", "config.js", "manifest.webmanifest", "confidentialite.html", "securite-enfants.html", "loc.html", "fond-aube.svg?v=2", "fond-jour.svg?v=2", "fond-accueil.svg?v=2", "fond-nuit.svg?v=2", "fond-accueil.svg", "filigrane-marin.png", "marin-360.png", "marin-face-300.png", "i18n.js", "noel.js", "nouvelan.js",
   "icon-192.png", "icon-512.png", "maskable-512.png", "apple-180.png", "favicon-64.png", "sc-sos.png", "sc-meteo.png", "sc-chat.png", "sc-ports.png", "corne-de-brume.mp3"];
-self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
-self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== "nc-cpt" && k !== "nc-cloche" && k !== "nc-bateau").map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())); });
+self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== "nc-cpt" && k !== "nc-cloche" && k !== "nc-bateau" && k !== "nc-lib").map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+/* réseau faible au milieu du lac (29 déc. 2026) :
+   - un fichier avec numéro de version (app.js?v=…) ne change jamais : on prend la copie du téléphone sans attendre le réseau ;
+   - pour le reste, 3 secondes au plus, puis la copie du téléphone. Jamais de mélange entre deux versions de l'appli. */
+const ATTENTE = 3000, LIB = "nc-lib", LIBS = /^https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@\d+\.\d+\.\d+$/;
+function garder(req, r) { if (r.ok && r.status === 200) { const c = r.clone(); caches.open(CACHE).then(cc => cc.put(req, c)).catch(() => {}); } return r; }
+function reseau(req) { return fetch(req, { cache: "no-store" }).then(r => garder(req, r)); }
+/* réponse reçue en entier : un début de page qui n'avance plus compte comme « pas de réseau » */
+function entier(r) { return r.type === "opaqueredirect" || !r.body ? r : r.clone().blob().then(() => r); }
+/* copie rangée à l'installation : seulement si elle correspond à la version demandée par la page */
+async function memeVersion(u) {
+  const c = await caches.open(CACHE), nom = u.pathname.slice(1), co = await c.match("./" + nom), pg = co && await c.match("index.html");
+  return pg && (await pg.text()).indexOf('"' + nom + u.search + '"') >= 0 ? co : null;
+}
+const delai = (p) => Promise.race([p.catch(() => null), new Promise(ok => setTimeout(ok, ATTENTE, null))]);
+async function repondre(req, u) {
+  const fige = /^\?v=\d+$/.test(u.search);
+  if (fige) { const ex = await caches.open(CACHE).then(c => c.match(req)); if (ex) return ex; }
+  const net = reseau(req).then(entier); net.catch(() => {});
+  const vite = await delai(net); if (vite) return vite;
+  const copie = fige ? await memeVersion(u) : await caches.open(CACHE).then(c => c.match(req, { ignoreSearch: true }));
+  return copie || net.catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || (req.mode === "navigate" ? caches.match("index.html") : Response.error())));
+}
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
-  if (e.request.method !== "GET" || u.origin !== location.origin || u.pathname.indexOf("/videos/") >= 0 || u.pathname.indexOf("/voix/") >= 0 || /^\/histoires\/.*\.mp3$/.test(u.pathname)) return; // Supabase & co : toujours en direct
-  e.respondWith(fetch(e.request, { cache: "no-store" }).then(r => { const c = r.clone(); caches.open(CACHE).then(cc => cc.put(e.request, c)); return r; })
-    .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match("index.html"))));
+  if (e.request.method !== "GET") return;
+  if (LIBS.test(e.request.url)) { /* moteur de connexion : version figée, gardé sur le téléphone */
+    e.respondWith(caches.open(LIB).then(c => c.match(u.href).then(r => r || fetch(u.href, { mode: "cors", credentials: "omit" }).then(n => { if (n.ok) c.put(u.href, n.clone()).catch(() => {}); return n; })))); return;
+  }
+  if (u.origin !== location.origin || u.pathname.indexOf("/videos/") >= 0 || u.pathname.indexOf("/voix/") >= 0 || /^\/histoires\/.*\.mp3$/.test(u.pathname)) return; // Supabase & co : toujours en direct
+  e.respondWith(repondre(e.request, u));
 });
 
 /* notifications push */

@@ -2239,3 +2239,16 @@ select.manq{border-color:#C8341A;box-shadow:0 0 0 3px rgba(200,52,26,.22)}#pnFor
 .inv-l:not(:empty){margin:-6px 0 0;max-height:42vh;overflow-y:auto}.inv-go{text-decoration:none;font-size:14px;padding:9px 16px}
 .inv-vide{padding:14px 2px 4px}.inv-vide p{margin:0 0 10px;font-size:17px;font-weight:700}
 .pf-inv{display:flex;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}.pf-inv>span{flex:1}.pf-inv b{display:block}.pf-inv i{font-style:normal}.pf-inv svg{width:20px;height:20px;fill:none;stroke:var(--mu);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* dernière étape de l'inscription : notifications (29 déc. 2026) */
+.nf-et{text-align:center}
+.nf-et h2{margin:4px 0 6px}
+.nf-et>.mu{margin:0 0 14px;font-size:15px;line-height:1.45}
+.nf-et-l{list-style:none;margin:0 0 16px;padding:0;text-align:left;border:1px solid var(--bd);border-radius:14px}
+.nf-et-l li{padding:11px 14px}.nf-et-l li+li{border-top:1px solid var(--bd)}
+.nf-et-l b,.nf-et-l span{display:block}.nf-et-l span{color:var(--mu);font-size:14px;margin-top:1px}
+.nf-et .nf-et-go{background:#F2C230;color:#0E2A3B;font-size:17px;padding:15px 14px}
+.nf-et .nf-et-no{display:block;margin:6px auto 0;padding:12px 20px;font-size:15px}
+.nf-et>.nf-et-n{font-size:13px;margin:2px 0 0}
+.nfg{list-style:none;margin:12px 0 16px;padding:0}
+.nfg li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;line-height:1.45}.nfg li+li{border-top:1px solid var(--bd)}
