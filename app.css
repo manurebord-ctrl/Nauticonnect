@@ -2258,3 +2258,21 @@ select.manq{border-color:#C8341A;box-shadow:0 0 0 3px rgba(200,52,26,.22)}#pnFor
 #evAdd{margin:0 0 14px}#evForm{margin-bottom:16px;scroll-margin-top:72px}
 .evcard .ev-phr .ev-mod{margin-top:0}
 .ev-plus{margin-top:14px;border-top:1px solid var(--bd);padding-top:4px}.ev-plus summary{padding:10px 0;font-weight:700;color:var(--ac);cursor:pointer}
+
+/* mes spots (29 déc. 2026) */
+.sp-tabs{margin:0 0 14px}.sp-tabs .btn.g{background:var(--card)}
+.sp-go{display:flex;align-items:center;justify-content:center;gap:8px;background:#0a2740;color:#fff;margin-bottom:8px}
+.sp-go svg,.sp-pin svg,.sp-gd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sp-l{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:10px}
+.sp-t{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;text-align:left}
+.sp-t>span{min-width:0}.sp-t b{display:block;font:800 17px/1.2 var(--fd);overflow-wrap:anywhere}.sp-t .mu{font-size:13px;line-height:1.35;display:block}
+.sp-l>.btn{width:auto;flex:none;padding:12px;font-size:14px}
+.sp-pin{width:56px;height:56px;border-radius:12px;background:var(--sky);color:var(--skyx);display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}.sp-pin svg{width:26px;height:26px}
+.sp-pin img{width:100%;height:100%;object-fit:cover;display:block}
+.sp-gd{color:var(--mu);margin:8px 0}.sp-gd img{width:100%;max-height:240px;object-fit:cover;border-radius:12px;display:block}
+.sp-pv{font-size:14px;margin:10px 0 12px}
+.sp-pan{border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}
+.sp-ph{display:flex;gap:12px;align-items:center;margin-bottom:10px}.sp-ph img{width:76px;height:76px;border-radius:12px;object-fit:cover}.sp-ph b{font:800 17px/1.2 var(--fd)}
+.bs-d{display:block;font:800 22px/1.2 var(--fd);color:var(--tx)}
+.bs-warn{background:#fdf3dc;border:1px solid #ecd08a;color:#5e4300;border-radius:14px;padding:11px 13px;font-size:14px;line-height:1.4;margin-top:12px;text-align:left}.bs-warn b{display:block}
+@media (prefers-color-scheme:dark){.sp-go{background:#e8f0f5;color:#0a2740}.bs-warn{background:#3a2e10;border-color:#6b5520;color:#ffe2a0}}

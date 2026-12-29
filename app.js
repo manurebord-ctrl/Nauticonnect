@@ -687,7 +687,7 @@ $("pLogout").onclick = function () {
   b.disabled = true;
   sb.auth.getSession().then(function (r) { if (r.error) throw r.error; return mySub ? sb.from("push_abos").delete().eq("endpoint", mySub.endpoint) : null; })
     .then(function (r) { if (r && r.error && isNetErr(r.error.message)) throw r.error; if (r) { mySub = null; myAbo = null; } return sb.auth.signOut(); })
-    .then(function (r) { if (r && r.error) throw r.error; cptOubli(id); cloVider(); ls("nc-moi", ""); brOubli(id); location.hash = ""; nceShow(); toast("Déconnecté. À bientôt sur l'eau !"); })
+    .then(function (r) { if (r && r.error) throw r.error; cptOubli(id); cloVider(); ls("nc-moi", ""); brOubli(id); spOubli(id); location.hash = ""; nceShow(); toast("Déconnecté. À bientôt sur l'eau !"); })
     .catch(non).then(function () { b.disabled = false; });
 };
 /* après la déconnexion : retour sur l'écran d'entrée (Google, e-mail, créer un compte, découvrir) (déc. 2026) */
@@ -717,11 +717,12 @@ $("pDelete").onclick = function () {
     return files.length ? sb.storage.from("photos").remove(files) : null;
   }).then(function () { return LOUEUR && LRUID === uid ? prvPurge("edl/" + uid) : null; })
     .then(function () { return prvPurge(uid + "/edl"); })
+    .then(function () { return prvPurge(uid + "/spots"); })
     .then(function () { return prvPurge(uid, "vocaux"); })
     .then(function () { return prvPurge(uid, "bateau"); })
     .then(function () { return sb.rpc("supprimer_mon_compte"); }).then(function (r) {
     if (r && r.error) throw r.error;
-    ls("nc-moi", ""); brOubli(uid); return sb.auth.signOut();
+    ls("nc-moi", ""); brOubli(uid); spOubli(uid, true); return sb.auth.signOut();
   }).then(function () { location.hash = ""; toast("Compte supprimé."); })
     .catch(function (e) { m.textContent = "Suppression impossible : " + ((e && e.message) || "réessayez."); $("pDelete").disabled = false; });
 };
@@ -7619,7 +7620,7 @@ function bsLeave() {
 }
 function bsEnter() {
   if (!BS) { setTimeout(bsEnter, 0); return; }
-  bsPort();
+  bsPort(); if (BS.target && BS.target.sp && BS.wid == null) $("bsGps").onclick(); /* retour sur la boussole : on continue vers le spot */
   /* Android : démarre tout seul ; iPhone : il faut toucher le bouton (autorisation) */
   if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== "function") bsStart();
 }
@@ -7630,12 +7631,13 @@ function bsPort() {
   var t = $("bsPortTxt"), g = $("bsPort"); if (!t || !g) return;
   var p = me(), z = p && p.port ? Z.filter(function (x) { return x[0] === p.port; })[0] : null;
   var T = BS.target; if ($("bsTgt")) { $("bsTgt").hidden = !T; if (T) $("bsTgtN").textContent = T.n; }
-  if (T) z = [T.n, T.la, T.lo];
+  if (T) z = [T.n, T.la, T.lo]; var S = !!(T && T.sp); if ($("bsWarn")) $("bsWarn").hidden = !S; $("bsGps").hidden = S;
   if (!z) { g.style.display = "none"; t.textContent = real() ? "Choisissez votre port d'attache dans Mon profil pour avoir le repère jaune vers votre port." : "Avec un compte, le repère jaune vous indique la direction de votre port d'attache."; return; }
   var nom = z[0].replace(/\s*\((F|CH)\)\s*$/, "");
-  if (!BS.pos) { g.style.display = "none"; t.textContent = "Touchez « Repère vers mon port » pour voir la direction et la distance de " + nom + "."; return; }
+  if (!BS.pos) { g.style.display = "none"; t.textContent = S ? L2("Recherche de votre position…", "Ihre Position wird gesucht…") : "Touchez « Repère vers mon port » pour voir la direction et la distance de " + nom + "."; return; }
   var b = bsBearing(BS.pos.lat, BS.pos.lon, z[1], z[2]), dk = km(BS.pos.lat, BS.pos.lon, z[1], z[2]);
   g.style.display = ""; g.setAttribute("transform", "rotate(" + b.toFixed(1) + " 150 150)");
+  if (S) { t.textContent = ""; t.appendChild(el("b", "bs-d", dk < 0.03 ? L2("Vous y êtes !", "Sie sind da!") : spDist(dk) + " · " + spCap({ la: BS.pos.lat, lo: BS.pos.lon }, T))); return; }
   if (T) { t.textContent = dk < 0.2 ? "Vous y êtes, bon appétit !" : "Repère jaune : " + nom + " · " + (dk < 10 ? dk.toFixed(1).replace(".", ",") : Math.round(dk)) + " km (" + (dk / 1.852).toFixed(1).replace(".", ",") + " NM) · cap " + Math.round(b) + "° " + BSDIR[Math.round(b / 22.5) % 16]; return; }
   t.textContent = (dk < 0.15 ? "Vous êtes à " + nom + "." : "Repère jaune : " + nom + " · " + (dk < 10 ? dk.toFixed(1).replace(".", ",") : Math.round(dk)) + " km · cap " + Math.round(b) + "° " + BSDIR[Math.round(b / 22.5) % 16]);
 }
@@ -7697,7 +7699,7 @@ function drawTrip(svg, pts, hideEnds) {
 }
 function trLive() {
   if (!$("cbKm")) return; var on = !!(TR && TR.on);
-  $("cbStart").hidden = on; $("cbStop").hidden = !on; if ($("cbPh")) { $("cbPh").hidden = !on; trPhList($("cbPhL"), on ? TR.photos : null); }
+  $("cbStart").hidden = on; $("cbStop").hidden = !on; if ($("cbSpot")) $("cbSpot").hidden = !on; if ($("cbPh")) { $("cbPh").hidden = !on; trPhList($("cbPhL"), on ? TR.photos : null); }
   $("cbKm").textContent = fKm(on ? TR.km : 0); $("cbDur").textContent = fDur(on ? Date.now() - TR.start : 0);
   $("cbV").textContent = fKn(on ? TR.v : 0); $("cbVx").textContent = fKn(on ? TR.vmax : 0);
   $("cbSt").textContent = on ? (trWid != null ? "Enregistrement en cours · " + TR.pts.length + " points" + (trLock ? " · écran maintenu allumé" : "") : "En pause : revenez dans l'appli pour reprendre") : "";
@@ -7801,7 +7803,7 @@ function trEnds(pts) { var acc = 0, a, b; for (a = 1; a < pts.length && acc < 0.
 function ckBig(x, mine) {
   var md = modal(x.titre || "Sortie"), bx = md.bx; bx.classList.add("ck-big");
   bx.appendChild(el("div", "mu", fKm(+x.km) + " km · " + fDurTxt(ts(x.fin) - ts(x.debut)) + " · max " + fKn(x.vmax) + " nd · " + (x.depart === x.arrivee ? "autour de " + x.depart : x.depart + " → " + x.arrivee)));
-  var sv = document.createElementNS(NS, "svg"); sv.id = "ckBigMap"; sv.setAttribute("viewBox", "0 0 680 410"); sv.setAttribute("class", "cb-map"); bx.appendChild(sv);
+  var sv = document.createElementNS(NS, "svg"); sv.id = "ckBigMap"; sv.setAttribute("viewBox", "0 0 680 410"); sv.setAttribute("class", "cb-map"); bx.appendChild(sv); var pan = el("div", "sp-pan"); pan.hidden = true; bx.appendChild(pan);
   var raw = (x.trace || []).filter(function (p) { return p && p.length >= 2; }), pts = mine || raw.length < 3 ? raw : trEnds(raw);
   drawTrip(sv, raw, !mine);
   realMap(sv, function (m, LF) {
@@ -7811,11 +7813,11 @@ function ckBig(x, mine) {
     var f0 = raw[0], l0 = raw[raw.length - 1];
     (x.photos || []).forEach(function (p, i) { var q = (x.photos_pos || [])[i]; if (!q || q[0] == null) return;
       if (!mine && (km(q[0], q[1], f0[0], f0[1]) < 0.5 || km(q[0], q[1], l0[0], l0[1]) < 0.5)) return; /* pas de photo qui trahirait le port d'attache */
-      var u = photoUrl(p); rmPin(m, LF, q[0], q[1], "rm-ph", '<img src="' + u + '" alt="">', 44, function () { viewPhoto(u); }, "Photo de la sortie"); bnd.extend([q[0], q[1]]); });
+      var u = photoUrl(p); rmPin(m, LF, q[0], q[1], "rm-ph", '<img src="' + u + '" alt="">', 44, function () { if (mine) spPhoto(pan, p, q, md); else viewPhoto(u); }, "Photo de la sortie"); bnd.extend([q[0], q[1]]); });
     return bnd;
   });
   var np = (x.photos_pos || []).filter(Boolean).length;
-  bx.appendChild(el("div", "mu", np ? "Touchez une photo sur la carte pour l'agrandir." : "Les photos prises avec le bouton « 📷 Photo à cet endroit » pendant la sortie apparaissent sur la carte."));
+  bx.appendChild(el("div", "mu", np ? (mine ? L2("Touchez une photo sur la carte pour la voir ou y retourner.", "Tippen Sie auf ein Foto auf der Karte, um es zu sehen oder dorthin zurückzukehren.") : "Touchez une photo sur la carte pour l'agrandir.") : "Les photos prises avec le bouton « 📷 Photo à cet endroit » pendant la sortie apparaissent sur la carte."));
 }
 function ckCard(x) {
   var c = el("div", "card ck"), mine = x.auteur === uid, dur = ts(x.fin) - ts(x.debut); c.id = "ck-" + x.id;
@@ -7876,7 +7878,7 @@ function ckLikes(x, mine) {
   return R;
 }
 function renderCarnet() {
-  if (!$("cbMine")) return; trLive(); ckEndForm();
+  if (!$("cbMine")) return; spRendu(); trLive(); ckEndForm();
   var M = $("cbMine"), U = $("cbPub"); M.textContent = ""; U.textContent = "";
   if (!real()) { M.appendChild(el("p", "mu", "Créez votre compte gratuit pour garder vos sorties.")); return; }
   var mine = CK.filter(function (x) { return x.auteur === uid; }), pub = CK.filter(function (x) { return x.auteur !== uid && x.public && !isBl(x.auteur); });
@@ -7916,6 +7918,169 @@ function ckSeason(mine) {
   return c;
 }
 /* ---- export GPX (Google Earth, Navionics, etc.) ---- */
+/* ================= MES SPOTS (29 déc. 2026) : points GPS privés, gardés dans « Mes sorties », avec retour à la boussole =================
+   Le spot est d'abord gardé sur le téléphone, puis envoyé dès qu'il y a du réseau : rien ne se perd au milieu du lac.
+   m = à envoyer, x = à effacer, f = photo pas encore envoyée. */
+var SP = [], SPU = null, SPL = null, SPB = false, SPN = 0, SPTAB = 0, SPPOS = null, SPURL = {}, SPMAX = 200;
+var SP_PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg>';
+function spGarde() {
+  if (!SPU) return true; var k = "nc-spots-" + SPU, j = JSON.stringify(SP); ls(k, j);
+  return ls(k) === j;
+}
+function spPose() {
+  if (!real()) { SP = []; SPU = null; SPL = null; return; }
+  if (SPU === uid) return; SPU = uid; SPL = null; SPN = 0; SPURL = {};
+  try { SP = JSON.parse(ls("nc-spots-" + uid) || "[]"); } catch (e) { SP = []; } if (!Array.isArray(SP)) SP = [];
+}
+/* déconnexion : on ne laisse sur le téléphone que ce qui n'est pas encore envoyé */
+function spOubli(id, tout) {
+  var k = "nc-spots-" + id, L = []; try { L = JSON.parse(ls(k) || "[]"); } catch (e) {}
+  L = tout || !Array.isArray(L) ? [] : L.filter(function (x) { return x.m || x.x; });
+  try { if (L.length) localStorage.setItem(k, JSON.stringify(L)); else localStorage.removeItem(k); } catch (e) {}
+  SP = []; SPU = null; SPL = null;
+}
+function spVus() { return SP.filter(function (x) { return !x.x; }); }
+function spId() { var a = new Uint8Array(16), h; crypto.getRandomValues(a); a[6] = a[6] & 15 | 64; a[8] = a[8] & 63 | 128; h = Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20); }
+function spEnvoi(x) {
+  var m = x.m;
+  if (x.x) return sb.from("spots").delete().eq("id", x.id).then(function (r) {
+    if (r.error) throw r.error; SP = SP.filter(function (y) { return y !== x; }); spGarde();
+    if (x.photo && x.photo.indexOf("prives/") === 0) return sb.storage.from("prives").remove([x.photo.slice(7)]).catch(function () {});
+  });
+  var avant = Promise.resolve();
+  if (x.f) { var p = uid + "/spots/" + x.id + ".jpg";
+    avant = fetch(x.f).then(function (r) { return r.blob(); }).then(function (b) { return sb.storage.from("prives").upload(p, b, { contentType: "image/jpeg" }); })
+      .then(function (r) { if (r.error && !/exist|duplicate/i.test(r.error.message || "")) throw r.error; x.photo = "prives/" + p; delete x.f; spGarde(); }); }
+  return avant.then(function () { return sb.from("spots").upsert({ id: x.id, lac: x.lac, nom: x.nom, la: x.la, lo: x.lo, photo: x.photo || null, t: x.t }); })
+    .then(function (r) { if (r.error) throw r.error; if (x.m === m) delete x.m; spGarde(); });
+}
+function spSync(force) {
+  spPose(); if (!sb || !SPU || SPB || navigator.onLine === false || (!force && Date.now() < SPN)) return;
+  SPB = true; var qui = uid, ch = Promise.resolve();
+  SP.filter(function (x) { return x.m || x.x; }).forEach(function (x) { ch = ch.then(function () { if (uid !== qui) throw new Error("compte"); return spEnvoi(x); }); });
+  ch.then(function () { return sb.from("spots").select("id,lac,nom,la,lo,photo,t").order("t", { ascending: false }).limit(500); }).then(function (r) {
+    if (r.error) throw r.error; if (uid !== qui || SPU !== qui) return;
+    var ici = SP.filter(function (x) { return x.m || x.x; }), ids = {}; ici.forEach(function (x) { ids[x.id] = 1; });
+    SP = ici.concat((r.data || []).filter(function (x) { return !ids[x.id]; })); SPL = qui; SPN = 0; spGarde();
+  }).catch(function () { SPN = Date.now() + 45000; }).then(function () { SPB = false; if (cur() === "carnet") spRendu(); });
+}
+/* reprise automatique : toutes les 15 s s'il reste quelque chose à envoyer, et au retour du réseau */
+setInterval(function () { if (document.hidden) return; spPose(); if (SP.some(function (x) { return x.m || x.x; })) spSync(); }, 15000);
+window.addEventListener("online", function () { SPN = 0; setTimeout(function () { spPose(); if (SP.some(function (x) { return x.m || x.x; })) spSync(true); }, 1500); });
+
+/* où suis-je ? (sortie en cours, boussole ou dernière position lue), 5 minutes au plus */
+function spIci() {
+  var L = TR && TR.on && TR.pts[TR.pts.length - 1];
+  if (L && Date.now() - L[2] < 3e5) return { la: L[0], lo: L[1] };
+  return SPPOS && Date.now() - SPPOS.t < 3e5 ? SPPOS : null;
+}
+function spLire(ok, ko) {
+  if (!navigator.geolocation) { if (ko) ko({ code: 2 }); return; }
+  navigator.geolocation.getCurrentPosition(function (p) { SPPOS = { la: Math.round(p.coords.latitude * 1e5) / 1e5, lo: Math.round(p.coords.longitude * 1e5) / 1e5, p: Math.round(p.coords.accuracy || 0), t: Date.now() }; ok(SPPOS); }, ko || function () {}, { enableHighAccuracy: true, timeout: 12000, maximumAge: 2000 });
+}
+/* distances de la liste : seulement si le GPS est déjà autorisé, jamais de demande surprise */
+var spLu = 0;
+function spLoc() {
+  if (spIci() || Date.now() - spLu < 60000 || !navigator.permissions || !navigator.permissions.query) return; spLu = Date.now();
+  navigator.permissions.query({ name: "geolocation" }).then(function (r) { if (r.state === "granted") spLire(function () { if (cur() === "carnet") spRendu(); }); }, function () {});
+}
+function spDist(d) { return d < 1 ? Math.max(10, Math.round(d * 100) * 10) + " m" : fKm(d) + " km"; }
+function spCap(a, x) { var b = bsBearing(a.la, a.lo, x.la, x.lo); return L2("cap ", "Kurs ") + Math.round(b) % 360 + "° " + BSDIR[Math.round(b / 22.5) % 16]; }
+function spOu(x) {
+  var a = spIci(), t = a ? (function (d) { return d < .05 ? L2("Vous y êtes", "Sie sind da") : spDist(d) + " · " + spCap(a, x); })(km(a.la, a.lo, x.la, x.lo)) : x.t ? L2("Gardé le ", "Gespeichert am ") + new Date(x.t).toLocaleDateString("fr-CH", { day: "numeric", month: "long", year: "numeric" }) : "";
+  return t + (x.m ? L2(" · envoyé dès qu'il y a du réseau", " · wird gesendet, sobald Netz da ist") : "");
+}
+function spVignette(x, cls) {
+  var w = el("div", cls || "sp-pin"); w.innerHTML = SP_PIN; if (!x.f && !x.photo) return w;
+  var im = el("img"); im.alt = ""; im.onload = function () { w.textContent = ""; w.classList.add("ph"); w.appendChild(im); };
+  if (x.f) im.src = x.f;
+  else if (x.photo.indexOf("photos/") === 0) im.src = photoUrl(x.photo.slice(7));
+  else { var p = x.photo.slice(7), c = SPURL[p]; if (c && c.t > Date.now()) im.src = c.u; else if (sb) sb.storage.from("prives").createSignedUrl(p, 3600).then(function (r) { if (r.data && r.data.signedUrl) { SPURL[p] = { u: r.data.signedUrl, t: Date.now() + 3e6 }; im.src = r.data.signedUrl; } }, function () {}); }
+  return w;
+}
+function spGuide(n, la, lo, md) { if (md) md.close(); setTimeout(function () { bsGuide(n, la, lo); if (BS.target) BS.target.sp = 1; }, md ? 150 : 0); }
+/* garder un spot : ici et maintenant, ou à l'endroit d'une photo (pos + photo) */
+function spForm(pos, photo, nom0) {
+  if (!requireProfile(null, L2("Pour garder vos spots, créez votre compte gratuit.", "Um Ihre Spots zu speichern, erstellen Sie Ihr kostenloses Konto."))) return;
+  spPose(); if (spVus().length >= SPMAX) { toast(L2("200 spots au maximum. Supprimez-en un d'abord.", "Höchstens 200 Spots. Löschen Sie zuerst einen.")); return; }
+  var md = modal(L2("Garder ce spot", "Diesen Spot speichern"), null, true), bx = md.bx, la = pos ? pos[0] : null, lo = pos ? pos[1] : null, f = null;
+  var st = el("div", "mu"), re = el("button", "btn g sm", L2("Réessayer", "Nochmals")); re.type = "button"; re.hidden = true; bx.appendChild(st); bx.appendChild(re);
+  bx.appendChild(el("label", "l", L2("Nom du spot", "Name des Spots"))); var nm = el("input", "f"); nm.maxLength = 40; nm.value = nom0 || ""; nm.placeholder = L2("Mouillage du soir, coin aux perches…", "Abendbucht, Egli-Platz…"); nm.setAttribute("aria-label", L2("Nom du spot", "Name des Spots")); bx.appendChild(nm);
+  if (!photo) {
+    var fi = el("input"); fi.type = "file"; fi.accept = "image/*"; fi.hidden = true; var fb = el("button", "btn g", L2("Ajouter une photo (facultatif)", "Foto hinzufügen (freiwillig)")), pv = el("img", "ph-prev"); fb.type = "button"; pv.hidden = true; pv.alt = ""; fb.style.marginTop = "8px"; bx.appendChild(pv); bx.appendChild(fb); bx.appendChild(fi);
+    fb.onclick = function () { fi.click(); };
+    fi.onchange = function () { var g = fi.files && fi.files[0]; if (!g) return; fb.disabled = true;
+      shrink(g, 1000).then(function (b) { return new Promise(function (ok, ko) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = ko; r.readAsDataURL(b); }); }).then(function (u) { f = u; pv.src = u; pv.hidden = false; fb.textContent = L2("Changer la photo", "Foto ändern"); }).catch(function () { toast(L2("Photo illisible, essayez-en une autre.", "Foto nicht lesbar, versuchen Sie ein anderes.")); }).then(function () { fb.disabled = false; }); };
+  }
+  bx.appendChild(el("p", "mu sp-pv", L2("Vous seul voyez vos spots.", "Nur Sie sehen Ihre Spots.")));
+  var sv = el("button", "btn", L2("Enregistrer", "Speichern")); sv.type = "button"; bx.appendChild(sv);
+  function pret(t, bon) { st.textContent = t; sv.disabled = !bon; re.hidden = bon && !/±/.test(t); }
+  function cherche() {
+    pret(L2("Recherche de votre position…", "Ihre Position wird gesucht…"), false); re.hidden = true;
+    spLire(function (p) { la = p.la; lo = p.lo;
+      if (p.p > 200) pret(L2("Position trop imprécise (± " + p.p + " m). Restez à l'air libre et réessayez.", "Position zu ungenau (± " + p.p + " m). Bleiben Sie im Freien und versuchen Sie es nochmals."), false);
+      else pret(p.p > 40 ? L2("Position peu précise (± " + p.p + " m).", "Position wenig genau (± " + p.p + " m).") : L2("Position trouvée. Donnez-lui un nom pour la retrouver.", "Position gefunden. Geben Sie ihr einen Namen."), true);
+    }, function (e) {
+      var L = TR && TR.on && TR.pts[TR.pts.length - 1]; /* GPS muet : on prend le dernier point de la sortie, s'il est tout frais */
+      if (L && Date.now() - L[2] < 120000) { la = L[0]; lo = L[1]; pret(L2("Dernière position de votre sortie. Donnez-lui un nom pour la retrouver.", "Letzte Position Ihrer Ausfahrt. Geben Sie ihr einen Namen."), true); return; }
+      pret(e && e.code === 1 ? L2("GPS refusé : autorisez la position pour Nauticonnect.", "GPS verweigert: Erlauben Sie den Standort für Nauticonnect.") : L2("Position introuvable. Restez à l'air libre et réessayez.", "Position nicht gefunden. Bleiben Sie im Freien und versuchen Sie es nochmals."), false); });
+  }
+  re.onclick = cherche;
+  if (pos) pret(L2("À l'endroit de la photo. Donnez-lui un nom pour le retrouver.", "Am Ort des Fotos. Geben Sie ihm einen Namen."), true); else cherche();
+  sv.onclick = function () {
+    if (la == null || SPU !== uid) return;
+    var x = { id: spId(), lac: LAC_ID, nom: nm.value.trim().slice(0, 40) || L2("Spot du ", "Spot vom ") + new Date().toLocaleDateString("fr-CH", { day: "numeric", month: "long" }), la: la, lo: lo, photo: photo || null, t: new Date().toISOString(), m: Date.now() };
+    if (f) x.f = f; SP.unshift(x);
+    if (!spGarde() && x.f) { delete x.f; if (spGarde()) toast(L2("Spot gardé, mais sans la photo : mémoire du téléphone pleine.", "Spot gespeichert, aber ohne Foto: Telefonspeicher voll."), 5000); }
+    else toast(L2("Spot gardé dans « Mes spots »", "Spot in « Meine Spots » gespeichert"));
+    md.close(); if (cur() === "carnet") spRendu(); spSync(true);
+  };
+}
+function spFiche(x) {
+  var md = modal(x.nom, null, true), bx = md.bx; md.bx.querySelector(".ph-hd b").setAttribute("data-nt", "");
+  bx.appendChild(el("div", "mu", spOu(x)));
+  if (x.f || x.photo) { var v = spVignette(x, "sp-gd"); v.onclick = function () { var i = v.querySelector("img"); if (i) viewPhoto(i.src); }; bx.appendChild(v); }
+  var sv = document.createElementNS(NS, "svg"); sv.id = "spMap"; sv.setAttribute("viewBox", "0 0 680 300"); sv.setAttribute("class", "cb-map"); bx.appendChild(sv); drawTrip(sv, [[x.la, x.lo], [x.la, x.lo]]);
+  realMap(sv, function (m, LF) { rmPin(m, LF, x.la, x.lo, "rm-dot", '<i style="background:#e0a82b"></i>', 22); return LF.latLngBounds([[x.la, x.lo], [x.la, x.lo]]); });
+  var go = el("button", "btn", L2("Me guider", "Führen")); go.type = "button"; go.onclick = function () { spGuide(x.nom, x.la, x.lo, md); }; bx.appendChild(go);
+  var r = el("div", "row"), nm = el("input", "f"), ok = el("button", "btn g", L2("Renommer", "Umbenennen")), de = el("button", "btn g", L2("Supprimer ce spot", "Diesen Spot löschen")); r.style.marginTop = "12px"; ok.type = de.type = "button"; nm.maxLength = 40; nm.value = x.nom; nm.style.margin = "0"; de.style.marginTop = "8px"; nm.setAttribute("aria-label", L2("Nom du spot", "Name des Spots")); r.appendChild(nm); r.appendChild(ok); bx.appendChild(r); de.style.color = "var(--red)"; bx.appendChild(de);
+  function lui() { return SP.filter(function (y) { return y.id === x.id; })[0]; }
+  ok.onclick = function () { var y = lui(), n = nm.value.trim().slice(0, 40); if (!y || !n) return; y.nom = n; y.m = Date.now(); spGarde(); md.close(); toast(L2("Spot renommé", "Spot umbenannt")); spRendu(); spSync(true); };
+  de.onclick = function () { if (de.dataset.ok !== "1") { de.dataset.ok = "1"; de.textContent = L2("Confirmer : supprimer", "Bestätigen: löschen"); return; }
+    var y = lui(); if (y) { y.x = 1; delete y.f; spGarde(); } md.close(); toast(L2("Spot supprimé", "Spot gelöscht")); spRendu(); spSync(true); };
+}
+function spOnglet(n) { SPTAB = n; if (n) { spLoc(); spSync(); } spRendu(); }
+function spRendu() {
+  var A = $("cbT1"), B = $("cbT2"); if (!A || !B) return; spPose();
+  var L = spVus(); A.hidden = !!SPTAB; B.hidden = !SPTAB;
+  $("cbO1").className = "btn" + (SPTAB ? " g" : ""); $("cbO2").className = "btn" + (SPTAB ? "" : " g"); $("cbO1").setAttribute("aria-pressed", SPTAB ? "false" : "true"); $("cbO2").setAttribute("aria-pressed", SPTAB ? "true" : "false");
+  $("cbO2").textContent = L2("Mes spots", "Meine Spots") + (L.length ? " (" + L.length + ")" : "");
+  if (SPU && SPL !== SPU && !SPB) spSync();
+  if (!SPTAB) return;
+  B.textContent = "";
+  B.appendChild(el("p", "lead", L2("Vos coins à vous : personne d'autre ne les voit. La boussole vous y ramène.", "Ihre eigenen Plätze: Niemand sonst sieht sie. Der Kompass führt Sie zurück.")));
+  var a = spIci(); if (a) L.sort(function (p, q) { return km(a.la, a.lo, p.la, p.lo) - km(a.la, a.lo, q.la, q.lo); }); else L.sort(function (p, q) { return ts(q.t) - ts(p.t); });
+  L.forEach(function (x) {
+    var c = el("div", "card sp-l"), t = el("button", "sp-t"), n = el("b", 0, x.nom); t.type = "button"; n.setAttribute("data-nt", "");
+    t.appendChild(spVignette(x)); var d = el("span"); d.appendChild(n); d.appendChild(el("span", "mu", spOu(x))); t.appendChild(d); t.onclick = function () { spFiche(x); };
+    var g = el("button", "btn", L2("Me guider", "Führen")); g.type = "button"; g.onclick = function () { spGuide(x.nom, x.la, x.lo); }; c.appendChild(t); c.appendChild(g); B.appendChild(c);
+  });
+  if (!L.length) B.appendChild(el("p", "mu vide", real() ? L2("Pas encore de spot. Quand vous êtes bien quelque part, touchez le bouton ci-dessous.", "Noch kein Spot. Wenn es Ihnen irgendwo gefällt, tippen Sie auf den Knopf unten.") : L2("Créez votre compte gratuit pour garder vos spots.", "Erstellen Sie Ihr kostenloses Konto, um Ihre Spots zu speichern.")));
+  var k = el("button", "btn sp-go"); k.type = "button"; k.innerHTML = SP_PIN; k.appendChild(document.createTextNode(L2("Garder l'endroit où je suis", "Meinen Standort speichern"))); k.onclick = function () { spForm(); }; B.appendChild(k);
+  B.appendChild(el("p", "mu sp-pv", L2("Une photo prise pendant une sortie peut aussi devenir un spot : ouvrez la carte de la sortie et touchez la photo.", "Auch ein Foto von einer Ausfahrt kann ein Spot werden: Öffnen Sie die Karte der Ausfahrt und tippen Sie auf das Foto.")));
+}
+if ($("cbO1")) { $("cbO1").onclick = function () { spOnglet(0); }; $("cbO2").onclick = function () { spOnglet(1); }; $("cbSpot").onclick = function () { spForm(); }; }
+/* carte d'une de mes sorties : la photo touchée s'ouvre sous la carte, avec « Me guider » et « Garder comme spot » */
+function spPhoto(box, p, q, md) {
+  box.textContent = ""; box.hidden = false; var u = photoUrl(p), h = /carnet-(\d{13})-live/.exec(p), a = spIci(), l = el("div", "sp-ph"), im = el("img"), d = el("div"); im.src = u; im.alt = L2("Photo de la sortie", "Foto der Ausfahrt"); im.onclick = function () { viewPhoto(u); };
+  d.appendChild(el("b", 0, h ? L2("Photo de ", "Foto von ") + new Date(+h[1]).toLocaleTimeString("fr-CH", { hour: "2-digit", minute: "2-digit" }) : L2("Photo de la sortie", "Foto der Ausfahrt")));
+  d.appendChild(el("div", "mu", a ? spDist(km(a.la, a.lo, q[0], q[1])) + " · " + spCap(a, { la: q[0], lo: q[1] }) : L2("Touchez la photo pour l'agrandir.", "Tippen Sie auf das Foto, um es zu vergrössern."))); l.appendChild(im); l.appendChild(d); box.appendChild(l);
+  spPose(); var deja = spVus().some(function (x) { return x.photo === "photos/" + p; }), g = el("button", "btn", L2("Me guider", "Führen")), k = el("button", "btn g", deja ? L2("Déjà dans vos spots", "Bereits in Ihren Spots") : L2("Garder comme spot", "Als Spot speichern")); g.type = k.type = "button"; k.disabled = deja; k.style.marginTop = "8px";
+  g.onclick = function () { spGuide(L2("Photo de la sortie", "Foto der Ausfahrt"), q[0], q[1], md); };
+  k.onclick = function () { md.close(); spForm(q, "photos/" + p); }; box.appendChild(g); box.appendChild(k);
+  try { box.scrollIntoView({ behavior: "smooth", block: "end" }); } catch (e) {}
+}
+
 function ckGpx(x) {
   var esc = function (t) { return String(t || "").replace(/[<>&"']/g, function (ch) { return { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" }[ch]; }); };
   var pts = (x.trace || []).map(function (p) { return '<trkpt lat="' + p[0] + '" lon="' + p[1] + '"></trkpt>'; }).join("\n");
@@ -8080,6 +8245,7 @@ var AIDE = [
  ["Compteur de vitesse", "vitesse noeuds gps compteur", ["Ouvrez Vitesse (menu) et autorisez le GPS.", "Vous voyez votre vitesse en nœuds et en km/h, la vitesse max et la moyenne."], "vitesse"],
  ["Boussole", "boussole cap compas nord port", ["Ouvrez Boussole (menu, ou depuis Météo) et tenez le téléphone à plat.", "Le cap s'affiche en grand ; touchez « Repère vers mon port » pour voir la direction et la distance de votre port d'attache.", "Si le cap semble faux, éloignez-vous du moteur et dessinez quelques 8 avec le téléphone. Indicatif seulement."], "boussole"],
  ["Mes sorties", "carnet sortie trajet gps distance saison gpx", ["Ouvrez Mes sorties (accueil ou menu) et touchez « Démarrer ma sortie » en partant.", "Gardez l'appli ouverte : l'écran reste allumé. Si vous la quittez, l'enregistrement reprend à votre retour.", "Au retour, « Terminer la sortie » (deux fois), ajoutez un titre et des photos, puis enregistrez.", "La sortie est privée ; cochez « Partager avec les membres » pour la montrer (début et fin masqués).", "« Ma saison » résume votre année ; « Exporter (GPX) » envoie le trajet vers Google Earth ou Navionics."], "carnet"],
+ ["Mes spots", "spot coin mouillage peche point gps garder retour guider", ["Pendant une sortie, touchez « Garder ce spot » et donnez-lui un nom. Hors sortie : Mes sorties › Mes spots.", "« Me guider » ouvre la boussole : le repère jaune montre la direction du spot, avec la distance.", "Vous seul voyez vos spots. Sans réseau, le spot est gardé sur le téléphone et envoyé plus tard.", "La boussole montre la ligne droite : elle ne connaît ni les hauts-fonds, ni la rive, ni les zones interdites."], "carnet"],
  ["Rencontrer des amis et partager sa position", "pavillon position amis partager sur l'eau carte", ["Dans Chat, onglet « Sur l'eau ».", "« Rencontrer des amis » : vous apparaissez pour tous les membres pendant 2 h (position arrondie), ouvert à la rencontre.", "« Partager avec mes amis » : position exacte, seulement pour les amis cochés, pendant la durée choisie (2 h, 4 h ou sans limite).", "Activez le GPS ou touchez la carte pour indiquer où vous êtes. Fonctionne seulement sur le Léman."], "ponton"]
 ]],
 ["Entre membres", [

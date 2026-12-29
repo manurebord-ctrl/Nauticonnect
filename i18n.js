@@ -14,6 +14,14 @@
   /* textes exacts */
   var D = {
     /* 28 déc. 2026 : inviter un ami */
+    "Mes spots": "Meine Spots",
+    "Garder ce spot": "Diesen Spot speichern",
+    "Ligne droite": "Gerade Linie",
+    "La boussole ne connaît ni les hauts-fonds, ni la rive, ni les zones interdites. Suivez votre carte et regardez devant vous.": "Der Kompass kennt weder Untiefen noch Ufer noch Sperrzonen. Folgen Sie Ihrer Karte und schauen Sie nach vorne.",
+    "Pendant une sortie, touchez « Garder ce spot » et donnez-lui un nom. Hors sortie : Mes sorties › Mes spots.": "Tippen Sie während einer Ausfahrt auf « Diesen Spot speichern » und geben Sie ihm einen Namen. Sonst: Meine Ausfahrten › Meine Spots.",
+    "« Me guider » ouvre la boussole : le repère jaune montre la direction du spot, avec la distance.": "« Führen » öffnet den Kompass: Die gelbe Marke zeigt die Richtung zum Spot, mit der Distanz.",
+    "Vous seul voyez vos spots. Sans réseau, le spot est gardé sur le téléphone et envoyé plus tard.": "Nur Sie sehen Ihre Spots. Ohne Netz bleibt der Spot auf dem Telefon und wird später gesendet.",
+    "La boussole montre la ligne droite : elle ne connaît ni les hauts-fonds, ni la rive, ni les zones interdites.": "Der Kompass zeigt die gerade Linie: Er kennt weder Untiefen noch Ufer noch Sperrzonen.",
     "Votre événement": "Ihr Anlass",
     "Modifier l'événement": "Anlass bearbeiten",
     "Ajouter une photo ou des détails": "Foto oder Details hinzufügen",
