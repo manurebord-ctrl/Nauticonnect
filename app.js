@@ -5336,6 +5336,7 @@ function payBox() { var w = $("evPay"); if (w) { w.textContent = ""; w.style.dis
 var EVZ = [["valais", "Valais"], ["vaud", "Vaud"], ["geneve", "Genève"], ["france", "France"]], evZone = "";
 function evKey(e, d) { return (e.debut < d ? d : e.debut) + e.fin; }
 function renderEvents() {
+  if (!EVZ) { setTimeout(renderEvents, 0); return; } /* ouverture directe sur cette page : la suite du fichier n'est pas encore lue */
   var d = today(), L = $("evList"); L.textContent = "";
   var pub = EV.filter(function (e) { return e.statut === "publie" && e.fin >= d; }).sort(function (a, b) { return evKey(a, d) < evKey(b, d) ? -1 : evKey(a, d) > evKey(b, d) ? 1 : 0; });
   var zs = EVZ.filter(function (z) { return pub.some(function (e) { return e.zone === z[0]; }); });
@@ -6298,7 +6299,7 @@ var LRTAB = "", LRNEWMD = null;
     G.appendChild(b);
   });
 })();
-function lrTilesSync() { LRT.forEach(function (x) { if (!x[3]) return; var e = $(x[3]), b = document.querySelector('#lrTabs [data-t="' + x[0] + '"]'); if (e && b) b.hidden = e.hidden; }); }
+function lrTilesSync() { if (!LRT) { setTimeout(lrTilesSync, 0); return; } /* idem renderEvents */ LRT.forEach(function (x) { if (!x[3]) return; var e = $(x[3]), b = document.querySelector('#lrTabs [data-t="' + x[0] + '"]'); if (e && b) b.hidden = e.hidden; }); }
 function lrTab(t) {
   if (t === "jour") t = ""; /* « Aujourd'hui » est toujours affiché en haut */
   LRTAB = t; lrTilesSync();
