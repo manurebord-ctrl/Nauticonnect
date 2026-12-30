@@ -389,9 +389,9 @@ Deno.serve(async (req) => {
         return Response.json({ sent });
       }
       // locataire suivi par un loueur : le loueur est prévenu en priorité
-      let ls = 0;
+      let ls = 0; const dejaL = new Set<string>(); // une seule notification par téléphone de loueur : la deuxième couperait la corne
       const { data: lc } = await sb.from("suivi_loc").select("loueur,bateau").eq("locataire", a.auteur).eq("statut", "en_cours");
-      for (const x of lc || []) { const ab = await aboLoueur(x.loueur); ls += await send(ab, { title: "SOS de votre locataire · " + x.bateau, body: (a.probleme || "besoin d'aide") + (a.zone ? " · " + a.zone : "") + ". Ouvrez l'Espace loueur pour voir sa position.", url: "#loueur", tag: "sos-" + a.id, corne: true }); }
+      for (const x of lc || []) { const ab = await aboLoueur(x.loueur); ab.forEach((q) => dejaL.add(q.endpoint)); ls += await send(ab, { title: "SOS de votre locataire · " + x.bateau, body: (a.probleme || "besoin d'aide") + (a.zone ? " · " + a.zone : "") + ". Ouvrez l'Espace loueur pour voir sa position.", url: "#loueur", tag: "sos-" + a.id, corne: true }); }
       // filet de sécurité : les plaisanciers sur l'eau à moins de 5 km sont prévenus en premier, avec la distance
       const enLoc = (lc && lc.length > 0) || / \(bateau de location\)$/.test(a.bateau || "");
       const pr = await proches(a.lat, a.lon, [a.auteur].concat((lc || []).map((x: { loueur: string }) => x.loueur)));
@@ -402,7 +402,7 @@ Deno.serve(async (req) => {
       }
       const near = pr.map((n) => n.uid);
       const { data: abosAll } = await sb.from("push_abos").select("endpoint,p256dh,auth,uid,lang").eq("sos", true).neq("uid", a.auteur);
-      const abos = (abosAll || []).filter((x: { uid: string }) => !near.includes(x.uid));
+      const abos = (abosAll || []).filter((x: { uid: string; endpoint: string }) => !near.includes(x.uid) && !dejaL.has(x.endpoint));
       return Response.json({ loueur: ls, proches: ps, sent: await send(abos, { title: "En difficulté sur l'eau" + (a.zone ? " · " + a.zone : ""), body: (a.bateau ? a.bateau + " : " : "") + (a.probleme || "besoin d'aide") + ". Pouvez-vous aider ?", url: "#panne", tag: "sos-" + a.id }) });
     }
     // un membre hisse le pavillon : on prévient ses amis (au plus une fois toutes les 4 h)
