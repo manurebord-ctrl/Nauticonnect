@@ -41,6 +41,10 @@ public class MainActivity extends Activity {
       try { startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/gpx+xml").putExtra(Intent.EXTRA_TITLE, "sortie-nauticonnect.gpx"), 7); } catch (ActivityNotFoundException e) { dire("Impossible d'enregistrer un fichier sur ce téléphone."); } }); l.addView(gpx);
     Button bat = bouton("Si le GPS se coupe : réglages batterie", false); marge(bat, 10, 24);
     bat.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())))); l.addView(bat);
+    l.addView(tv("Essai de la corne de brume", 24, BLEU, true));
+    l.addView(tv("Faux SOS sur ce téléphone seulement. Personne d'autre n'est prévenu.", 16, GRIS, false));
+    Button cor = bouton("Sonner dans 10 secondes", false); marge(cor, 14, 0); cor.setOnClickListener(v -> corne()); l.addView(cor);
+    Button cre = bouton("Réglages de la corne", false); marge(cre, 10, 24); cre.setOnClickListener(v -> { Corne.canal(this); startActivity(new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()).putExtra(Settings.EXTRA_CHANNEL_ID, Corne.CANAL)); }); l.addView(cre);
     Trace.recharger(this);
     // l'appli a été tuée pendant une sortie : on reprend le même trajet
     if (!Trace.on && getSharedPreferences("s", 0).getBoolean("on", false)) startForegroundService(new Intent(this, TraceService.class).setAction(TraceService.REPRISE));
@@ -48,6 +52,11 @@ public class MainActivity extends Activity {
   @Override protected void onResume() { super.onResume(); h.post(tic); }
   @Override protected void onPause() { super.onPause(); h.removeCallbacks(tic); }
 
+  private void corne() {
+    if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) { requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 6); return; }
+    PowerManager.WakeLock w = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "nauticonnect:corne"); w.acquire(20000);
+    dire("Éteignez l'écran maintenant."); Context c = getApplicationContext(); h.postDelayed(() -> Corne.tester(c), 10000);
+  }
   private void demarrer() {
     if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
       List<String> q = new ArrayList<>(Arrays.asList(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION));
@@ -62,6 +71,7 @@ public class MainActivity extends Activity {
   private void finir() { new AlertDialog.Builder(this).setMessage("Terminer la sortie ?").setPositiveButton("Terminer", (d, w) -> { startService(new Intent(this, TraceService.class).setAction(TraceService.STOP)); h.postDelayed(this::maj, 300); }).setNegativeButton("Continuer", null).show(); }
 
   @Override public void onRequestPermissionsResult(int c, String[] p, int[] g) {
+    if (c == 6) { if (g.length > 0 && g[0] == PackageManager.PERMISSION_GRANTED) corne(); else dire("Autorisez les notifications pour entendre la corne."); return; }
     if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) demarrer();
     else dire("Il faut autoriser la position précise pour suivre la sortie.");
   }
@@ -83,7 +93,7 @@ public class MainActivity extends Activity {
     return "Points GPS : " + Trace.pts.size() + "\nDont écran éteint : " + Trace.horsEcran + "\nPlus long trou : " + (trou < 60 ? trou + " s" : trou / 60 + " min " + trou % 60 + " s")
       + (Trace.horsEcran < 20 ? "\nÉteignez l'écran quelques minutes pour faire le test." : trou <= 30 ? "\nC'est bon : le GPS a tenu écran éteint." : "\nLe GPS s'est interrompu un moment.");
   }
-  private String bilan() { return "Nauticonnect Essai 0.3\n" + Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + "\nDurée : " + temps.getText() + "\nDistance : " + km.getText() + ", maximum " + max.getText() + "\n" + verdict() + "\nPoints imprécis écartés : " + Trace.rejetes; }
+  private String bilan() { return "Nauticonnect Essai 0.4\n" + Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + "\nDurée : " + temps.getText() + "\nDistance : " + km.getText() + ", maximum " + max.getText() + "\n" + verdict() + "\nPoints imprécis écartés : " + Trace.rejetes; }
 
   private int dp(int x) { return Math.round(x * getResources().getDisplayMetrics().density); }
   private void dire(String s) { Toast.makeText(this, s, Toast.LENGTH_LONG).show(); }

@@ -20,5 +20,13 @@ adb shell input keyevent 224; adb shell wm dismiss-keyguard; sleep 2; vue 3-rall
 adb shell am start -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d "'nauticonnect://sortie/terminer?k=ABCDEFGHJKLM'"; sleep 14; vue 4-terminer
 adb shell dumpsys activity services $P | grep -c ServiceRecord
 adb shell dumpsys activity activities | grep -E "Task\{|Hist " | grep -i "nauti\|chrome" | head -12
+# corne : appui sur le vrai bouton, écran éteint
+adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 2
+for i in 1 2 3; do adb shell input swipe 500 1900 500 500 200; sleep 1; done
+adb shell uiautomator dump /sdcard/u.xml >/dev/null; B=$(adb shell cat /sdcard/u.xml | grep -o 'text="Sonner dans 10 secondes"[^>]*bounds="[^"]*"' | grep -o '\[.*' | tr -c '0-9\n' ' ')
+echo "bouton: $B"; set -- $B; vue 5-corne; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 1; adb shell input keyevent 26; sleep 13
+adb shell dumpsys notification --noredact | grep -E "TEST : bateau|sos_corne" | head -5
+adb shell dumpsys audio | grep -iE "nauticonnect|USAGE_NOTIFICATION" | tail -4
+adb shell input keyevent 224; sleep 2; vue 6-alerte
 adb logcat -d | grep -E "AndroidRuntime|FATAL|digital_asset|OriginVerifier" | tail -15
 true
