@@ -23,3 +23,6 @@ Dans l'ordre, avec l'accord de Manu à chaque étape :
 3. Déployer `notifier` (`corne: true` pour les proches et le loueur). Comparer d'abord avec la version en ligne.
 4. Exercice envoyé au seul téléphone de Manu, puis sortie progressive.
 Fusionner sur `main` lance la même fabrication et crée la Release.
+
+État au 30 déc. 2026, 20h50 : étapes 1 à 3 faites (page en ligne, 1.1.0 en test interne, déclarations Google envoyées, notifier v28 en ligne). Exercice reçu par Manu avec la corne, appli fermée.
+Reste : retour de Bastien, puis Production progressive. Un vrai SOS de bout en bout n'a pas été essayé (il préviendrait les membres).
