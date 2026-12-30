@@ -31,6 +31,7 @@ adb shell am start -a android.intent.action.VIEW -c android.intent.category.BROW
 echo "service arrete : $(adb shell dumpsys activity services $P | grep -c 'isForeground=true')"; adb shell dumpsys activity activities | grep -E "Hist " | grep -i "nauti\|chrome" | head
 echo "== raccourci SOS"; adb shell am force-stop $P; adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -d "'https://nauticonnect.ch/#panne'" -n $P/.LauncherActivity >/dev/null; sleep 15; vue 6-raccourci-sos; ou
 echo "== corne"; corne; adb shell cmd statusbar expand-notifications; sleep 3; vue 7-alertes; adb shell cmd statusbar collapse
+echo "== demarrage a froid par l'icone"; adb shell am force-stop com.android.chrome; adb shell am force-stop $P; sleep 2; adb shell monkey -p $P -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 20; ou; vue 7-froid
 echo "== corne coupee"; adb shell am start -a android.settings.CHANNEL_NOTIFICATION_SETTINGS --es android.provider.extra.APP_PACKAGE $P --es android.provider.extra.CHANNEL_ID sos_corne >/dev/null; sleep 4; vue 8-reglage
 adb shell uiautomator dump /sdcard/u.xml >/dev/null; B=$(adb shell cat /sdcard/u.xml | grep -o 'class="android.widget.Switch"[^>]*bounds="[^"]*"' | head -1 | grep -o '\[.*' | tr -c '0-9\n' ' '); echo "interrupteur: [$B]"
 [ -n "$B" ] && { set -- $B; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 2; }

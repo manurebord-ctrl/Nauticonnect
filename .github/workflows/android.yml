@@ -77,6 +77,14 @@ jobs:
             rm -f pw.txt
           fi
           rm -f ks.jks
+      - uses: actions/upload-artifact@v4
+        if: github.ref_name == 'appli-native'
+        with:
+          name: paquets-essai
+          path: |
+            ancien.apk
+            nouveau.apk
+          retention-days: 3
       - name: Droits KVM
         if: github.ref_name == 'appli-native'
         run: |
@@ -111,3 +119,35 @@ jobs:
             gh release create "$TAG" Nauticonnect-*.aab --title "Appli Android ${{ steps.v.outputs.name }} (code ${{ steps.v.outputs.code }})" \
               --notes "Paquet signé pour la Play Console. Téléchargez le fichier .aab ci-dessous et importez-le dans une nouvelle version."
           fi
+
+  autres-android:
+    # même essai sur un Android plus ancien et un plus récent
+    if: github.ref_name == 'appli-native'
+    needs: aab
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [29, 31, 35]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: paquets-essai
+      - name: Droits KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        continue-on-error: true
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: bash android/essai-paquet.sh 2>&1 | tee essai.txt
+      - run: |
+          mkdir depot && (cp -r vues essai.txt depot/ || true) && cd depot
+          git init -q -b paquet-essai-${{ matrix.api }} && git add .
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Essai Android API ${{ matrix.api }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" paquet-essai-${{ matrix.api }}
