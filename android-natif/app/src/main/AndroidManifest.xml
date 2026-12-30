@@ -23,5 +23,11 @@
     <!-- écran de contrôle du GPS : appui long sur l'icône ; fenêtre à part pour ne jamais recouvrir Nauticonnect -->
     <activity android:name=".MainActivity" android:label="Essai GPS" android:exported="false" android:launchMode="singleTask" android:taskAffinity="ch.nauticonnect.essai.gps"/>
     <service android:name=".TraceService" android:exported="false" android:foregroundServiceType="location"/>
+    <!-- Corne sur les vrais SOS. ÉTEINT dans l'appli d'essai (enabled=false) : allumé, il prendrait les notifications de la vraie appli sur le même téléphone.
+         À allumer seulement dans le paquet du Play Store ; l'essai sur téléphone virtuel l'allume lui-même. -->
+    <service android:name=".AlerteService" android:enabled="false" android:exported="true">
+      <meta-data android:name="android.support.customtabs.trusted.SMALL_ICON" android:resource="@drawable/ic_notif"/>
+      <intent-filter><action android:name="android.support.customtabs.trusted.TRUSTED_WEB_ACTIVITY_SERVICE"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
+    </service>
   </application>
 </manifest>

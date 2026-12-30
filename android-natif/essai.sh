@@ -27,5 +27,15 @@ echo "bouton: $B"; set -- $B; vue 5-corne; adb shell input tap $((($1+$3)/2)) $(
 adb shell dumpsys notification --noredact | grep -E "TEST : bateau|sos_corne" | head -5
 adb shell dumpsys audio | grep -iE "nauticonnect|USAGE_NOTIFICATION" | tail -4
 adb shell input keyevent 224; sleep 2; vue 6-alerte
+# corne sur les notifications du site : service allumé ici seulement
+echo "== delegation"; adb shell dumpsys package $P | grep -A3 -i "disabledComponents\|enabledComponents"
+adb shell pm enable $P/.AlerteService; adb shell am force-stop com.android.chrome; adb shell am force-stop $P; sleep 2
+adb shell monkey -p $P -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 25
+adb forward tcp:9222 localabstract:chrome_devtools_remote
+pip install -q --break-system-packages websocket-client 2>&1 | tail -1
+python3 android-natif/essai-corne.py; sleep 2
+adb shell dumpsys notification --noredact | grep -E "^ +NotificationRecord|android.title=" | grep -E -B1 "ESSAI" | cut -c1-260
+adb shell dumpsys audio | grep "new AudioAttributes" | tail -3
+adb shell cmd statusbar expand-notifications; sleep 3; vue 7-alertes; adb shell cmd statusbar collapse
 adb logcat -d | grep -E "AndroidRuntime|FATAL|digital_asset|OriginVerifier" | tail -15
 true
