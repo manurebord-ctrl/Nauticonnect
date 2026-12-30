@@ -688,7 +688,9 @@ $("pLogout").onclick = function () {
   if (navigator.onLine === false) { non(); return; }
   b.disabled = true;
   sb.auth.getSession().then(function (r) { if (r.error) throw r.error; return mySub ? sb.from("push_abos").delete().eq("endpoint", mySub.endpoint) : null; })
-    .then(function (r) { if (r && r.error && isNetErr(r.error.message)) throw r.error; if (r) { mySub = null; myAbo = null; } return sb.auth.signOut(); })
+    .then(function (r) { if (r && r.error && isNetErr(r.error.message)) throw r.error; if (r) { mySub = null; myAbo = null; } return sb.auth.signOut({ scope: "local" }); /* cet appareil seulement */ })
+    /* session déjà fermée depuis un autre appareil ou navigateur : supabase-js rend une erreur et garde le membre connecté ; on la retire du téléphone (30 déc. 2026) */
+    .then(function (r) { return r && r.error && r.error.name === "AuthSessionMissingError" ? sb.auth._removeSession() : r; })
     .then(function (r) { if (r && r.error) throw r.error; cptOubli(id); cloVider(); ls("nc-moi", ""); brOubli(id); spOubli(id); location.hash = ""; nceShow(); toast("Déconnecté. À bientôt sur l'eau !"); })
     .catch(non).then(function () { b.disabled = false; });
 };
