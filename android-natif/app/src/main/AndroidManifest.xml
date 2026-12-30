@@ -27,6 +27,7 @@
     <activity android:name=".MainActivity" android:label="Essai GPS" android:exported="false" android:launchMode="singleTask" android:taskAffinity="ch.nauticonnect.essai.gps"/>
     <service android:name=".TraceService" android:exported="false" android:foregroundServiceType="location"/>
     <receiver android:name=".CorneRecepteur" android:exported="false"/>
+    <activity android:name="com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity"/>
     <!-- Corne sur les vrais SOS. ÉTEINT dans l'appli d'essai (enabled=false) : allumé, il prendrait les notifications de la vraie appli sur le même téléphone.
          À allumer seulement dans le paquet du Play Store ; l'essai sur téléphone virtuel l'allume lui-même. -->
     <service android:name=".AlerteService" android:enabled="false" android:exported="true">
