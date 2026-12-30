@@ -7,7 +7,7 @@ on:
     paths: ['android-natif/**', '.github/workflows/android-essai.yml']
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   apk:
@@ -36,3 +36,9 @@ jobs:
           name: nauticonnect-essai
           path: Nauticonnect-Essai.apk
           retention-days: 30
+      - name: Déposer dans la branche essai-apk (remplace le précédent)
+        run: |
+          mkdir depot && cp Nauticonnect-Essai.apk depot/ && cd depot
+          git init -q -b essai-apk && git add . 
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Appli d'essai ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" essai-apk
