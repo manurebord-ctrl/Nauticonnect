@@ -7,9 +7,19 @@
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
   <uses-permission android:name="android.permission.WAKE_LOCK"/>
   <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
-  <!-- allowBackup=false : les trajets restent sur le téléphone. Pas de permission INTERNET : cette version ne peut rien envoyer. -->
+  <!-- allowBackup=false : les trajets restent sur le téléphone. La page nauticonnect.ch s'ouvre dans Chrome. -->
+  <queries><package android:name="com.android.chrome"/><intent><action android:name="android.support.customtabs.action.CustomTabsService"/></intent></queries>
   <application android:label="Nauticonnect Essai" android:icon="@mipmap/ic_launcher" android:allowBackup="false" android:theme="@style/T">
-    <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask">
+    <activity android:name=".NautiActivity" android:exported="true" android:theme="@style/Clair">
+      <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="https://nauticonnect.ch/?natif=essai"/>
+      <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR" android:resource="@color/nuit"/>
+      <meta-data android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR" android:resource="@color/nuit"/>
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+    <activity android:name=".SortieActivity" android:exported="true" android:theme="@style/Clair" android:launchMode="singleTask" android:taskAffinity="" android:excludeFromRecents="true">
+      <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="nauticonnect" android:host="sortie"/></intent-filter>
+    </activity>
+    <activity android:name=".MainActivity" android:label="Essai GPS" android:exported="true" android:launchMode="singleTask">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
     <service android:name=".TraceService" android:exported="false" android:foregroundServiceType="location"/>

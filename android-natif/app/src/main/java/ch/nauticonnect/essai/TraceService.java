@@ -48,8 +48,11 @@ public class TraceService extends Service implements LocationListener {
 
   private Notification notif() {
     int f = PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT;
-    PendingIntent ouvrir = PendingIntent.getActivity(this, 1, new Intent(this, MainActivity.class), f);
-    PendingIntent stop = PendingIntent.getService(this, 2, new Intent(this, TraceService.class).setAction(STOP), f);
+    PendingIntent ouvrir = PendingIntent.getActivity(this, 1, new Intent(this, getSharedPreferences("s", 0).getString("k", "").isEmpty() ? MainActivity.class : NautiActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), f);
+    String k = getSharedPreferences("s", 0).getString("k", "");
+    // sortie lancée depuis la page : « Terminer » rend le trajet à la page ; sinon (écran d'essai) on arrête simplement
+    PendingIntent stop = k.isEmpty() ? PendingIntent.getService(this, 2, new Intent(this, TraceService.class).setAction(STOP), f)
+      : PendingIntent.getActivity(this, 3, new Intent(this, SortieActivity.class).setData(android.net.Uri.parse("nauticonnect://sortie/terminer?k=" + k)), f);
     return new Notification.Builder(this, "sortie").setSmallIcon(R.drawable.ic_notif).setColor(0xFF0B6FA4).setOngoing(true).setOnlyAlertOnce(true)
       .setContentTitle("Sortie en cours").setContentText(String.format(Locale.FRENCH, "%.2f km parcourus, le GPS tourne écran éteint", Trace.metres / 1000))
       .setContentIntent(ouvrir).addAction(new Notification.Action.Builder(null, "Terminer", stop).build()).build();

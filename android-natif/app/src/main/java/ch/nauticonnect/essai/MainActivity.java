@@ -58,7 +58,7 @@ public class MainActivity extends Activity {
     if (!Trace.pts.isEmpty()) new AlertDialog.Builder(this).setMessage("Le trajet précédent sera effacé. Commencer une nouvelle sortie ?").setPositiveButton("Commencer", (d, w) -> lancer()).setNegativeButton("Annuler", null).show();
     else lancer();
   }
-  private void lancer() { startForegroundService(new Intent(this, TraceService.class)); h.postDelayed(this::maj, 300); }
+  private void lancer() { getSharedPreferences("s", 0).edit().remove("k").apply(); startForegroundService(new Intent(this, TraceService.class)); h.postDelayed(this::maj, 300); }
   private void finir() { new AlertDialog.Builder(this).setMessage("Terminer la sortie ?").setPositiveButton("Terminer", (d, w) -> { startService(new Intent(this, TraceService.class).setAction(TraceService.STOP)); h.postDelayed(this::maj, 300); }).setNegativeButton("Continuer", null).show(); }
 
   @Override public void onRequestPermissionsResult(int c, String[] p, int[] g) {
@@ -83,7 +83,7 @@ public class MainActivity extends Activity {
     return "Points GPS : " + Trace.pts.size() + "\nDont écran éteint : " + Trace.horsEcran + "\nPlus long trou : " + (trou < 60 ? trou + " s" : trou / 60 + " min " + trou % 60 + " s")
       + (Trace.horsEcran < 20 ? "\nÉteignez l'écran quelques minutes pour faire le test." : trou <= 30 ? "\nC'est bon : le GPS a tenu écran éteint." : "\nLe GPS s'est interrompu un moment.");
   }
-  private String bilan() { return "Nauticonnect Essai 0.1\n" + Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + "\nDurée : " + temps.getText() + "\nDistance : " + km.getText() + ", maximum " + max.getText() + "\n" + verdict() + "\nPoints imprécis écartés : " + Trace.rejetes; }
+  private String bilan() { return "Nauticonnect Essai 0.2\n" + Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + "\nDurée : " + temps.getText() + "\nDistance : " + km.getText() + ", maximum " + max.getText() + "\n" + verdict() + "\nPoints imprécis écartés : " + Trace.rejetes; }
 
   private int dp(int x) { return Math.round(x * getResources().getDisplayMetrics().density); }
   private void dire(String s) { Toast.makeText(this, s, Toast.LENGTH_LONG).show(); }

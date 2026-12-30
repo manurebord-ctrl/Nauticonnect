@@ -7795,10 +7795,10 @@ function trLive() {
   $("cbStart").hidden = on; $("cbStop").hidden = !on; if ($("cbSpot")) $("cbSpot").hidden = !on; if ($("cbPh")) { $("cbPh").hidden = !on; trPhList($("cbPhL"), on ? TR.photos : null); }
   $("cbKm").textContent = fKm(on ? TR.km : 0); $("cbDur").textContent = fDur(on ? Date.now() - TR.start : 0);
   $("cbV").textContent = fKn(on ? TR.v : 0); $("cbVx").textContent = fKn(on ? TR.vmax : 0);
-  $("cbSt").textContent = on ? (trWid != null ? "Enregistrement en cours · " + TR.pts.length + " points" + (trLock ? " · écran maintenu allumé" : "") : "En pause : revenez dans l'appli pour reprendre") : "";
+  $("cbSt").textContent = on ? (trWid != null ? "Enregistrement en cours · " + TR.pts.length + " points" + (TR.k ? " · vous pouvez éteindre l'écran" : trLock ? " · écran maintenu allumé" : "") : "En pause : revenez dans l'appli pour reprendre") : "";
   if (cur() === "carnet") drawTrip($("cbMap"), on ? TR.pts : null);
 }
-function trWake() { try { if (navigator.wakeLock && TR && TR.on && !document.hidden) navigator.wakeLock.request("screen").then(function (l) { trLock = l; l.addEventListener("release", function () { trLock = null; }); }, function () {}); } catch (e) {} }
+function trWake() { if (NATIF && TR && TR.k) return; try { if (navigator.wakeLock && TR && TR.on && !document.hidden) navigator.wakeLock.request("screen").then(function (l) { trLock = l; l.addEventListener("release", function () { trLock = null; }); }, function () {}); } catch (e) {} }
 function trPoint(p) {
   if (!TR || !TR.on) return; var c = p.coords; if (c.accuracy > 60) return;
   var pt = [Math.round(c.latitude * 1e5) / 1e5, Math.round(c.longitude * 1e5) / 1e5, p.timestamp || Date.now()], L = TR.pts[TR.pts.length - 1];
@@ -7821,17 +7821,43 @@ function trWatch() {
 function trUnwatch() { if (trWid != null && navigator.geolocation) navigator.geolocation.clearWatch(trWid); trWid = null; try { if (trLock) trLock.release(); } catch (e) {} trLock = null; clearInterval(trTick); }
 document.addEventListener("visibilitychange", function () { if (TR && TR.on && !document.hidden) { trWatch(); trWake(); trLive(); } });
 if (TR && TR.on) setTimeout(trWatch, 1500); /* une sortie était en cours : on reprend */
+/* appli Android d'essai (30 déc. 2026) : elle suit le GPS écran éteint et rend le trajet après le « # ». Inactif partout ailleurs (?natif=essai seulement). */
+var NATIF = false, ntTmr = null;
+try { if (/[?&]natif=essai(&|$)/.test(location.search)) sessionStorage.setItem("nc-natif", "essai"); NATIF = sessionStorage.getItem("nc-natif") === "essai"; } catch (e) {}
+function ntVa(act) { location.href = "intent://sortie/" + act + "?k=" + TR.k + "#Intent;scheme=nauticonnect;package=ch.nauticonnect.essai;end"; }
+function ntCle() { var a = new Uint8Array(12), s = ""; crypto.getRandomValues(a); for (var i = 0; i < 12; i++) s += "ABCDEFGHJKLMNPQRSTUVWXYZabcdefgh"[a[i] & 31]; return s; }
+function ntLire(base, d) {
+  var A = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_", v = [], o = [], i = 0, t = 0, la = 0, lo = 0;
+  while (i < d.length) { var n = 0, m = 1, c; do { c = A.indexOf(d[i++]); if (c < 0) return []; n += (c & 31) * m; m *= 32; } while (c & 32 && i < d.length); v.push(n % 2 ? -(n + 1) / 2 : n / 2); }
+  for (i = 0; i + 2 < v.length; i += 3) { t += v[i]; la += v[i + 1]; lo += v[i + 2]; if (Math.abs(la) <= 9e6 && Math.abs(lo) <= 18e6) o.push([la / 1e5, lo / 1e5, base + t * 1000]); }
+  return o;
+}
+function ntRecu() {
+  var q = /^#sortie=([A-Za-z0-9]{8,32})\.(\d{1,4})\.(\d{13})\.([\w-]*)$/.exec(location.hash); if (!q) return;
+  if (TR && TR.k === q[1]) {
+    var P = ntLire(+q[3], q[4]), T = TR, kmn = 0, ok = [], L = null;
+    P.forEach(function (p) { if (L) { var d = km(L[0], L[1], p[0], p[1]), h = (p[2] - L[2]) / 36e5; if (d > 3 && h > 0 && d / h > 110) return; kmn += d; } ok.push(p); L = p; });
+    if (ok.length >= 2 && (kmn >= T.km * 0.8 || ok.length >= T.pts.length)) { T.pts = ok; T.km = kmn; T.vmax = Math.min(60, Math.max(+q[2] / 10, 0)); }
+    ntFin(T);
+  }
+  location.hash = "carnet";
+}
+function ntFin(T) { clearTimeout(ntTmr); trUnwatch(); TR = null; trSave(); ckEnd = T && T.pts.length >= 2 && T.km >= 0.05 ? T : { trop: true }; renderCarnet(); }
+window.addEventListener("hashchange", ntRecu);
+window.addEventListener("storage", function (e) { if (NATIF && e.key === "nc-trip" && !e.newValue && TR && TR.k) { trUnwatch(); TR = null; trLive(); } }); /* terminée dans une autre fenêtre */
+if (/^#sortie=/.test(location.hash)) setTimeout(ntRecu, 0);
 function trSimplify(pts) { var n = pts.length, st = Math.max(1, Math.ceil(n / 400)), o = []; for (var i = 0; i < n; i += st) o.push([pts[i][0], pts[i][1]]); var l = pts[n - 1]; if (o[o.length - 1][0] !== l[0] || o[o.length - 1][1] !== l[1]) o.push([l[0], l[1]]); return o; }
 (function () {
   var a = $("cbStart"), b = $("cbStop"); if (!a || !b) return;
   a.onclick = function () {
     $("cbErr").textContent = ""; if (!requireProfile($("cbErr"), "Pour enregistrer vos sorties, créez votre compte gratuit.")) return;
     if (!navigator.geolocation) { $("cbErr").textContent = "GPS indisponible sur ce téléphone."; return; }
-    TR = { on: true, start: Date.now(), pts: [], km: 0, vmax: 0, v: 0 }; ckEnd = null; trSave(); trWatch(); renderCarnet();
+    TR = { on: true, start: Date.now(), pts: [], km: 0, vmax: 0, v: 0 }; ckEnd = null; if (NATIF) TR.k = ntCle(); trSave(); trWatch(); renderCarnet(); if (NATIF) ntVa("demarrer");
   };
   b.onclick = function () {
     if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = "Confirmer : terminer la sortie"; setTimeout(function () { b.dataset.ok = ""; b.textContent = "Terminer la sortie"; }, 4000); return; }
     b.dataset.ok = ""; b.textContent = "Terminer la sortie";
+    if (NATIF && TR && TR.k) { trUnwatch(); clearTimeout(ntTmr); ntTmr = setTimeout(function () { if (TR) ntFin(TR); }, 6000); ntVa("terminer"); return; } /* sans réponse de l'appli : on garde le trajet de la page */
     trUnwatch(); var T = TR; TR = null; trSave();
     ckEnd = T && T.pts.length >= 2 && T.km >= 0.05 ? T : { trop: true }; renderCarnet();
   };
