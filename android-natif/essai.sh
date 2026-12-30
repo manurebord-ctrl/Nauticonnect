@@ -29,14 +29,16 @@ adb shell dumpsys audio | grep -iE "nauticonnect|USAGE_NOTIFICATION" | tail -4
 adb shell input keyevent 224; sleep 2; vue 6-alerte
 # corne sur les notifications du site : service allumé ici seulement
 echo "== delegation"; adb shell dumpsys package $P | grep -A3 -i "disabledComponents\|enabledComponents"
-adb shell pm enable $P/.AlerteService; adb shell am force-stop com.android.chrome; adb shell am force-stop $P; sleep 2
+adb shell pm enable $P/.AlerteService; adb shell pm enable $P/.SiteAlias; adb shell pm set-app-links --package $P 1 nauticonnect.ch; adb shell pm get-app-links $P
+adb shell cmd package query-activities --brief -a android.intent.action.VIEW -c android.intent.category.DEFAULT -d https://nauticonnect.ch/ | tail -3
+ adb shell am force-stop com.android.chrome; adb shell am force-stop $P; sleep 2
 adb shell monkey -p $P -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 25
 adb forward tcp:9222 localabstract:chrome_devtools_remote
 pip install -q --break-system-packages websocket-client 2>&1 | tail -1
 python3 android-natif/essai-corne.py & C=$!
 sleep 6; vue 7-demande; adb shell uiautomator dump /sdcard/u.xml >/dev/null; B=$(adb shell cat /sdcard/u.xml | grep -o 'text="Allow"[^>]*bounds="[^"]*"' | grep -o '\[.*' | tr -c '0-9\n' ' ')
 echo "autoriser: [$B]"; [ -n "$B" ] && { set -- $B; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); }
-wait $C; sleep 2; adb logcat -d | grep -iE "TWAConnection|TrustedWeb|cr_TWA" | tail -8
+wait $C; sleep 2; adb logcat -d | grep -iE "TWAConnection|TrustedWeb|cr_.*(TWA|Notif|Verif|Webapp|Client)" | tail -12
 adb shell dumpsys notification --noredact | grep -E "^ +NotificationRecord|android.title=" | grep -E -B1 "ESSAI" | cut -c1-260
 adb shell dumpsys audio | grep "new AudioAttributes" | tail -3
 adb shell cmd statusbar expand-notifications; sleep 3; vue 7-alertes; adb shell cmd statusbar collapse

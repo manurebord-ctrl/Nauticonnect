@@ -28,6 +28,11 @@
     <service android:name=".TraceService" android:exported="false" android:foregroundServiceType="location"/>
     <receiver android:name=".CorneRecepteur" android:exported="false"/>
     <activity android:name="com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity"/>
+    <!-- Sans cet alias, Chrome ne confie pas les notifications du site à l'appli. ÉTEINT dans l'essai, pour la même raison que AlerteService. -->
+    <activity-alias android:name=".SiteAlias" android:targetActivity=".NautiActivity" android:enabled="false" android:exported="true">
+      <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="https://nauticonnect.ch/?natif=essai"/>
+      <intent-filter android:autoVerify="true"><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="https" android:host="nauticonnect.ch"/></intent-filter>
+    </activity-alias>
     <!-- Corne sur les vrais SOS. ÉTEINT dans l'appli d'essai (enabled=false) : allumé, il prendrait les notifications de la vraie appli sur le même téléphone.
          À allumer seulement dans le paquet du Play Store ; l'essai sur téléphone virtuel l'allume lui-même. -->
     <service android:name=".AlerteService" android:enabled="false" android:exported="true">
