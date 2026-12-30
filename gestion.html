@@ -76,6 +76,7 @@ a{color:var(--ac)}
 <body>
 <header><div class="t"><button id="back" type="button" hidden>← Accueil</button><img id="logo" src="gestion-192.png?v=2" alt=""><b id="htitle">Nauti Gestion</b><span class="who" id="who"></span></div></header>
 <main id="main"><p class="center mu">Chargement…</p></main>
+<script src="lacs.js?v=1"></script>
 <script src="config.js?v=40"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.78.0"></script>
 <script>if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.78.0/dist/umd/supabase.js"><\/script>')</script>
@@ -200,7 +201,7 @@ function renderEscales() {
     var R = ES.filter(function (x) { return (FILT === "tous" || x.statut === FILT) && norm(x.nom + " " + x.lieu).indexOf(q) > -1; });
     if (!R.length) L.appendChild(el("p", "mu center", "Aucune escale."));
     R.forEach(function (x) {
-      var c = el("div", "card it"), t = el("div", "tx"); t.appendChild(el("b", 0, x.nom)); t.appendChild(el("span", "mu", (x.lac === "troislacs" ? "Trois-Lacs · " : "") + x.lieu + (x.region === "FR" ? " · rive française" : "") + (x.la == null ? " · ⚠ position manquante" : ""))); c.appendChild(t);
+      var c = el("div", "card it"), t = el("div", "tx"); t.appendChild(el("b", 0, x.nom)); t.appendChild(el("span", "mu", (x.lac && x.lac !== "leman" ? ((NC_LACS[x.lac] || {}).nom || x.lac) + " · " : "") + x.lieu + (x.region === "FR" ? " · rive française" : "") + (x.la == null ? " · ⚠ position manquante" : ""))); c.appendChild(t);
       c.appendChild(el("span", "bdg " + x.statut, STATUT[x.statut])); c.onclick = function () { editEscale(x); }; L.appendChild(c);
     });
   }
@@ -225,7 +226,7 @@ function editEscale(x) {
   var S = sheet(x ? "Modifier l'escale" : "Nouvelle escale"), sh = S.sh;
   var n = field(sh, "Nom", el("input")); n.maxLength = 80; n.value = x ? x.nom : "";
   var l = field(sh, "Lieu", el("input")); l.maxLength = 80; l.placeholder = "Ex. Le Bouveret, Saint-Gingolph…"; l.value = x ? x.lieu : "";
-  var lc = field(sh, "Lac", el("select")); [["leman", "Léman"], ["troislacs", "Trois-Lacs (visible par vous seul pour l'instant)"]].forEach(function (o) { lc.appendChild(new Option(o[1], o[0])); }); lc.value = x ? x.lac || "leman" : "leman";
+  var lc = field(sh, "Lac", el("select")); Object.keys(NC_LACS).map(function (k) { return [k, NC_LACS[k].nom]; }).forEach(function (o) { lc.appendChild(new Option(o[1], o[0])); }); lc.value = x ? x.lac || "leman" : "leman";
   var rg = field(sh, "Rive", el("select")); [["CH", "Rive suisse"], ["FR", "Rive française"]].forEach(function (o) { rg.appendChild(new Option(o[1], o[0])); }); rg.value = x ? x.region : "CH";
   var ac = field(sh, "Accès en bateau", el("select")); ACCES.forEach(function (o) { ac.appendChild(new Option(o[1], o[0])); }); ac.value = x ? x.acces : "";
   var d = field(sh, "Description (300 caractères)", el("textarea")); d.rows = 3; d.maxLength = 300; d.value = x ? x.descr : "";
