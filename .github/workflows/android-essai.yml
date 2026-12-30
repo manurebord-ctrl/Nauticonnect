@@ -31,6 +31,20 @@ jobs:
           echo "$KS" | base64 -d > ks.jks
           "$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner" sign --ks ks.jks --ks-pass env:PW --key-pass env:PW --ks-key-alias my-key-alias --out Nauticonnect-Essai.apk android-natif/app/build/outputs/apk/release/app-release-unsigned.apk
           rm -f ks.jks
+      - name: Droits KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          git fetch -q origin essai-apk && git show FETCH_HEAD:Nauticonnect-Essai.apk > ancienne.apk || rm -f ancienne.apk
+      - name: Essai sur téléphone virtuel
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: bash android-natif/essai.sh 2>&1 | tee essai.txt
       - uses: actions/upload-artifact@v4
         with:
           name: nauticonnect-essai
@@ -38,7 +52,7 @@ jobs:
           retention-days: 30
       - name: Déposer dans la branche essai-apk (remplace le précédent)
         run: |
-          mkdir depot && cp Nauticonnect-Essai.apk depot/ && cd depot
+          mkdir depot && cp Nauticonnect-Essai.apk depot/ && (cp -r vues essai.txt depot/ || true) && cd depot
           git init -q -b essai-apk && git add . 
           git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Appli d'essai ${GITHUB_SHA::7}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" essai-apk

@@ -1,0 +1,24 @@
+#!/bin/bash
+# Essai sur téléphone virtuel : la bonne fenêtre s'ouvre-t-elle, l'enregistreur tourne-t-il, revient-on sur la page ?
+P=ch.nauticonnect.essai; mkdir -p vues
+haut() { adb shell dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity"; }
+vue() { adb exec-out screencap -p > vues/$1.png; echo "== $1 : $(haut)"; }
+adb root; sleep 3
+adb shell "echo '_ --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line"; adb shell am set-debug-app --persistent com.android.chrome
+adb shell dumpsys package com.android.chrome | grep -m1 versionName
+[ -f ancienne.apk ] && { adb install -r ancienne.apk; adb shell am start -W -n $P/.MainActivity; sleep 2; vue 0-ancienne; }
+adb install -r Nauticonnect-Essai.apk
+for x in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS; do adb shell pm grant $P android.permission.$x; done
+echo "icones :"; adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER | grep nauticonnect
+adb shell monkey -p $P -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 25; vue 1-ouverture
+adb shell am start -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d "'nauticonnect://sortie/demarrer?k=ABCDEFGHJKLM'"; sleep 4; vue 2-demarrer
+adb emu geo fix 6.8561 46.3864; sleep 4; adb shell input keyevent 26; sleep 2
+for i in $(seq 1 12); do adb emu geo fix 6.85$((61+i*4)) 46.38$((64+i*3)); sleep 4; done
+adb shell dumpsys activity services $P | grep -E "ServiceRecord|isForeground" | head -4
+adb shell cat /data/data/$P/files/sortie.csv | awk -F, '{n++; e+=$6} END {print "points", n, "ecran eteint", e}'
+adb shell input keyevent 224; adb shell wm dismiss-keyguard; sleep 2; vue 3-rallume
+adb shell am start -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d "'nauticonnect://sortie/terminer?k=ABCDEFGHJKLM'"; sleep 14; vue 4-terminer
+adb shell dumpsys activity services $P | grep -c ServiceRecord
+adb shell dumpsys activity activities | grep -E "Task\{|Hist " | grep -i "nauti\|chrome" | head -12
+adb logcat -d | grep -E "AndroidRuntime|FATAL|digital_asset|OriginVerifier" | tail -15
+true

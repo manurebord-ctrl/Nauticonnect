@@ -15,13 +15,13 @@
       <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR" android:resource="@color/nuit"/>
       <meta-data android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR" android:resource="@color/nuit"/>
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+      <meta-data android:name="android.app.shortcuts" android:resource="@xml/raccourcis"/>
     </activity>
     <activity android:name=".SortieActivity" android:exported="true" android:theme="@style/Clair" android:launchMode="singleTask" android:taskAffinity="" android:excludeFromRecents="true">
       <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="nauticonnect" android:host="sortie"/></intent-filter>
     </activity>
-    <activity android:name=".MainActivity" android:label="Essai GPS" android:exported="true" android:launchMode="singleTask">
-      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
-    </activity>
+    <!-- écran de contrôle du GPS : appui long sur l'icône ; fenêtre à part pour ne jamais recouvrir Nauticonnect -->
+    <activity android:name=".MainActivity" android:label="Essai GPS" android:exported="false" android:launchMode="singleTask" android:taskAffinity="ch.nauticonnect.essai.gps"/>
     <service android:name=".TraceService" android:exported="false" android:foregroundServiceType="location"/>
   </application>
 </manifest>
