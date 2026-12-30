@@ -5914,6 +5914,7 @@ function realMap(svg, draw, click) {
       if (window.ResizeObserver) { var lastH = 0; new ResizeObserver(function () { var h = box.clientHeight; if (h && h !== lastH) { lastH = h; if (m._ncFitFn) m._ncFitFn(); } }).observe(box); }
     }
     var b = draw(m, LF);
+    if (NATIF && b && LF.latLngBounds(LEMAN_MAX) && !LF.latLngBounds(LEMAN_MAX).contains(b)) { m.setMinZoom(0); m.setMaxBounds(LF.latLngBounds(b).pad(3)); } /* appli d'essai : trajet de test loin du lac */
     var fit = function () { if (!box.clientWidth || !box.clientHeight) return false; m.invalidateSize(); if (b) m.fitBounds(b, { padding: [24, 24], maxZoom: 15, animate: false }); else if (!m._ncUser) m.fitBounds(LEMAN_B, { animate: false }); m._ncFit = 1; return true; };
     m._ncFitFn = fit;
     if (!fit()) setTimeout(fit, 300);
@@ -7795,7 +7796,7 @@ function trLive() {
   $("cbStart").hidden = on; $("cbStop").hidden = !on; if ($("cbSpot")) $("cbSpot").hidden = !on; if ($("cbPh")) { $("cbPh").hidden = !on; trPhList($("cbPhL"), on ? TR.photos : null); }
   $("cbKm").textContent = fKm(on ? TR.km : 0); $("cbDur").textContent = fDur(on ? Date.now() - TR.start : 0);
   $("cbV").textContent = fKn(on ? TR.v : 0); $("cbVx").textContent = fKn(on ? TR.vmax : 0);
-  $("cbSt").textContent = on ? (trWid != null ? "Enregistrement en cours · " + TR.pts.length + " points" + (TR.k ? " · vous pouvez éteindre l'écran" : trLock ? " · écran maintenu allumé" : "") : "En pause : revenez dans l'appli pour reprendre") : "";
+  $("cbSt").textContent = on ? (trWid != null ? (TR.k ? "Enregistrement en cours : l'appli suit le GPS, vous pouvez éteindre l'écran" : "Enregistrement en cours · " + TR.pts.length + " points" + (trLock ? " · écran maintenu allumé" : "")) : "En pause : revenez dans l'appli pour reprendre") : "";
   if (cur() === "carnet") drawTrip($("cbMap"), on ? TR.pts : null);
 }
 function trWake() { if (NATIF && TR && TR.k) return; try { if (navigator.wakeLock && TR && TR.on && !document.hidden) navigator.wakeLock.request("screen").then(function (l) { trLock = l; l.addEventListener("release", function () { trLock = null; }); }, function () {}); } catch (e) {} }
@@ -7843,6 +7844,7 @@ function ntRecu() {
   location.hash = "carnet";
 }
 function ntFin(T) { clearTimeout(ntTmr); trUnwatch(); TR = null; trSave(); ckEnd = T && T.pts.length >= 2 && T.km >= 0.05 ? T : { trop: true }; renderCarnet(); }
+if (NATIF && $("cbGarde")) $("cbGarde").hidden = true;
 window.addEventListener("hashchange", ntRecu);
 window.addEventListener("storage", function (e) { if (NATIF && e.key === "nc-trip" && !e.newValue && TR && TR.k) { trUnwatch(); TR = null; trLive(); } }); /* terminée dans une autre fenêtre */
 if (/^#sortie=/.test(location.hash)) setTimeout(ntRecu, 0);
