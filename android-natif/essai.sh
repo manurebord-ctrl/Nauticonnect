@@ -3,7 +3,7 @@
 P=ch.nauticonnect.essai; mkdir -p vues
 haut() { adb shell dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity"; }
 vue() { adb exec-out screencap -p > vues/$1.png; echo "== $1 : $(haut)"; }
-adb root; sleep 3
+adb root; sleep 3; adb shell settings put global hide_error_dialogs 1
 adb shell "echo '_ --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line"; adb shell am set-debug-app --persistent com.android.chrome
 adb shell dumpsys package com.android.chrome | grep -m1 versionName
 [ -f ancienne.apk ] && { adb install -r ancienne.apk; adb shell am start -W -n $P/.MainActivity; sleep 2; vue 0-ancienne; }
@@ -22,7 +22,6 @@ adb shell dumpsys activity services $P | grep -c ServiceRecord
 adb shell dumpsys activity activities | grep -E "Task\{|Hist " | grep -i "nauti\|chrome" | head -12
 # corne : appui sur le vrai bouton, écran éteint
 adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 2
-for i in 1 2 3; do adb shell input swipe 500 1900 500 500 200; sleep 1; done
 adb shell uiautomator dump /sdcard/u.xml >/dev/null; B=$(adb shell cat /sdcard/u.xml | grep -o 'text="Sonner dans 10 secondes"[^>]*bounds="[^"]*"' | grep -o '\[.*' | tr -c '0-9\n' ' ')
 echo "bouton: $B"; set -- $B; vue 5-corne; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 1; adb shell input keyevent 26; sleep 13
 adb shell dumpsys notification --noredact | grep -E "TEST : bateau|sos_corne" | head -5

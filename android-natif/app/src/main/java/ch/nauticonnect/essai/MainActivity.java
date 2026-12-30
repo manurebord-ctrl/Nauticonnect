@@ -28,6 +28,10 @@ public class MainActivity extends Activity {
     ScrollView s = new ScrollView(this); s.setFillViewport(true); s.addView(l); setContentView(s);
     s.setOnApplyWindowInsetsListener((v, w) -> { v.setPadding(0, w.getSystemWindowInsetTop(), 0, w.getSystemWindowInsetBottom()); return w; });
     s.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+    l.addView(tv("Essai de la corne de brume", 24, BLEU, true));
+    l.addView(tv("Faux SOS sur ce téléphone seulement. Personne d'autre n'est prévenu.", 16, GRIS, false));
+    Button cor = bouton("Sonner dans 10 secondes", false); marge(cor, 14, 0); cor.setOnClickListener(v -> corne()); l.addView(cor);
+    Button cre = bouton("Réglages de la corne", false); marge(cre, 10, 24); cre.setOnClickListener(v -> { Corne.canal(this); startActivity(new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()).putExtra(Settings.EXTRA_CHANNEL_ID, Corne.CANAL)); }); l.addView(cre);
     l.addView(tv("Essai du GPS écran éteint", 24, BLEU, true));
     l.addView(tv("Version d'essai de Nauticonnect. Rien n'est envoyé : le trajet reste sur ce téléphone.", 16, GRIS, false));
     etat = tv("", 17, BLEU, true); marge(etat, 16, 0); l.addView(etat);
@@ -41,10 +45,6 @@ public class MainActivity extends Activity {
       try { startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/gpx+xml").putExtra(Intent.EXTRA_TITLE, "sortie-nauticonnect.gpx"), 7); } catch (ActivityNotFoundException e) { dire("Impossible d'enregistrer un fichier sur ce téléphone."); } }); l.addView(gpx);
     Button bat = bouton("Si le GPS se coupe : réglages batterie", false); marge(bat, 10, 24);
     bat.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())))); l.addView(bat);
-    l.addView(tv("Essai de la corne de brume", 24, BLEU, true));
-    l.addView(tv("Faux SOS sur ce téléphone seulement. Personne d'autre n'est prévenu.", 16, GRIS, false));
-    Button cor = bouton("Sonner dans 10 secondes", false); marge(cor, 14, 0); cor.setOnClickListener(v -> corne()); l.addView(cor);
-    Button cre = bouton("Réglages de la corne", false); marge(cre, 10, 24); cre.setOnClickListener(v -> { Corne.canal(this); startActivity(new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()).putExtra(Settings.EXTRA_CHANNEL_ID, Corne.CANAL)); }); l.addView(cre);
     Trace.recharger(this);
     // l'appli a été tuée pendant une sortie : on reprend le même trajet
     if (!Trace.on && getSharedPreferences("s", 0).getBoolean("on", false)) startForegroundService(new Intent(this, TraceService.class).setAction(TraceService.REPRISE));
