@@ -4754,7 +4754,7 @@ var hornLast = 0;
 function corne(force) { if (!force && (!hornOn() || Date.now() - hornLast < 15000)) return; hornLast = Date.now(); horn(); }
 if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", function (e) { if (e.data && e.data.nc === "sos" && document.visibilityState === "visible") corne(); });
 /* déc. 2026 : à l'ouverture de l'appli, on efface les notifications Nauticonnect restées dans le volet (sinon Samsung garde un chiffre fantôme sur l'icône) ; les alertes SOS, bateaux en difficulté et exercices SOS restent jusqu'à ce que le membre les touche */
-function notifsClear() { if (!("serviceWorker" in navigator) || document.visibilityState !== "visible") return; navigator.serviceWorker.getRegistration().then(function (r) { return r && r.getNotifications ? r.getNotifications() : []; }).then(function (ns) { ns.forEach(function (n) { var c = /^cpt-([0-9a-f-]{36})-/.exec(n.tag || ""); if (c ? c[1] === uid : !/^(sos|sig|exo)-/.test(n.tag || "")) n.close(); }); }).catch(function () {}); }
+function notifsClear() { if (!("serviceWorker" in navigator) || document.visibilityState !== "visible") return; navigator.serviceWorker.getRegistration().then(function (r) { return r && r.getNotifications ? r.getNotifications() : []; }).then(function (ns) { ns.forEach(function (n) { var c = /^cpt-([0-9a-f-]{36})-/.exec(n.tag || ""); if (c ? c[1] === uid : !/^(corne:)?(sos|sig|exo)-/.test(n.tag || "")) n.close(); }); }).catch(function () {}); }
 notifsClear(); document.addEventListener("visibilitychange", notifsClear);
 if ($("cbPlay")) $("cbPlay").onclick = function () { corne(true); };
 function swReg() { return navigator.serviceWorker.getRegistration().then(function (r) { return r || navigator.serviceWorker.register("sw.js"); }).then(function () { return navigator.serviceWorker.ready; }); }
@@ -5914,7 +5914,7 @@ function realMap(svg, draw, click) {
       if (window.ResizeObserver) { var lastH = 0; new ResizeObserver(function () { var h = box.clientHeight; if (h && h !== lastH) { lastH = h; if (m._ncFitFn) m._ncFitFn(); } }).observe(box); }
     }
     var b = draw(m, LF);
-    if (NATIF && b && LF.latLngBounds(LEMAN_MAX) && !LF.latLngBounds(LEMAN_MAX).contains(b)) { m.setMinZoom(0); m.setMaxBounds(LF.latLngBounds(b).pad(3)); } /* appli d'essai : trajet de test loin du lac */
+    if (NATIF === "essai" && b && LF.latLngBounds(LEMAN_MAX) && !LF.latLngBounds(LEMAN_MAX).contains(b)) { m.setMinZoom(0); m.setMaxBounds(LF.latLngBounds(b).pad(3)); } /* appli d'essai : trajet de test loin du lac */
     var fit = function () { if (!box.clientWidth || !box.clientHeight) return false; m.invalidateSize(); if (b) m.fitBounds(b, { padding: [24, 24], maxZoom: 15, animate: false }); else if (!m._ncUser) m.fitBounds(LEMAN_B, { animate: false }); m._ncFit = 1; return true; };
     m._ncFitFn = fit;
     if (!fit()) setTimeout(fit, 300);
@@ -7822,10 +7822,10 @@ function trWatch() {
 function trUnwatch() { if (trWid != null && navigator.geolocation) navigator.geolocation.clearWatch(trWid); trWid = null; try { if (trLock) trLock.release(); } catch (e) {} trLock = null; clearInterval(trTick); }
 document.addEventListener("visibilitychange", function () { if (TR && TR.on && !document.hidden) { trWatch(); trWake(); trLive(); } });
 if (TR && TR.on) setTimeout(trWatch, 1500); /* une sortie était en cours : on reprend */
-/* appli Android d'essai (30 déc. 2026) : elle suit le GPS écran éteint et rend le trajet après le « # ». Inactif partout ailleurs (?natif=essai seulement). */
+/* appli Android d'essai (30 déc. 2026) : elle suit le GPS écran éteint et rend le trajet après le « # ». « essai » : appli à part ; « app » : appli du Play Store dès la 1.1.0. Inactif partout ailleurs. */
 var NATIF = false, ntTmr = null;
-try { if (/[?&]natif=essai(&|$)/.test(location.search)) sessionStorage.setItem("nc-natif", "essai"); NATIF = sessionStorage.getItem("nc-natif") === "essai"; } catch (e) {}
-function ntVa(act) { location.href = "intent://sortie/" + act + "?k=" + TR.k + "#Intent;scheme=nauticonnect;package=ch.nauticonnect.essai;end"; }
+try { if ((/[?&]natif=(essai|app)(&|$)/.exec(location.search) || [])[1]) sessionStorage.setItem("nc-natif", RegExp.$1); NATIF = /^(essai|app)$/.test(sessionStorage.getItem("nc-natif") || "") && sessionStorage.getItem("nc-natif"); } catch (e) {}
+function ntVa(act) { location.href = "intent://sortie/" + act + "?k=" + TR.k + "#Intent;scheme=nauticonnect;package=ch.nauticonnect." + NATIF + ";end"; }
 function ntCle() { var a = new Uint8Array(12), s = ""; crypto.getRandomValues(a); for (var i = 0; i < 12; i++) s += "ABCDEFGHJKLMNPQRSTUVWXYZabcdefgh"[a[i] & 31]; return s; }
 function ntLire(base, d) {
   var A = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_", v = [], o = [], i = 0, t = 0, la = 0, lo = 0;

@@ -1,5 +1,5 @@
 /* Nauticonnect – service worker : l'appli s'ouvre même avec peu de réseau */
-const CACHE = "nauticonnect-v558";
+const CACHE = "nauticonnect-v560";
 const SHELL = ["./", "index.html", "app.css", "app.js", "loueurs.js", "bateau.js", "bateau.css", "lac-leman.js", "config.js", "manifest.webmanifest", "confidentialite.html", "securite-enfants.html", "loc.html", "fond-aube.svg?v=2", "fond-jour.svg?v=2", "fond-accueil.svg?v=2", "fond-nuit.svg?v=2", "fond-accueil.svg", "filigrane-marin.png", "marin-360.png", "marin-face-300.png", "i18n.js", "noel.js", "nouvelan.js",
   "icon-192.png", "icon-512.png", "maskable-512.png", "apple-180.png", "favicon-64.png", "sc-sos.png", "sc-meteo.png", "sc-chat.png", "sc-ports.png", "corne-de-brume.mp3"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())); });
@@ -78,7 +78,7 @@ self.addEventListener("push", e => {
 function montrer(d) {
   const t = Date.now(), cle = clocheCle(d, t);
   return Promise.all([self.registration.showNotification(d.title || "Nauticonnect", {
-    body: d.body || "", icon: "icon-192.png?v=3", badge: "badge-96.png?v=2", tag: d.tag || "nc", renotify: true,
+    body: d.body || "", icon: "icon-192.png?v=3", badge: "badge-96.png?v=2", tag: (/^exo-/.test(d.tag || "") || (d.corne && /^sos-/.test(d.tag || "")) ? "corne:" : "") + (d.tag || "nc"), renotify: true,
     data: { url: d.url || "#", exo: d.exo || 0, cle: cle }, vibrate: [120, 60, 120] }), d.exo ? exoRecu(d.exo, false) : null,
     /^(sos|sig|exo)-/.test(d.tag || "") ? clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => ws.forEach(w => w.postMessage({ nc: "sos" }))) : null, clocheGarder(d, cle, t)]);
 }
@@ -87,7 +87,8 @@ self.addEventListener("notificationclick", e => {
   e.waitUntil(clocheLu(e.notification.data && e.notification.data.cle));
   const ex = e.notification.data && e.notification.data.exo; if (ex) e.waitUntil(exoRecu(ex, true));
   /* déc. 2026 : un message du salon ouvre le salon tout en bas, un message privé ouvre directement la conversation */
-  const cp = /^cpt-([0-9a-f-]{36})-(.+)$/.exec(e.notification.tag || ""), tg = cp ? cp[2] : e.notification.tag || "";
+  /* « corne: » (SOS proche, locataire, exercice) ne sert qu'à l'appli Android : on l'enlève pour ouvrir la bonne alerte */
+  const tag0 = (e.notification.tag || "").replace(/^corne:/, ""), cp = /^cpt-([0-9a-f-]{36})-(.+)$/.exec(tag0), tg = cp ? cp[2] : tag0;
   /* chaque notification ouvre l'endroit qu'elle signale */
   const pre = (p) => tg.indexOf(p) === 0, rest = (p) => tg.slice(p.length);
   const h = pre("sl-") ? "#salon"
