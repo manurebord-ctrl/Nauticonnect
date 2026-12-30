@@ -1,0 +1,1 @@
+<resources><style name="T" parent="android:Theme.Material.Light.NoActionBar"><item name="android:windowBackground">@color/fond</item><item name="android:colorAccent">#0B6FA4</item></style><color name="fond">#ECF4F8</color></resources>

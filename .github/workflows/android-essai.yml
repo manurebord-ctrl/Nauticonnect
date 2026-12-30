@@ -1,0 +1,38 @@
+name: Appli Android (essai)
+
+# Fabrique l'appli d'essai, seulement depuis la branche appli-native. Rien n'est publié.
+on:
+  push:
+    branches: [appli-native]
+    paths: ['android-natif/**', '.github/workflows/android-essai.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Fabrication
+        run: cd android-natif && gradle lintRelease assembleRelease --no-daemon
+      - name: Signature
+        env:
+          KS: ${{ secrets.NC_KEYSTORE_B64 }}
+          PW: ${{ secrets.NC_KEY_PASSWORD }}
+        run: |
+          echo "$KS" | base64 -d > ks.jks
+          "$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner" sign --ks ks.jks --ks-pass env:PW --key-pass env:PW --ks-key-alias my-key-alias --out Nauticonnect-Essai.apk android-natif/app/build/outputs/apk/release/app-release-unsigned.apk
+          rm -f ks.jks
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nauticonnect-essai
+          path: Nauticonnect-Essai.apk
+          retention-days: 30
