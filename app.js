@@ -804,6 +804,32 @@ setTimeout(function vidAnn() {
   var go = el("a", "btn", DE_ ? "Videos ansehen" : "Voir les vidéos"); go.href = "#meteo"; go.onclick = function () { md.close(); setTimeout(function () { var b = $("vidList"); if (b) { b.scrollIntoView({ block: "center" }); vidList(); } }, 500); }; bx.appendChild(go);
   var lt = el("button", "linkb js-later", DE_ ? "Später" : "Plus tard"); lt.onclick = md.close; bx.appendChild(lt);
 }, 6000);
+/* demande d'avis Play Store (30 déc. 2026) : membres dans l'appli Play seulement, dès le 5e jour d'utilisation, au retour sur l'accueil après avoir consulté une rubrique.
+   Deux fois au plus dans la vie de l'appareil (« Plus tard » = une seule relance, 30 jours après). Jamais pendant un SOS ou une alerte météo. nc-avis : "" | date du 1er affichage | "fin" */
+try { if (document.referrer.indexOf("android-app://ch.nauticonnect.app") === 0) sessionStorage.setItem("nc-play", "1"); } catch (e) {}
+var AVPV = cur();
+function avisOk() {
+  var play = false, v = ls("nc-avis"); try { play = sessionStorage.getItem("nc-play") === "1"; } catch (e) {}
+  if (!play || v === "fin" || (v && Date.now() - +v < 30 * 864e5) || (+ls("nc-visits") || 0) < 5) return false;
+  if (!real() || preview() || !popFree() || cur() !== "accueil" || navigator.onLine === false) return false;
+  if (!WX || !WX.st) return false; /* météo pas chargée : on ne sait pas s'il y a une alerte, on attend */
+  return !activeAlerts().length && !(wxAlertsCalc() || []).length;
+}
+window.addEventListener("hashchange", function () {
+  var de = AVPV; AVPV = cur();
+  if (AVPV !== "accueil" || /^(accueil|panne|compte|profil)$/.test(de)) return;
+  setTimeout(function () { try { if (avisOk()) avisAsk(); } catch (e) {} }, 1200);
+});
+function avisAsk() {
+  popMark(); ls("nc-avis", ls("nc-avis") ? "fin" : String(Date.now()));
+  var md = modal(L2("Nauticonnect vous est utile ?", "Ist Nauticonnect nützlich für Sie?"), null, true), bx = md.bx;
+  bx.appendChild(el("p", "av-p", L2("Un avis sur le Play Store aide les autres à nous trouver.", "Eine Bewertung im Play Store hilft anderen, uns zu finden.")));
+  var r = el("div", "av-r"), go = el("a", "btn", L2("Donner mon avis", "Bewerten")), lt = el("button", "btn g", L2("Plus tard", "Später"));
+  go.href = "https://play.google.com/store/apps/details?id=ch.nauticonnect.app"; go.target = "_blank"; go.rel = "noopener";
+  go.onclick = function () { ls("nc-avis", "fin"); setTimeout(md.close, 300); };
+  lt.type = "button"; lt.onclick = md.close;
+  r.appendChild(go); r.appendChild(lt); bx.appendChild(r);
+}
 /* bandeau « conditions du moment » sur l'accueil : port du membre (ou Le Bouveret), vent de la balise la plus proche, eau du lac */
 var CONDNOW = null;
 /* ===== écran d'entrée vivant (déc. 2026) : le lac en ce moment + le marin qui parle ===== */
