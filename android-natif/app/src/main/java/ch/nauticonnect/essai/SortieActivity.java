@@ -20,6 +20,7 @@ public class SortieActivity extends Activity {
 
   @Override protected void onResume() {
     super.onResume(); if (fait) return; fait = true;
+    if (Build.VERSION.SDK_INT < 26) { finish(); return; } // Android trop ancien : la page suit la sortie elle-même
     Uri u = getIntent().getData(); String k = u == null ? null : u.getQueryParameter("k");
     if (k == null || !k.matches("[A-Za-z0-9]{8,32}")) { finish(); return; }
     if (u.getPath() != null && u.getPath().endsWith(TERMINER)) terminer(k); else demarrer(k);

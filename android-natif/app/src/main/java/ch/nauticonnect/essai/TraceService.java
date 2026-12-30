@@ -13,6 +13,13 @@ public class TraceService extends Service implements LocationListener {
   static final String STOP = "stop", REPRISE = "reprise";
   private LocationManager lm; private PowerManager.WakeLock wl; private long derNotif;
 
+  /** Appli rouverte alors qu'une sortie a été coupée en route : même trajet, sauf si elle date de plus de 16 h. */
+  static void reprendre(Context c) {
+    SharedPreferences sp = c.getSharedPreferences("s", 0); if (Trace.on || !sp.getBoolean("on", false)) return;
+    if (System.currentTimeMillis() - sp.getLong("debut", 0) > 16 * 3600_000L) { sp.edit().putBoolean("on", false).apply(); return; }
+    try { c.startForegroundService(new Intent(c, TraceService.class).setAction(REPRISE)); } catch (RuntimeException e) { /* la page garde son propre trajet */ }
+  }
+
   @Override public IBinder onBind(Intent i) { return null; }
 
   @Override public int onStartCommand(Intent i, int fl, int id) {
@@ -25,7 +32,7 @@ public class TraceService extends Service implements LocationListener {
     if (i == null || REPRISE.equals(i.getAction())) Trace.recharger(this); // appli coupée en route : même trajet
     else { Trace.vider(this); sp.edit().putBoolean("on", true).putLong("debut", Trace.debut).apply(); }
     NotificationManager nm = getSystemService(NotificationManager.class);
-    nm.createNotificationChannel(new NotificationChannel("sortie", "Sortie en cours", NotificationManager.IMPORTANCE_LOW));
+    nm.createNotificationChannel(new NotificationChannel("sortie", Corne.t("Sortie en cours", "Ausfahrt läuft"), NotificationManager.IMPORTANCE_LOW));
     try {
       if (Build.VERSION.SDK_INT >= 29) startForeground(1, notif(), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
       else startForeground(1, notif());
@@ -54,8 +61,8 @@ public class TraceService extends Service implements LocationListener {
     PendingIntent stop = k.isEmpty() ? PendingIntent.getService(this, 2, new Intent(this, TraceService.class).setAction(STOP), f)
       : PendingIntent.getActivity(this, 3, new Intent(this, SortieActivity.class).setData(android.net.Uri.parse("nauticonnect://sortie/terminer?k=" + k)), f);
     return new Notification.Builder(this, "sortie").setSmallIcon(R.drawable.ic_notif).setColor(0xFF0B6FA4).setOngoing(true).setOnlyAlertOnce(true)
-      .setContentTitle("Sortie en cours").setContentText(String.format(Locale.FRENCH, "%.2f km parcourus, le GPS tourne écran éteint", Trace.metres / 1000))
-      .setContentIntent(ouvrir).addAction(new Notification.Action.Builder(null, "Terminer", stop).build()).build();
+      .setContentTitle(Corne.t("Sortie en cours", "Ausfahrt läuft")).setContentText(String.format(Locale.FRENCH, Corne.t("%.2f km parcourus, le GPS tourne écran éteint", "%.2f km zurückgelegt, GPS läuft auch bei ausgeschaltetem Bildschirm"), Trace.metres / 1000))
+      .setContentIntent(ouvrir).addAction(new Notification.Action.Builder(null, Corne.t("Terminer", "Beenden"), stop).build()).build();
   }
 
   private void arreter() {

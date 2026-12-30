@@ -78,7 +78,7 @@ self.addEventListener("push", e => {
 function montrer(d) {
   const t = Date.now(), cle = clocheCle(d, t);
   return Promise.all([self.registration.showNotification(d.title || "Nauticonnect", {
-    body: d.body || "", icon: "icon-192.png?v=3", badge: "badge-96.png?v=2", tag: (d.corne && /^(sos|exo)-/.test(d.tag || "") ? "corne:" : "") + (d.tag || "nc"), renotify: true,
+    body: d.body || "", icon: "icon-192.png?v=3", badge: "badge-96.png?v=2", tag: (/^exo-/.test(d.tag || "") || (d.corne && /^sos-/.test(d.tag || "")) ? "corne:" : "") + (d.tag || "nc"), renotify: true,
     data: { url: d.url || "#", exo: d.exo || 0, cle: cle }, vibrate: [120, 60, 120] }), d.exo ? exoRecu(d.exo, false) : null,
     /^(sos|sig|exo)-/.test(d.tag || "") ? clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => ws.forEach(w => w.postMessage({ nc: "sos" }))) : null, clocheGarder(d, cle, t)]);
 }

@@ -47,7 +47,7 @@ public class MainActivity extends Activity {
     bat.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())))); l.addView(bat);
     Trace.recharger(this);
     // l'appli a été tuée pendant une sortie : on reprend le même trajet
-    if (!Trace.on && getSharedPreferences("s", 0).getBoolean("on", false)) startForegroundService(new Intent(this, TraceService.class).setAction(TraceService.REPRISE));
+    TraceService.reprendre(this);
   }
   @Override protected void onResume() { super.onResume(); h.post(tic); }
   @Override protected void onPause() { super.onPause(); h.removeCallbacks(tic); }

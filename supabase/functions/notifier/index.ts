@@ -391,14 +391,14 @@ Deno.serve(async (req) => {
       // locataire suivi par un loueur : le loueur est prévenu en priorité
       let ls = 0;
       const { data: lc } = await sb.from("suivi_loc").select("loueur,bateau").eq("locataire", a.auteur).eq("statut", "en_cours");
-      for (const x of lc || []) { const ab = await aboLoueur(x.loueur); ls += await send(ab, { title: "SOS de votre locataire · " + x.bateau, body: (a.probleme || "besoin d'aide") + (a.zone ? " · " + a.zone : "") + ". Ouvrez l'Espace loueur pour voir sa position.", url: "#loueur", tag: "sos-" + a.id }); }
+      for (const x of lc || []) { const ab = await aboLoueur(x.loueur); ls += await send(ab, { title: "SOS de votre locataire · " + x.bateau, body: (a.probleme || "besoin d'aide") + (a.zone ? " · " + a.zone : "") + ". Ouvrez l'Espace loueur pour voir sa position.", url: "#loueur", tag: "sos-" + a.id, corne: true }); }
       // filet de sécurité : les plaisanciers sur l'eau à moins de 5 km sont prévenus en premier, avec la distance
       const enLoc = (lc && lc.length > 0) || / \(bateau de location\)$/.test(a.bateau || "");
       const pr = await proches(a.lat, a.lon, [a.auteur].concat((lc || []).map((x: { loueur: string }) => x.loueur)));
       let ps = 0;
       for (const n of pr.slice(0, 15)) {
         const { data: ab } = await sb.from("push_abos").select("endpoint,p256dh,auth,lang").eq("uid", n.uid);
-        ps += await send(ab || [], { title: "À " + (n.km < 1 ? Math.round(n.km * 1000) + " m" : n.km.toFixed(1).replace(".", ",") + " km") + " de vous : " + (enLoc ? "bateau de location en difficulté" : "bateau en difficulté"), body: (a.bateau ? a.bateau + " : " : "") + (a.probleme || "besoin d'aide") + ". Vous êtes parmi les plus proches, pouvez-vous aller voir ?", url: "#panne", tag: "sos-" + a.id });
+        ps += await send(ab || [], { title: "À " + (n.km < 1 ? Math.round(n.km * 1000) + " m" : n.km.toFixed(1).replace(".", ",") + " km") + " de vous : " + (enLoc ? "bateau de location en difficulté" : "bateau en difficulté"), body: (a.bateau ? a.bateau + " : " : "") + (a.probleme || "besoin d'aide") + ". Vous êtes parmi les plus proches, pouvez-vous aller voir ?", url: "#panne", tag: "sos-" + a.id, corne: true });
       }
       const near = pr.map((n) => n.uid);
       const { data: abosAll } = await sb.from("push_abos").select("endpoint,p256dh,auth,uid,lang").eq("sos", true).neq("uid", a.auteur);
