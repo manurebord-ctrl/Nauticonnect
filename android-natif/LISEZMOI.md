@@ -12,9 +12,14 @@ Appli Android à part, construite en parallèle. Elle ne remplace rien et ne tou
 - Validé sur téléphone virtuel : une notification du site marquée `corne:sos-…` sonne la corne ; SOS lointain et météo gardent le son ordinaire.
 - Qui l'entend (décision de Manu) : les membres sur l'eau à moins de 5 km et le loueur du bateau. Les autres reçoivent la notification normale.
 
-À faire le jour du remplacement au Play Store :
-1. Allumer `AlerteService` (dans le paquet Play, le lien avec le site existe déjà ; `SiteAlias` ne sert qu'à l'essai).
-2. Mettre en ligne `sw.js` de cette branche (il ajoute `corne:` si le serveur envoie `corne: true`).
-3. Dans `notifier`, ajouter `corne: true` aux envois « SOS de votre locataire » et « À X km de vous », et aux exercices. Rien d'autre.
-4. Retirer `USE_EXACT_ALARM`, `SCHEDULE_EXACT_ALARM`, `CorneRecepteur` et le bouton de test.
-5. Essayer avec un exercice envoyé au seul téléphone de Manu.
+## Paquet du Play Store 1.1.0, code 6 (prêt, non publié)
+Fabriqué par `.github/workflows/android.yml` sur cette branche : paquet Bubblewrap actuel + `android/chrome-first.py` + `android/natif.py`. Déposé dans la branche `paquet-play`.
+Essai `android/essai-paquet.sh` réussi sur Android 12, 14 et 15 (mise à jour depuis 1.0.4, GPS écran éteint, coupure et reprise, raccourci SOS, corne). Android 10 : tout sauf la corne, non essayée (Chrome trop vieux sur le téléphone virtuel). Corne coupée dans les réglages : alerte ordinaire, vérifié sur 12 et 14.
+Tout de suite après la mise à jour, une page restée ouverte garde l'ancien fonctionnement (GPS de la page) jusqu'à la prochaine ouverture complète.
+
+Dans l'ordre, avec l'accord de Manu à chaque étape :
+1. Mettre en ligne la partie page (`app.js`, `sw.js`) : inactive pour l'appli 1.0.4 et le site.
+2. Déposer le .aab en test interne (Manu, Bastien) ; déclaration Google pour le GPS avec vidéo.
+3. Déployer `notifier` (`corne: true` pour les proches et le loueur). Comparer d'abord avec la version en ligne.
+4. Exercice envoyé au seul téléphone de Manu, puis sortie progressive.
+Fusionner sur `main` lance la même fabrication et crée la Release.
