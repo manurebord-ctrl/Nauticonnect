@@ -10,7 +10,7 @@ import java.util.Locale;
 
 /** Suit le GPS même écran éteint. Android impose une notification visible pendant tout l'enregistrement. */
 public class TraceService extends Service implements LocationListener {
-  static final String STOP = "stop";
+  static final String STOP = "stop", REPRISE = "reprise";
   private LocationManager lm; private PowerManager.WakeLock wl; private long derNotif;
 
   @Override public IBinder onBind(Intent i) { return null; }
@@ -22,7 +22,7 @@ public class TraceService extends Service implements LocationListener {
     if (Trace.on && lm != null) return START_STICKY;
     if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) { stopSelf(); return START_NOT_STICKY; }
     Trace.on = true;
-    if (i == null) Trace.recharger(this); // Android a relancé le service tout seul
+    if (i == null || REPRISE.equals(i.getAction())) Trace.recharger(this); // appli coupée en route : même trajet
     else { Trace.vider(this); sp.edit().putBoolean("on", true).putLong("debut", Trace.debut).apply(); }
     NotificationManager nm = getSystemService(NotificationManager.class);
     nm.createNotificationChannel(new NotificationChannel("sortie", "Sortie en cours", NotificationManager.IMPORTANCE_LOW));
