@@ -54,8 +54,10 @@ public class MainActivity extends Activity {
 
   private void corne() {
     if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) { requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 6); return; }
-    PowerManager.WakeLock w = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "nauticonnect:corne"); w.acquire(20000);
-    dire("Éteignez l'écran maintenant."); Context c = getApplicationContext(); h.postDelayed(() -> Corne.tester(c), 10000);
+    AlarmManager a = getSystemService(AlarmManager.class); long q = SystemClock.elapsedRealtime() + 10000;
+    PendingIntent t = PendingIntent.getBroadcast(this, 7, new Intent(this, CorneRecepteur.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    if (Build.VERSION.SDK_INT < 31 || a.canScheduleExactAlarms()) a.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, q, t); else a.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, q, t);
+    dire("Fermez l'appli ou éteignez l'écran maintenant.");
   }
   private void demarrer() {
     if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
