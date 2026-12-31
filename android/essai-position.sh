@@ -16,11 +16,11 @@ echo "== MISE A JOUR"; adb install -r nouveau.apk; adb shell dumpsys package $P 
 ouvrir; echo "== nouvelle, pas encore autorisée, code de la page"; python3 android/essai-position.py 25 page & sleep 7; vue 1-question; toucher 'permission_allow_foreground_only_button'; sleep 3; vue 2-apres; bouge 10; wait
 echo "== nouvelle, autorisée"; (sleep 2; bouge) & pos 12; wait
 echo "== position approximative"; pos 6 large
-echo "== coupure de la localisation"; adb shell cmd location set-location-enabled false; sleep 2; pos 5; echo "== rallumée pendant l'attente"; (sleep 4; adb shell cmd location set-location-enabled true; sleep 2; bouge 8) & pos 18; wait
 echo "== MODE AVION"; adb shell cmd connectivity airplane-mode enable; adb shell svc wifi disable; sleep 6; adb forward tcp:9222 localabstract:chrome_devtools_remote >/dev/null; (sleep 3; bouge 10) & pos 16; wait; vue 3-avion
 echo "== MODE AVION, appli fermée puis rouverte"; ouvrir 18; (sleep 3; bouge 10) & pos 16; wait; vue 4-avion-froid
 adb shell cmd connectivity airplane-mode disable; adb shell svc wifi enable; sleep 12
-echo "== GPS arrêté après usage (rien attendu ci-dessous)"; sleep 3; adb shell dumpsys location | grep -A25 -i "gps provider" | grep -i "$P" | head -4
+echo "== GPS éteint quand la page a fini :"; adb shell dumpsys location | grep -A60 -i "event log" | grep "gps provider -registration.*$P" | tail -2
+echo "== localisation éteinte, puis rallumée"; ouvrir; adb shell cmd location set-location-enabled false; sleep 2; (sleep 6; toucher 'No thanks'; adb shell cmd location set-location-enabled true; sleep 2; bouge 6) & pos 18; wait; vue 6-loc; pos 6; adb shell input keyevent 4
 echo "== refus"; for x in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION; do adb shell pm revoke $P android.permission.$x; done; ouvrir; python3 android/essai-position.py 16 page & sleep 7; toucher 'permission_deny_button'; wait; vue 5-refus
 adb logcat -d | grep -E "FATAL|AndroidRuntime: (java|Process|Caused)|Background activity" | tail -10
 adb uninstall $P; adb shell am force-stop com.android.chrome; true

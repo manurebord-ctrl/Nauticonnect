@@ -65,7 +65,7 @@ final class Position implements LocationListener {
     if (x.hasSpeed()) b.putDouble("speed", x.getSpeed());
     rappeler("onNewLocationAvailable", b);
   }
-  private void erreur(String m) { Bundle b = new Bundle(); b.putString("message", m); rappeler("onNewErrorAvailable", b); }
+  private void erreur(String m) { Bundle b = new Bundle(); b.putString("message", m); rappeler("onNewLocationError", b); }
   private void rappeler(String nom, Bundle b) { try { cb.runExtraCallback(nom, b); } catch (RemoteException | RuntimeException e) { if (cours == this) arreter(); else lm.removeUpdates(this); } }
   static void arreter() { if (cours != null) { cours.lm.removeUpdates(cours); cours = null; } }
 }
