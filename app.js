@@ -1738,7 +1738,7 @@ function sosSuit(force) {
   if (!d.gps && pnLoin(gp)) return;
   var bouge = !d.gps || km(d.lat, d.lon, gp.lat, gp.lon) > 0.1 || (gp.prec && d.prec && gp.prec < d.prec / 2);
   if (d.enc || (!force && (!bouge || (d.gps && Date.now() - (d.maj || 0) < 60000)))) return;
-  var g = gp, u = { zone: "Position GPS", lat: g.lat, lon: g.lon, gps_prec: g.prec, gps_le: g.le }; if (!d.gps && km(d.lat, d.lon, g.lat, g.lon) > 5) u.detail = "Port choisi : " + d.zone; d.enc = 1;
+  var g = gp, u = { zone: "Position GPS", lat: g.lat, lon: g.lon, gps_prec: g.prec, gps_le: g.le }; if (!d.gps && km(d.lat, d.lon, g.lat, g.lon) > 5) u.detail = ("Port choisi : " + d.zone + (d.detail ? " · " + d.detail : "")).slice(0, 140); /* sans effacer la précision écrite par la personne */ d.enc = 1;
   sb.from("alertes").update(u).eq("cle", d.cle).eq("auteur", uid).eq("etat", "ouverte").then(function (r) { d.enc = 0; if (r.error || SOSD !== d) return; d.gps = 1; d.lat = g.lat; d.lon = g.lon; d.prec = g.prec; d.maj = Date.now(); sosStock("nc-sos-der", d); load("alertes"); }, function () { d.enc = 0; });
 }
 function sosSuitFin() { SOSD = null; sosStock("nc-sos-der", null); if (!sgpsBesoin()) sgpsOff(); }
@@ -1861,7 +1861,7 @@ function sosPlus(b) {
   g.onclick = function () {
     var n = t.value.trim(), x = d.value.trim(); if (n && !/^[+0-9 ().\/-]{7,20}$/.test(n)) { e.className = "err"; e.textContent = L2("Numéro de téléphone invalide.", "Ungültige Telefonnummer."); return; }
     if (!n && !x) return; var u = {}; if (n) { u.tel = n; ls("nc-sos-tel", n); } if (x) u.detail = x.slice(0, 140);
-    g.disabled = true; sb.from("alertes").update(u).eq("cle", cle).eq("auteur", uid).then(function (r) { g.disabled = false; e.className = r.error ? "err" : "okm"; e.textContent = r.error ? L2("Pas envoyé, réessayez.", "Nicht gesendet, bitte erneut versuchen.") : L2("Ajouté, les membres le voient.", "Ergänzt, die Mitglieder sehen es."); if (!r.error) load("alertes"); }, function () { g.disabled = false; });
+    g.disabled = true; sb.from("alertes").update(u).eq("cle", cle).eq("auteur", uid).then(function (r) { g.disabled = false; e.className = r.error ? "err" : "okm"; e.textContent = r.error ? L2("Pas envoyé, réessayez.", "Nicht gesendet, bitte erneut versuchen.") : L2("Ajouté, les membres le voient.", "Ergänzt, die Mitglieder sehen es."); if (!r.error) { if (x && SOSD && SOSD.cle === cle) { SOSD.detail = x; sosStock("nc-sos-der", SOSD); } load("alertes"); } }, function () { g.disabled = false; });
   };
   w.appendChild(t); w.appendChild(d); w.appendChild(g); w.appendChild(e); b.appendChild(w);
 }
