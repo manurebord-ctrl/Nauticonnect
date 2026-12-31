@@ -69,8 +69,9 @@ jobs:
           if [ "$GITHUB_REF_NAME" = appli-native ]; then
             curl -sSL -o bt.jar https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
             gh release download android-5 -p '*.aab' -O ancien.aab
+            git fetch -q origin paquet-110 && git show FETCH_HEAD:Nauticonnect-1.1.0.aab > avant.aab
             printf %s "$PW" > pw.txt; cp "$OUT" nouveau.aab
-            for x in ancien nouveau; do
+            for x in ancien avant nouveau; do
               java -jar bt.jar build-apks --bundle=$x.aab --output=$x.apks --mode=universal --ks=ks.jks --ks-pass=file:pw.txt --key-pass=file:pw.txt --ks-key-alias=my-key-alias
               unzip -p $x.apks universal.apk > $x.apk
             done
@@ -83,6 +84,7 @@ jobs:
           name: paquets-essai
           path: |
             ancien.apk
+            avant.apk
             nouveau.apk
           retention-days: 3
       - name: Droits KVM
@@ -99,11 +101,11 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          script: bash android/essai-paquet.sh 2>&1 | tee essai.txt
+          script: bash android/essai-position.sh 2>&1 | tee essai-position.txt; bash android/essai-paquet.sh 2>&1 | tee essai.txt
       - name: Déposer dans la branche paquet-play (remplace le précédent)
         if: github.ref_name == 'appli-native'
         run: |
-          mkdir depot && cp Nauticonnect-*.aab depot/ && (cp -r vues essai.txt depot/ || true) && cp build-twa/app/src/main/AndroidManifest.xml depot/ && cd depot
+          mkdir depot && cp Nauticonnect-*.aab depot/ && (cp -r vues essai.txt essai-position.txt depot/ || true) && cp build-twa/app/src/main/AndroidManifest.xml depot/ && cd depot
           git init -q -b paquet-play && git add .
           git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Paquet Play ${GITHUB_SHA::7} (à essayer, non publié)"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" paquet-play
@@ -145,9 +147,9 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          script: bash android/essai-paquet.sh 2>&1 | tee essai.txt
+          script: bash android/essai-position.sh 2>&1 | tee essai-position.txt; bash android/essai-paquet.sh 2>&1 | tee essai.txt
       - run: |
-          mkdir depot && (cp -r vues essai.txt depot/ || true) && cd depot
+          mkdir depot && (cp -r vues essai.txt essai-position.txt depot/ || true) && cd depot
           git init -q -b paquet-essai-${{ matrix.api }} && git add .
           git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Essai Android API ${{ matrix.api }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" paquet-essai-${{ matrix.api }}
