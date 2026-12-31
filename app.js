@@ -8038,7 +8038,7 @@ var NTV = 0; try { if ((/[?&]vn=(\d{1,4})(&|$)/.exec(location.search) || [])[1])
   function retour() { act = false; var l = q; q = []; setTimeout(function () { l.forEach(function (f) { f(); }); }, 400); }
   function demande(f, refus) {
     if (act) { q.push(f); return; }
-    if (Date.now() - dem < 60000 || document.hidden || !(navigator.userActivation && navigator.userActivation.isActive)) { refus(); return; } /* seulement après un appui, une fois par minute */
+    if (+(/Chrome\/(\d+)/.exec(navigator.userAgent) || [0, 0])[1] < 113 || Date.now() - dem < 60000 || document.hidden || !(navigator.userActivation && navigator.userActivation.isActive)) { refus(); return; } /* seulement après un appui, une fois par minute ; un très vieux Chrome (91) fermerait la page */
     dem = Date.now(); act = true; q.push(f); var parti = false, t = setTimeout(function () { if (!parti) fin(); }, 2500);
     function vu() { if (document.hidden || !document.hasFocus()) parti = true; else if (parti) fin(); }
     function fin() { clearTimeout(t); ["visibilitychange", "focus", "blur"].forEach(function (e) { (e === "visibilitychange" ? document : window).removeEventListener(e, vu); }); retour(); }
