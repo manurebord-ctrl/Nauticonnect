@@ -99,7 +99,11 @@ var Q = {
   votes: function () { return sb.from("votes").select("*").limit(5000); },
   places: function () { return sb.from("places").select("*").gte("t", iso(12 * 36e5)); },
   avis_ports: function () { return sb.from("avis_ports").select("*").order("t", { ascending: false }).limit(3000); },
-  carnet: function () { return real() ? sb.from("carnet").select("*").or("auteur.eq." + uid + ",lac.eq." + LAC_ID).order("debut", { ascending: false }).limit(120) : null; },
+  /* sorties des autres : carnet_lac() les envoie déjà coupées (500 premiers et derniers mètres retirés par le serveur, 31 déc. 2026) */
+  carnet: function () { return real() ? Promise.all([sb.from("carnet").select("*").eq("auteur", uid).order("debut", { ascending: false }).limit(120), sb.rpc("carnet_lac", { l: LAC_ID })]).then(function (r) {
+    if (r[0].error) return r[0]; if (r[1].error && r[1].status === 401) return r[1]; /* jeton expiré : load() réessaie ; autre panne : au moins ses propres sorties */
+    return { data: r[0].data.concat((r[1].data || []).map(function (x) { x.coupe = 1; return x; })).sort(function (a, b) { return ts(b.debut) - ts(a.debut); }), error: null };
+  }) : null; },
   sortie_likes: function () { return real() ? sb.from("sortie_likes").select("sortie_id,uid").limit(5000) : null; },
   misealeau: function () { return sb.from("misealeau").select("*").order("t", { ascending: false }).limit(1000); },
   carbu: function () { return sb.from("carbu").select("*").gte("t", iso(90 * 864e5)).order("t", { ascending: false }).limit(1000); },
@@ -7925,15 +7929,15 @@ function ckBig(x, mine) {
   var md = modal(x.titre || "Sortie"), bx = md.bx; bx.classList.add("ck-big");
   bx.appendChild(el("div", "mu", fKm(+x.km) + " km · " + fDurTxt(ts(x.fin) - ts(x.debut)) + " · max " + fKn(x.vmax) + " nd · " + (x.depart === x.arrivee ? "autour de " + x.depart : x.depart + " → " + x.arrivee)));
   var sv = document.createElementNS(NS, "svg"); sv.id = "ckBigMap"; sv.setAttribute("viewBox", "0 0 680 410"); sv.setAttribute("class", "cb-map"); bx.appendChild(sv); var pan = el("div", "sp-pan"); pan.hidden = true; bx.appendChild(pan);
-  var raw = (x.trace || []).filter(function (p) { return p && p.length >= 2; }), pts = mine || raw.length < 3 ? raw : trEnds(raw);
-  drawTrip(sv, raw, !mine);
+  var raw = (x.trace || []).filter(function (p) { return p && p.length >= 2; }), pts = mine || x.coupe || raw.length < 3 ? raw : trEnds(raw);
+  drawTrip(sv, raw, !mine && !x.coupe);
   realMap(sv, function (m, LF) {
     if (pts.length < 2) return null; var ll = pts.map(function (p) { return [p[0], p[1]]; }), bnd = LF.latLngBounds(ll);
     LF.polyline(ll, { color: "#0E2A3B", weight: 4, lineJoin: "round" }).addTo(m);
     if (mine) { rmPin(m, LF, ll[0][0], ll[0][1], "rm-dot", '<i style="background:#1f8a5b"></i>', 18); rmPin(m, LF, ll[ll.length - 1][0], ll[ll.length - 1][1], "rm-dot", '<i style="background:#d62f2f"></i>', 18); }
     var f0 = raw[0], l0 = raw[raw.length - 1];
     (x.photos || []).forEach(function (p, i) { var q = (x.photos_pos || [])[i]; if (!q || q[0] == null) return;
-      if (!mine && (km(q[0], q[1], f0[0], f0[1]) < 0.5 || km(q[0], q[1], l0[0], l0[1]) < 0.5)) return; /* pas de photo qui trahirait le port d'attache */
+      if (!mine && !x.coupe && (km(q[0], q[1], f0[0], f0[1]) < 0.5 || km(q[0], q[1], l0[0], l0[1]) < 0.5)) return; /* pas de photo qui trahirait le port d'attache */
       var u = photoUrl(p); rmPin(m, LF, q[0], q[1], "rm-ph", '<img src="' + u + '" alt="">', 44, function () { if (mine) spPhoto(pan, p, q, md); else viewPhoto(u); }, "Photo de la sortie"); bnd.extend([q[0], q[1]]); });
     return bnd;
   });
@@ -7946,7 +7950,7 @@ function ckCard(x) {
   c.appendChild(el("b", "ck-t", x.titre || "Sortie"));
   c.appendChild(el("div", "mu", dFr(String(x.debut).slice(0, 10)) + " · " + (x.depart === x.arrivee ? "autour de " + x.depart : x.depart + " → " + x.arrivee)));
   c.appendChild(el("div", "ck-s", fKm(+x.km) + " km · " + fDurTxt(dur) + " · max " + fKn(x.vmax) + " nd · moy " + fKn(x.vmoy) + " nd"));
-  var sv = document.createElementNS(NS, "svg"); sv.setAttribute("viewBox", "0 0 680 300"); sv.setAttribute("class", "cb-map"); sv.setAttribute("role", "img"); sv.setAttribute("aria-label", "Trajet"); var mw = el("div", "ck-mapw"); mw.appendChild(sv); var npp = (x.photos_pos || []).filter(Boolean).length; mw.appendChild(el("span", "ck-big-b", "⤢ Carte détaillée" + (npp ? " · 📷 " + npp : ""))); mw.onclick = function () { ckBig(x, mine); }; c.appendChild(mw); drawTrip(sv, x.trace, !mine);
+  var sv = document.createElementNS(NS, "svg"); sv.setAttribute("viewBox", "0 0 680 300"); sv.setAttribute("class", "cb-map"); sv.setAttribute("role", "img"); sv.setAttribute("aria-label", "Trajet"); var mw = el("div", "ck-mapw"); mw.appendChild(sv); var npp = (x.photos_pos || []).filter(Boolean).length; mw.appendChild(el("span", "ck-big-b", "⤢ Carte détaillée" + (npp ? " · 📷 " + npp : ""))); mw.onclick = function () { ckBig(x, mine); }; c.appendChild(mw); drawTrip(sv, x.trace, !mine && !x.coupe);
   if (x.note) c.appendChild(el("div", 0, x.note));
   if (mine) { var fr = friendIds(), a0 = ts(x.debut), b0 = ts(x.fin), w2 = {};
     CK.forEach(function (y) { if (y.auteur !== uid && y.public && fr.indexOf(y.auteur) >= 0 && ts(y.debut) < b0 && ts(y.fin) > a0 && P[y.auteur]) w2[P[y.auteur].pseudo] = 1; });
