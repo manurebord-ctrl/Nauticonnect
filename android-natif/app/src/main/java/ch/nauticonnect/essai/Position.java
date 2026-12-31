@@ -27,7 +27,7 @@ final class Position implements LocationListener {
     Bundle r = new Bundle(); r.putBoolean("success", true); return r;
   }
 
-  static boolean permis(Context c, String p) { return c.checkPermission(p, Process.myPid(), Process.myUid()) == PackageManager.PERMISSION_GRANTED; }
+  static boolean permis(Context c, String p) { return c.checkPermission(p, android.os.Process.myPid(), android.os.Process.myUid()) == PackageManager.PERMISSION_GRANTED; }
   static boolean permis(Context c) { return permis(c, Manifest.permission.ACCESS_FINE_LOCATION) || permis(c, Manifest.permission.ACCESS_COARSE_LOCATION); }
 
   private static void droit(Context c, TrustedWebActivityCallbackRemote cb) {
@@ -39,7 +39,7 @@ final class Position implements LocationListener {
   static void repondre(Context c) { boolean ok = permis(c); for (TrustedWebActivityCallbackRemote cb : attente) dire(cb, ok); attente.clear(); }
   private static void dire(TrustedWebActivityCallbackRemote cb, boolean ok) { Bundle b = new Bundle(); b.putBoolean("locationPermissionResult", ok); try { cb.runExtraCallback(DROIT, b); } catch (RemoteException | RuntimeException e) { /* page fermée */ } }
 
-  private void lancer(boolean precis) {
+  @android.annotation.SuppressLint("MissingPermission") private void lancer(boolean precis) {
     if (!permis(c)) { erreur("Position non autorisée"); return; }
     List<String> tous = lm.getAllProviders(), l = new ArrayList<>(); boolean fin = permis(c, Manifest.permission.ACCESS_FINE_LOCATION);
     if (fin && precis) l.add(LocationManager.GPS_PROVIDER);
