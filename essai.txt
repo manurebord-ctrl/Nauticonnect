@@ -1,0 +1,63 @@
+adbd is already running as root
+Performing Streamed Install
+Success
+    versionCode=5 minSdk=24 targetSdk=36
+    versionName=1.0.4
+
+Exception occurred while executing:
+java.lang.IllegalArgumentException: Unknown permission: android.permission.POST_NOTIFICATIONS
+	at com.android.server.pm.permission.PermissionManagerService.grantRuntimePermission(PermissionManagerService.java:2090)
+	at com.android.server.pm.permission.PermissionManagerService.access$900(PermissionManagerService.java:120)
+	at com.android.server.pm.permission.PermissionManagerService$PermissionManagerServiceInternalImpl.grantRuntimePermission(PermissionManagerService.java:2999)
+	at com.android.server.pm.PackageManagerService.grantRuntimePermission(PackageManagerService.java:5734)
+	at com.android.server.pm.PackageManagerShellCommand.runGrantRevokePermission(PackageManagerShellCommand.java:1955)
+	at com.android.server.pm.PackageManagerShellCommand.onCommand(PackageManagerShellCommand.java:230)
+	at android.os.ShellCommand.exec(ShellCommand.java:104)
+	at com.android.server.pm.PackageManagerService.onShellCommand(PackageManagerService.java:21729)
+	at android.os.Binder.shellCommand(Binder.java:881)
+	at android.os.Binder.onTransact(Binder.java:765)
+	at android.content.pm.IPackageManager$Stub.onTransact(IPackageManager.java:4860)
+	at com.android.server.pm.PackageManagerService.onTransact(PackageManagerService.java:4014)
+	at android.os.Binder.execTransactInternal(Binder.java:1021)
+	at android.os.Binder.execTransact(Binder.java:994)
+== 1-version-actuelle :     mResumedActivity: ActivityRecord{42b1645 u0 com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity t12}
+page: ['https://nauticonnect.ch/']
+== MISE A JOUR
+Performing Streamed Install
+Success
+    versionCode=7 minSdk=24 targetSdk=36
+    versionName=1.1.1
+    ch.nauticonnect.app/.LauncherActivity
+== 2-nouvelle :     mResumedActivity: ActivityRecord{42b1645 u0 com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity t12}
+page: ['https://nauticonnect.ch/']
+== GPS sans autorisation encore
+== 3-demande-position :     mResumedActivity: ActivityRecord{c3d23a7 u0 com.google.android.permissioncontroller/com.android.packageinstaller.permission.ui.GrantPermissionsActivity t13}
+== 4-sortie :     mResumedActivity: ActivityRecord{42b1645 u0 com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity t12}
+OK
+  * ServiceRecord{f97be7c u0 ch.nauticonnect.app/.TraceService}
+    isForeground=true foregroundId=1 foregroundNoti=Notification(channel=sortie pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x6a color=0xf
+points 20 ecran eteint 17
+== coupure puis reprise
+1
+27
+mauvais code, service encore la : 1
+== 5-terminee :     mResumedActivity: ActivityRecord{42b1645 u0 com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity t12}
+page: ['https://nauticonnect.ch/?natif=app#carnet']
+service arrete : 0
+      * Hist #0: ActivityRecord{42b1645 u0 com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity t12}
+== raccourci SOS
+== 6-raccourci-sos :     mResumedActivity: ActivityRecord{42b1645 u0 com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity t12}
+page: ['https://nauticonnect.ch/?natif=app&vn=7#panne']
+== corne
+pages: ['https://nauticonnect.ch/?natif=app&vn=7#panne']
+page: {"result": {"type": "object", "value": {}}, "exceptionDetails": {"exceptionId": 1, "text": "Uncaught (in promise) TypeError: Failed to execute 'showNotification' on 'ServiceWorkerRegistration': No notification permission has been granted for this origin.", "lineNumber": 0, "columnNumber": 0, "exception": {"type": "object", "value": {}}}}
+== 7-alertes :     mResumedActivity: ActivityRecord{42b1645 u0 com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity t12}
+== demarrage a froid par l'icone
+page: ['https://nauticonnect.ch/?natif=app&vn=7']
+== 7-froid :     mResumedActivity: ActivityRecord{6b15f02 u0 com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity t17}
+== corne coupee
+== 8-reglage :     mResumedActivity: ActivityRecord{2f9589f u0 com.android.settings/.Settings$ChannelNotificationSettingsActivity t18}
+interrupteur: [ 912 599  1038 725  ]
+mId='sos_corne', mName=SOS..., mDescription=hasDescription , mImportance=0
+pages: ['https://nauticonnect.ch/?natif=app&vn=7']
+page: {"result": {"type": "object", "value": {}}, "exceptionDetails": {"exceptionId": 1, "text": "Uncaught (in promise) TypeError: Failed to execute 'showNotification' on 'ServiceWorkerRegistration': No notification permission has been granted for this origin.", "lineNumber": 0, "columnNumber": 0, "exception": {"type": "object", "value": {}}}}

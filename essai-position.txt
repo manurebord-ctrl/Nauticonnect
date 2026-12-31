@@ -1,0 +1,50 @@
+restarting adbd as root
+    versionName=74.0.3729.185
+Performing Streamed Install
+Success
+
+Exception occurred while executing:
+java.lang.IllegalArgumentException: Unknown permission: android.permission.POST_NOTIFICATIONS
+	at com.android.server.pm.permission.PermissionManagerService.grantRuntimePermission(PermissionManagerService.java:2090)
+	at com.android.server.pm.permission.PermissionManagerService.access$900(PermissionManagerService.java:120)
+	at com.android.server.pm.permission.PermissionManagerService$PermissionManagerServiceInternalImpl.grantRuntimePermission(PermissionManagerService.java:2999)
+	at com.android.server.pm.PackageManagerService.grantRuntimePermission(PackageManagerService.java:5734)
+	at com.android.server.pm.PackageManagerShellCommand.runGrantRevokePermission(PackageManagerShellCommand.java:1955)
+	at com.android.server.pm.PackageManagerShellCommand.onCommand(PackageManagerShellCommand.java:230)
+	at android.os.ShellCommand.exec(ShellCommand.java:104)
+	at com.android.server.pm.PackageManagerService.onShellCommand(PackageManagerService.java:21729)
+	at android.os.Binder.shellCommand(Binder.java:881)
+	at android.os.Binder.onTransact(Binder.java:765)
+	at android.content.pm.IPackageManager$Stub.onTransact(IPackageManager.java:4860)
+	at com.android.server.pm.PackageManagerService.onTransact(PackageManagerService.java:4014)
+	at android.os.Binder.execTransactInternal(Binder.java:1021)
+	at android.os.Binder.execTransact(Binder.java:994)
+OK
+== 1.1.0, tout autorisé
+    ?natif=app reseau=true n=0 |  ... 
+== MISE A JOUR
+Performing Streamed Install
+Success
+    versionName=1.1.1
+== nouvelle, pas encore autorisée, code de la page
+    bouton permission_allow_foreground_only_button : []
+    ?natif=app&vn=7 reseau=true n=0 |  ... 
+== nouvelle, autorisée
+    ?natif=app&vn=7 reseau=true n=0 |  ... 
+== position approximative
+    ?natif=app&vn=7 reseau=true n=0 |  ... 
+== MODE AVION
+    ?natif=app&vn=7 reseau=false n=0 |  ... 
+== MODE AVION, appli fermée puis rouverte
+    ?natif=app&vn=7 reseau=false n=0 |  ... 
+== GPS éteint quand la page a fini :
+== localisation éteinte, puis rallumée
+No shell command implementation.
+    bouton No thanks : []
+No shell command implementation.
+    ?natif=app&vn=7 reseau=true n=0 |  ... 
+    ?natif=app&vn=7 reseau=true n=0 |  ... 
+== refus
+    bouton permission_deny_button : []
+    ?natif=app&vn=7 reseau=true n=0 |  ... 
+Success
