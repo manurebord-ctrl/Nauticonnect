@@ -47,7 +47,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 <script>(function(){var d=location.hash.slice(1),e,lg=false;try{e=sessionStorage.getItem("nc-in")}catch(x){}if(e||(d&&d!=="accueil"))return;try{var t=JSON.parse(localStorage.getItem("sb-xinfglmherdiwcwqxoaz-auth-token")||"null");lg=!!(t&&t.user&&!t.user.is_anonymous)}catch(x){}var r=document.documentElement,i=document.getElementById("ncIntro"),n=document.getElementById("ncEntry");r.classList.add("splashing");i.hidden=false;if(!lg)n.hidden=false;try{sessionStorage.setItem("nc-in","1")}catch(x){}var dj=new Date().toDateString(),du=2500;try{if(localStorage.getItem("nc-intro-j")===dj)du=700;else{localStorage.setItem("nc-intro-j",dj);if(lg&&window.ncHi)ncHi()}}catch(x){}setTimeout(function(){i.classList.add("out");setTimeout(function(){i.hidden=true;if(n.hidden)r.classList.remove("splashing")},400)},du)})();</script>
 
 <script src="noel.js?v=4"></script>
-<script src="nouvelan.js?v=1"></script>
+<script src="nouvelan.js?v=2"></script>
 <!-- ===================== ACCUEIL ===================== -->
 <div class="pvbar" id="vwBar" hidden><span id="pvTxt">Aperçu</span><button id="pvExit">Quitter l'aperçu</button></div>
 <section id="v-accueil">

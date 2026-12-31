@@ -75,8 +75,8 @@
       var r = Math.ceil((MINUIT - Date.now()) / 1000), av = r > 0;
       if (av) {
         var h = Math.floor(r / 3600), mi = Math.floor(r % 3600 / 60), s = r % 60;
-        p.innerHTML = "<span>" + AN + (de ? " in " : " dans ") + "</span><b>" + (h ? h + " h " + deux(mi) : mi ? mi + " min " + deux(s) : s + " s") + "</b>";
-        setTimeout(maj, h ? 5000 : 250);
+        p.innerHTML = "<span>" + AN + (de ? " in " : " dans ") + "</span><b>" + (h ? h + " h " : "") + (h || mi ? (h ? deux(mi) : mi) + " min " + deux(s) : s) + " s" + "</b>";
+        setTimeout(maj, (MINUIT - Date.now()) % 1000 + 15); /* pile à chaque seconde */
       } else {
         p.innerHTML = "<b>" + VOEU + "</b><span>" + (de ? " am Léman" : " sur le Léman") + "</span>";
         if (fete === true) { bandeau(20000); if (mo) mo.textContent = VOEU; }
