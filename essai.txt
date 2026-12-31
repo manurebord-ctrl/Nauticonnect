@@ -1,0 +1,128 @@
+restarting adbd as root
+    versionName=113.0.5672.136
+Performing Streamed Install
+Success
+Starting: Intent { cmp=ch.nauticonnect.essai/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: ch.nauticonnect.essai/.MainActivity
+TotalTime: 2740
+WaitTime: 2748
+Complete
+== 0-ancienne :     topResumedActivity=ActivityRecord{a5cd939 u0 ch.nauticonnect.essai/.MainActivity t8}
+Serving...
+All files should be loaded. Notifying the device.
+Performing Incremental Install
+Success
+Install command complete in 2865 ms
+icones :
+    ch.nauticonnect.essai/.NautiActivity
+args: [-p, ch.nauticonnect.essai, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "ch.nauticonnect.essai"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="ch.nauticonnect.essai"
+data="android.intent.category.LAUNCHER"
+== 1-ouverture :     topResumedActivity=ActivityRecord{80707aa u0 com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity t9}
+Starting: Intent { act=android.intent.action.VIEW cat=[android.intent.category.BROWSABLE] dat=nauticonnect://sortie/... }
+== 2-demarrer :     topResumedActivity=ActivityRecord{80707aa u0 com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity t9}
+OK
+OK
+OK
+OK
+OK
+OK
+OK
+OK
+OK
+OK
+OK
+OK
+OK
+  * ServiceRecord{f296f69 u0 ch.nauticonnect.essai/.TraceService}
+    isForeground=true foregroundId=1 types=00000008 foregroundNoti=Notification(channel=sortie shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x6a color=0xff0b6fa4 actions=1 vis=PRIVATE)
+points 17 ecran eteint 15
+== 3-rallume :     topResumedActivity=ActivityRecord{80707aa u0 com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity t9}
+Starting: Intent { act=android.intent.action.VIEW cat=[android.intent.category.BROWSABLE] dat=nauticonnect://sortie/... }
+== 4-terminer :     topResumedActivity=ActivityRecord{80707aa u0 com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity t9}
+0
+  * Task{5f8cc4d #9 type=standard A=10192:ch.nauticonnect.essai U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=2}
+    * Hist  #1: ActivityRecord{80707aa u0 com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity t9}
+      rootOfTask=false task=Task{5f8cc4d #9 type=standard A=10192:ch.nauticonnect.essai}
+    * Hist  #0: ActivityRecord{47ba8aa u0 ch.nauticonnect.essai/.NautiActivity t9}
+      rootOfTask=true task=Task{5f8cc4d #9 type=standard A=10192:ch.nauticonnect.essai}
+  topDisplayFocusedRootTask=Task{5f8cc4d #9 type=standard A=10192:ch.nauticonnect.essai}
+      mPreferredTopFocusableRootTask=Task{5f8cc4d #9 type=standard A=10192:ch.nauticonnect.essai}
+      mLastFocusedRootTask=Task{5f8cc4d #9 type=standard A=10192:ch.nauticonnect.essai}
+      * Task{5f8cc4d #9 type=standard A=10192:ch.nauticonnect.essai U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=2}
+        (fullscreen) Task{5f8cc4d #9 type=standard A=10192:ch.nauticonnect.essai}
+bouton:  53 409  1027 556  
+== 5-corne :     topResumedActivity=ActivityRecord{e7bf1e6 u0 ch.nauticonnect.essai/.MainActivity t12}
+avant: 4043
+fermee: []
+    NotificationRecord(0x0e5081c5: pkg=ch.nauticonnect.essai user=UserHandle{0} id=9 tag=null importance=4 key=0|ch.nauticonnect.essai|9|null|10192: Notification(channel=sos_corne shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x10 color=0xffd62f2f vis=PRIVATE))
+                android.title=String (TEST : bateau en difficulté)
+      effectiveNotificationChannel=NotificationChannel{mId='sos_corne', mName=SOS : corne de brume, mDescription=hasDescription , mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=android.resource://ch.nauticonnect.essai/2131296256, mLights=false, mLightColor=0, mVibration=[0, 600, 250, 600, 250, 900], mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=true, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=4, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+        NotificationChannel{mId='sos_corne', mName=SOS : corne de brume, mDescription=hasDescription , mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=android.resource://ch.nauticonnect.essai/2131296256, mLights=false, mLightColor=0, mVibration=[0, 600, 250, 600, 250, 900], mUserLockedFields=0, mUserVisibleTaskShown=false, mVibrationEnabled=true, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=4, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+12-31 09:18:00:352 player piid:111 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+12-31 09:19:18:429 player piid:119 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+	AudioAttributes: usage=USAGE_NOTIFICATION_RINGTONE content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_RING(2)
+	AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_NOTIFICATION(5)
+== 6-alerte :       topResumedActivity=ActivityRecord{d79758e u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+== delegation
+Component {ch.nauticonnect.essai/ch.nauticonnect.essai.AlerteService} new state: enabled
+Component {ch.nauticonnect.essai/ch.nauticonnect.essai.SiteAlias} new state: enabled
+  ch.nauticonnect.essai:
+    ID: 4dab612a-cf0c-4426-ab46-caaf4422d30f
+    Signatures: [F5:A6:9D:BF:65:40:15:F2:FA:31:A2:A9:C9:E6:0F:A3:09:4D:8D:D8:AD:AF:BD:9D:FB:54:81:EB:18:46:A9:E6]
+    Domain verification state:
+      nauticonnect.ch: verified
+  Activity #0:
+    priority=0 preferredOrder=0 match=0x308000 specificIndex=-1 isDefault=true
+    ch.nauticonnect.essai/.SiteAlias
+args: [-p, ch.nauticonnect.essai, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "ch.nauticonnect.essai"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="ch.nauticonnect.essai"
+data="android.intent.category.LAUNCHER"
+9222
+== 7-demande :     topResumedActivity=ActivityRecord{1050830 u0 com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity t13}
+autoriser: []
+pages: ['https://nauticonnect.ch/?natif=essai']
+page: {"result": {"type": "string", "value": "granted>granted 3"}}
+12-31 09:17:31.046  4126  4408 I cr_omaha: <?xml version='1.0' encoding='UTF-8' standalone='yes' ?><request protocol="3.0" updater="Android" updaterversion="113.0.5672.136" updaterchannel="chrome" ismachine="1" requestid="{9f30aea8-3dec-4c74-8101-735174a507e4}" sessionid="{cd150ff2-6a69-4e5c-8350-08f7acf61559}" installsource="system_image" dedup="cr"><os platform="android" version="14" arch="arm" /><app brand="" client="ms-unknown" appid="{387E11AD-7109-45F6-83CF-CAA241ADC9DF}" version="113.0.5672.136" nextversion="" lang="en-US" installage="-1" ap="chrome;google;sdk_gphone64_x86_64"><event eventtype="2" eventresult="1" /></app></request>
+12-31 09:17:31.252  4126  4408 I cr_omaha: <?xml version='1.0' encoding='UTF-8' standalone='yes' ?><request protocol="3.0" updater="Android" updaterversion="113.0.5672.136" updaterchannel="chrome" ismachine="1" requestid="{88ccdfa3-728a-4ec8-afb2-cfeeec415bed}" sessionid="{cd150ff2-6a69-4e5c-8350-08f7acf61559}" installsource="system_image" dedup="cr"><os platform="android" version="14" arch="arm" /><app brand="" client="ms-unknown" appid="{387E11AD-7109-45F6-83CF-CAA241ADC9DF}" version="113.0.5672.136" nextversion="" lang="en-US" installage="0" ap="chrome;google;sdk_gphone64_x86_64"><updatecheck /><ping active="1" ad="7304" rd="7304" /></app></request>
+12-31 09:19:32.786  6975  6975 I TWAConnectionPool: Found ch.nauticonnect.essai.AlerteService to handle request for https://nauticonnect.ch/?natif=essai
+12-31 09:19:56.772  6975  6975 I TWAConnectionPool: Found ch.nauticonnect.essai.AlerteService to handle request for https://nauticonnect.ch/
+    NotificationRecord(0x0493cdf8: pkg=ch.nauticonnect.essai user=UserHandle{0} id=-1 tag=p#https://nauticonnect.ch/#1corne:sos-essai1 importance=4 key=0|ch.nauticonnect.essai|-1|p#https://nauticonnect.ch/#1corne:sos-essai1|10192: Notification(channel=sos_corn
+                android.title=String (ESSAI SOS PROCHE)
+--
+    NotificationRecord(0x07c86b0d: pkg=ch.nauticonnect.essai user=UserHandle{0} id=-1 tag=p#https://nauticonnect.ch/#1sos-essai2 importance=3 key=0|ch.nauticonnect.essai|-1|p#https://nauticonnect.ch/#1sos-essai2|10192: Notification(channel=general_channel_id s
+                android.title=String (ESSAI SOS LOIN)
+--
+    NotificationRecord(0x08b4c10e: pkg=ch.nauticonnect.essai user=UserHandle{0} id=-1 tag=p#https://nauticonnect.ch/#1meteo importance=3 key=0|ch.nauticonnect.essai|-1|p#https://nauticonnect.ch/#1meteo|10192: Notification(channel=general_channel_id shortcut=nu
+                android.title=String (ESSAI METEO)
+12-31 09:19:56:996 player piid:127 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+12-31 09:19:59:976 player piid:135 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+12-31 09:20:03:002 player piid:143 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+== 7-alertes :     topResumedActivity=ActivityRecord{1050830 u0 com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity t13}
+12-31 09:19:05.055  6664  6664 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 09:19:05.074  6664  6664 I AndroidRuntime: Using default boot image
+12-31 09:19:05.074  6664  6664 I AndroidRuntime: Leaving lock profiling enabled
+12-31 09:19:05.252  6664  6664 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 09:19:06.979  6664  6664 D AndroidRuntime: Shutting down VM
+12-31 09:19:30.396  6943  6943 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 09:19:30.399  6943  6943 I AndroidRuntime: Using default boot image
+12-31 09:19:30.399  6943  6943 I AndroidRuntime: Leaving lock profiling enabled
+12-31 09:19:30.477  6943  6943 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-31 09:19:30.547  6943  6943 I AndroidRuntime: VM exiting with result code 0.
+12-31 09:20:03.122  7173  7173 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 09:20:03.126  7173  7173 I AndroidRuntime: Using default boot image
+12-31 09:20:03.126  7173  7173 I AndroidRuntime: Leaving lock profiling enabled
+12-31 09:20:03.355  7173  7173 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 09:20:04.514  7173  7173 D AndroidRuntime: Shutting down VM
