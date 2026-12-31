@@ -1604,22 +1604,19 @@ function veLayout() {
   ["pnSos", "sgBtn"].forEach(function (id) { $(id).addEventListener("click", function () { veMap(); vePage(); }); });
 }
 function vePage() {
-  veLayout(); var n = activeAlerts().length, f = !$("pnForm").hidden;
+  veLayout(); var n = activeAlerts().length, f = pnE === 2;
   $("veSt").textContent = n ? n + (n > 1 ? veT(" alertes en cours", " aktive Alarme") : veT(" alerte en cours", " aktiver Alarm")) : veOk() ? veT("Aucune alerte en cours", "Kein aktiver Alarm") : veWait() ? veT("Lecture des alertes…", "Alarme werden geladen…") : veT("Alertes pas à jour", "Alarme nicht aktuell");
-  $("veHint").textContent = f ? veT("Touchez le port le plus proche de vous.", "Tippen Sie auf den nächsten Hafen.") : n ? veT("Touchez un point rouge pour voir l'alerte.", "Tippen Sie auf einen roten Punkt, um den Alarm zu sehen.") : veOk() ? veT("Les pannes et les bateaux signalés par les membres s'affichent ici.", "Hier erscheinen Pannen und Boote, die Mitglieder melden.") : veWait() ? "" : veT("Vérifiez votre connexion. En cas de danger, appelez le 117.", "Prüfen Sie Ihre Verbindung. Bei Gefahr die 117 anrufen.");
-  $("pnRoute").hidden = !f;
+  $("veHint").textContent = f ? veT("Chaque point est un port.", "Jeder Punkt ist ein Hafen.") : n ? veT("Touchez un point rouge pour voir l'alerte.", "Tippen Sie auf einen roten Punkt, um den Alarm zu sehen.") : veOk() ? veT("Les pannes et les bateaux signalés par les membres s'affichent ici.", "Hier erscheinen Pannen und Boote, die Mitglieder melden.") : veWait() ? "" : veT("Vérifiez votre connexion. En cas de danger, appelez le 117.", "Prüfen Sie Ihre Verbindung. Bei Gefahr die 117 anrufen.");
+  $("pnRoute").hidden = true;
   var W = $("pnWho"); if (me() && W.firstChild) W.firstChild.nodeValue = veT("Votre alerte partira au nom de ", "Ihr Alarm geht im Namen von ");
 }
 function veMap() {
   veLayout(); var s = $("pnMap"); s.textContent = ""; s.setAttribute("viewBox", "0 10 680 400");
   function mk(t, a, st, p) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (st) e.setAttribute("style", st); (p || s).appendChild(e); return e; }
   mk("path", { "class": "lakefill", d: "M" + SHORE.map(function (p) { return X(p[1]).toFixed(1) + "," + Y(p[0]).toFixed(1); }).join(" L") + "Z" });
-  if (!$("pnForm").hidden) {
+  if (pnE === 2) {
     var sel = $("pnZone").value === "" ? -1 : +$("pnZone").value;
-    Z.forEach(function (z, i) { var on = i === sel && !gp; mk("circle", { cx: X(z[2]), cy: Y(z[1]), r: on ? 10 : 6 }, "fill:" + (on ? "var(--tx)" : "var(--mu)") + ";stroke:var(--card);stroke-width:2"); mk("circle", { cx: X(z[2]), cy: Y(z[1]), r: 17 }, "fill:transparent;cursor:pointer").onclick = function () { gp = null; $("pnGps").textContent = "Utiliser ma position GPS"; $("pnZone").value = i; pnChoix(i); }; });
-    var z = Z[sel] || Z[PNDEF], zx = X(z[2]);
-    if (!gp && sel >= 0) mk("text", { x: zx, y: Y(z[1]) - 18, "text-anchor": zx > 520 ? "end" : zx < 120 ? "start" : "middle", "font-size": 24 }, "fill:var(--tx);font-weight:700").textContent = z[0];
-    var r = $("pnRoute"); r.href = "https://www.google.com/maps/dir/?api=1&destination=" + z[1] + "," + z[2]; r.textContent = "Itinéraire jusqu’à " + z[0]; r.hidden = sel < 0;
+    Z.forEach(function (z, i) { mk("circle", { cx: X(z[2]), cy: Y(z[1]), r: i === sel ? 11 : 8 }, "fill:" + (i === sel ? "var(--red)" : "var(--tx)") + ";stroke:var(--card);stroke-width:2"); mk("circle", { cx: X(z[2]), cy: Y(z[1]), r: 19 }, "fill:transparent;cursor:pointer").onclick = function () { $("pnZone").value = i; pnChoix(i); }; });
   }
   if (gp) mk("circle", { cx: X(gp.lon), cy: Y(gp.lat), r: 10 }, "fill:#2d7ff9;stroke:#fff;stroke-width:3");
   activeAlerts().forEach(function (a) {
@@ -1637,34 +1634,123 @@ Z.map(function (z, i) { return [z, i]; }).sort(function (a, b) { return alpha(a[
    PNDEF ne sert qu'à l'affichage (distances, sauvetages proches) : dernière zone choisie, sinon Le Bouveret */
 var PNDEF = (function () { var p = ls("nc-zone"); if (p === "" || !Z[+p]) Z.forEach(function (z, i) { if (z[0] === "Le Bouveret") p = i; }); return +p; })();
 (function () { var o = el("option", 0, "Ou choisir le port le plus proche"); o.value = ""; $("pnZone").insertBefore(o, $("pnZone").firstChild); $("pnZone").value = ""; })();
-function lieuManque(sel, gpsBtn, t) { if (/Recherche/.test($(gpsBtn).textContent)) t = "Position GPS en cours de recherche, un instant."; else { $(sel).classList.add("manq"); $(gpsBtn).scrollIntoView({ behavior: "smooth", block: "center" }); } pnMsg(t); toast(t); }
-PB.forEach(function (t) { var b = el("button", 0, t); b.onclick = function () { pbv = t; Array.prototype.forEach.call($("pnPbs").children, function (x) { x.className = ""; }); b.className = "on"; }; $("pnPbs").appendChild(b); });
-function pnPos() { if (gp) return gp; var v = $("pnZone").value, z = Z[v === "" ? PNDEF : +v] || Z[PNDEF]; return { nom: z[0], lat: z[1], lon: z[2] }; }
+function lieuManque(sel, gpsBtn, t) { if (/Recherche/.test($(gpsBtn).textContent)) t = Date.now() - SG.t0 < 10000 ? "Position GPS en cours de recherche, un instant." : "Le GPS cherche encore. Vous pouvez choisir le port le plus proche."; else { $(sel).classList.add("manq"); $(gpsBtn).scrollIntoView({ behavior: "smooth", block: "center" }); } pnMsg(t); toast(t); }
+PB.forEach(function (t) { var b = el("button", 0, t); b.type = "button"; b.onclick = function () { pbv = t; pnEtape(3); }; $("pnPbs").appendChild(b); });
+function pnPos() { var l = pnLieu(); if (l) return l; if (gp) return gp; var v = $("pnZone").value, z = Z[v === "" ? PNDEF : +v] || Z[PNDEF]; return { nom: z[0], lat: z[1], lon: z[2] }; }
 function pnMsg(t) { $("pnMsg").textContent = t || ""; }
-$("pnZone").onchange = function () { gp = null; $("pnGps").textContent = "Utiliser ma position GPS"; pnChoix(this.value); };
-function pnChoix(i) { $("pnZone").classList.remove("manq"); pnMsg(); if (i !== "") { PNDEF = +i; ls("nc-zone", i); } renderPanne(); }
-$("pnGps").onclick = function () {
-  pnMsg(); if (!navigator.geolocation) { pnMsg("GPS indisponible : choisissez une zone."); return; }
-  $("pnGps").textContent = "Recherche de la position…";
-  navigator.geolocation.getCurrentPosition(function (p) { gp = { nom: "Position GPS", lat: p.coords.latitude, lon: p.coords.longitude, prec: Math.round(p.coords.accuracy || 0) || null, le: nowIso() }; $("pnGps").textContent = "Position GPS utilisée"; $("pnZone").value = ""; $("pnZone").classList.remove("manq"); renderPanne(); },
-    function () { $("pnGps").textContent = "Utiliser ma position GPS"; pnMsg("Position GPS refusée ou indisponible : choisissez une zone ou touchez la carte."); }, { timeout: 10000, enableHighAccuracy: true });
-};
-$("pnSos").onclick = function () { pnMsg(); $("sgForm").hidden = true; var f = $("pnForm"); f.hidden = !f.hidden; if (!f.hidden) { gp = null; $("pnZone").value = ""; $("pnZone").classList.remove("manq"); $("pnGps").textContent = "Utiliser ma position GPS"; f.scrollIntoView({ behavior: "smooth" }); } };
+/* ---------- position du SOS (31 déc. 2026) ----------
+   Le GPS part tout seul et ne s'arrête pas au premier échec : sans réseau, un téléphone peut mettre une minute ou plus.
+   Il continue pendant qu'on remplit l'alerte, pendant l'attente du réseau et après l'envoi (dérive). */
+var SG = { w: null, t0: 0, err: 0, re: null }, pnE = 0, pnT = null, pnN = 0, pnQm = false, SOSD = null;
+function posNote(p) { try { var c = p.coords; localStorage.setItem("nc-pos", JSON.stringify({ lat: c.latitude, lon: c.longitude, prec: Math.round(c.accuracy || 0) || null, t: posT(p) })); } catch (e) {} }
+function posT(p) { var t = +p.timestamp || 0, n = Date.now(); return t > n || n - t > 864e5 ? n : t; }
+function gpAge() { return gp ? Date.now() - ts(gp.le) : 1e12; }
+function sgpsOn() {
+  if (SG.w != null || !navigator.geolocation) { if (!navigator.geolocation) SG.err = 2; return; }
+  if (!SG.t0) SG.t0 = Date.now();
+  var d = sosStock("nc-pos"); if (!gp && d && Date.now() - d.t < 6e5) { gp = { nom: "Position GPS", lat: d.lat, lon: d.lon, prec: d.prec, le: new Date(d.t).toISOString() }; sgpsVu(); }
+  SG.w = navigator.geolocation.watchPosition(sgpsPos, sgpsKo, { enableHighAccuracy: true, maximumAge: 15000, timeout: 60000 });
+  /* en parallèle, la position approximative ou récente du téléphone, souvent disponible tout de suite */
+  navigator.geolocation.getCurrentPosition(sgpsPos, function () {}, { enableHighAccuracy: false, maximumAge: 6e5, timeout: 20000 });
+}
+function sgpsOff() { clearTimeout(SG.re); SG.re = null; if (SG.w != null) try { navigator.geolocation.clearWatch(SG.w); } catch (e) {} SG.w = null; SG.t0 = 0; SG.err = 0; }
+function sgpsPos(p) {
+  if (SG.w == null) return; var c = p.coords, pr = Math.round(c.accuracy || 0) || null, t = posT(p); if (pr > 3000) return;
+  SG.err = 0; if (gp && t < ts(gp.le) - 5000) return; /* plus vieille que celle qu'on a */
+  if (gp && gpAge() < 60000 && pr && gp.prec && pr > gp.prec * 2 && pr > 50) return; /* nettement moins précise */
+  gp = { nom: "Position GPS", lat: c.latitude, lon: c.longitude, prec: pr, le: new Date(t).toISOString() }; posNote(p); sgpsVu();
+}
+function sgpsKo(e) {
+  if (SG.w == null) return; SG.err = e.code === 1 ? 1 : e.code === 2 ? 2 : SG.err;
+  try { navigator.geolocation.clearWatch(SG.w); } catch (x) {} SG.w = null; clearTimeout(SG.re);
+  if (sgpsBesoin()) SG.re = setTimeout(function () { if (sgpsBesoin()) sgpsOn(); }, e.code === 1 ? 10000 : 3000); /* on relance : la localisation vient peut-être d'être activée */
+  pnTxt();
+}
+function sgpsBesoin() { return pnE > 0 || !$("sgForm").hidden || (!!SOSP && SOSP.quoi === "pn") || !!SOSD; }
+/* appelée à chaque nouvelle position */
+function sgpsVu() {
+  if (SOSP && SOSP.quoi === "pn") { sosPlace(SOSP); return; }
+  if (SOSD) sosSuit();
+  if (!$("sgForm").hidden && $("sgZone").value === "") { var z = nearZ(gp.lat, gp.lon); sgGp = { nom: z[0], lat: gp.lat, lon: gp.lon, prec: gp.prec, le: gp.le }; $("sgZone").classList.remove("manq"); pnMsg(); }
+  if (pnE === 2 && pnLieu()) pnEtape(3); else pnTxt();
+}
+/* à plus de 10 km de tout port : l'alerte est sans doute donnée pour quelqu'un d'autre, on demande */
+function pnLoin(g) { var z = nearZ(g.lat, g.lon), d = km(g.lat, g.lon, z[1], z[2]); return d > 10 ? d : 0; }
+function pnLieu() {
+  if (gp && (pnQm || !pnLoin(gp))) return gp; var v = $("pnZone").value, z = Z[+v]; return v === "" || !z ? null : { nom: z[0], lat: z[1], lon: z[2], port: 1 };
+}
+function pnEtat() {
+  if (gp && pnLoin(gp) && !pnQm) return [0, L2("Le GPS vous situe à ", "Laut GPS sind Sie ") + Math.round(pnLoin(gp)) + L2(" km du lac.", " km vom See entfernt.")];
+  if (gp) { var a = Math.round(gpAge() / 6e4); return a > 1 ? [1, L2("Dernière position connue, il y a ", "Letzte bekannte Position, vor ") + a + L2(" min. Le GPS cherche encore.", " Min. Das GPS sucht weiter.")] : [1, L2("Position GPS trouvée", "GPS-Position gefunden") + (gp.prec ? " (± " + gp.prec + " m)" : "")]; }
+  if (SG.err === 1) return [0, L2("La position est bloquée. Autorisez-la pour Nauticonnect dans les réglages du téléphone.", "Der Standort ist blockiert. Erlauben Sie ihn für Nauticonnect in den Telefoneinstellungen.")];
+  if (SG.err === 2) return [0, L2("Position indisponible. Vérifiez que la localisation du téléphone est activée. L'appli réessaie.", "Standort nicht verfügbar. Prüfen Sie, ob die Ortung am Telefon aktiv ist. Die App versucht es weiter.")];
+  return [0, Date.now() - SG.t0 < 10000 ? L2("Recherche de votre position…", "Ihre Position wird gesucht…") : L2("Le GPS cherche encore. Sans réseau, cela peut prendre une minute ou plus, surtout à l'intérieur.", "Das GPS sucht noch. Ohne Netz kann es eine Minute oder länger dauern, vor allem drinnen.")];
+}
+function pnTxt() {
+  if (!$("sgForm").hidden) $("sgGps").textContent = sgGp ? L2("Position GPS utilisée (près de ", "GPS-Position verwendet (bei ") + sgGp.nom + ")" : SG.err === 1 ? L2("Position bloquée, choisissez le port", "Standort blockiert, Hafen wählen") : SG.t0 ? L2("Recherche de la position…", "Position wird gesucht…") : L2("Utiliser ma position GPS", "Meine GPS-Position verwenden");
+  if (!pnE) return; var e = pnEtat(), l = pnLieu();
+  [$("pnEt1"), $("pnEt2")].forEach(function (x) { x.textContent = e[1]; x.classList.toggle("ok", !!e[0]); });
+  $("pnQm").hidden = !(gp && pnLoin(gp) && !pnQm);
+  $("pnPb").textContent = pbv; $("pnLi").textContent = !l ? e[1] : l.port ? L2("Port choisi : ", "Gewählter Hafen: ") + l.nom : e[1] + (DE_ ? ", bei " + nearZ(l.lat, l.lon)[0] : ", " + presDe(nearZ(l.lat, l.lon)[0]).replace("Près", "près"));
+}
+/* étapes : 1 le problème, 2 le port (seulement si le GPS n'a rien trouvé), 3 le compte à rebours, 4 l'envoi */
+function pnEtape(n) {
+  clearInterval(pnT); pnE = n; var S = $("v-panne"); $("pnForm").hidden = !n;
+  [1, 2, 3].forEach(function (i) { $("pnE" + i).hidden = i !== (n === 4 ? 3 : n); S.classList.toggle("pn-" + i, i === (n === 4 ? 3 : n)); });
+  S.classList.toggle("pn-envoi", n === 4); S.classList.toggle("pn-on", !!n);
+  if (n === 3) { pnN = 5; $("pnN").textContent = pnN; pnT = setInterval(function () { if (cur() !== "panne") { pnFerme(); return; } pnN--; $("pnN").textContent = Math.max(pnN, 0); pnTxt(); if (pnN <= 0) pnEnvoie(); }, 1000); }
+  else if (n === 1 || n === 2) pnT = setInterval(pnTxt, 1000);
+  if (!n && !sgpsBesoin()) sgpsOff();
+  pnTxt(); veMap(); vePage(); if (n && cur() === "panne") window.scrollTo(0, 0);
+}
+function pnFerme() { pbv = ""; pnQm = false; $("pnZone").value = ""; pnEtape(0); }
+function pnChoix(i) { if (i === "") return; PNDEF = +i; ls("nc-zone", i); pnEtape(3); }
+function pnEnvoie() {
+  clearInterval(pnT); var l = pnLieu(); if (!l) { pnEtape(2); return; }
+  if (preview() && viewAs === "invite") { toast("Mode aperçu invité : action désactivée."); pnFerme(); return; }
+  var p = me(), v = $("pnZone").value, z = v === "" ? null : Z[+v], pb = pbv; pnEtape(4);
+  sosLance("pn", { par: p ? p.pseudo : "Plaisancier", bateau: p ? p.bateau || "" : "", zone: l.nom, lat: l.lat, lon: l.lon, probleme: pb, detail: !l.port && z && km(l.lat, l.lon, z[1], z[2]) > 5 ? "Port choisi : " + z[0] : "", tel: "" }, l.port ? null : l);
+  sgpsOn();
+}
+$("pnZone").onchange = function () { pnChoix(this.value); };
+$("pnQm").onclick = function () { pnQm = true; pnEtape(3); };
+if (DE_) $("pnRet").textContent = "Zurück";
+$("pnGo").onclick = pnEnvoie;
+$("pnNon").onclick = $("pnRet").onclick = function () { pnFerme(); };
+$("pnSos").onclick = function () { pnMsg(); $("sgForm").hidden = true; pbv = ""; pnQm = false; $("pnZone").value = ""; pnEtape(1); sgpsOn(); pnTxt(); };
+window.addEventListener("hashchange", function () { if (cur() !== "panne" && pnE && pnE < 4) pnFerme(); else if (cur() !== "panne" && !$("sgForm").hidden) { $("sgForm").hidden = true; if (!sgpsBesoin()) sgpsOff(); } });
+/* position déjà autorisée : le GPS démarre dès l'ouverture de la page SOS, pour gagner du temps */
+function sgpsPrep() {
+  if (SG.w != null || !navigator.permissions || !navigator.permissions.query) return;
+  navigator.permissions.query({ name: "geolocation" }).then(function (q) { if (q.state !== "granted" || cur() !== "panne") return; sgpsOn(); setTimeout(function () { if (!sgpsBesoin()) sgpsOff(); }, 120000); }).catch(function () {});
+}
+/* la position trouvée remplace celle de l'alerte en attente */
+function sosPlace(o) {
+  var r = o.row; if (!o.gps && pnLoin(gp)) return;
+  if (o.gps && km(r.lat, r.lon, gp.lat, gp.lon) < 0.03 && ts(gp.le) - ts(r.gps_le) < 60000 && !(gp.prec && r.gps_prec && gp.prec < r.gps_prec / 2)) return;
+  if (!o.gps && km(r.lat, r.lon, gp.lat, gp.lon) > 5) r.detail = ("Port choisi : " + r.zone + (r.detail ? " · " + r.detail : "")).slice(0, 140);
+  o.gps = true; r.zone = "Position GPS"; r.lat = gp.lat; r.lon = gp.lon; r.gps_prec = gp.prec; r.gps_le = gp.le; sosGarde(o); sosVue();
+}
+/* alerte partie : la position suit la dérive tant que l'appli est ouverte (au plus une fois par minute) */
+function sosSuit(force) {
+  var d = SOSD; if (!d || !gp || !sb || !uid) return; if (Date.now() - d.t > 6 * 36e5) { sosSuitFin(); return; }
+  if (!d.gps && pnLoin(gp)) return;
+  var bouge = !d.gps || km(d.lat, d.lon, gp.lat, gp.lon) > 0.1 || (gp.prec && d.prec && gp.prec < d.prec / 2);
+  if (d.enc || (!force && (!bouge || (d.gps && Date.now() - (d.maj || 0) < 60000)))) return;
+  var g = gp, u = { zone: "Position GPS", lat: g.lat, lon: g.lon, gps_prec: g.prec, gps_le: g.le }; if (!d.gps && km(d.lat, d.lon, g.lat, g.lon) > 5) u.detail = "Port choisi : " + d.zone; d.enc = 1;
+  sb.from("alertes").update(u).eq("cle", d.cle).eq("auteur", uid).eq("etat", "ouverte").then(function (r) { d.enc = 0; if (r.error || SOSD !== d) return; d.gps = 1; d.lat = g.lat; d.lon = g.lon; d.prec = g.prec; d.maj = Date.now(); sosStock("nc-sos-der", d); load("alertes"); }, function () { d.enc = 0; });
+}
+function sosSuitFin() { SOSD = null; sosStock("nc-sos-der", null); if (!sgpsBesoin()) sgpsOff(); }
 /* signaler un bateau vu en difficulté (pas le sien) */
 var SGP = [["Il coule / plein d'eau", true], ["À la dérive", true], ["Mal amarré / amarre cassée", false], ["Abîmé (bâche, choc…)", false], ["Autre", false]], sgv = null, sgGp = null;
 SGP.forEach(function (o) { var b = el("button", 0, o[0]); b.type = "button"; b.onclick = function () { sgv = o; Array.prototype.forEach.call($("sgPbs").children, function (x) { x.className = ""; }); b.className = "on"; }; $("sgPbs").appendChild(b); });
 $("sgZone").innerHTML = $("pnZone").innerHTML; $("sgZone").value = "";
 function nearZ(la, lo) { var best = Z[0], d = 1e9; Z.forEach(function (z) { var k = km(la, lo, z[1], z[2]); if (k < d) { d = k; best = z; } }); return best; }
 function sgPos() { if (sgGp) return sgGp; var v = $("sgZone").value, z = Z[v === "" ? PNDEF : +v] || Z[PNDEF]; return { nom: z[0], lat: z[1], lon: z[2] }; }
-$("sgZone").onchange = function () { sgGp = null; this.classList.remove("manq"); pnMsg(); $("sgGps").textContent = "Utiliser ma position GPS"; };
-$("sgGps").onclick = function () {
-  pnMsg(); if (!navigator.geolocation) { pnMsg("GPS indisponible : choisissez le port."); return; }
-  $("sgGps").textContent = "Recherche de la position…";
-  navigator.geolocation.getCurrentPosition(function (p) { var z = nearZ(p.coords.latitude, p.coords.longitude); sgGp = { nom: z[0], lat: p.coords.latitude, lon: p.coords.longitude, prec: Math.round(p.coords.accuracy || 0) || null, le: nowIso() }; $("sgGps").textContent = "Position GPS utilisée (près de " + z[0] + ")"; $("sgZone").value = ""; $("sgZone").classList.remove("manq"); },
-    function () { $("sgGps").textContent = "Utiliser ma position GPS"; pnMsg("Position GPS refusée ou indisponible : choisissez le port."); }, { timeout: 10000, enableHighAccuracy: true });
-};
+$("sgZone").onchange = function () { sgGp = null; this.classList.remove("manq"); pnMsg(); if (this.value === "" && gp) sgpsVu(); pnTxt(); if (this.value !== "") $("sgGps").textContent = L2("Utiliser ma position GPS", "Meine GPS-Position verwenden"); };
+$("sgGps").onclick = function () { pnMsg(); $("sgZone").value = ""; sgGp = null; SG.err = 0; sgpsOn(); if (gp) sgpsVu(); pnTxt(); };
 $("sgPh").onchange = function () { var f = this.files && this.files[0]; $("sgPhL").firstChild.textContent = f ? "Photo ajoutée ✓ " : "Ajouter une photo"; };
-$("sgBtn").onclick = function () { pnMsg(); $("pnForm").hidden = true; var f = $("sgForm"); f.hidden = !f.hidden; if (!f.hidden) { sgGp = null; $("sgZone").value = ""; $("sgZone").classList.remove("manq"); $("sgGps").textContent = "Utiliser ma position GPS"; f.scrollIntoView({ behavior: "smooth" }); } };
+$("sgBtn").onclick = function () { pnMsg(); if (pnE) pnFerme(); var f = $("sgForm"); f.hidden = !f.hidden; if (f.hidden) { if (!sgpsBesoin()) sgpsOff(); return; } sgGp = null; $("sgZone").value = ""; $("sgZone").classList.remove("manq"); sgpsOn(); if (gp) sgpsVu(); pnTxt(); f.scrollIntoView({ behavior: "smooth" }); };
 $("sgGo").onclick = function () {
   pnMsg();
   if (!sgv) { pnMsg("Étape 1 : choisissez ce que vous voyez."); return; }
@@ -1688,15 +1774,6 @@ function capMail(a) {
   var body = "Bonjour,\n\nUn bateau a été signalé en difficulté via l'appli Nauticonnect :\n\n- Problème : " + a.probleme + "\n" + (a.bateau ? "- Bateau : " + a.bateau + "\n" : "") + (a.immat ? "- Immatriculation : " + a.immat + "\n" : "") + "- Lieu : " + a.zone + " (https://maps.google.com/?q=" + a.lat + "," + a.lon + ")\n" + (a.zone === "Position GPS" ? "- Coordonnées " + coAll(a.lat, a.lon).replace("\nMN95", " · MN95") + "\n" : "") + (a.detail ? "- Détails : " + a.detail + "\n" : "") + (a.photo ? "- Photo : " + photoUrl(a.photo) + "\n" : "") + "- Signalé le " + when + "\n\nMerci de faire vérifier.\n\nCordialement";
   return "mailto:" + (CAPMAIL[a.zone] || "") + "?subject=" + encodeURIComponent("Bateau en difficulté – " + a.zone) + "&body=" + encodeURIComponent(body);
 }
-$("pnGo").onclick = function () {
-  pnMsg();
-  if (!gp && $("pnZone").value === "") { lieuManque("pnZone", "pnGps", "Étape 1 : indiquez où vous êtes, avec le GPS ou un port."); return; }
-  if (!pbv) { pnMsg("Étape 2 : choisissez le problème."); return; }
-  var tel = $("pnTel").value.trim(); if (tel && !/^[+0-9 ().\/-]{7,20}$/.test(tel)) { pnMsg("Numéro de téléphone invalide."); return; }
-  if (preview() && viewAs === "invite") { toast("Mode aperçu invité : action désactivée."); return; }
-  var p = me(), pos = pnPos();
-  sosLance("pn", { par: p ? p.pseudo : "Plaisancier", bateau: p ? p.bateau || "" : "", zone: pos.nom, lat: pos.lat, lon: pos.lon, probleme: pbv, detail: $("pnDet").value.trim().slice(0, 140), tel: tel }, gp);
-};
 /* ---------- SOS fiable (31 déc. 2026) ----------
    Une alerte est gardée sur le téléphone jusqu'à ce que le serveur confirme l'avoir reçue.
    - numéro unique (cle) créé ici : réessayer n'envoie jamais deux alertes ;
@@ -1707,6 +1784,7 @@ $("pnGo").onclick = function () {
 var SOSP = null, sosBusy = false, sosFin = null, SOS_ATT = 10000, SOS_RE = 15000, SOS_MAX = 60 * 6e4;
 function sosStock(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} return null; }
 function sosCle() { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); var b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128; var h = Array.prototype.map.call(b, function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20); }
+function presDe(z) { return /^Le /.test(z) ? "Près du " + z.slice(3) : /^Les /.test(z) ? "Près des " + z.slice(4) : /^[AEÉÈIOUYH]/.test(z) ? "Près d'" + z : "Près de " + z; }
 function sosHeure(t) { var d = new Date(t); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
 function sosVieux() { return SOSP && Date.now() - ts(SOSP.row.lance_le) > SOS_MAX; }
 function sosGarde(o) { SOSP = o; sosStock("nc-sos-att", o); sosRelais(o); }
@@ -1747,14 +1825,14 @@ function sosEssai(voir) {
     .then(function (ok) { return ok ? sosInsere(o) : "reseau"; }).then(suite, function () { suite("reseau"); });
 }
 function sosPartie(o) {
-  sosGarde(null); sosFin = { t: Date.now(), retard: Date.now() - ts(o.row.lance_le) > 60000, quoi: o.quoi };
+  sosGarde(null); sosFin = { t: Date.now(), retard: Date.now() - ts(o.row.lance_le) > 60000, quoi: o.quoi, cle: o.row.cle };
   if (o.quoi === "sg") { $("sgForm").hidden = true; ["sgBoat", "sgImm", "sgDet"].forEach(function (id) { $(id).value = ""; }); $("sgPh").value = ""; $("sgPhL").firstChild.textContent = "Ajouter une photo"; sgv = null; sgGp = null; $("sgGps").textContent = "Utiliser ma position GPS"; Array.prototype.forEach.call($("sgPbs").children, function (x) { x.className = ""; }); toast("Merci ! Signalement envoyé aux membres."); }
-  else { $("pnForm").hidden = true; $("pnDet").value = ""; pbv = ""; Array.prototype.forEach.call($("pnPbs").children, function (x) { x.className = ""; }); toast("Alerte envoyée. Restez à bord, gilets mis."); }
+  else { var w = o.row; SOSD = { cle: w.cle, lat: w.lat, lon: w.lon, zone: w.zone, prec: w.gps_prec, gps: o.gps ? 1 : 0, t: Date.now(), maj: Date.now() }; sosStock("nc-sos-der", SOSD); pnFerme(); sgpsOn(); if (gp) sosSuit(o.gps && o.n > 0); }
   if (navigator.vibrate) try { navigator.vibrate([200, 100, 200]); } catch (e) {}
   sosVue(); load("alertes"); if (cur() === "panne") window.scrollTo({ top: 0, behavior: "smooth" });
 }
 /* abandon : si l'alerte était quand même arrivée au serveur, on la clôture dès que possible */
-function sosAnnule() { if (!SOSP) return; var L = sosStock("nc-sos-non") || []; L.push(SOSP.row.cle); sosStock("nc-sos-non", L.slice(-5)); sosGarde(null); sosVue(); sosMenage(); }
+function sosAnnule() { if (!SOSP) return; var L = sosStock("nc-sos-non") || []; L.push(SOSP.row.cle); sosStock("nc-sos-non", L.slice(-5)); sosGarde(null); pnFerme(); sosVue(); sosMenage(); }
 function sosMenage() {
   var L = sosStock("nc-sos-non") || []; if (!L.length || !sb || !uid || navigator.onLine === false) return;
   sb.from("alertes").update({ etat: "resolue" }).in("cle", L).eq("auteur", uid).then(function (r) { if (!r.error) { sosStock("nc-sos-non", null); load("alertes"); } });
@@ -1763,7 +1841,7 @@ function sosMenage() {
 function sosRelance(voir) {
   if (!SOSP || sosBusy) return; var o = SOSP, fait = false;
   function va() { if (fait) return; fait = true; if (SOSP === o) sosEssai(voir); }
-  if (sosVieux() || !o.gps || o.quoi !== "pn" || !navigator.geolocation) { va(); return; }
+  if (sosVieux() || !o.gps || o.quoi !== "pn" || !navigator.geolocation || (SG.w != null && gpAge() < 60000)) { va(); return; } /* le GPS tourne déjà : on part tout de suite avec sa position */
   setTimeout(va, 6000);
   navigator.geolocation.getCurrentPosition(function (p) { if (SOSP === o && !fait) { o.row.lat = p.coords.latitude; o.row.lon = p.coords.longitude; o.row.gps_prec = Math.round(p.coords.accuracy || 0) || null; o.row.gps_le = nowIso(); sosGarde(o); } va(); }, va, { timeout: 5000, maximumAge: 10000, enableHighAccuracy: true });
 }
@@ -1772,11 +1850,25 @@ function sosSms(o) {
   return L2((sg ? "Bateau en difficulté sur le lac : " : "SOS, je suis en difficulté sur le lac : ") + r.probleme + ". " + (o.gps ? "Position " : "Près de " + r.zone + ", ") + coTxt(r.lat, r.lon) + " https://maps.google.com/?q=" + c + " (" + sosHeure(r.gps_le || r.lance_le) + "). Je n'ai pas internet, appelez-moi ou prévenez le 117.",
     (sg ? "Boot in Not auf dem See: " : "SOS, ich bin auf dem See in Not: ") + r.probleme + ". " + (o.gps ? "Position " : "Bei " + r.zone + ", ") + coTxt(r.lat, r.lon) + " https://maps.google.com/?q=" + c + " (" + sosHeure(r.gps_le || r.lance_le) + "). Ich habe kein Internet, rufen Sie mich an oder die 117.");
 }
+/* après l'envoi : téléphone et précision, facultatifs */
+function sosPlus(b) {
+  var cle = sosFin.cle, w = el("div", "sa-plus"); w.appendChild(el("b", 0, L2("Ajouter une précision", "Etwas ergänzen"))); w.appendChild(el("div", "mu", L2("Facultatif, votre alerte est déjà partie.", "Freiwillig, Ihr Alarm ist bereits gesendet.")));
+  var t = el("input", "f"), d = el("input", "f"), g = el("button", "btn g", L2("Ajouter", "Ergänzen")), e = el("div", "mu"); g.type = "button";
+  t.type = "tel"; t.maxLength = 20; t.placeholder = L2("Téléphone pour être rappelé", "Telefon für einen Rückruf"); t.value = ls("nc-sos-tel"); t.setAttribute("aria-label", t.placeholder);
+  d.maxLength = 100; d.placeholder = L2("Nombre de personnes, remorquage…", "Anzahl Personen, Abschleppen…"); d.setAttribute("aria-label", d.placeholder);
+  e.textContent = L2("Le numéro est visible par les membres connectés tant que l'alerte est active.", "Die Nummer ist für angemeldete Mitglieder sichtbar, solange der Alarm aktiv ist.");
+  g.onclick = function () {
+    var n = t.value.trim(), x = d.value.trim(); if (n && !/^[+0-9 ().\/-]{7,20}$/.test(n)) { e.className = "err"; e.textContent = L2("Numéro de téléphone invalide.", "Ungültige Telefonnummer."); return; }
+    if (!n && !x) return; var u = {}; if (n) { u.tel = n; ls("nc-sos-tel", n); } if (x) u.detail = x.slice(0, 140);
+    g.disabled = true; sb.from("alertes").update(u).eq("cle", cle).eq("auteur", uid).then(function (r) { g.disabled = false; e.className = r.error ? "err" : "okm"; e.textContent = r.error ? L2("Pas envoyé, réessayez.", "Nicht gesendet, bitte erneut versuchen.") : L2("Ajouté, les membres le voient.", "Ergänzt, die Mitglieder sehen es."); if (!r.error) load("alertes"); }, function () { g.disabled = false; });
+  };
+  w.appendChild(t); w.appendChild(d); w.appendChild(g); w.appendChild(e); b.appendChild(w);
+}
 function sosVue() {
   var S = $("v-panne"), b = $("sosAtt"); veLayout();
   if (!b) { b = el("div", "card sosatt"); b.id = "sosAtt"; b.setAttribute("role", "alert"); S.querySelector(".sosbox").insertAdjacentElement("beforebegin", b); }
-  var o = SOSP, att = !!o && (o.voir || sosVieux()), fin = !o && sosFin && Date.now() - sosFin.t < 5 * 6e4;
-  [["pnGo", "Envoyer l’alerte"], ["sgGo", "Envoyer le signalement"]].forEach(function (x) { var en = !!o && !att; $(x[0]).disabled = en; $(x[0]).textContent = en ? L2("Envoi en cours…", "Wird gesendet…") : x[1]; });
+  var o = SOSP, att = !!o && (o.voir || sosVieux()), fin = !o && sosFin && (Date.now() - sosFin.t < 5 * 6e4 || (b.contains(document.activeElement) && /INPUT/.test(document.activeElement.tagName)));
+  [["pnGo", L2("Envoyer tout de suite", "Sofort senden")], ["sgGo", "Envoyer le signalement"]].forEach(function (x) { var en = !!o && !att; $(x[0]).disabled = en; $(x[0]).textContent = en ? L2("Envoi en cours…", "Wird gesendet…") : x[1]; });
   S.classList.toggle("sos-att", att); b.hidden = !att && !fin; b.classList.toggle("ok", !!fin); veHome();
   if (b.hidden) { b.dataset.e = ""; return; }
   var etat = fin ? "fin" + sosFin.t : (sosVieux() ? "vieux" : "att") + o.row.cle; /* on ne redessine pas les boutons sous le doigt */
@@ -1785,6 +1877,7 @@ function sosVue() {
     if (fin) {
       b.appendChild(el("div", "sa-t", sosFin.quoi === "sg" ? L2("Signalement envoyé", "Meldung gesendet") : L2("Alerte envoyée", "Alarm gesendet")));
       b.appendChild(el("div", "sa-d", L2("Reçue par Nauticonnect à ", "Von Nauticonnect empfangen um ") + sosHeure(sosFin.t) + L2(", les membres sont prévenus.", ", die Mitglieder werden benachrichtigt.") + (sosFin.quoi === "sg" ? "" : L2(" Restez à bord, gilets mis. En cas de danger, appelez le 117.", " Bleiben Sie an Bord, Rettungswesten an. Bei Gefahr die 117 anrufen."))));
+      if (sosFin.quoi === "pn") sosPlus(b);
       return;
     }
     b.appendChild(el("div", "sa-t", "")); b.appendChild(el("div", "sa-d", "")); b.appendChild(el("div", "mu", o.quoi === "sg" ? L2("Position du bateau", "Position des Bootes") : L2("Votre position", "Ihre Position"))); b.appendChild(el("div", "sa-p", "")); b.appendChild(el("div", "sa-q", ""));
@@ -1794,11 +1887,12 @@ function sosVue() {
     b.appendChild(el("div", "mu sa-n", ""));
     var x = el("button", "linkb", L2("Je n'ai plus besoin d'aide", "Ich brauche keine Hilfe mehr")); x.type = "button"; x.onclick = function () { if (confirm(L2("Abandonner cette alerte ?", "Diesen Alarm verwerfen?"))) sosAnnule(); }; b.appendChild(x);
   }
+  if (!o) return; /* « Alerte envoyée » déjà affichée : rien à mettre à jour */
   var q = function (c) { return b.querySelector(c); }, w = o.row, v = sosVieux(), z = nearZ(w.lat, w.lon), dk = km(w.lat, w.lon, z[1], z[2]);
   q(".sa-t").textContent = v ? L2("Alerte jamais partie", "Alarm nie gesendet") : L2("Alerte pas envoyée", "Alarm nicht gesendet");
   q(".sa-d").textContent = v ? L2("Votre alerte de ", "Ihr Alarm von ") + sosHeure(w.lance_le) + L2(" n'a prévenu personne. Avez-vous encore besoin d'aide ?", " hat niemanden erreicht. Brauchen Sie noch Hilfe?") : L2("Personne n'est encore prévenu. ", "Noch niemand ist benachrichtigt. ") + (o.refus ? L2("Le serveur a refusé l'envoi.", "Der Server hat den Versand abgelehnt.") : L2("Le réseau ne passe pas.", "Keine Netzverbindung."));
-  q(".sa-p").textContent = o.gps ? coTxt(w.lat, w.lon) : L2("Près de ", "Bei ") + w.zone;
-  q(".sa-q").textContent = o.gps ? z[0] + L2(" à ", " in ") + dk.toFixed(1).replace(".", ",") + " km · MN95 " + mn95(w.lat, w.lon) + (w.gps_le ? L2(" · relevée à ", " · erfasst um ") + sosHeure(w.gps_le) + (w.gps_prec ? " (± " + w.gps_prec + " m)" : "") : "") : L2("Lieu choisi par vous, sans GPS : dites au téléphone où vous êtes vraiment.", "Von Ihnen gewählter Ort, ohne GPS: Sagen Sie am Telefon, wo Sie genau sind.");
+  q(".sa-p").textContent = o.gps ? coTxt(w.lat, w.lon) : L2("Près de ", "Bei ") + w.zone; if (!o.gps && !DE_) q(".sa-p").textContent = presDe(w.zone);
+  q(".sa-q").textContent = o.gps ? z[0] + L2(" à ", " in ") + dk.toFixed(1).replace(".", ",") + " km · MN95 " + mn95(w.lat, w.lon) + (w.gps_le ? L2(" · relevée à ", " · erfasst um ") + sosHeure(w.gps_le) + (w.gps_prec ? " (± " + w.gps_prec + " m)" : "") : "") : L2("Port choisi par vous. Le GPS cherche encore votre position exacte : elle s'affichera ici.", "Von Ihnen gewählter Hafen. Das GPS sucht noch Ihre genaue Position, sie erscheint dann hier.");
   q(".sa-re").disabled = sosBusy; q(".sa-re").textContent = sosBusy ? L2("Nouvel essai en cours…", "Neuer Versuch läuft…") : v ? L2("Oui, envoyer maintenant", "Ja, jetzt senden") : L2("Réessayer maintenant", "Jetzt erneut versuchen");
   q(".sa-n").textContent = v ? "" : L2("L'appli réessaie toute seule, gardez-la ouverte. « Alerte envoyée » s'affichera quand ce sera parti. Côté France : 112.", "Die App versucht es von selbst weiter, lassen Sie sie offen. Sobald der Alarm weg ist, steht hier „Alarm gesendet“. Französische Seite: 112.");
 }
@@ -1806,7 +1900,7 @@ setInterval(function () { if (SOSP && !sosVieux()) sosRelance(); else if (SOSP |
 window.addEventListener("online", function () { sosRelance(); sosMenage(); });
 document.addEventListener("visibilitychange", function () { if (!document.hidden && SOSP) sosRelance(); });
 if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", function (e) { var d = e.data || {}; if (d.nc === "sosparti" && SOSP && SOSP.row.cle === d.cle) sosPartie(SOSP); });
-function sosReprise() { SOSP = sosStock("nc-sos-att"); if (SOSP && (!SOSP.row || !SOSP.row.cle || Date.now() - ts(SOSP.row.lance_le) > 24 * 36e5)) sosGarde(null); if (SOSP) { SOSP.voir = 1; sosVue(); sosRelance(true); } sosMenage(); }
+function sosReprise() { SOSP = sosStock("nc-sos-att"); if (SOSP && (!SOSP.row || !SOSP.row.cle || Date.now() - ts(SOSP.row.lance_le) > 24 * 36e5)) sosGarde(null); if (SOSP) { SOSP.voir = 1; sosVue(); if (SOSP.quoi === "pn") sgpsOn(); sosRelance(true); } SOSD = sosStock("nc-sos-der"); if (SOSD) { SOSD.enc = 0; if (Date.now() - SOSD.t > 6 * 36e5) sosSuitFin(); else sgpsOn(); } sosMenage(); }
 function activeAlerts() { var lim = Date.now() - 6 * 36e5; return A.filter(function (a) { return a.etat === "ouverte" && ts(a.maj) > lim; }); }
 function renderPanne() {
   locLoad();
@@ -1825,6 +1919,7 @@ function renderPanne() {
       if (!m) { var w = el("div"); w.style.margin = "6px 0"; w.appendChild(badge(a.auteur, a.par)); c.appendChild(w); }
       c.appendChild(el("div", "mu", a.zone + " · à " + o.d.toFixed(1) + " km · " + ago(a.maj)));
       if (a.lance_le && ts(a.maj) - ts(a.lance_le) > 3 * 6e4) c.appendChild(el("div", "mu", L2("Lancée à ", "Ausgelöst um ") + sosHeure(a.lance_le) + L2(", partie plus tard faute de réseau", ", mangels Netz später gesendet") + (a.gps_le ? L2(" · position de ", " · Position von ") + sosHeure(a.gps_le) : "")));
+      else if (a.gps_le && ts(a.maj) - ts(a.gps_le) > 3 * 6e4) c.appendChild(el("div", "mu", L2("Position relevée à ", "Position erfasst um ") + sosHeure(a.gps_le)));
       /* position GPS précise : format marin + MN95, à dicter au 117 (déc. 2026) */
       if (a.zone === "Position GPS" && a.lat != null) { var cw = el("div", "loc-mn"); cw.textContent = coTxt(a.lat, a.lon) + " · MN95 " + mn95(a.lat, a.lon); c.appendChild(cw); var cb = el("button", "linkb", "Copier les coordonnées"); cb.type = "button"; cb.onclick = function (ev) { ev.stopPropagation(); coCopy(a.lat, a.lon); }; c.appendChild(cb); }
       if (a.detail) c.appendChild(el("div", 0, a.detail));
@@ -1849,7 +1944,7 @@ function renderPanne() {
         c.appendChild(row); row = el("div"); row.style.marginTop = "6px"; row.appendChild(b4);
         if (isAdmin) { var b3 = el("button", "btn g", "Clôturer (admin)"); b3.onclick = function () { if (!confirm("Clôturer cette alerte ? Elle disparaîtra pour tout le monde.")) return; sb.from("alertes").update({ etat: "resolue" }).eq("id", a.id).then(function (r) { if (r.error) toast("Clôture impossible."); else { load("alertes"); toast("Alerte clôturée"); } }); }; c.appendChild(row); row = el("div", "row"); row.style.marginTop = "8px"; row.appendChild(b3); }
       } else {
-        var b2 = el("button", "btn", sg ? "Réglé · retirer le signalement" : "Problème résolu · désactiver l'alerte"); b2.onclick = function () { b2.disabled = true; sb.from("alertes").update({ etat: "resolue" }).eq("id", a.id).then(function (r) { if (r.error) { b2.disabled = false; toast("Impossible de désactiver. Réessayez."); return; } load("alertes"); toast("Alerte désactivée. Bon retour au port !"); }); }; row.appendChild(b2);
+        var b2 = el("button", "btn", sg ? "Réglé · retirer le signalement" : "Problème résolu · désactiver l'alerte"); b2.onclick = function () { b2.disabled = true; sb.from("alertes").update({ etat: "resolue" }).eq("id", a.id).then(function (r) { if (r.error) { b2.disabled = false; toast("Impossible de désactiver. Réessayez."); return; } if (!sg) { sosSuitFin(); sosFin = null; sosVue(); } load("alertes"); toast("Alerte désactivée. Bon retour au port !"); }); }; row.appendChild(b2);
       }
       c.appendChild(row);
       if (sg) { var cm = el("a", "btn g sg-cap", CAPMAIL[a.zone] ? "Prévenir la capitainerie par e-mail" : "Préparer un e-mail pour la capitainerie"); cm.href = capMail(a); c.appendChild(cm); }
@@ -2239,7 +2334,7 @@ function rnGpsOff() { if (watchId != null) { try { navigator.geolocation.clearWa
 $("rnGps").onclick = function () {
   rErr(); if (!navigator.geolocation) { rErr("GPS indisponible : touchez la carte pour vous placer."); return; }
   if (watchId != null) { rnGpsOff(); renderPonton(); return; } /* 2e appui : coupe le GPS */
-  watchId = navigator.geolocation.watchPosition(function (p) { rgp = { lat: p.coords.latitude, lon: p.coords.longitude }; $("rnGps").textContent = "Position GPS active"; if (Date.now() - lastPush > 20000) { lastPush = Date.now(); push(); } renderPonton(); },
+  watchId = navigator.geolocation.watchPosition(function (p) { posNote(p); rgp = { lat: p.coords.latitude, lon: p.coords.longitude }; $("rnGps").textContent = "Position GPS active"; if (Date.now() - lastPush > 20000) { lastPush = Date.now(); push(); } renderPonton(); },
     function () { watchId = null; rErr("GPS refusé ou indisponible : touchez la carte pour vous placer."); }, { enableHighAccuracy: true });
 };
 $("rnMap").onclick = function (e) { if (rgp || !rnSharing()) return; rman = svgPoint(this, e); rman.t = Date.now(); ls("nc-man", JSON.stringify(rman)); push(); renderPonton(); };
@@ -3479,7 +3574,7 @@ function mzNear(la, lo) { var b = 0, bd = 1e9; MZC.forEach(function (c, i) { var
 function mzAuto() {
   var man = ls("nc-mzone"), mt = +ls("nc-mzone-t") || 0; if (man && Date.now() - mt < 3 * 36e5) { $("mZone").value = man; return; }
   var p = me(), z = p && p.port ? Z.filter(function (x) { return x[0] === p.port; })[0] : null; if (z) $("mZone").value = mzNear(z[1], z[2]);
-  try { if (navigator.permissions && navigator.geolocation) navigator.permissions.query({ name: "geolocation" }).then(function (st) { if (st.state === "granted") navigator.geolocation.getCurrentPosition(function (g) { if (!(+ls("nc-mzone-t") > Date.now() - 3 * 36e5)) $("mZone").value = mzNear(g.coords.latitude, g.coords.longitude); }, function () {}, { maximumAge: 6e5, timeout: 8000 }); }).catch(function () {}); } catch (e) {}
+  try { if (navigator.permissions && navigator.geolocation) navigator.permissions.query({ name: "geolocation" }).then(function (st) { if (st.state === "granted") navigator.geolocation.getCurrentPosition(function (g) { posNote(g); if (!(+ls("nc-mzone-t") > Date.now() - 3 * 36e5)) $("mZone").value = mzNear(g.coords.latitude, g.coords.longitude); }, function () {}, { maximumAge: 6e5, timeout: 8000 }); }).catch(function () {}); } catch (e) {}
 }
 $("mZone").onchange = function () { ls("nc-mzone", this.value); ls("nc-mzone-t", String(Date.now())); };
 $("mAdd").onclick = function () { /* zone vérifiée juste avant la photo */  pickPhoto("meteo-" + $("mZone").value, "Zone : " + $("mZone").options[$("mZone").selectedIndex].text); };
@@ -5509,7 +5604,7 @@ function renderAll() {
   var al = $("admLink"); if (al) al.hidden = !realAdmin; admPoll(); admDots(); if (typeof clSync === "function") clSync(); if (typeof btSync === "function") btSync(); if (typeof cptSync === "function") cptSync();
   parrain(); lacBtn(); renderHome(); renderFeed(); renderHomeSorties(); renderVd(); try { renderCamHome(); } catch (e) {}
   var v = cur();
-  if (v === "panne") renderPanne(); else if (v === "ponton") renderPonton();
+  if (v === "panne") { renderPanne(); sgpsPrep(); } else if (v === "ponton") renderPonton();
   else if (v === "avis") renderAvis(); else if (v === "ports") renderPorts(); else if (v === "meteo") { moDraw(); try { mzAuto(); } catch (e) {} renderMeteoFeed(); renderPhotoMod(); loadWind(); wxRender(); cielLoad(); loadLac(); renderLac(); fcLoad(); renderVpMeteo(); wxAlVu(); }
   else if (v === "profil") { notifUI(); renderMyBadges(); }
   else if (v === "admin") { admGrid(); $("stBox").hidden = !isAdmin; $("chBox").hidden = !isAdmin; $("bkBox").hidden = !isAdmin; $("modBox").hidden = !isAdmin; $("mbBox").hidden = !isAdmin; $("exoBox").hidden = !isAdmin; if (isAdmin) exoLoad(); drawPfQueue(); renderEvAdmin(); pdLoad(); }
@@ -7924,7 +8019,7 @@ function trPoint(p) {
 }
 function trWatch() {
   if (trWid != null || !TR || !TR.on || !navigator.geolocation) return;
-  trWid = navigator.geolocation.watchPosition(trPoint, function (e) { if (e.code === 1) { $("cbErr").textContent = "GPS refusé : autorisez la position pour Nauticonnect."; } }, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+  trWid = navigator.geolocation.watchPosition(function (p) { posNote(p); trPoint(p); }, function (e) { if (e.code === 1) { $("cbErr").textContent = "GPS refusé : autorisez la position pour Nauticonnect."; } }, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
   trWake(); clearInterval(trTick); trTick = setInterval(trLive, 15000); trLive();
 }
 function trUnwatch() { if (trWid != null && navigator.geolocation) navigator.geolocation.clearWatch(trWid); trWid = null; try { if (trLock) trLock.release(); } catch (e) {} trLock = null; clearInterval(trTick); }
@@ -8459,7 +8554,7 @@ function renderVpMeteo() {
 /* [titre, mots-clés, étapes, lien vers la fonction] */
 var AIDE = [
 ["En cas de problème", [
- ["Je suis en panne (SOS)", "panne sos aide urgence moteur batterie alerte", ["Touchez le bouton rouge SOS en bas de l'écran, ou « Je suis en panne » sur l'accueil.", "Indiquez où vous êtes : « Utiliser ma position GPS », ou touchez le port le plus proche sur la carte.", "Choisissez le problème (moteur, batterie, carburant, échouement…), ajoutez un détail et votre numéro si vous voulez être appelé.", "Touchez « Envoyer l'alerte » : les membres qui ont activé les notifications SOS sont prévenus.", "Danger pour des personnes ? Appelez d'abord le 117 ou le 144, ou la VHF canal 16. Nauticonnect est un complément, pas un service de secours."], "panne"],
+ ["Je suis en panne (SOS)", "panne sos aide urgence moteur batterie alerte", ["Touchez le bouton rouge SOS en bas de l'écran, ou « Je suis en panne » sur l'accueil.", "Touchez le problème (moteur, batterie, carburant, échouement…). Le GPS cherche votre position tout seul ; s'il ne trouve rien, touchez le port le plus proche.", "L'alerte part toute seule après 5 secondes. « Annuler » si c'est une erreur.", "Les membres qui ont activé les notifications SOS sont prévenus. Vous pouvez ensuite ajouter votre numéro et un détail.", "Danger pour des personnes ? Appelez d'abord le 117 ou le 144, ou la VHF canal 16. Nauticonnect est un complément, pas un service de secours."], "panne"],
  ["Aider un bateau en panne", "aider secours alerte entraide", ["Quand un bateau est en panne, vous recevez une notification (si elle est activée) et l'alerte s'affiche sur l'accueil.", "Ouvrez l'alerte pour voir où il se trouve et le problème.", "Touchez « Itinéraire » pour vous y rendre, ou appelez le numéro indiqué.", "La page indique aussi la section de sauvetage (SISL) la plus proche."], "panne"]
 ]],
 ["Sur l'eau", [
