@@ -1682,7 +1682,8 @@ function pnLieu() {
 function pnEtat() {
   if (gp && pnLoin(gp) && !pnQm) return [0, L2("Le GPS vous situe à ", "Laut GPS sind Sie ") + Math.round(pnLoin(gp)) + L2(" km du lac.", " km vom See entfernt.")];
   if (gp) { var a = Math.round(gpAge() / 6e4); return a > 1 ? [1, L2("Dernière position connue, il y a ", "Letzte bekannte Position, vor ") + a + L2(" min. Le GPS cherche encore.", " Min. Das GPS sucht weiter.")] : [1, L2("Position GPS trouvée", "GPS-Position gefunden") + (gp.prec ? " (± " + gp.prec + " m)" : "")]; }
-  if (SG.err === 1) return [0, L2("La position est bloquée. Autorisez-la pour Nauticonnect dans les réglages du téléphone.", "Der Standort ist blockiert. Erlauben Sie ihn für Nauticonnect in den Telefoneinstellungen.")];
+  if (SG.err === 1) return [0, L2("Position bloquée. Activez la localisation du téléphone et autorisez-la pour Nauticonnect.", "Standort blockiert. Schalten Sie die Ortung am Telefon ein und erlauben Sie sie für Nauticonnect.")];
+  if (SG.err === 2 && NTV === 6) return [0, L2("Le GPS ne marche pas avec cette version de l'appli : mettez Nauticonnect à jour dans le Play Store. En attendant, l'alerte part avec le port le plus proche.", "Das GPS funktioniert mit dieser App-Version nicht: Aktualisieren Sie Nauticonnect im Play Store. Bis dahin geht der Alarm mit dem nächsten Hafen raus.")];
   if (SG.err === 2) return [0, L2("Position indisponible. Vérifiez que la localisation du téléphone est activée. L'appli réessaie.", "Standort nicht verfügbar. Prüfen Sie, ob die Ortung am Telefon aktiv ist. Die App versucht es weiter.")];
   return [0, Date.now() - SG.t0 < 10000 ? L2("Recherche de votre position…", "Ihre Position wird gesucht…") : L2("Le GPS cherche encore. Sans réseau, cela peut prendre une minute ou plus, surtout à l'intérieur.", "Das GPS sucht noch. Ohne Netz kann es eine Minute oder länger dauern, vor allem drinnen.")];
 }
@@ -8028,6 +8029,28 @@ if (TR && TR.on) setTimeout(trWatch, 1500); /* une sortie était en cours : on r
 /* appli Android d'essai (30 déc. 2026) : elle suit le GPS écran éteint et rend le trajet après le « # ». « essai » : appli à part ; « app » : appli du Play Store dès la 1.1.0. Inactif partout ailleurs. */
 var NATIF = false, ntTmr = null;
 try { if ((/[?&]natif=(essai|app)(&|$)/.exec(location.search) || [])[1]) sessionStorage.setItem("nc-natif", RegExp.$1); NATIF = /^(essai|app)$/.test(sessionStorage.getItem("nc-natif") || "") && sessionStorage.getItem("nc-natif"); } catch (e) {}
+/*NT-POS*/
+/* appli Android 1.1.1 et plus : la position vient du GPS de l'appli. Si elle n'est pas encore autorisée, la page ouvre la question d'Android, puis recommence toute seule. */
+var NTV = 0; try { if ((/[?&]vn=(\d{1,4})(&|$)/.exec(location.search) || [])[1]) sessionStorage.setItem("nc-vn", RegExp.$1); NTV = NATIF === "app" ? +sessionStorage.getItem("nc-vn") || 6 : 0; } catch (e) {}
+(function () {
+  var G = navigator.geolocation, q = [], dem = 0, act = false; if (!G || NTV < 7) return;
+  var W = G.watchPosition.bind(G), C = G.getCurrentPosition.bind(G), X = G.clearWatch.bind(G), ids = {}, n = 5e6;
+  function retour() { act = false; var l = q; q = []; setTimeout(function () { l.forEach(function (f) { f(); }); }, 400); }
+  function demande(f, refus) {
+    if (act) { q.push(f); return; }
+    if (Date.now() - dem < 60000 || document.hidden || !(navigator.userActivation && navigator.userActivation.isActive)) { refus(); return; } /* seulement après un appui, une fois par minute */
+    dem = Date.now(); act = true; q.push(f); var parti = false, t = setTimeout(function () { if (!parti) fin(); }, 2500);
+    function vu() { if (document.hidden || !document.hasFocus()) parti = true; else if (parti) fin(); }
+    function fin() { clearTimeout(t); ["visibilitychange", "focus", "blur"].forEach(function (e) { (e === "visibilitychange" ? document : window).removeEventListener(e, vu); }); retour(); }
+    ["visibilitychange", "focus", "blur"].forEach(function (e) { (e === "visibilitychange" ? document : window).addEventListener(e, vu); });
+    location.href = "intent://sortie/position?k=positionduSOS#Intent;scheme=nauticonnect;package=ch.nauticonnect.app;end";
+  }
+  function ko(k, f) { return function (e) { if (e.code === 1) demande(f, function () { if (k) k(e); }); else if (k) k(e); }; }
+  G.getCurrentPosition = function (o, k, x) { C(o, ko(k, function () { C(o, k, x); }), x); };
+  G.watchPosition = function (o, k, x) { var id = ++n; ids[id] = W(o, ko(k, function () { if (id in ids) { X(ids[id]); ids[id] = W(o, k, x); } }), x); return id; };
+  G.clearWatch = function (id) { if (id in ids) { X(ids[id]); delete ids[id]; } else X(id); };
+})();
+/*NT-FIN*/
 function ntVa(act) { location.href = "intent://sortie/" + act + "?k=" + TR.k + "#Intent;scheme=nauticonnect;package=ch.nauticonnect." + NATIF + ";end"; }
 function ntCle() { var a = new Uint8Array(12), s = ""; crypto.getRandomValues(a); for (var i = 0; i < 12; i++) s += "ABCDEFGHJKLMNPQRSTUVWXYZabcdefgh"[a[i] & 31]; return s; }
 function ntLire(base, d) {
