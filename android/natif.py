@@ -12,7 +12,7 @@ def un(s, a, b):
     return s.replace(a, b)
 
 dest = next(app.rglob('LauncherActivity.java')).parent
-for n in ('Trace', 'Codec', 'TraceService', 'SortieActivity', 'Corne', 'Position', 'PositionActivity'):
+for n in ('Trace', 'Codec', 'TraceService', 'SortieActivity', 'Corne', 'Position'):
     s = (ici / f'java/ch/nauticonnect/essai/{n}.java').read_text(encoding='utf-8')
     s = s.replace('package ch.nauticonnect.essai;', f'package {P};').replace('NautiActivity', 'LauncherActivity').replace('MainActivity', 'LauncherActivity')
     s = s.replace('R.drawable.ic_notif)', 'R.drawable.ic_notification_icon)').replace('natif=essai', 'natif=app').replace('getFilesDir()', 'getNoBackupFilesDir()')
@@ -45,7 +45,6 @@ s = un(s, '<application', ''.join(f'<uses-permission android:name="android.permi
 s = un(s, '</application>', '''    <activity android:name=".SortieActivity" android:exported="true" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:launchMode="singleTask" android:taskAffinity="" android:excludeFromRecents="true">
             <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="nauticonnect" android:host="sortie"/></intent-filter>
         </activity>
-        <activity android:name=".PositionActivity" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:excludeFromRecents="true"/>
         <service android:name=".TraceService" android:exported="false" android:foregroundServiceType="location"/>
     </application>''')
 m.write_text(s, encoding='utf-8')

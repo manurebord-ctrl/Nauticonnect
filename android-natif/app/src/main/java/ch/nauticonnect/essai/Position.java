@@ -13,7 +13,6 @@ import java.util.*;
 final class Position implements LocationListener {
   static final String DROIT = "checkAndroidLocationPermission", LANCER = "startLocation", ARRETER = "stopLocation";
   private static final Handler H = new Handler(Looper.getMainLooper());
-  private static final List<TrustedWebActivityCallbackRemote> attente = new ArrayList<>();
   private static Position cours;
   private final Context c; private final LocationManager lm; private final TrustedWebActivityCallbackRemote cb; private long derGps;
 
@@ -30,13 +29,8 @@ final class Position implements LocationListener {
   static boolean permis(Context c, String p) { return c.checkPermission(p, android.os.Process.myPid(), android.os.Process.myUid()) == PackageManager.PERMISSION_GRANTED; }
   static boolean permis(Context c) { return permis(c, Manifest.permission.ACCESS_FINE_LOCATION) || permis(c, Manifest.permission.ACCESS_COARSE_LOCATION); }
 
-  private static void droit(Context c, TrustedWebActivityCallbackRemote cb) {
-    if (permis(c)) { dire(cb, true); return; }
-    attente.add(cb); if (attente.size() > 1) return;
-    try { c.startActivity(new Intent(c, PositionActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (RuntimeException e) { repondre(c); }
-  }
-  /** après la question d'Android */
-  static void repondre(Context c) { boolean ok = permis(c); for (TrustedWebActivityCallbackRemote cb : attente) dire(cb, ok); attente.clear(); }
+  /** Android 14 et plus interdisent d'ouvrir la question depuis ici : on répond « pas encore », et la page ouvre SortieActivity (nauticonnect://sortie/position), qui la pose. */
+  private static void droit(Context c, TrustedWebActivityCallbackRemote cb) { dire(cb, permis(c)); }
   private static void dire(TrustedWebActivityCallbackRemote cb, boolean ok) { Bundle b = new Bundle(); b.putBoolean("locationPermissionResult", ok); try { cb.runExtraCallback(DROIT, b); } catch (RemoteException | RuntimeException e) { /* page fermée */ } }
 
   @android.annotation.SuppressLint("MissingPermission") private void lancer(boolean precis) {

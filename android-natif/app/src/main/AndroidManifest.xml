@@ -25,7 +25,6 @@
     </activity>
     <!-- écran de contrôle du GPS : appui long sur l'icône ; fenêtre à part pour ne jamais recouvrir Nauticonnect -->
     <activity android:name=".MainActivity" android:label="Essai GPS" android:exported="false" android:launchMode="singleTask" android:taskAffinity="ch.nauticonnect.essai.gps"/>
-    <activity android:name=".PositionActivity" android:exported="false" android:theme="@style/Clair" android:excludeFromRecents="true"/>
     <service android:name=".TraceService" android:exported="false" android:foregroundServiceType="location"/>
     <receiver android:name=".CorneRecepteur" android:exported="false"/>
     <activity android:name="com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity"/>
