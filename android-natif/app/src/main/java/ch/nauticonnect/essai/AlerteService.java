@@ -7,6 +7,11 @@ import com.google.androidbrowserhelper.trusted.DelegationService;
 public class AlerteService extends DelegationService {
   static boolean sonne(String tag) { return tag != null && (tag.contains("corne:sos-") || tag.contains("corne:exo-")); }
 
+  /** Chrome demande la position à l'appli : voir Position. */
+  @Override public android.os.Bundle onExtraCommand(String nom, android.os.Bundle args, androidx.browser.trusted.TrustedWebActivityCallbackRemote cb) {
+    android.os.Bundle r = Position.commande(this, nom, args, cb); return r != null ? r : super.onExtraCommand(nom, args, cb);
+  }
+
   @Override public boolean onNotifyNotificationWithChannel(String tag, int id, Notification n, String canal) {
     if (sonne(tag)) try {
       Corne.canal(this);

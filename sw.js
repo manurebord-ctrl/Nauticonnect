@@ -1,9 +1,9 @@
 /* Nauticonnect – service worker : l'appli s'ouvre même avec peu de réseau */
-const CACHE = "nauticonnect-v563";
+const CACHE = "nauticonnect-v566";
 const SHELL = ["./", "index.html", "app.css", "app.js", "loueurs.js", "bateau.js", "bateau.css", "lacs.js", "lac-leman.js", "config.js", "manifest.webmanifest", "confidentialite.html", "securite-enfants.html", "loc.html", "fond-aube.svg?v=2", "fond-jour.svg?v=2", "fond-accueil.svg?v=2", "fond-nuit.svg?v=2", "fond-accueil.svg", "filigrane-marin.png", "marin-360.png", "marin-face-300.png", "i18n.js", "noel.js", "nouvelan.js",
   "icon-192.png", "icon-512.png", "maskable-512.png", "apple-180.png", "favicon-64.png", "sc-sos.png", "sc-meteo.png", "sc-chat.png", "sc-ports.png", "corne-de-brume.mp3"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())); });
-self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== "nc-cpt" && k !== "nc-cloche" && k !== "nc-bateau" && k !== "nc-lib").map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== "nc-cpt" && k !== "nc-cloche" && k !== "nc-bateau" && k !== "nc-lib" && k !== "nc-sos").map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 /* réseau faible au milieu du lac (29 déc. 2026) :
    - un fichier avec numéro de version (app.js?v=…) ne change jamais : on prend la copie du téléphone sans attendre le réseau ;
    - pour le reste, 3 secondes au plus, puis la copie du téléphone. Jamais de mélange entre deux versions de l'appli. */
@@ -35,6 +35,20 @@ self.addEventListener("fetch", e => {
   if (u.origin !== location.origin || u.pathname.indexOf("/videos/") >= 0 || u.pathname.indexOf("/voix/") >= 0 || /^\/histoires\/.*\.mp3$/.test(u.pathname)) return; // Supabase & co : toujours en direct
   e.respondWith(repondre(e.request, u));
 });
+
+/* SOS en attente (31 déc. 2026) : le téléphone réveille ce fichier quand le réseau revient, même appli fermée (Android/Chrome).
+   Même numéro unique que dans l'appli : jamais deux alertes. Plus rien ne part tout seul après une heure. */
+const SOSC = "nc-sos", SOSU = "/sos-attente";
+async function sosRelais() {
+  const c = await caches.open(SOSC), r = await c.match(SOSU); if (!r) return;
+  const o = await r.json(), C = self.NC_CONFIG; if (!C || !o.row || Date.now() - Date.parse(o.row.lance_le) > 36e5) return c.delete(SOSU);
+  const q = await fetch(C.url + "/rest/v1/alertes", { method: "POST", headers: { apikey: C.key, Authorization: "Bearer " + o.jeton, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(o.row) });
+  if (q.status !== 409 && !q.ok) { if (q.status >= 500) throw new Error("serveur " + q.status); return; } /* jeton expiré, refus : l'appli s'en occupe à la réouverture */
+  const n = await c.match(SOSU), encore = n && (await n.json()).row.cle === o.row.cle; if (encore) await c.delete(SOSU);
+  const w = await self.clients.matchAll({ type: "window", includeUncontrolled: true }); w.forEach(x => x.postMessage({ nc: "sosparti", cle: o.row.cle }));
+  if (encore && !w.some(x => x.visibilityState === "visible")) await self.registration.showNotification(o.de ? "Ihr Alarm ist gesendet" : "Votre alerte est partie", { body: o.de ? "Das Netz ist zurück, die Mitglieder werden benachrichtigt." : "Le réseau est revenu, les membres sont prévenus. En cas de danger, appelez le 117.", icon: "icon-192.png", badge: "badge-96.png?v=2", tag: "nc-sosparti", data: { url: "#panne" } });
+}
+self.addEventListener("sync", e => { if (e.tag === "sos") e.waitUntil(sosRelais()); });
 
 /* notifications push */
 /* exercice SOS : accusé de réception envoyé par le téléphone lui-même (réception, puis ouverture) */

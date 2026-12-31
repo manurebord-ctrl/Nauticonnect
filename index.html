@@ -37,7 +37,7 @@ d.innerHTML='<svg width="120" height="44" viewBox="0 0 120 44" fill="none" strok
 document.body.appendChild(d);document.documentElement.style.overflow="hidden";document.getElementById("ncPnR").onclick=function(){location.reload()}}
 window.addEventListener("online",function(){location.reload()});
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()};</script>
-<link rel="stylesheet" href="app.css?v=295" onerror="ncPanne()">
+<link rel="stylesheet" href="app.css?v=297" onerror="ncPanne()">
 <script>/* ciel de l'écran d'accueil selon l'heure réelle et la saison (déc. 2026) */ window.ncSky = function () {   var d = new Date(), m = d.getMonth(), h = d.getHours() + d.getMinutes() / 60;   var LEV = [8.1, 7.6, 6.9, 6.9, 6.1, 5.7, 5.9, 6.5, 7.2, 7.9, 7.4, 8.1], COU = [17.1, 17.8, 18.5, 20.2, 20.9, 21.5, 21.4, 20.8, 19.8, 18.8, 17.0, 16.8];   var f = h < LEV[m] - 1 || h >= COU[m] + 0.75 ? "nuit" : h < LEV[m] + 1.5 ? "aube" : h < COU[m] - 1 ? "jour" : "accueil";   return "fond-" + f + ".svg?v=2"; }; </script>
 </head>
 <body>
@@ -295,17 +295,15 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 <div class="who" id="pnWho"></div>
 <div class="sos2"><button class="sosbtn" id="pnSos">JE SUIS<br>EN PANNE</button><button class="sosbtn sg" id="sgBtn">JE SIGNALE<br>UN BATEAU</button></div></div>
 <div class="card locc" id="locBox"><b>Localiser quelqu'un</b><div class="mu">Vous demandez sa position à quelqu'un, même s'il n'a pas l'appli, en lui envoyant un lien. C'est pour l'aider ou le retrouver quand il y a un souci. S'il accepte, sa position s'affiche ici pendant 30 minutes.</div><button class="btn g" id="locNew" type="button">Je recherche un ami en difficulté</button><div id="locList"></div></div>
-<div id="pnForm" class="card" hidden>
-<div class="step">1. Où êtes-vous ?</div>
-<button class="btn" id="pnGps">Utiliser ma position GPS</button>
-<select class="f" id="pnZone" aria-label="Port le plus proche"></select>
-<div class="mu" style="margin-top:4px">Ou touchez la carte plus bas pour choisir le port le plus proche.</div>
-<div class="step">2. Quel est le problème ?</div><div class="pbs" id="pnPbs"></div>
-<div class="step">3. Détails (facultatif)</div>
-<input class="f" id="pnDet" maxlength="140" placeholder="Nombre de personnes, besoin de remorquage…">
-<input class="f" id="pnTel" type="tel" maxlength="20" placeholder="Téléphone pour être rappelé (facultatif)">
-<div class="mu" style="margin:-2px 0 8px">Le numéro est visible par les membres connectés tant que l'alerte est active.</div>
-<button class="btn r" id="pnGo" style="font-size:18px;padding:14px">Envoyer l’alerte</button>
+<div id="pnForm" class="card pnf" hidden>
+<div id="pnE1"><div class="pn-t">Que se passe-t-il ?</div><div class="pn-e" id="pnEt1" role="status"></div><div class="pbs" id="pnPbs"></div></div>
+<div id="pnE2" hidden><div class="pn-t">Où êtes-vous ?</div><div class="pn-e" id="pnEt2" role="status"></div>
+<button class="btn" id="pnQm" type="button" hidden>Utiliser quand même cette position</button>
+<div class="pn-d">Touchez le port le plus proche sur la carte. Si le GPS trouve votre position avant, l'alerte part avec.</div>
+<select class="f" id="pnZone" aria-label="Port le plus proche"></select></div>
+<div id="pnE3" hidden><div class="pn-t" id="pnTi">Votre alerte part dans</div><div class="pn-n" id="pnN" aria-live="assertive">5</div><div class="pn-r"><b id="pnPb"></b><span id="pnLi"></span></div>
+<button class="btn r" id="pnGo" type="button">Envoyer tout de suite</button><button class="btn g" id="pnNon" type="button">Annuler</button></div>
+<button class="linkb" id="pnRet" type="button">Retour</button>
 </div>
 <div id="sgForm" class="card" hidden>
 <div class="mu" style="margin-bottom:4px">Un bateau qui n'est pas le vôtre a un problème ? Les membres proches et, s'il est inscrit, son propriétaire sont prévenus.</div>
@@ -895,14 +893,14 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 <a data-v="profil" href="#profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>Profil</a>
 </nav>
 
-<script src="i18n.js?v=176"></script>
+<script src="i18n.js?v=177"></script>
 <script src="config.js?v=40"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.78.0"></script>
 <script>if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.78.0/dist/umd/supabase.js"><\/script>')</script>
 <script src="lacs.js?v=1"></script>
 <script>if(window.ncLacCharge)ncLacCharge()</script>
 <script src="lac-leman.js?v=1"></script>
-<script src="app.js?v=456" onerror="ncPanne()"></script>
+<script src="app.js?v=459" onerror="ncPanne()"></script>
 <script src="loueurs.js?v=2"></script>
 <script src="bateau.js?v=4"></script>
 <script>if(window.LAC_ID&&LAC_ID!=="leman")document.write('<script src="lac-autre.js?v=13"><\/script>')</script>
