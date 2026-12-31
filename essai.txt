@@ -1,0 +1,63 @@
+adbd is already running as root
+Performing Streamed Install
+Success
+    versionCode=5 minSdk=24 targetSdk=36
+    versionName=1.0.4
+== 1-version-actuelle :     topResumedActivity=ActivityRecord{2c7e6ef u0 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity t16}
+page: ['https://nauticonnect.ch/']
+== MISE A JOUR
+Performing Streamed Install
+Success
+    versionCode=7 minSdk=24 targetSdk=36
+    versionName=1.1.1
+      nauticonnect.ch: verified
+    ch.nauticonnect.app/.LauncherActivity
+== 2-nouvelle :     topResumedActivity=ActivityRecord{2c7e6ef u0 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity t16}
+page: ['https://nauticonnect.ch/']
+== GPS sans autorisation encore
+== 3-demande-position :     topResumedActivity=ActivityRecord{1e9559b u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t17}
+== 4-sortie :     topResumedActivity=ActivityRecord{2c7e6ef u0 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity t16}
+OK
+  * ServiceRecord{a36dd3b u0 ch.nauticonnect.app/.TraceService c:ch.nauticonnect.app}
+    isForeground=true foregroundId=1 types=0x00000008 foregroundNoti=Notification(channel=sortie shortcut=null contentView=null vibrate=null sound=null defaults
+points 18 ecran eteint 16
+== coupure puis reprise
+1
+23
+mauvais code, service encore la : 1
+== 5-terminee :     topResumedActivity=ActivityRecord{2c7e6ef u0 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity t16}
+page: ['https://nauticonnect.ch/?natif=app#carnet']
+service arrete : 0
+    * Hist  #0: ActivityRecord{2c7e6ef u0 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity t16}
+== raccourci SOS
+== 6-raccourci-sos :     topResumedActivity=ActivityRecord{409def4 u0 com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity t16}
+page: ['https://nauticonnect.ch/?natif=app&vn=7#panne', 'https://nauticonnect.ch/?natif=app#carnet']
+== corne
+pages: ['https://nauticonnect.ch/?natif=app&vn=7#panne', 'https://nauticonnect.ch/?natif=app#carnet']
+page: {"result": {"type": "string", "value": "granted>granted 3"}}
+tag=p#https://nauticonnect.ch/#1corne:sos-essai1
+channel=sos_corne
+--
+tag=p#https://nauticonnect.ch/#1sos-essai2
+channel=general_channel_id
+--
+tag=p#https://nauticonnect.ch/#1meteo
+channel=general_channel_id
+== 7-alertes :     topResumedActivity=ActivityRecord{409def4 u0 com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity t16}
+== demarrage a froid par l'icone
+page: ['https://nauticonnect.ch/?natif=app&vn=7']
+== 7-froid :     topResumedActivity=ActivityRecord{49e5015 u0 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity t21}
+== corne coupee
+== 8-reglage :     topResumedActivity=ActivityRecord{7a2b13d u0 com.android.settings/.SubSettings t22}
+interrupteur: [ 848 1148  985 1274  ]
+mId='sos_corne', mName=SOS..., mDescription=hasDescription , mImportance=0
+pages: ['https://nauticonnect.ch/?natif=app&vn=7']
+page: {"result": {"type": "string", "value": "granted>granted 3"}}
+tag=p#https://nauticonnect.ch/#1corne:sos-essai1
+channel=general_channel_id
+--
+tag=p#https://nauticonnect.ch/#1sos-essai2
+channel=general_channel_id
+--
+tag=p#https://nauticonnect.ch/#1meteo
+channel=general_channel_id

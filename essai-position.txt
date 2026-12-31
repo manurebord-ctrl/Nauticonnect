@@ -1,0 +1,32 @@
+    versionName=124.0.6367.219
+Performing Streamed Install
+Success
+OK
+== 1.1.0, tout autorisé
+    ?natif=app reseau=true n=2 | 0.2s ERREUR 2 Failed to request location updates | 0.2s ERREUR 2 Failed to request location updates ... 0.2s ERREUR 2 Failed to request location updates
+== MISE A JOUR
+Performing Streamed Install
+Success
+    versionName=1.1.1
+== nouvelle, pas encore autorisée, code de la page
+    bouton permission_allow_foreground_only_button : [         133 1398  947 1545  ]
+    ?natif=app&vn=7 reseau=true n=10 | 14.2s 46.3861,6.8561 +-5 age 0 | 15.4s 46.3863,6.8563 +-5 age 0 | 16.4s 46.3864,6.8564 +-5 age 0 ... 24.2s 46.3870,6.8570 +-5 age 0
+== nouvelle, autorisée
+    ?natif=app&vn=7 reseau=true n=13 | 0.0s 46.3870,6.8570 +-5 age 1 | 0.0s 46.3870,6.8570 +-5 age 1 | 0.0s 46.3870,6.8570 +-6 age 0 ... 10.0s 46.3868,6.8568 +-5 age 0
+== position approximative
+    ?natif=app&vn=7 reseau=true n=7 | 0.0s 46.3868,6.8568 +-6 age 1 | 0.0s 46.3868,6.8568 +-8 age 0 | 1.0s 46.3868,6.8568 +-9 age 0 ... 5.0s 46.3868,6.8568 +-15 age 0
+== MODE AVION
+    ?natif=app&vn=7 reseau=false n=17 | 0.0s 46.3868,6.8568 +-15 age 7 | 0.0s 46.3868,6.8568 +-15 age 7 | 0.0s 46.3868,6.8568 +-25 age 0 ... 14.6s 46.3870,6.8570 +-5 age 0
+== MODE AVION, appli fermée puis rouverte
+    ?natif=app&vn=7 reseau=false n=17 | 0.0s 46.3870,6.8570 +-6 age 22 | 0.0s 46.3870,6.8570 +-6 age 22 | 0.0s 46.3870,6.8570 +-37 age 0 ... 15.4s 46.3870,6.8570 +-5 age 0
+== GPS éteint quand la page a fini :
+    12-31 09:30:10.981: gps provider -registration 10209/ch.nauticonnect.app/84B259BD
+    12-31 09:30:23.122: gps provider -registration 10209/ch.nauticonnect.app/86922E7C
+== localisation éteinte, puis rallumée
+    bouton No thanks : [         497 1293  737 1419  ]
+    ?natif=app&vn=7 reseau=true n=1 | 8.2s ERREUR 1 User denied Geolocation ... 8.2s ERREUR 1 User denied Geolocation
+    ?natif=app&vn=7 reseau=true n=3 | 3.9s 46.3866,6.8566 +-5 age 0 | 4.9s 46.3866,6.8566 +-5 age 0 | 5.9s 46.3866,6.8566 +-5 age 0 ... 5.9s 46.3866,6.8566 +-5 age 0
+== refus
+    bouton permission_deny_button : []
+    ?natif=app&vn=7 reseau=true n=0 |  ... 
+Success
