@@ -26,3 +26,9 @@ Fusionner sur `main` lance la même fabrication et crée la Release.
 
 État au 30 déc. 2026, 20h50 : étapes 1 à 3 faites (page en ligne, 1.1.0 en test interne, déclarations Google envoyées, notifier v28 en ligne). Exercice reçu par Manu avec la corne, appli fermée.
 Reste : retour de Bastien, puis Production progressive. Un vrai SOS de bout en bout n'a pas été essayé (il préviendrait les membres).
+
+## 1.1.1, code 7 (31 déc. 2026, prêt, non publié)
+Défaut de la 1.1.0 : dès que l'appli déclare ACCESS_FINE_LOCATION, Chrome lui délègue toute la position de la page (commandes `checkAndroidLocationPermission`, `startLocation`, `stopLocation`). Sans réponse de l'appli : erreur 2, plus aucun GPS dans la page (SOS compris).
+Réparation : `Position.java`, branché dans `onExtraCommand` du service. GPS du téléphone lu directement, sans limite de temps, y compris en mode avion. La question d'Android est posée par `nauticonnect://sortie/position`, ouverte par la page (bloc NT-POS de `app.js`), car Android 14 interdit de l'ouvrir depuis le service.
+Essayé (`android/essai-position.sh`) sur Android 12, 14 et 15. Non vérifié : refus de l'autorisation, vrai téléphone.
+Mettre la page en ligne AVANT de publier le paquet. La branche `paquet-110` garde la 1.1.0 pour l'essai de mise à jour.
