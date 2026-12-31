@@ -626,6 +626,12 @@ function onSession(s, ev) {
 /* ================= PROFIL ================= */
 var o0 = el("option", 0, "— choisir —"); o0.value = ""; $("pPort").appendChild(o0);
 ZA().forEach(function (z) { var o = el("option", 0, z[0]); o.value = z[0]; $("pPort").appendChild(o); });
+/* port déjà enregistré mais absent de la liste (autre région) : il y est ajouté, sinon la case serait vide et l'enregistrement l'effacerait (31 déc. 2026) */
+function pfPort(v) {
+  var S = $("pPort"), x = S.querySelector("option[data-plus]"); if (x) S.removeChild(x);
+  S.value = v || ""; if (!v || S.value === v) return;
+  var o = el("option", 0, v); o.value = v; o.dataset.plus = "1"; S.insertBefore(o, S.children[1] || null); S.value = v;
+}
 function pfClose() { if (prevView && prevView !== "profil" && prevView !== "compte") location.hash = prevView === "accueil" ? "" : prevView; else location.hash = ""; }
 $("pfClose").onclick = pfClose;
 function fillProfile() {
@@ -633,7 +639,7 @@ function fillProfile() {
   var pp = me(), at = pfAtt(); $("accFiche").open = !pp && !at; $("pfLead").hidden = !!pp || at; pfIdDraw();
   var p = me(); $("pfTitle").textContent = p || at ? "Mon profil" : "Créez votre profil";
   $("pSave").textContent = p || at ? "Mettre à jour" : "Rejoindre l'équipage";
-  if (p) { $("pPseudo").value = p.pseudo || ""; $("pBoat").value = p.bateau || ""; $("pType").value = p.type || ""; PACT = actsOf(p); $("pPort").value = p.port || ""; $("pImm").value = p.immat || ""; } actDraw();
+  if (p) { $("pPseudo").value = p.pseudo || ""; $("pBoat").value = p.bateau || ""; $("pType").value = p.type || ""; PACT = actsOf(p); pfPort(p.port); $("pImm").value = p.immat || ""; } actDraw();
   var svl = $("svLink"); if (svl) svl.hidden = !ls("nc-sv-id");
   $("pEmail").textContent = session ? "Connecté avec " + session.user.email : "";
   $("pMsg").textContent = "";
