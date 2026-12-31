@@ -1,0 +1,112 @@
+restarting adbd as root
+    versionName=91.0.4472.114
+Performing Streamed Install
+Success
+
+Exception occurred while executing 'grant':
+java.lang.IllegalArgumentException: Unknown permission: android.permission.POST_NOTIFICATIONS
+	at com.android.server.pm.permission.PermissionManagerService.grantRuntimePermissionInternal(PermissionManagerService.java:1478)
+	at com.android.server.pm.permission.PermissionManagerService.grantRuntimePermission(PermissionManagerService.java:1436)
+	at android.permission.PermissionManager.grantRuntimePermission(PermissionManager.java:380)
+	at com.android.server.pm.PackageManagerShellCommand.runGrantRevokePermission(PackageManagerShellCommand.java:2384)
+	at com.android.server.pm.PackageManagerShellCommand.onCommand(PackageManagerShellCommand.java:260)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.pm.PackageManagerService.onShellCommand(PackageManagerService.java:24627)
+	at android.os.Binder.shellCommand(Binder.java:950)
+	at android.os.Binder.onTransact(Binder.java:834)
+	at android.content.pm.IPackageManager$Stub.onTransact(IPackageManager.java:4818)
+	at com.android.server.pm.PackageManagerService.onTransact(PackageManagerService.java:8506)
+	at android.os.Binder.execTransactInternal(Binder.java:1184)
+	at android.os.Binder.execTransact(Binder.java:1143)
+OK
+== 1.1.0, tout autorisé
+    ?natif=app reseau=true n=2 | 0.0s ERREUR 2 Failed to request location updates | 0.0s ERREUR 2 Failed to request location updates ... 0.0s ERREUR 2 Failed to request location updates
+== MISE A JOUR
+Performing Streamed Install
+Success
+    versionName=1.1.1
+== nouvelle, pas encore autorisée, code de la page
+Traceback (most recent call last):
+  File "/home/runner/work/Nauticonnect/Nauticonnect/android/essai-position.py", line 12, in <module>
+    m = json.loads(w.recv())
+                   ~~~~~~^^
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_core.py", line 429, in recv
+    opcode, data = self.recv_data()
+                   ~~~~~~~~~~~~~~^^
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_core.py", line 457, in recv_data
+    opcode, frame = self.recv_data_frame(control_frame)
+                    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_core.py", line 478, in recv_data_frame
+    frame = self.recv_frame()
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_core.py", line 515, in recv_frame
+    return self.frame_buffer.recv_frame()
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_abnf.py", line 377, in recv_frame
+    self.recv_header()
+    ~~~~~~~~~~~~~~~~^^
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_abnf.py", line 331, in recv_header
+    header = self.recv_strict(2)
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_abnf.py", line 420, in recv_strict
+    bytes_ = self.recv(min(16384, shortage))
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_core.py", line 645, in _recv
+    return recv(self.sock, bufsize)
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_socket.py", line 143, in recv
+    raise WebSocketConnectionClosedException("Connection to remote host was lost.")
+websocket._exceptions.WebSocketConnectionClosedException: Connection to remote host was lost.
+    bouton permission_allow_foreground_only_button : [         70 1386  1010 1533  ]
+== nouvelle, autorisée
+Traceback (most recent call last):
+  File "/home/runner/work/Nauticonnect/Nauticonnect/android/essai-position.py", line 5, in <module>
+    w = websocket.create_connection(t[0]["webSocketDebuggerUrl"], suppress_origin=True, timeout=s + 40)
+                                    ~^^^
+IndexError: list index out of range
+== position approximative
+Traceback (most recent call last):
+  File "/home/runner/work/Nauticonnect/Nauticonnect/android/essai-position.py", line 5, in <module>
+    w = websocket.create_connection(t[0]["webSocketDebuggerUrl"], suppress_origin=True, timeout=s + 40)
+                                    ~^^^
+IndexError: list index out of range
+== MODE AVION
+Traceback (most recent call last):
+  File "/home/runner/work/Nauticonnect/Nauticonnect/android/essai-position.py", line 5, in <module>
+    w = websocket.create_connection(t[0]["webSocketDebuggerUrl"], suppress_origin=True, timeout=s + 40)
+                                    ~^^^
+IndexError: list index out of range
+== MODE AVION, appli fermée puis rouverte
+    ?natif=app&vn=7 reseau=false n=13 | 3.7s 46.3861,6.8561 +-5 age 0 | 4.7s 46.3862,6.8562 +-5 age 0 | 5.7s 46.3863,6.8563 +-5 age 0 ... 15.7s 46.3870,6.8570 +-5 age 0
+== GPS éteint quand la page a fini :
+== localisation éteinte, puis rallumée
+    bouton No thanks : [         497 1229  737 1355  ]
+    ?natif=app&vn=7 reseau=true n=1 | 8.1s ERREUR 1 User denied Geolocation ... 8.1s ERREUR 1 User denied Geolocation
+    ?natif=app&vn=7 reseau=true n=3 | 3.9s 46.3866,6.8566 +-5 age 0 | 4.9s 46.3866,6.8566 +-5 age 0 | 5.9s 46.3866,6.8566 +-5 age 0 ... 5.9s 46.3866,6.8566 +-5 age 0
+== refus
+Traceback (most recent call last):
+  File "/home/runner/work/Nauticonnect/Nauticonnect/android/essai-position.py", line 12, in <module>
+    m = json.loads(w.recv())
+                   ~~~~~~^^
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_core.py", line 429, in recv
+    opcode, data = self.recv_data()
+                   ~~~~~~~~~~~~~~^^
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_core.py", line 457, in recv_data
+    opcode, frame = self.recv_data_frame(control_frame)
+                    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_core.py", line 478, in recv_data_frame
+    frame = self.recv_frame()
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_core.py", line 515, in recv_frame
+    return self.frame_buffer.recv_frame()
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_abnf.py", line 377, in recv_frame
+    self.recv_header()
+    ~~~~~~~~~~~~~~~~^^
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_abnf.py", line 331, in recv_header
+    header = self.recv_strict(2)
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_abnf.py", line 420, in recv_strict
+    bytes_ = self.recv(min(16384, shortage))
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_core.py", line 645, in _recv
+    return recv(self.sock, bufsize)
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_socket.py", line 143, in recv
+    raise WebSocketConnectionClosedException("Connection to remote host was lost.")
+websocket._exceptions.WebSocketConnectionClosedException: Connection to remote host was lost.
+    bouton permission_deny_button : []
+Success

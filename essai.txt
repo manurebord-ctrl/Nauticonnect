@@ -1,0 +1,80 @@
+adbd is already running as root
+Performing Streamed Install
+Success
+    versionCode=5 minSdk=24 targetSdk=36
+    versionName=1.0.4
+
+Exception occurred while executing 'grant':
+java.lang.IllegalArgumentException: Unknown permission: android.permission.POST_NOTIFICATIONS
+	at com.android.server.pm.permission.PermissionManagerService.grantRuntimePermissionInternal(PermissionManagerService.java:1478)
+	at com.android.server.pm.permission.PermissionManagerService.grantRuntimePermission(PermissionManagerService.java:1436)
+	at android.permission.PermissionManager.grantRuntimePermission(PermissionManager.java:380)
+	at com.android.server.pm.PackageManagerShellCommand.runGrantRevokePermission(PackageManagerShellCommand.java:2384)
+	at com.android.server.pm.PackageManagerShellCommand.onCommand(PackageManagerShellCommand.java:260)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.pm.PackageManagerService.onShellCommand(PackageManagerService.java:24627)
+	at android.os.Binder.shellCommand(Binder.java:950)
+	at android.os.Binder.onTransact(Binder.java:834)
+	at android.content.pm.IPackageManager$Stub.onTransact(IPackageManager.java:4818)
+	at com.android.server.pm.PackageManagerService.onTransact(PackageManagerService.java:8506)
+	at android.os.Binder.execTransactInternal(Binder.java:1184)
+	at android.os.Binder.execTransact(Binder.java:1143)
+== 1-version-actuelle :     mResumedActivity: ActivityRecord{a78b74e u0 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity t20}
+page: ['https://nauticonnect.ch/']
+== MISE A JOUR
+Performing Streamed Install
+Success
+    versionCode=7 minSdk=24 targetSdk=36
+    versionName=1.1.1
+      nauticonnect.ch: verified
+    ch.nauticonnect.app/.LauncherActivity
+== 2-nouvelle :     mResumedActivity: ActivityRecord{a78b74e u0 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity t20}
+page: ['https://nauticonnect.ch/']
+== GPS sans autorisation encore
+== 3-demande-position :     mResumedActivity: ActivityRecord{c82db05 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t21}
+== 4-sortie :     mResumedActivity: ActivityRecord{a78b74e u0 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity t20}
+OK
+  * ServiceRecord{f673e06 u0 ch.nauticonnect.app/.TraceService}
+    isForeground=true foregroundId=1 foregroundNoti=Notification(channel=sortie shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x6a c
+points 18 ecran eteint 16
+== coupure puis reprise
+1
+24
+mauvais code, service encore la : 1
+== 5-terminee :     mResumedActivity: ActivityRecord{a78b74e u0 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity t20}
+page: ['https://nauticonnect.ch/?natif=app#carnet']
+service arrete : 0
+      * Hist #0: ActivityRecord{a78b74e u0 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity t20}
+== raccourci SOS
+== 6-raccourci-sos :     mResumedActivity: ActivityRecord{a78b74e u0 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity t20}
+page: ['https://nauticonnect.ch/?natif=app&vn=7#panne']
+== corne
+pages: ['https://nauticonnect.ch/?natif=app&vn=7#panne']
+page: {"result": {"type": "string", "value": "granted>granted 3"}}
+tag=p#https://nauticonnect.ch/#1corne:sos-essai1
+channel=sos_corne
+--
+tag=p#https://nauticonnect.ch/#1sos-essai2
+channel=general_channel_id
+--
+tag=p#https://nauticonnect.ch/#1meteo
+channel=general_channel_id
+== 7-alertes :     mResumedActivity: ActivityRecord{a78b74e u0 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity t20}
+== demarrage a froid par l'icone
+page: ['https://nauticonnect.ch/?natif=app&vn=7']
+== 7-froid :     mResumedActivity: ActivityRecord{ac2ce6c u0 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity t25}
+== corne coupee
+== 8-reglage :     mResumedActivity: ActivityRecord{930ac05 u0 com.android.settings/.SubSettings t26}
+interrupteur: [ 850 1036  996 1162  ]
+mId='sos_corne', mName=SOS..., mDescription=hasDescription , mImportance=0
+pages: ['https://nauticonnect.ch/?natif=app&vn=7']
+page: {"result": {"type": "string", "value": "granted>granted 3"}}
+tag=p#https://nauticonnect.ch/#1corne:sos-essai1
+channel=general_channel_id
+--
+tag=p#https://nauticonnect.ch/#1sos-essai2
+channel=general_channel_id
+--
+tag=p#https://nauticonnect.ch/#1meteo
+channel=general_channel_id
