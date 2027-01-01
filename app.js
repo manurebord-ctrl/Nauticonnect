@@ -2042,6 +2042,8 @@ function pushPub(p) {
   else if (l === "terre") { if (ch || Date.now() - t0 > 3 * 6e4) shareOff(true, false, "Vous n'êtes plus au bord du lac : vous n'apparaissez plus sur la carte."); else rnDemande(true); return; }
   else if (!ch) { if (l === "bord") { rnDemande(false); return; } ls("nc-open-l", ls("nc-open-t") + "|ici"); }
   if (rnDem) return;
+  /* « Me montrer ici » vaut pour ce lieu : tant qu'on n'a pas pris le large, la position ne suit pas le membre à terre, par exemple jusque chez lui (1er janv. 2027) */
+  if (l === "bord" && ch === "ici" && p === rgp && !rnParti(t0)) { var ic = ls("nc-open-p").split("|"); if (ic[0] === String(t0) && +ic[1] && +ic[2]) p = { lat: +ic[1], lon: +ic[2] }; else ls("nc-open-p", t0 + "|" + p.lat + "|" + p.lon); }
   sb.from("ouverts").upsert({ id: uid, msg: $("rnMsgTxt").value.trim().slice(0, 60), lat: Math.round(p.lat * 400) / 400, lon: Math.round(p.lon * 400) / 400 /* arrondi ~250 m */, lieu: l, lac: LAC_ID, maj: new Date(t0).toISOString() }).then(function (r) { if (r.error) rErr("Partage refusé."); else load("ouverts"); });
 }
 /* retour à terre (29 déc. 2026, demande de Manu) : drapeau mis sur l'eau, puis GPS sur la rive → il s'enlève tout seul.
