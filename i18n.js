@@ -688,6 +688,7 @@
     "Votre position est arrondie et le signalement disparaît après 3 heures.": "Ihre Position wird gerundet und die Meldung verschwindet nach 3 Stunden.",
     "Un détail ? ex. rafales à 25 nœuds devant Saint-Gingolph": "Ein Detail? z. B. Böen mit 25 Knoten vor Saint-Gingolph",
     "Choisissez ce que vous vivez.": "Wählen Sie, was Sie erleben.",
+    "Vous êtes trop loin du lac. On signale seulement ce qu'on voit sur l'eau ou depuis la rive.": "Sie sind zu weit vom See entfernt. Gemeldet wird nur, was man auf dem Wasser oder vom Ufer aus sieht.",
     "Merci ! Les plaisanciers voient votre signalement.": "Danke! Die Bootsfahrer sehen Ihre Meldung.",
     "Autorisez la position pour signaler où vous êtes.": "Erlauben Sie die Ortung, um zu melden, wo Sie sind.",
     "Pour signaler la météo sur le lac, créez votre compte gratuit.": "Um das Wetter auf dem See zu melden, erstellen Sie Ihr kostenloses Konto.",

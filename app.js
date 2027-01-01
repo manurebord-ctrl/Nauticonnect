@@ -2196,7 +2196,8 @@ function push() {
   if ($("rnOpen").checked) pushPub(p);
   var c = code(); if ($("rnFr").checked) sb.from("amis").upsert({ code: c, auteur: uid, lat: p.lat, lon: p.lon, maj: nowIso(), pour: frPour() }, { onConflict: "code,auteur" }).then(function () { loadFriends(); });
 }
-function loadFriends() { if (!real()) { FR = []; return; } sb.rpc("positions_amis").then(function (r) { FR = (r.data || []).filter(function (x) { return x.auteur !== uid; }); if (cur() === "ponton") renderPonton(); }); }
+var frLu = 0; /* dernière lecture : à l'ouverture du Ponton, on lit tout de suite au lieu d'attendre les 30 secondes (1er janv. 2027) */
+function loadFriends() { if (!real()) { FR = []; return; } frLu = Date.now(); sb.rpc("positions_amis").then(function (r) { FR = (r.data || []).filter(function (x) { return x.auteur !== uid; }); if (cur() === "ponton") renderPonton(); }); }
 setInterval(function () { if (!document.hidden) shareExpire(); if (cur() === "ponton" && !document.hidden) { loadFriends(); if (Date.now() - lastPush > 5 * 60000) { lastPush = Date.now(); push(); } } }, 30000);
 $("rnOpen").onchange = function () {
   rErr(); if (!requireProfile()) { this.checked = false; return; }
@@ -2316,7 +2317,7 @@ function renderMembers() {
   var res = ids;
   if (words.length) res = res.filter(function (id) { var h = hay(id); return words.every(function (w) { return h.indexOf(w) >= 0; }); });
   else if (mbF === "port") res = res.filter(function (id) { return my.port && P[id].port === my.port; });
-  else if (mbF === "eau") res = res.filter(onWater);
+  else if (mbF === "eau") res = res.filter(function (id) { return onWater(id) || FR.some(function (f) { return f.auteur === id; }); });
   else if (mbF === "amis") res = res.filter(function (id) { return rel(id) === "ami"; });
   var score = function (id) { var p = P[id], sc = 0; if (words.length && norm(p.pseudo).indexOf(words[0]) === 0) sc += 8; if (onWater(id)) sc += 4; if (rel(id) === "ami") sc += 2; if (my.port && p.port === my.port) sc += 1; return sc; };
   res.sort(function (a, b) { return score(b) - score(a) || norm(P[a].pseudo).localeCompare(norm(P[b].pseudo)); });
@@ -2995,6 +2996,7 @@ function renderAmis() {
 var PST = null, pstBusy = false;
 function loadPst() { if (!sb || pstBusy) return; pstBusy = true; sb.rpc("ponton_stats").then(function (r) { if (r.data) { PST = r.data; if (cur() === "ponton") renderPonton(); } }); }
 function renderPonton() {
+  if (cur() === "ponton" && sb && real() && !document.hidden && Date.now() - frLu > 25000) loadFriends();
   var ok = !!me(), mem = real();
   /* chat réservé aux membres : les visiteurs ne voient que l'invitation */
   document.querySelector(".wa-tabs").hidden = !mem;
@@ -3032,7 +3034,7 @@ function renderPonton() {
       Fr.appendChild(memberCard(id, ex)); });
     if ($("rnFrH")) $("rnFrH").hidden = !Fr.firstChild;
     var Lo = $("rnOpenList"); Lo.textContent = ""; if ($("rnOpenH")) $("rnOpenH").hidden = !openOthers().length; /* vide : le marin parle seul, sans titre */ openOthers().sort(function (a, b) { return ts(b.maj) - ts(a.maj); }).forEach(function (x) { Lo.appendChild(personCard(x.id, x)); });
-    if (!Lo.firstChild) Lo.appendChild(el("p", "mu vide", $("rnOpen").checked || $("rnFr").checked ? "Tu es sur la carte ! Personne d'autre sur l'eau pour l'instant." : "Personne sur l'eau en ce moment. Montre-toi avec le gros bouton jaune !"));
+    if (!Lo.firstChild && !Fr.firstChild) Lo.appendChild(el("p", "mu vide", $("rnOpen").checked || $("rnFr").checked ? "Tu es sur la carte ! Personne d'autre sur l'eau pour l'instant." : "Personne sur l'eau en ce moment. Montre-toi avec le gros bouton jaune !"));
   }
 }
 
@@ -5407,6 +5409,8 @@ function moForm() {
     if (!navigator.geolocation) { msg.textContent = "Position indisponible sur ce téléphone."; return; }
     ok.disabled = true; msg.className = "mu"; msg.textContent = "Recherche de votre position…";
     navigator.geolocation.getCurrentPosition(function (p) {
+      /* à plus d'un kilomètre du lac (plus l'imprécision du GPS) : on ne signale que ce qu'on voit sur l'eau ou depuis la rive (1er janv. 2027) */
+      if (lacM({ lat: p.coords.latitude, lon: p.coords.longitude }) > 1000 + Math.min(p.coords.accuracy || 0, 1000)) { ok.disabled = false; msg.className = "err"; msg.textContent = "Vous êtes trop loin du lac. On signale seulement ce qu'on voit sur l'eau ou depuis la rive."; return; }
       var la = Math.round(p.coords.latitude * 1000) / 1000, lo = Math.round(p.coords.longitude * 1000) / 1000, f = pi.files && pi.files[0];
       var up = f ? shrink(f, 1400).then(function (bl) { var path = uid + "/meteo-" + Date.now() + ".jpg"; return sb.storage.from("photos").upload(path, bl, { contentType: "image/jpeg" }).then(function (r) { return r.error ? null : path; }); }).catch(function () { return null; }) : Promise.resolve(null);
       up.then(function (ph) { return sb.from("meteo_obs").insert({ lat: la, lon: lo, zone: nearPort(la, lo), type: ty, note: nt.value.trim().slice(0, 120), photo: ph }); }).then(function (r) {
