@@ -189,7 +189,7 @@ async function vent() {
 
 // alertes vent sur mesure (seuil et ports choisis par chaque membre) + bulletin du matin
 async function ventPerso() {
-  const { data: R } = await sb.from("alertes_vent").select("*").eq("actif", true);
+  const { data: R } = await sb.from("alertes_vent").select("*").or("actif.eq.true,matin.eq.true"); // le bulletin du matin marche aussi sans les alertes (1er janv. 2027)
   if (!R || !R.length) return { n: 0 };
   const key = (p: { la: number; lo: number }) => (+p.la).toFixed(3) + "," + (+p.lo).toFixed(3);
   const U: Record<string, { la: number; lo: number }> = {};
@@ -207,7 +207,7 @@ async function ventPerso() {
     const { data: abos } = await sb.from("push_abos").select("endpoint,p256dh,auth,lang").eq("uid", r.uid);
     if (!abos || !abos.length) continue;
     // 1) seuil dépassé dans les 6 prochaines heures
-    for (const p of (r.ports || [])) {
+    for (const p of (r.actif ? r.ports || [] : [])) {
       const H = W[key(p)]; if (!H) continue;
       let hit = -1, mx = 0, gx = 0, dx = 0;
       for (let h = 0; h < 6 && h < H.wind_speed_10m.length; h++) if (H.wind_speed_10m[h] >= r.seuil) { if (hit < 0) hit = h; if (H.wind_speed_10m[h] > mx) { mx = H.wind_speed_10m[h]; dx = H.wind_direction_10m[h]; } gx = Math.max(gx, H.wind_gusts_10m[h]); }
