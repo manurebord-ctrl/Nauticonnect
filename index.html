@@ -37,7 +37,7 @@ d.innerHTML='<svg width="120" height="44" viewBox="0 0 120 44" fill="none" strok
 document.body.appendChild(d);document.documentElement.style.overflow="hidden";document.getElementById("ncPnR").onclick=function(){location.reload()}}
 window.addEventListener("online",function(){location.reload()});
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()};</script>
-<link rel="stylesheet" href="app.css?v=297" onerror="ncPanne()">
+<link rel="stylesheet" href="app.css?v=298" onerror="ncPanne()">
 <script>/* ciel de l'écran d'accueil selon l'heure réelle et la saison (déc. 2026) */ window.ncSky = function () {   var d = new Date(), m = d.getMonth(), h = d.getHours() + d.getMinutes() / 60;   var LEV = [8.1, 7.6, 6.9, 6.9, 6.1, 5.7, 5.9, 6.5, 7.2, 7.9, 7.4, 8.1], COU = [17.1, 17.8, 18.5, 20.2, 20.9, 21.5, 21.4, 20.8, 19.8, 18.8, 17.0, 16.8];   var f = h < LEV[m] - 1 || h >= COU[m] + 0.75 ? "nuit" : h < LEV[m] + 1.5 ? "aube" : h < COU[m] - 1 ? "jour" : "accueil";   return "fond-" + f + ".svg?v=2"; }; </script>
 </head>
 <body>

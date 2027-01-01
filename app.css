@@ -2297,3 +2297,6 @@ select.manq{border-color:#C8341A;box-shadow:0 0 0 3px rgba(200,52,26,.22)}#pnFor
 .pnf .btn{display:block;width:100%;box-sizing:border-box;font-size:20px;padding:17px;margin:0 0 10px}#v-panne.pn-3 #pnRet,#v-panne.pn-envoi .pn-n,#v-panne.pn-envoi #pnTi,#v-panne.pn-envoi #pnNon{display:none}
 #v-panne.pn-1 .ve-map,#v-panne.pn-3 .ve-map,#v-panne.pn-on #pnList,#v-panne.pn-on .card.warn,#v-panne.pn-on #locBox{display:none}
 .sosatt .sa-plus{border-top:1px solid var(--bd);margin-top:14px;padding-top:14px}.sosatt .sa-plus b{font-size:18px}.sosatt .sa-plus .f{margin-top:10px}.sosatt .sa-plus .btn{margin-top:10px}
+/* bandeau vent de l'accueil (1er janv. 2027) : texte illisible en mode sombre avec une alerte, et colonne trop étroite quand l'affichage du téléphone est agrandi */
+@media (prefers-color-scheme:dark){.cond.warn{border-color:#A34A42}.cond.warn .cond-tx small,.cond.warn .arr{color:#FFD2CC}}
+@media (max-width:350px){.cond.hasmap{flex-wrap:wrap;justify-content:space-between}.cond.hasmap .cond-tx{order:3;flex:1 0 100%}}
