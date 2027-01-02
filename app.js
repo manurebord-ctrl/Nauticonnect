@@ -2915,15 +2915,16 @@ function renderThreads() {
 /* glisser une ligne vers la gauche pour faire apparaître « Effacer » (comme une boîte mail) ; appui long = pareil */
 var SWOPEN = null;
 function swipeRow(row, it) {
-  var x0 = 0, y0 = 0, dx = 0, drag = false, lp = null, W = 96;
+  var x0 = 0, y0 = 0, dx = 0, drag = false, lp = null, lng = false, W = 96;
   function set(v, anim) { it.style.transition = anim ? "transform .2s" : "none"; it.style.transform = v ? "translateX(" + v + "px)" : ""; if (v) row.classList.add("sw-on"); else setTimeout(function () { if (!it.style.transform) row.classList.remove("sw-on"); }, anim ? 220 : 0); }
   function open() { if (SWOPEN && SWOPEN !== close) SWOPEN(); set(-W, true); it.dataset.sw = "1"; SWOPEN = close; }
   function close() { set(0, true); setTimeout(function () { delete it.dataset.sw; }, 50); if (SWOPEN === close) SWOPEN = null; }
-  it.addEventListener("touchstart", function (e) { var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; drag = false; clearTimeout(lp);  }, { passive: true });
+  it.addEventListener("touchstart", function (e) { var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; drag = false; lng = false; clearTimeout(lp); if (!it.dataset.sw) lp = setTimeout(function () { lng = true; if (navigator.vibrate) navigator.vibrate(30); open(); }, 480); }, { passive: true });
+  it.addEventListener("touchcancel", function () { clearTimeout(lp); });
   it.addEventListener("touchmove", function (e) { var t = e.touches[0], mx = t.clientX - x0, my = t.clientY - y0; if (!drag && Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my)) { drag = true; clearTimeout(lp); } if (Math.abs(my) > 10 && !drag) clearTimeout(lp); if (!drag) return; var base = it.dataset.sw ? -W : 0; dx = Math.max(-W - 30, Math.min(0, base + mx)); set(dx, false); }, { passive: true });
   it.addEventListener("touchend", function () { clearTimeout(lp); if (!drag) return; if (dx < -W / 2) open(); else close(); });
   it.addEventListener("contextmenu", function (e) { e.preventDefault(); });
-  it.addEventListener("click", function (e) { if (it.dataset.sw) { e.stopImmediatePropagation(); close(); } }, true);
+  it.addEventListener("click", function (e) { if (lng) { lng = false; e.stopImmediatePropagation(); e.preventDefault(); return; } if (it.dataset.sw) { e.stopImmediatePropagation(); close(); } }, true);
 }
 document.addEventListener("touchstart", function (e) { if (SWOPEN && !e.target.closest(".wa-sw")) SWOPEN(); }, { passive: true });
 /* choisir un membre pour lancer une discussion privée */
@@ -7795,9 +7796,15 @@ function isSel(m, group) { return !!(SEL && SEL.group === !!group && SEL.ids[m.i
 function bindBubble(b, row, m, group, mine) {
   var t = null, lp = false;
   function cancel() { clearTimeout(t); t = null; }
-  b.addEventListener("pointerdown", function () { lp = false; cancel(); if (!canSel(m, group)) return; t = setTimeout(function () { lp = true; if (navigator.vibrate) navigator.vibrate(30); if (SEL && SEL.group === !!group) selToggle(m); else selStart(m, group); }, 480); });
+  b.addEventListener("pointerdown", function (e) {
+    lp = false; cancel();
+    if (canSel(m, group) || !me() || SEL || (e.target.closest && e.target.closest(".wa-menu, a"))) return;
+    /* message d'un autre : l'appui long ouvre le même menu que le toucher simple (2 janv. 2027) */
+    t = setTimeout(function () { lp = true; if (b.querySelector(".wa-menu")) return; if (navigator.vibrate) navigator.vibrate(30); bubbleMenu(b, m, group, mine); }, 480);
+  });
+  b.addEventListener("pointerdown", function () { if (!canSel(m, group)) return; t = setTimeout(function () { lp = true; if (navigator.vibrate) navigator.vibrate(30); if (SEL && SEL.group === !!group) selToggle(m); else selStart(m, group); }, 480); });
   ["pointerup", "pointerleave", "pointercancel", "pointermove"].forEach(function (ev) { b.addEventListener(ev, function (e) { if (ev === "pointermove" && e.pointerType === "mouse") return; if (ev !== "pointerup" || !lp) cancel(); }); });
-  b.addEventListener("contextmenu", function (e) { if (canSel(m, group)) e.preventDefault(); });
+  b.addEventListener("contextmenu", function (e) { if (canSel(m, group) || (me() && !(e.target.closest && e.target.closest("a")))) e.preventDefault(); });
   /* après un appui long ou en mode sélection, on bloque les clics sur le nom, la photo, etc. */
   b.addEventListener("click", function (e) { if ((lp || (SEL && SEL.group === !!group)) && e.target !== b) { e.stopPropagation(); e.preventDefault(); b.onclick(e); } }, true);
   b.onclick = function (e) {
