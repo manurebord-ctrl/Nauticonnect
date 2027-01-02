@@ -488,7 +488,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 <div class="card"><div class="mu" style="margin-bottom:8px">D'où vient le vent ?</div><div class="rose" id="mRose"></div><div id="mRes" class="mu" style="margin-top:10px">Touchez une direction.</div></div>
 <div id="mWinds"></div>
 <h3>Feux d'avis de tempête</h3>
-<div class="card feu"><div class="lamp"></div><div><b>Avis de prudence</b><br><span class="mu">Environ 40 éclairs orange par minute. Du vent fort est attendu : petites embarcations, restez près de la rive.</span></div></div>
+<div class="card feu"><div class="lamp"></div><div><b>Avis de fort vent</b><br><span class="mu">Environ 40 éclairs orange par minute. Du vent fort est attendu : petites embarcations, restez près de la rive.</span></div></div>
 <div class="card feu"><div class="lamp fast"></div><div><b>Avis de tempête</b><br><span class="mu">Environ 90 éclairs par minute. Tempête imminente : rentrez au port ou mettez-vous à l'abri immédiatement. Côté français, la navigation est alors interdite, sauf pour les bateaux à passagers déjà en service.</span></div></div>
 <h3>Convertisseur de vent</h3>
 <div class="card"><div class="conv"><input id="mV" type="number" inputmode="decimal" min="0" value="15" aria-label="Vitesse"><select id="mU" aria-label="Unité"><option value="kn">nœuds</option><option value="kmh">km/h</option><option value="ms">m/s</option></select></div><div id="mCv" style="margin-top:10px;font-weight:700"></div></div>
@@ -893,15 +893,15 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 <a data-v="profil" href="#profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>Profil</a>
 </nav>
 
-<script src="i18n.js?v=178"></script>
+<script src="i18n.js?v=179"></script>
 <script src="config.js?v=40"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.78.0"></script>
 <script>if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.78.0/dist/umd/supabase.js"><\/script>')</script>
 <script>/* autre lac choisi : ses données se chargent avant celles du Léman */try{if(/^(neuchatel|troislacs)$/.test(localStorage.getItem("nc-lac"))){if(localStorage.getItem("nc-lac")!=="troislacs"){["nc-wx","nc-baro","nc-ciel","nc-fc"].forEach(function(k){localStorage.removeItem(k)});localStorage.setItem("nc-lac","troislacs")}window.NC_LAC="troislacs";document.write('<script src="lac-troislacs.js?v=6"><\/script>')}}catch(e){}</script>
 <script src="lac-leman.js?v=1"></script>
-<script src="app.js?v=465" onerror="ncPanne()"></script>
+<script src="app.js?v=466" onerror="ncPanne()"></script>
 <script src="loueurs.js?v=2"></script>
 <script src="bateau.js?v=4"></script>
-<script>if(window.LAC_ID&&LAC_ID!=="leman")document.write('<script src="lac-autre.js?v=13"><\/script>')</script>
+<script>if(window.LAC_ID&&LAC_ID!=="leman")document.write('<script src="lac-autre.js?v=14"><\/script>')</script>
 </body>
 </html>

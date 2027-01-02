@@ -83,7 +83,7 @@
       .replace(/Météo Léman/g, "Météo " + NOM).replace(/, niveau OFEV|, Pegel BAFU/g, "").replace(/Les trois parties du lac : Petit-Lac, Grand-Lac et Haut-Lac\.?/g, "").replace(/loueurs du Léman/g, "loueurs des Trois-Lacs").replace(/Webcams du Léman/g, "Webcams des Trois-Lacs").replace(/Épaves du Léman/g, "Épaves des Trois-Lacs").replace(/autour du Léman/g, "autour des trois lacs").replace(/plaisanciers du Léman/g, "plaisanciers des Trois-Lacs").replace(/Vent sur le Léman/g, "Vent sur les trois lacs").replace(/Le Léman/g, "Trois-Lacs").replace(/Tout le Léman|Ganzer Léman/g, "Tout le lac").replace(/(du|sur le|au|le|auf dem|Der) Léman/g, function (m, a) { return a + (/dem|Der/.test(a) ? " See" : " lac"); });
   }
   var ba0 = baroAlert; baroAlert = function () { var a = ba0(); if (a) a.d = tx(a.d); return a; };
-  var wa0 = wxAlertsCalc; wxAlertsCalc = function () { return wa0().map(function (a) { a.t = tx(a.t); a.d = tx(a.d); return a; }); };
+  var wa0 = wxAlertsCalc; wxAlertsCalc = function (de, a) { return wa0(de, a).map(function (a) { a.t = tx(a.t); a.d = tx(a.d); return a; }); };
   renderCoord = function () {
     var e = $("heroCoord"); if (e) e.textContent = NOM + " · " + new Date().toLocaleDateString(DE_ ? "de-CH" : "fr-CH", { weekday: "long", day: "numeric", month: "long" });
   };

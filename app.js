@@ -1114,8 +1114,8 @@ if ($("pxFc")) {
 }
 /* question du jour : règles de navigation en Suisse et culture du Léman. Une par jour, pour réviser le permis pendant l'hiver */
 var QZ = [
-  ["Un feu orange clignote environ 40 fois par minute sur la rive. Qu'est-ce que cela signifie ?", ["Avis de prudence", "Avis de tempête", "Port fermé"], 0, "Environ 40 éclats par minute : avis de prudence. Environ 90 éclats par minute : avis de tempête, il faut rentrer au port."],
-  ["Un feu orange clignote environ 90 fois par minute. Que faites-vous ?", ["Je continue, c'est un avis de prudence", "Je gagne l'abri le plus proche : avis de tempête", "Je réduis seulement ma vitesse"], 1, "Environ 90 éclats par minute, c'est l'avis de tempête : on rejoint l'abri le plus proche."],
+  ["Un feu orange clignote environ 40 fois par minute sur la rive. Qu'est-ce que cela signifie ?", ["Avis de fort vent", "Avis de tempête", "Port fermé"], 0, "Environ 40 éclats par minute : avis de fort vent. Environ 90 éclats par minute : avis de tempête, il faut rentrer au port."],
+  ["Un feu orange clignote environ 90 fois par minute. Que faites-vous ?", ["Je continue, c'est un avis de fort vent", "Je gagne l'abri le plus proche : avis de tempête", "Je réduis seulement ma vitesse"], 1, "Environ 90 éclats par minute, c'est l'avis de tempête : on rejoint l'abri le plus proche."],
   ["Jusqu'à quelle distance de la rive s'étend la zone riveraine intérieure ?", ["50 m", "150 m", "500 m"], 1, "Zone riveraine intérieure : jusqu'à 150 m de la rive. Zone riveraine extérieure : de 150 à 300 m."],
   ["Quelle est la vitesse maximale dans les zones riveraines (jusqu'à 300 m de la rive) ?", ["10 km/h", "20 km/h", "30 km/h"], 0, "10 km/h dans les deux zones riveraines, intérieure et extérieure."],
   ["En bateau à moteur, dans la zone riveraine intérieure (0 à 150 m), vous pouvez…", ["Longer la rive à 10 km/h", "Seulement accoster ou partir, par le chemin le plus court", "Naviguer librement"], 1, "Dans les 150 premiers mètres, on ne fait qu'accoster, partir ou stationner, par la voie la plus courte. Longer la rive se fait dans la zone extérieure."],
@@ -1138,7 +1138,7 @@ var QZ = [
   ["Avec quel nœud fait-on une boucle fixe qui ne coulisse pas, par exemple pour passer sur un taquet ?", ["Le nœud de chaise", "Le nœud plat", "Le demi-nœud"], 0, "Le nœud de chaise : une boucle solide qui ne se resserre pas. Il est dans la rubrique Nœuds."],
   ["Quel canal VHF est le canal de détresse et d'appel ?", ["Canal 9", "Canal 16", "Canal 72"], 1, "Le canal 16. En cas de danger pour des personnes, appelez aussi le 117, 144 ou 112."],
   ["Côté bâbord, c'est…", ["La gauche du bateau en regardant vers l'avant", "La droite du bateau en regardant vers l'avant", "L'arrière du bateau"], 0, "Bâbord à gauche, tribord à droite, quand on regarde vers l'avant (la proue)."],
-  ["L'avis de prudence (feu orange, environ 40 éclats par minute) annonce des rafales de…", ["25 à 33 nœuds", "Plus de 45 nœuds", "15 à 20 nœuds"], 0, "Avis de prudence : rafales de 25 à 33 nœuds (46 à 61 km/h). Au-delà, c'est l'avis de tempête."],
+  ["L'avis de fort vent (feu orange, environ 40 éclats par minute) annonce des rafales de…", ["25 à 33 nœuds", "Plus de 45 nœuds", "15 à 20 nœuds"], 0, "Avis de fort vent : rafales de 25 à 33 nœuds (46 à 61 km/h). Au-delà, c'est l'avis de tempête."],
   ["L'avis de tempête (environ 90 éclats par minute) annonce des rafales de…", ["Plus de 33 nœuds (environ 61 km/h)", "10 nœuds", "20 nœuds"], 0, "Plus de 33 nœuds, soit environ 61 km/h : petites embarcations, au port !"],
   ["Quelle distance minimale garder avec les roseaux, joncs et nénuphars ?", ["100 m", "5 m", "25 m"], 2, "Au moins 25 m, et il est interdit de naviguer dans ces champs de végétation : ce sont des zones de nidification."],
   ["Le ski nautique et le wakeboard sont autorisés…", ["De 8 h à 21 h au plus tard, de jour et par bonne visibilité", "Seulement le week-end", "À toute heure"], 0, "De 8 h à 21 h au plus tard, de jour et par bonne visibilité."],
@@ -3692,7 +3692,7 @@ function baroMots(b) {
 function baroAlert() {
   var b = baroCalc(); if (!b || !b.al) return null;
   var lv = b.al.drop >= 5 ? 2 : 1, dr = String(Math.round(b.al.drop * 10) / 10).replace(".", ","), when = b.al.j - 3 <= b.i0 ? "en ce moment" : "vers " + hourTxt(BARO.t[b.al.j - 3]);
-  return { k: "pression", lv: lv, t: (lv === 2 ? "Chute brutale de la pression " : "Pression en baisse rapide ") + when,
+  return { k: "pression", h: Math.max(0, b.al.j - 3 - b.i0), lv: lv, t: (lv === 2 ? "Chute brutale de la pression " : "Pression en baisse rapide ") + when,
     d: "Le baromètre perd " + dr + " hPa en 3 heures. C'est souvent le signe qu'un coup de vent ou un orage arrive : préparez le retour au port. Sur le Léman, la bise et le joran peuvent aussi se lever sans chute de pression : regardez aussi les balises vent." };
 }
 function baroRender() {
@@ -3728,10 +3728,19 @@ function baroRender() {
 function wxAt(i, h) { var s = WX.st[i]; if (!h) return s.now; var nowT = new Date(s.now.t || Date.now()).getTime(); for (var k = 0; k < s.H.length; k++) if (new Date(s.H[k].t).getTime() >= nowT + h * 36e5 - 18e5) return s.H[k]; return s.now; }
 /* verdict simple pour paddle / kayak selon le vent moyen et les rafales (nœuds) */
 function pdVerdict(v) { var s = v.s || 0, g = Math.max(v.g || 0, s); return s <= 7 && g <= 11 ? ["ok", "Paddle : idéal"] : s <= 11 && g <= 16 ? ["mid", "Paddle : prudence"] : ["no", "Paddle : déconseillé"]; }
-function wxAlertsCalc() {
+/* jamais « idéal » juste avant un coup de vent : alerte sur le lac, ou « déconseillé » à cette balise, dans les 3 heures suivantes (2 janv. 2027) */
+function pdProche(h) { var A = []; try { A = wxAlertsCalc(h, h + 3); } catch (e) {} return A.length > 0; }
+function pdBalise(i, h, al) {
+  var p = pdVerdict(wxAt(i, h)); if (p[0] !== "ok") return p;
+  for (var k = h; k <= h + 3 && k <= 12 && !al; k++) if (pdVerdict(wxAt(i, k))[0] === "no") al = true;
+  return al ? ["mid", "Paddle : prudence"] : p;
+}
+/* de, a : heures regardées (0 à 12 par défaut) */
+function wxAlertsCalc(de, a) {
+  de = de || 0; a = a == null ? 12 : Math.min(a, 12);
   var A = []; if (!WX || !WX.st) return A;
   function scan(test) { /* première échéance (0..12 h) où la règle se déclenche */
-    for (var h = 0; h <= 12; h++) { var hit = []; BAL.forEach(function (b, i) { var v = wxAt(i, h); if (v && v.s != null && test(b, v)) hit.push([b, v]); }); if (hit.length) return { h: h, hit: hit, t: wxAt(0, h).t }; } return null;
+    for (var h = de; h <= a; h++) { var hit = []; BAL.forEach(function (b, i) { var v = wxAt(i, h); if (v && v.s != null && test(b, v)) hit.push([b, v]); }); if (hit.length) return { h: h, hit: hit, t: wxAt(0, h).t }; } return null;
   }
   function maxG(r) { return Math.round(Math.max.apply(null, r.hit.map(function (x) { return x[1].g; }))); }
   function when(r) { return r.h === 0 ? "en ce moment" : "vers " + hourTxt(r.t); }
@@ -3747,7 +3756,7 @@ function wxAlertsCalc() {
   var cov = {}; [v, bi, jo, so].forEach(function (r) { if (r) r.hit.forEach(function (x) { cov[x[0].id] = 1; }); });
   var cv = scan(function (b, x) { return x.g >= 25 && !cov[b.id]; });
   if (cv) { var g5 = maxG(cv); A.push({ hit: cv.hit, k: "fort", lv: g5 >= 34 ? 2 : 1, t: (g5 >= 34 ? "Rafales de tempête prévues " : "Coup de vent prévu ") + when(cv), d: "Rafales jusqu'à " + g5 + " nœuds (" + where(cv) + "). Petites embarcations : restez au port ou près de la rive." }); }
-  try { var ba = baroAlert(); if (ba) A.push(ba); } catch (e) {}
+  try { var ba = baroAlert(); if (ba && ba.h <= a && ba.h + 3 >= de) A.push(ba); } catch (e) {}
   return A.sort(function (a, b) { return b.lv - a.lv; });
 }
 /* ================= INSTRUMENTS (25 déc. 2026) =================
@@ -3906,12 +3915,12 @@ function wxRender() { try { bulShow(); } catch (e) {} try { condRender(); } catc
     rmPin(m, LF, b.la, b.lo, "rm-wind" + (b.id === wxSel ? " on" : ""), h, 34, function () { wxSel = b.id; wxRender(); var r = $("bl-" + b.id); if (r) r.scrollIntoView({ behavior: "smooth", block: "center" }); }, b.n);
   }); });
   /* liste */
-  var L = $("wxList"); L.textContent = "";
+  var L = $("wxList"), pdAl = pdProche(wxH); L.textContent = "";
   BAL.forEach(function (b, i) {
     var v = wxAt(i, wxH); if (!v || v.s == null) return;
     var c = el("div", "card wxrow" + (b.id === wxSel ? " on" : "")); c.id = "bl-" + b.id;
     var s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", "-14 -14 28 28"); s.setAttribute("width", 34); s.setAttribute("height", 34); arrow(s, v.d, v.s, 12); c.appendChild(s);
-    var d = el("div"); d.appendChild(el("b", 0, b.n)); d.appendChild(el("span", "mu", "Du " + dirTxt(v.d) + " (" + Math.round(v.d) + "°)")); var pv = pdVerdict(v); d.appendChild(el("span", "pdv " + pv[0], pv[1])); c.appendChild(d);
+    var d = el("div"); d.appendChild(el("b", 0, b.n)); d.appendChild(el("span", "mu", "Du " + dirTxt(v.d) + " (" + Math.round(v.d) + "°)")); var pv = pdBalise(i, wxH, pdAl); d.appendChild(el("span", "pdv " + pv[0], pv[1])); c.appendChild(d);
     var k = el("div", "kn", Math.round(v.s) + " nd"); k.style.color = knCol(v.s); k.appendChild(el("small", 0, "rafales " + Math.round(v.g) + " nd")); c.appendChild(k);
     L.appendChild(c);
   });

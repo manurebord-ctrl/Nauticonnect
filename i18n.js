@@ -2533,7 +2533,7 @@
     "D'où vient le vent ?": "Woher kommt der Wind?",
     "Touchez une direction.": "Tippen Sie auf eine Richtung.",
     "Feux d'avis de tempête": "Sturmwarnlichter",
-    "Avis de prudence": "Vorsichtsmeldung",
+    "Avis de fort vent": "Starkwindwarnung",
     "Environ 40 éclairs orange par minute. Du vent fort est attendu : petites embarcations, restez près de la rive.": "Etwa 40 orange Blitze pro Minute. Starker Wind erwartet: kleine Boote bleiben in Ufernähe.",
     "Avis de tempête": "Sturmwarnung",
     "Environ 90 éclairs par minute. Tempête imminente : rentrez au port ou mettez-vous à l'abri immédiatement. Côté français, la navigation est alors interdite, sauf pour les bateaux à passagers déjà en service.": "Etwa 90 Blitze pro Minute. Sturm unmittelbar: sofort in den Hafen oder in Schutz. Auf der französischen Seite ist die Schifffahrt dann verboten, ausser für bereits fahrende Passagierschiffe.",
